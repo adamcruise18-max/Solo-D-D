@@ -45,9 +45,9 @@ jobs:
       - name: Bundle is fresh (pull requests)
         if: github.event_name == 'pull_request'
         run: |
-          git diff --stat -- docs/game.js docs/inside3d.js docs/devtools.js
-          if ! git diff --quiet -- docs/game.js docs/inside3d.js docs/devtools.js; then
-            echo "::error::docs/game.js, docs/inside3d.js or docs/devtools.js differ from a fresh build. Run npm run build and commit the result."
+          git diff --stat -- docs/game.js docs/inside3d.js docs/devtools.js docs/world.js
+          if ! git diff --quiet -- docs/game.js docs/inside3d.js docs/devtools.js docs/world.js; then
+            echo "::error::docs/game.js, docs/inside3d.js, docs/devtools.js or docs/world.js differ from a fresh build. Run npm run build and commit the result."
             exit 1
           fi
 
