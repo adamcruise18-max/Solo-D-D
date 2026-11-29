@@ -100,6 +100,27 @@ try {
   });
   check(/^pmtiles:\/\/.*\/map\/portland\.pmtiles$/.test(mapInfo.url || '') && mapInfo.roads > 0, `the map draws streets from the self-hosted map file (${JSON.stringify(mapInfo)})`);
 
+  // Babylon.js world preview (migration milestone 2): real streets, real time, no errors.
+  {
+    const wp = await browser.newPage({ viewport: { width: 960, height: 600 } });
+    const werr = [];
+    wp.on('pageerror', (e) => werr.push(String(e)));
+    wp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::/i.test(m.text())) werr.push(m.text()); });
+    await wp.goto(base + 'world.html', { waitUntil: 'load' });
+    const w = await wp.waitForFunction(() => window.__llWorld, null, { timeout: 30000 }).then(() => true).catch(() => false);
+    let wi = null;
+    if (w) {
+      await wp.evaluate(() => window.__llWorld.idle());
+      // Software WebGL in CI draws only a few frames a second: run the clock fast for the check.
+      const t0 = await wp.evaluate(() => { window.__llWorld.rt.setScale(1200); return window.__llState().time; });
+      await wp.waitForTimeout(4000);
+      wi = await wp.evaluate((t0) => ({ ...window.__llWorld.info(), ran: window.__llState().time - t0 }), t0);
+      await wp.evaluate(() => window.__llWorld.walk(0, -20));
+    }
+    check(w && wi && wi.cells.length >= 9 && wi.meshes > 20 && wi.ran >= 1 && werr.length === 0, `the Babylon world shows streets and game time runs in real time (${JSON.stringify(wi && { cells: wi.cells.length, meshes: wi.meshes, ran: wi.ran })}${werr.length ? ' errors: ' + werr.join(' | ') : ''})`);
+    await wp.close();
+  }
+
   // Dev tools (stats-gl + lil-gui): never fetched in the normal load; ?dev=1 or F3 loads them.
   const devReqs = [];
   page.on('request', (q) => { if (q.url().includes('devtools.js')) devReqs.push(q.url()); });

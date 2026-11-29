@@ -3959,6 +3959,7 @@
     function run2(state3, minutes, mode) {
       let left = minutes;
       const ctx = { mode, events, clock: api };
+      api.lastStopped = false;
       while (left > 1e-4 && !state3.dead) {
         const step = Math.min(stepMinutes, left);
         const before = state3.time;
@@ -3973,13 +3974,14 @@
         systems.step(state3, step / 60, ctx);
         if (state3._stop) {
           delete state3._stop;
+          api.lastStopped = true;
           break;
         }
       }
       sendDeath(state3, events);
       return state3;
     }
-    const api = { advance, stepMinutes };
+    const api = { advance, stepMinutes, lastStopped: false };
     return api;
   }
 
@@ -4990,7 +4992,7 @@
       delete state3._sleepFrom;
       delete state3._restPerHour;
     }
-    return !state3.dead && state3.time - t0 < minutes - 0.01;
+    return !state3.dead && (gameClock().lastStopped || state3.time - t0 < minutes - 0.01);
   }
   var WAKE_AT = { water: 15, food: 10, warmth: 30, health: 30 };
   var STOP_AT = { water: 15, food: 10, warmth: 25, health: 30, energy: 10 };
