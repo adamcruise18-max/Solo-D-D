@@ -154,3 +154,36 @@ test('streets: mesh tools: shapes face out, ear clipping, colours', async () => 
   const m = toArrays(paint(BoxGeometry().applyMatrix4(new Matrix4().makeScale(-1, 1, 1))));
   assert.ok(m.positions[0] * m.normals[0] + m.positions[1] * m.normals[1] + m.positions[2] * m.normals[2] > 0);
 });
+
+test('M3 shared street parts: textures, wet and snow shade, rain and snow, doors (no 3D library)', async () => {
+  const { TEXTURES, surfaceShade } = await import('../src/render/streets/textures.js');
+  const { createPrecipSim, HIDDEN_Y } = await import('../src/render/streets/precipsim.js');
+  const { doorAhead } = await import('../src/render/streets/doors.js');
+  for (const f of ['textures.js', 'precipsim.js', 'doors.js']) {
+    assert.ok(!/from 'three'|@babylonjs/.test(fs.readFileSync(new URL(`../src/render/streets/${f}`, import.meta.url), 'utf8')), `${f} has no 3D library`);
+  }
+  assert.deepEqual(Object.keys(TEXTURES).sort(), ['roofs', 'wallsHouse', 'wallsPlain', 'wallsShop']);
+  const dry = surfaceShade({ precip: 'none' }, 0), wet = surfaceShade({ precip: 'rain', precipStrength: 1 }, 0), snowy = surfaceShade({ precip: 'snow' }, 1);
+  assert.equal(dry.ground, 1);
+  assert.ok(wet.ground < wet.roofs && wet.roofs < 1, 'wet streets are darker than wet roofs');
+  assert.ok(snowy.ground > 1, 'snow cover is brighter');
+
+  const sim = createPrecipSim({ count: 100 });
+  sim.set({ precip: 'rain', precipStrength: 0.5, windMph: 10 });
+  assert.ok(sim.step(0.05, { x: 1000, y: 1.6, z: -500 }));
+  let shown = 0;
+  for (let i = 0; i < 100; i++) {
+    if (sim.rain[i * 6 + 1] === HIDDEN_Y) continue;
+    shown++;
+    assert.ok(Math.abs(sim.rain[i * 6] - 1000) <= 36 && Math.abs(sim.rain[i * 6 + 2] + 500) <= 36, 'drops stay around the player');
+    assert.ok(sim.rain[i * 6 + 4] > sim.rain[i * 6 + 1], 'a rain line goes up from its lower end');
+  }
+  assert.equal(shown, 50, 'half strength shows half the drops');
+  sim.set({ precip: 'none' });
+  assert.equal(sim.step(0.05, { x: 0, y: 0, z: 0 }), false);
+
+  const doors = [{ id: 'a', wx: 0, wz: -2 }, { id: 'b', wx: 0, wz: 2 }, { id: 'c', wx: 0, wz: -5 }];
+  assert.equal(doorAhead(doors, { x: 0, z: 0 }, 0).id, 'a', 'yaw 0 looks along -z');
+  assert.equal(doorAhead(doors, { x: 0, z: 0 }, Math.PI).id, 'b');
+  assert.equal(doorAhead(doors, { x: 0, z: 0 }, Math.PI / 2), null, 'nothing to the side within reach');
+});

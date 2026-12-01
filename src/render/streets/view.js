@@ -11,6 +11,7 @@ import {
 import { createPrecip } from './precip.js';
 import { buildCell, collide } from './geometry.js';
 import { threeGeometry } from './threegeo.js';
+import { TEXTURES, surfaceShade } from './textures.js';
 import { createStreamer } from '../../core/streamer.js';
 import { classify } from '../../core/cells.js';
 import { WORLD_GRID } from '../../engine/worldgrid.js';
@@ -24,56 +25,17 @@ const RADIUS = 0.35; // the player, for walls
 const RINGS = { active: 0, near: 1, mid: 2, edge: 3, far: 3 }; // 3x3 full detail, 5x5 loaded
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---------- textures made in code ----------
-function canvasTex(w, h, draw, repeat = true) {
+// ---------- textures made in code (drawn in textures.js) ----------
+function canvasTex(part) {
+  const { w, h, draw } = TEXTURES[part];
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const t = new CanvasTexture(c);
-  if (repeat) t.wrapS = t.wrapT = RepeatWrapping;
+  t.wrapS = t.wrapT = RepeatWrapping;
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
   return t;
-}
-// One tile = 3 m of wall by one 2.8 m floor. White base: the vertex colour paints it.
-function sidingTex() {
-  return canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(0,0,0,.07)'; g.lineWidth = 1;
-    for (let y = 4; y < h; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-    // window with a light frame
-    g.fillStyle = '#fbf8f0'; g.fillRect(36, 34, 56, 50);
-    g.fillStyle = '#3c4a55'; g.fillRect(40, 38, 48, 42);
-    g.fillStyle = 'rgba(190,215,230,.35)'; g.fillRect(40, 38, 20, 42);
-    g.fillStyle = '#fbf8f0'; g.fillRect(62, 38, 3, 42);
-  });
-}
-function shopTex() {
-  return canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#f2efe8'; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 0, w, 10); // band at the top of each floor
-    g.fillStyle = '#34424c'; g.fillRect(6, 40, w - 12, 82);
-    g.fillStyle = 'rgba(200,220,232,.28)'; g.fillRect(6, 40, 40, 82);
-    g.fillStyle = '#d9d5cc'; g.fillRect(w / 2 - 2, 40, 4, 82);
-  });
-}
-function plainTex() {
-  return canvasTex(64, 64, (g, w, h) => {
-    g.fillStyle = '#f1eee7'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(0,0,0,.08)';
-    for (let x = 0; x < w; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-  });
-}
-function roofTex() {
-  return canvasTex(64, 64, (g, w, h) => {
-    g.fillStyle = '#eeeeee'; g.fillRect(0, 0, w, h);
-    let s = 3;
-    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let y = 0; y < h; y += 8) {
-      g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, y, w, 1);
-      for (let x = (y / 8) % 2 ? 4 : 0; x < w; x += 8) { g.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.07})`; g.fillRect(x, y + 1, 7, 7); }
-    }
-  });
 }
 
 export function openStreets(opts) {
@@ -138,13 +100,12 @@ export function openStreets(opts) {
       // clear daytime: a light blue sky (the stylized look), clouds keep it gray
       if (!L.night && sc) sky.lerp(new Color(0xa9c8e4), Math.max(0, 0.75 - (sc.cloud ?? 0.5)) * Math.min(1, sc.daylight * 1.5));
       scene.background = sky;
-      const wet = sc?.precip === 'rain' ? 0.5 + 0.5 * (sc.precipStrength ?? 0.6) : 0;
+      const shade = surfaceShade(sc, look.snow);
+      const wet = shade.wet;
       const fogNear = sc?.fog ? 30 : wet ? 60 : 90, fogFar = sc?.fog ? 220 : wet ? 380 : 520;
-      // wet streets and roofs are darker
-      // (snow cover: a little brighter, so it reads as snow under a gray sky)
-      const snowLift = 0.25 * (look.snow || 0);
-      mats.ground.color.setScalar(1 - 0.22 * wet + snowLift);
-      mats.roofs.color.setScalar(1 - 0.15 * wet + snowLift);
+      // wet streets and roofs are darker, snow cover a little brighter (textures.js)
+      mats.ground.color.setScalar(shade.ground);
+      mats.roofs.color.setScalar(shade.roofs);
       scene.fog = new Fog(sky, fogNear, fogFar);
       hemi.color.set(L.color);
       hemi.groundColor.set(0x4d4c3e);
@@ -162,10 +123,10 @@ export function openStreets(opts) {
   // ---------- materials ----------
   const mats = {
     ground: new MeshLambertMaterial({ vertexColors: true }),
-    wallsHouse: new MeshLambertMaterial({ vertexColors: true, map: sidingTex() }),
-    wallsShop: new MeshLambertMaterial({ vertexColors: true, map: shopTex() }),
-    wallsPlain: new MeshLambertMaterial({ vertexColors: true, map: plainTex() }),
-    roofs: new MeshLambertMaterial({ vertexColors: true, map: roofTex() }),
+    wallsHouse: new MeshLambertMaterial({ vertexColors: true, map: canvasTex('wallsHouse') }),
+    wallsShop: new MeshLambertMaterial({ vertexColors: true, map: canvasTex('wallsShop') }),
+    wallsPlain: new MeshLambertMaterial({ vertexColors: true, map: canvasTex('wallsPlain') }),
+    roofs: new MeshLambertMaterial({ vertexColors: true, map: canvasTex('roofs') }),
     props: new MeshLambertMaterial({ vertexColors: true }),
   };
   mats.ground.polygonOffset = true; mats.ground.polygonOffsetFactor = 1; mats.ground.polygonOffsetUnits = 1;

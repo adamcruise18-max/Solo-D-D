@@ -2,8 +2,8 @@
 // Milestone 2 of the migration plan: the engine-owned base. A full-screen Babylon scene, a
 // first-person walker on the real streets (cells from docs/data/streets/ through the engine
 // streamer), and the real-time clock: game time runs while the view is open, as a live game does.
-// Content stays with its owners: street cells are made by the existing builder through an adapter
-// (streets thread ports it in M3), insides and props come in M4 (builder).
+// Content stays with its owners: street cells come as plain arrays from the cell builder, and
+// streets.js (streets thread, M3) adds textures, rain and snow, and doors. Insides and props: M4.
 //
 //   const view = openWorld({ canvas, state, cells, start: { x, z }, onSave, onExit })
 //   view.dispose()
@@ -216,6 +216,9 @@ export function openWorld(opts) {
 
   const api = {
     engine, scene, camera, rt, pos,
+    mats, // one material per cell part: content modules (../babylon/streets.js) dress them
+    // doors in the loaded cells, in world metres (wx, wz); kind: 0 house, 'car', ... or all
+    doors: (kind) => [...shown.values()].flatMap((d) => d.doors.filter((x) => kind === undefined || x.kind === kind).map((x) => ({ ...x, wx: x.x + d.x0, wz: x.z + d.z0 }))),
     // the dev tools (src/dev/devtools.js) and browser checks look for these
     info: () => ({ fps: engine.getFps(), meshes: scene.meshes.length, cells: [...shown.keys()], minutes: rt.total(), time: state.time }),
     walk(dx, dz) { const n = Math.ceil(Math.hypot(dx, dz) / 2); for (let i = 0; i < n; i++) { const [nx, nz] = collide(pos.x + dx / n, pos.z + dz / n, RADIUS, collidersNear()); pos.x = nx; pos.z = nz; } updateCells(false); },
