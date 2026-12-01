@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { createPrecip } from './precip.js';
 import { buildCell, collide } from './geometry.js';
+import { threeGeometry } from './threegeo.js';
 import { createStreamer } from '../../core/streamer.js';
 import { classify } from '../../core/cells.js';
 import { WORLD_GRID } from '../../engine/worldgrid.js';
@@ -188,8 +189,9 @@ export function openStreets(opts) {
     group.name = `cell ${key}`;
     let props = null;
     for (const k of ['ground', 'wallsHouse', 'wallsShop', 'wallsPlain', 'roofs', 'props']) {
-      if (!m[k]) continue;
-      const mesh = new Mesh(m[k], mats[k]);
+      const geo = threeGeometry(m[k]);
+      if (!geo) continue;
+      const mesh = new Mesh(geo, mats[k]);
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       group.add(mesh);

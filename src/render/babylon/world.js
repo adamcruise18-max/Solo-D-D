@@ -24,7 +24,6 @@ import { classify } from '../../core/cells.js';
 import { WORLD_GRID } from '../../engine/worldgrid.js';
 import { createGameRealtime } from '../../engine/realtime.js';
 import { sceneEnv } from '../../engine/scene.js';
-import { vertexArrays } from './adapter.js';
 
 const CELL = WORLD_GRID.cellMeters;
 const RINGS = { active: 0, near: 1, mid: 2, edge: 3, far: 3 };
@@ -93,7 +92,7 @@ export function openWorld(opts) {
     root.position.set(cx * CELL, 0, cz * CELL);
     let props = null; let tris = 0;
     for (const k of PARTS) {
-      const v = vertexArrays(m[k]);
+      const v = m[k]; // plain arrays from the cell builder (positions, normals, sRGB colors, uvs, indices)
       if (!v || !v.positions.length) continue;
       const mesh = new Mesh(`${key} ${k}`, scene);
       const vd = new VertexData();

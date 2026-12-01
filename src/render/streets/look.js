@@ -4,7 +4,7 @@
 //   look = { season: 'winter'|'spring'|'summer'|'fall', growth: 0..1, snow: 0..1 }
 //   growth: overgrowth from src/engine/season.js (0.08 at the start, 1 after about 2 years)
 //   snow: snow cover on the ground (0 none, 1 deep)
-import { Color } from 'three';
+import { Color } from './mesh.js';
 
 const SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const clamp01 = (v) => Math.max(0, Math.min(1, Number(v) || 0));

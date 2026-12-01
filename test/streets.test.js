@@ -41,7 +41,7 @@ test('streets: the home cell builds walls, roofs, ground faces up, colliders and
   assert.ok(m.ground && m.roofs && m.wallsHouse && m.props);
   assert.ok(m.colliders.length > 50);
   assert.ok(m.doors.length > 5);
-  const p = m.ground.attributes.position.array;
+  const p = m.ground.positions;
   let down = 0;
   for (let i = 0; i < p.length; i += 9) {
     const ux = p[i + 3] - p[i], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vz = p[i + 8] - p[i + 2];
@@ -110,9 +110,47 @@ test('streets: look: seasons, overgrowth and snow change the colours', async () 
 
 test('streets: more grass in the cracks as the city grows over (and the cell stays in budget)', () => {
   const data = readCell(cellKeyAt(HOME));
-  const tris = (m) => ['ground', 'wallsHouse', 'wallsShop', 'wallsPlain', 'roofs', 'props'].reduce((n, k) => n + (m[k] ? m[k].attributes.position.count / 3 : 0), 0);
+  const tris = (m) => ['ground', 'wallsHouse', 'wallsShop', 'wallsPlain', 'roofs', 'props'].reduce((n, k) => n + (m[k] ? m[k].indices.length / 3 : 0), 0);
   const young = tris(buildCell(data, { look: { season: 'summer', growth: 0.08 } }));
   const old = tris(buildCell(data, { look: { season: 'summer', growth: 1 } }));
   assert.ok(old > young, `${old} > ${young}`);
   assert.ok(old < 40000, `one cell: ${old} triangles`); // 9 full cells stay far under 500k
+});
+
+test('streets: the cell builder uses no three.js (plain arrays for every view)', () => {
+  for (const f of ['geometry.js', 'details.js', 'look.js', 'mesh.js', 'snow.js']) {
+    const src = fs.readFileSync(path.resolve('src/render/streets', f), 'utf8');
+    assert.ok(!/from 'three/.test(src), `${f} imports three.js`);
+  }
+  const m = buildCell(readCell(cellKeyAt(HOME)));
+  for (const k of ['ground', 'wallsHouse', 'roofs', 'props']) {
+    const a = m[k];
+    assert.ok(a.positions instanceof Float32Array && a.indices instanceof Uint32Array, k);
+    assert.equal(a.normals.length, a.positions.length, k);
+    assert.equal(a.colors.length / 4, a.positions.length / 3, k);
+    assert.ok(a.colors.every((c) => c >= 0 && c <= 1), `${k}: sRGB colours 0..1`);
+  }
+  assert.ok(m.wallsHouse.uvs && m.wallsHouse.uvs.length / 2 === m.wallsHouse.positions.length / 3, 'walls have uvs');
+});
+
+test('streets: mesh tools: shapes face out, ear clipping, colours', async () => {
+  const { BoxGeometry, IcosahedronGeometry, CylinderGeometry, triangulate, toArrays, Color, Matrix4 } = await import('../src/render/streets/mesh.js');
+  const paint = (g) => { g.setAttribute('color', { array: new Float32Array(g.attributes.position.array.length).fill(0.5), itemSize: 3 }); return g; };
+  for (const g of [BoxGeometry(1, 2, 3), IcosahedronGeometry(1), CylinderGeometry(0.5, 1, 2, 7)]) {
+    const a = toArrays(paint(g));
+    for (let i = 0; i < a.positions.length; i += 9) {
+      const cx = (a.positions[i] + a.positions[i + 3] + a.positions[i + 6]) / 3, cy = (a.positions[i + 1] + a.positions[i + 4] + a.positions[i + 7]) / 3, cz = (a.positions[i + 2] + a.positions[i + 5] + a.positions[i + 8]) / 3;
+      assert.ok(cx * a.normals[i] + cy * a.normals[i + 1] + cz * a.normals[i + 2] > 0, 'face points out');
+    }
+  }
+  // an L-shaped footprint (concave): 4 triangles, total area 3
+  const L = [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2]];
+  const tris = triangulate(L);
+  assert.equal(tris.length, 4);
+  const area = tris.reduce((s, [i, j, k]) => s + Math.abs((L[j][0] - L[i][0]) * (L[k][1] - L[i][1]) - (L[k][0] - L[i][0]) * (L[j][1] - L[i][1])) / 2, 0);
+  assert.ok(Math.abs(area - 3) < 1e-9, `area ${area}`);
+  assert.equal(new Color(0x7f9a58).getHex(), 0x7f9a58);
+  // mirror: triangles stay facing out
+  const m = toArrays(paint(BoxGeometry().applyMatrix4(new Matrix4().makeScale(-1, 1, 1))));
+  assert.ok(m.positions[0] * m.normals[0] + m.positions[1] * m.normals[1] + m.positions[2] * m.normals[2] > 0);
 });

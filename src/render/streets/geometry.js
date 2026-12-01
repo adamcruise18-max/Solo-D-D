@@ -1,4 +1,4 @@
-// Geometry for one street cell (three.js BufferGeometry, no DOM). Input: a cell file
+// Geometry for one street cell (plain arrays, no three.js, no DOM). Input: a cell file
 // from docs/data/streets/ (made by tools/streets/build-streets.mjs). Output: a few
 // merged meshes per cell (ground, walls by look, roofs, props) so a cell costs about
 // six draw calls, plus the colliders (wall segments) and doors for the street view.
@@ -6,10 +6,9 @@
 // Coordinates: cell-local metres, x east, z south, y up. The view puts each cell's
 // group at its north-west corner (cx * 256, 0, cz * 256).
 import {
-  BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2, Color, Matrix4,
-  CylinderGeometry, ConeGeometry, IcosahedronGeometry, BoxGeometry,
-} from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+  Geo, Float32BufferAttribute, Color, Matrix4, CylinderGeometry, ConeGeometry, IcosahedronGeometry, BoxGeometry,
+  mergeGeometries, triangulate, toArrays,
+} from './mesh.js';
 import {
   KIND, ROOF, ROAD, ROAD_LOOK, AREA, PROP, WALL_COLORS, ROOF_COLORS, COMMERCIAL_WALLS, isCarRoad,
 } from '../../data/streets.js';
@@ -33,8 +32,7 @@ class Builder {
   get count() { return this.p.length / 3; }
   geometry() {
     if (!this.p.length) return null;
-    const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute(this.p, 3));
+    const g = new Geo(this.p);
     g.setAttribute('color', new Float32BufferAttribute(this.c, 3));
     if (this.uv) g.setAttribute('uv', new Float32BufferAttribute(this.uv, 2));
     g.computeVertexNormals();
@@ -48,10 +46,8 @@ const pts = (flat) => { const o = []; for (let i = 0; i < flat.length; i += 2) o
 // Flat polygon on the ground at height y (triangulated, faces up).
 function flatPoly(b, ring, y, color) {
   if (ring.length < 3) return;
-  const v2 = ring.map(([x, z]) => new Vector2(x, z));
-  let tris;
-  try { tris = ShapeUtils.triangulateShape(v2, []); } catch (e) { return; }
-  // ShapeUtils winding: make every triangle face up (+y): in x/z with z south,
+  const tris = triangulate(ring);
+  // winding: make every triangle face up (+y): in x/z with z south,
   // counter-clockwise seen from above is (a->b->c) with cross.y > 0.
   for (const [i, j, k] of tris) {
     const a = ring[i], bb = ring[j], c = ring[k];
@@ -522,9 +518,7 @@ export function buildCell(data, opts = {}) {
     // roof
     const roofCol = T.roof(roofType === ROOF.flat ? FLAT_ROOF[rc % FLAT_ROOF.length] : ROOFS[rc % ROOFS.length]);
     for (const piece of roofPieces(rf, ring)) {
-      const v2 = piece.map(([x, z]) => new Vector2(x, z));
-      let tris;
-      try { tris = ShapeUtils.triangulateShape(v2, []); } catch (e) { continue; }
+      const tris = triangulate(piece);
       for (const [i, j, k] of tris) {
         let A = piece[i], B = piece[j], Cc = piece[k];
         const cy = (B[1] - A[1]) * (Cc[0] - A[0]) - (B[0] - A[0]) * (Cc[1] - A[1]);
@@ -584,13 +578,14 @@ export function buildCell(data, opts = {}) {
     if (fg) list.push(fg);
     if (list.length) props = mergeGeometries(list.map((g) => (g.index ? g.toNonIndexed() : g)), false);
   }
+  // Each part: { positions, normals, colors (sRGB r g b a), uvs | null, indices } or null.
   return {
-    ground: ground.geometry(),
-    wallsHouse: wallsHouse.geometry(),
-    wallsShop: wallsShop.geometry(),
-    wallsPlain: wallsPlain.geometry(),
-    roofs: roofs.geometry(),
-    props,
+    ground: toArrays(ground.geometry()),
+    wallsHouse: toArrays(wallsHouse.geometry()),
+    wallsShop: toArrays(wallsShop.geometry()),
+    wallsPlain: toArrays(wallsPlain.geometry()),
+    roofs: toArrays(roofs.geometry()),
+    props: toArrays(props),
     colliders,
     doors,
     roads: roads.filter((r) => r.name && isCarRoad(r.cls)).map((r) => ({ name: r.name, line: r.line })),
