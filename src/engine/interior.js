@@ -232,7 +232,7 @@ function addDebris(plan, r) {
 export function collide(plan, x, z, radius = 0.3, open = {}) {
   return collideBoxes(solidBoxes(plan, open), x, z, radius);
 }
-// The same push on a given list of boxes (the 3D view passes only the near ones: src/ui/roombvh.js).
+// The same push on a given list of boxes (the 3D view passes only the near ones: src/ui/roomgrid.js).
 export function collideBoxes(boxes, x, z, radius = 0.3) {
   for (let pass = 0; pass < 2; pass++) {
     for (const b of boxes) {

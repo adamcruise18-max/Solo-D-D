@@ -36,7 +36,6 @@
     "pmtiles": "^4.5.0",
     "postprocessing": "^6.39.6",
     "three": "^0.170.0",
-    "three-mesh-bvh": "^0.10.0",
     "zzfx": "^1.4.0"
   }
 }

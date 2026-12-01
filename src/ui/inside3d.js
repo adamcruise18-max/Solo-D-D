@@ -8,7 +8,7 @@ import {
   Vector3, Matrix4, BufferGeometry, Float32BufferAttribute, Group, LineSegments, EdgesGeometry, LineBasicMaterial, Raycaster, Plane, Vector2, Box3,
 } from 'three';
 import { collideBoxes, nearestSpot, solidBoxes } from '../engine/interior.js';
-import { roomBVH, blockedBVH, boxesNear } from './roombvh.js';
+import { roomIndex, blockedFast, boxesNear } from './roomgrid.js';
 import { makeAO } from './ao3d.js';
 import { openStreets } from '../render/streets/view.js';
 import { snowFromScene } from '../render/streets/look.js';
@@ -1051,16 +1051,16 @@ export function openInside(opts) {
   const REACH = 2.3;
   // True when a wall, shelf, counter or closed gate is between the eye and the item.
   // Walls have no height: they go to the ceiling.
-  // The boxes go in a BVH (three-mesh-bvh, src/ui/roombvh.js): one for the gate shut, one open.
+  // The boxes go in a grid (src/ui/roomgrid.js): one for the gate shut, one open.
   const bvhs = {};
-  const roomR = () => { const k = opts.isCounterOpen() ? 'open' : 'shut'; return (bvhs[k] ||= roomBVH(solidBoxes(plan, { counter: k === 'open' }))); };
+  const roomR = () => { const k = opts.isCounterOpen() ? 'open' : 'shut'; return (bvhs[k] ||= roomIndex(solidBoxes(plan, { counter: k === 'open' }))); };
   function blocked(from, o) {
     const dx = o.x - from.x;
     const dy = o.y - from.y;
     const dz = o.z - from.z;
     // Stop 0.25 m short of the item: it may rest on a box top or on a shelf board edge.
     const END = Math.max(0, 1 - 0.25 / Math.max(0.25, Math.hypot(dx, dy, dz)));
-    return blockedBVH(roomR(), from, o, END);
+    return blockedFast(roomR(), from, o, END);
   }
   function itemsInReach(from) {
     const out = [];
