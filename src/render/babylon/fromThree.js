@@ -114,6 +114,7 @@ export function createConverter(scene, opts = {}) {
     bm.alpha = m.opacity ?? 1;
     if (m.transparent) {
       bm.transparencyMode = PBRMaterial.MATERIAL_ALPHABLEND;
+      if (m.depthWrite !== false) bm.forceDepthWrite = true; // as three.js: see-through parts still hide what is behind
       if (bm.albedoTexture) { bm.albedoTexture.hasAlpha = true; bm.useAlphaFromAlbedoTexture = true; }
     } else if (m.alphaTest > 0) {
       bm.transparencyMode = PBRMaterial.MATERIAL_ALPHATEST;
@@ -222,5 +223,5 @@ export function createConverter(scene, opts = {}) {
     mats.clear(); texs.clear(); geos.clear();
   }
 
-  return { convert, material, geometry, stats, dispose };
+  return { convert, material, geometry, texture, stats, dispose };
 }

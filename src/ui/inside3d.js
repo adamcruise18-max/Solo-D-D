@@ -156,7 +156,11 @@ export function openInside(opts) {
   root.classList.toggle('is-touch', touch);
 
   // ---------- renderer and scene ----------
-  const renderer = new WebGLRenderer({ canvas, antialias: !touch });
+  // Babylon room view (M4 of the Babylon.js plan): ?babylon=1 in the page address. The room is
+  // made as before; src/render/babylon/inside.js (docs/inside-bjs.js) draws it with Babylon, and
+  // three.js gets a canvas that is never shown.
+  const useBjs = babylonOn();
+  const renderer = new WebGLRenderer({ canvas: useBjs ? document.createElement('canvas') : canvas, antialias: !touch && !useBjs });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.5 : 2));
   renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene();
@@ -177,7 +181,15 @@ export function openInside(opts) {
   const daySky = lk.sky; // daylight color and strength from the game clock and weather
   const flash = lk.flashlight; // null without a flashlight
   // Soft contact shadows (N8AO, src/ui/ao3d.js): none on Low.
-  const aoFx = makeAO(renderer, scene, camera, quality);
+  const aoFx = useBjs ? null : makeAO(renderer, scene, camera, quality);
+  let bjs = null;
+  if (useBjs) {
+    loadBabylon().then((B) => {
+      if (closed) return;
+      bjs = B.mirrorRoom({ canvas, scene, camera, renderer, quality });
+      bjs.setSize(root.clientWidth, root.clientHeight);
+    }).catch((e) => console.warn('The Babylon room view did not start.', e));
+  }
   const lrnd = mulberry32(hashString(`look:${opts.title}`));
   // The flashlight beam follows the game: on, off, or weak batteries.
   function applyLight() {
@@ -1140,6 +1152,7 @@ export function openInside(opts) {
     const h = root.clientHeight;
     renderer.setSize(w, h, false);
     aoFx?.setSize(w, h);
+    bjs?.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
@@ -1455,6 +1468,7 @@ export function openInside(opts) {
     window.removeEventListener('blur', onBlur);
     document.removeEventListener('pointerlockchange', onLockChange);
     aoFx?.dispose();
+    bjs?.dispose(); bjs = null;
     renderer.dispose();
     root.remove();
     opts.onLeave(!!died, why);
@@ -1778,7 +1792,7 @@ export function openInside(opts) {
     }
     for (const o of itemObjs.values()) o.obj.visible = Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < CULL_M;
     const tCull = performance.now();
-    if (aoFx) aoFx.render(); else renderer.render(scene, camera);
+    if (useBjs) bjs?.render(); else if (aoFx) aoFx.render(); else renderer.render(scene, camera);
     const tEnd = performance.now();
     if (debugOn) diag.sample(dt, { game: tLogic - tFrame, look: tLook - tLogic, cull: tCull - tLook, render: tEnd - tCull });
     requestAnimationFrame(frame);
@@ -1794,12 +1808,29 @@ export function openInside(opts) {
     }
     return { things: occ.length, overlaps: n };
   };
-  window.__llInside = { clipReport, scene, renderer, plan, pos, look: (y, p = 0) => { yaw = y; pitch = p; }, reach: () => itemsInReach(camera.position).map(({ o }) => o.it.zone), boxes: () => [...containers.values()].filter(Boolean).map((c) => ({ cid: c.cid, x: c.x, y: c.y, z: c.z, opened: c.opened })), census: () => { const c = {}; scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { let n = o; while (n.parent && n.parent !== scene) n = n.parent; const k = n.name || n.type; c[k] = (c[k] || 0) + 1; } }); return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 25).map((e) => e.join(':')).join(' '); }, items: () => [...itemObjs.values()].map((o) => ({ pid: o.it.pid, id: o.it.item, zone: o.it.zone, x: o.x, y: o.y, z: o.z })), state: () => ({ stance, feet, slowWalk, aiming, panel, fov: camera.fov, light: flash ? flash.isOn() : null, quality, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) }) };
+  window.__llInside = { clipReport, scene, renderer, babylon: () => bjs, plan, pos, look: (y, p = 0) => { yaw = y; pitch = p; }, reach: () => itemsInReach(camera.position).map(({ o }) => o.it.zone), boxes: () => [...containers.values()].filter(Boolean).map((c) => ({ cid: c.cid, x: c.x, y: c.y, z: c.z, opened: c.opened })), census: () => { const c = {}; scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { let n = o; while (n.parent && n.parent !== scene) n = n.parent; const k = n.name || n.type; c[k] = (c[k] || 0) + 1; } }); return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 25).map((e) => e.join(':')).join(' '); }, items: () => [...itemObjs.values()].map((o) => ({ pid: o.it.pid, id: o.it.item, zone: o.it.zone, x: o.x, y: o.y, z: o.z })), state: () => ({ stance, feet, slowWalk, aiming, panel, fov: camera.fov, light: flash ? flash.isOn() : null, quality, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) }) };
 
   return { close: () => leave(), refresh: () => refreshPanel(), toast: (t) => { if (t) toast(t, 3000); } };
 }
 
 // Simple item shapes (used until the detailed models load). Size in meters, origin at the bottom.
+// Babylon room view switch and loader (docs/inside-bjs.js is loaded only when it is on).
+function babylonOn() {
+  try { return /[?&]babylon=1\b/.test(location.search || '') || localStorage.getItem('lastlight.babylon') === '1'; } catch { return false; }
+}
+let bjsLoading = null;
+function loadBabylon() {
+  if (window.LLBabylonInside) return Promise.resolve(window.LLBabylonInside);
+  bjsLoading ||= new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = 'inside-bjs.js';
+    s.onload = () => (window.LLBabylonInside ? ok(window.LLBabylonInside) : fail(new Error('no LLBabylonInside')));
+    s.onerror = () => { bjsLoading = null; fail(new Error('inside-bjs.js did not load')); };
+    document.head.appendChild(s);
+  });
+  return bjsLoading;
+}
+
 const SIMPLE = {
   can: ['canned_food', 'canned_fruit', 'propane_1lb', 'flea_spray', 'soda'],
   jug: ['water_bottle', 'bleach', 'sports_drink'],
