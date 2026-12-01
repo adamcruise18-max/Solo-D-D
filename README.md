@@ -171,5 +171,5 @@ offline mode.
 - Map tiles: [OpenFreeMap](https://openfreemap.org).
 - Map library: [MapLibre GL JS](https://maplibre.org) (BSD-3-Clause, see `docs/vendor/maplibre-LICENSE.txt`).
 - Sound: [ZzFX](https://github.com/KilledByAPixel/ZzFX) (MIT) and [howler.js](https://howlerjs.com) (MIT). All sounds are made in code.
-- 3D: [three.js](https://threejs.org) (MIT), [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (MIT), [N8AO](https://github.com/N8python/n8ao) (CC0).
+- 3D: [three.js](https://threejs.org) (MIT), [Babylon.js](https://www.babylonjs.com) (Apache-2.0), [N8AO](https://github.com/N8python/n8ao) (CC0).
 - Store names are real names from OpenStreetMap. The game uses no brand logos.
