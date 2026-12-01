@@ -17,7 +17,11 @@
     #fps, #credit { position: fixed; right: 12px; font-size: 11px; color: #a9b6c0; }
     #fps { top: 12px; } #credit { bottom: 8px; }
     .cross { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #fff; border-radius: 50%; opacity: 0.8; }
-    #dead[hidden] { display: none; }
+    #dead[hidden], #prompt[hidden], #toast[hidden] { display: none; }
+    #prompt, #toast { position: fixed; left: 50%; transform: translateX(-50%); background: rgba(12, 18, 24, 0.78); padding: 6px 12px; border-radius: 6px; }
+    #prompt { top: calc(50% + 24px); } #toast { bottom: 56px; max-width: 80%; }
+    #prompt kbd { border: 1px solid #a9b6c0; border-radius: 3px; padding: 0 4px; margin-right: 4px; font: inherit; }
+    #prompt small { color: #a9b6c0; margin-left: 6px; }
     #dead { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, 0.7); font-size: 22px; }
   </style>
 </head>
@@ -25,7 +29,9 @@
   <canvas id="world" tabindex="0"></canvas>
   <div class="hud"><div id="clock"></div><div id="needs"></div></div>
   <div class="cross"></div>
-  <div class="help">Babylon.js preview · real time · click to look · WASD walk · Shift sprint · Esc back to the game</div>
+  <div id="prompt" hidden></div>
+  <div id="toast" hidden></div>
+  <div class="help">Babylon.js preview · real time · click to look · WASD walk · Shift sprint · E door · Esc back to the game</div>
   <div id="fps"></div>
   <div id="credit"></div>
   <div id="dead" hidden>You died. Go back to the game to see how.</div>
