@@ -7,7 +7,7 @@
 //   roads: [{ cls, w, line: [[x, z], ...] }] in cell metres
 //   rings: building footprints (no car inside a building)
 //   T: tones(look) from look.js
-import { Matrix4, BoxGeometry, ConeGeometry, IcosahedronGeometry, CylinderGeometry, Color, Float32BufferAttribute } from 'three';
+import { Matrix4, BoxGeometry, ConeGeometry, IcosahedronGeometry, CylinderGeometry, Color, Float32BufferAttribute } from './mesh.js';
 import { ROAD, isCarRoad } from '../../data/streets.js';
 
 const S = 256;
