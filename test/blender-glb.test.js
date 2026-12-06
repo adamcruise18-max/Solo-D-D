@@ -85,3 +85,16 @@ test('glb: shared corners are merged (weld) without changing the triangles', () 
   assert.equal(json.accessors[prim.attributes.POSITION].count, 4);
   assert.equal(json.accessors[prim.indices].count, 6);
 });
+
+test('glb: a colour texture is embedded as PNG with its repeat', () => {
+  const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
+  const { json, bin } = readGlb(writeGlb({ meshes: [{ name: 't', ...tri(), uvs: new Float32Array([0, 0, 1, 0, 0, 1]), map: { png, repeat: [2, 3], wrap: true } }] }));
+  const mat = json.materials[0].pbrMetallicRoughness;
+  assert.equal(mat.baseColorTexture.index, 0);
+  assert.deepEqual(mat.baseColorTexture.extensions.KHR_texture_transform.scale, [2, 3]);
+  assert.ok(json.extensionsUsed.includes('KHR_texture_transform'));
+  assert.equal(json.images[0].mimeType, 'image/png');
+  const v = json.bufferViews[json.images[0].bufferView];
+  assert.equal(bin.subarray(v.byteOffset, v.byteOffset + 4).toString('hex'), '89504e47');
+  assert.equal(json.samplers[json.textures[0].sampler].wrapS, 10497);
+});
