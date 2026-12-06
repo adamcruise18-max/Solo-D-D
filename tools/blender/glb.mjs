@@ -6,6 +6,7 @@
 const ALIGN = (n) => (n + 3) & ~3;
 
 export function writeGlb({ meshes = [], name = 'scene' } = {}) {
+  const texCache = new Map(); // same PNG -> one image
   const json = { asset: { version: '2.0', generator: 'Last Light: Portland export' }, scene: 0, scenes: [{ name, nodes: [] }], nodes: [], meshes: [], materials: [], accessors: [], bufferViews: [], buffers: [] };
   const chunks = [];
   let offset = 0;
@@ -28,6 +29,24 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
     json.accessors.push(a);
     return json.accessors.length - 1;
   };
+  function texture(map) {
+    let t = texCache.get(map.png);
+    if (t === undefined) {
+      json.images ||= []; json.textures ||= []; json.samplers ||= [];
+      json.images.push({ bufferView: view(new Uint8Array(map.png.buffer, map.png.byteOffset, map.png.length)), mimeType: 'image/png' });
+      const wrap = map.wrap ? 10497 : 33071; // REPEAT : CLAMP_TO_EDGE
+      json.samplers.push({ magFilter: 9729, minFilter: 9987, wrapS: wrap, wrapT: wrap });
+      json.textures.push({ source: json.images.length - 1, sampler: json.samplers.length - 1 });
+      t = json.textures.length - 1; texCache.set(map.png, t);
+    }
+    const ref = { index: t };
+    const [sx, sy] = map.repeat || [1, 1]; const [ox, oy] = map.offset || [0, 0];
+    if (sx !== 1 || sy !== 1 || ox || oy) {
+      ref.extensions = { KHR_texture_transform: { offset: [ox, oy], scale: [sx, sy] } };
+      json.extensionsUsed ||= []; if (!json.extensionsUsed.includes('KHR_texture_transform')) json.extensionsUsed.push('KHR_texture_transform');
+    }
+    return ref;
+  }
   for (let m of meshes) {
     if (!m || !m.positions || m.positions.length < 9) continue;
     m = weld(m);
@@ -40,7 +59,9 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
     if (m.colors) attributes.COLOR_0 = accessor(rgb(m.colors, m.positions.length / 3), 'VEC3', 3, 34962);
     const prim = { attributes, mode: 4 };
     if (m.indices && m.indices.length) prim.indices = accessor(m.indices instanceof Uint32Array ? m.indices : new Uint32Array(m.indices), 'SCALAR', 1, 34963);
-    json.materials.push({ name: (m.name || 'part') + '_mat', doubleSided: m.doubleSided !== false, pbrMetallicRoughness: { baseColorFactor: m.color || [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: m.roughness ?? 0.9 } });
+    const pbr = { baseColorFactor: m.color || [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: m.roughness ?? 0.9 };
+    if (m.map && m.map.png && m.uvs) pbr.baseColorTexture = texture(m.map);
+    json.materials.push({ name: (m.name || 'part') + '_mat', doubleSided: m.doubleSided !== false, pbrMetallicRoughness: pbr });
     prim.material = json.materials.length - 1;
     json.meshes.push({ name: m.name || 'part', primitives: [prim] });
     const node = { name: m.name || 'part', mesh: json.meshes.length - 1 };
@@ -131,6 +152,18 @@ export function objectToMeshes(root, prefix = '') {
   return out;
 }
 
+// three.js texture -> { png, repeat, offset, wrap } when its image can give a PNG (node canvas).
+// three's flipY default and glTF's top-left UV origin cancel: three samples (u, 1-v) of the image
+// as drawn, glTF samples (u, v) from the top, so v is flipped when the texture is flipY.
+const pngCache = new WeakMap();
+function mapOf(t) {
+  const img = t?.image;
+  if (!img || typeof img.toBuffer !== 'function') return null;
+  let png = pngCache.get(img);
+  if (!png) { png = img.toBuffer('image/png'); pngCache.set(img, png); }
+  return { png, repeat: [t.repeat.x, t.repeat.y], offset: [t.offset.x, t.offset.y], wrap: t.wrapS === 1000, flipY: t.flipY !== false };
+}
+
 function entry(o, positions, normals, colors, uvs, name) {
   const m = Array.isArray(o.material) ? o.material[0] : o.material;
   const c = m?.color ? [m.color.r, m.color.g, m.color.b, m.opacity ?? 1] : [1, 1, 1, 1];
@@ -143,5 +176,12 @@ function entry(o, positions, normals, colors, uvs, name) {
   }
   const idx = new Uint32Array(count);
   for (let i = 0; i < count; i++) idx[i] = i;
-  return { name, positions: new Float32Array(positions), normals: normals ? new Float32Array(normals) : null, colors: col, uvs: uvs ? new Float32Array(uvs) : null, indices: idx, color: c, roughness: m?.roughness };
+  const map = mapOf(m?.map);
+  let uv = uvs ? new Float32Array(uvs) : null;
+  if (map && uv && map.flipY) {
+    // glTF v = 1 - three v, and the transform offset moves with it: 1 - (v*ry + oy) = (1-v)*ry + (1 - ry - oy)
+    for (let i = 1; i < uv.length; i += 2) uv[i] = 1 - uv[i];
+    map.offset = [map.offset[0], 1 - map.repeat[1] - map.offset[1]];
+  }
+  return { name, positions: new Float32Array(positions), normals: normals ? new Float32Array(normals) : null, colors: col, uvs: uv, indices: idx, color: c, roughness: m?.roughness, map };
 }

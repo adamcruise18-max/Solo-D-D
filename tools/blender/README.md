@@ -45,8 +45,15 @@ Cycles image of the home area (works with no GPU).
   the overlap black.
 - Shared corners are merged (about 2.6x smaller files).
 
+## Pictures of every asset
+
+    python tools/blender/shots.py /mnt/project-files/blender OUT_DIR [--size 640] [--samples 32] [--only items/knife]
+
+One CPU Cycles picture per item, prop and fixture, framed to its size, plus `shots.json` with
+sizes. Review board (2026-12-06): https://claude.ai/artifact/M6My7eZnhdpLY5XC9YME82
+
 ## Not exported yet
-Canvas textures (signs, labels, wall and roof patterns), room shells (`shell3d`), rain and snow,
+Street wall and roof patterns, room shells (`shell3d`), rain and snow,
 season changes (export uses `--season winter`), collision walls (doors are in `streets/doors.json`).
 
 `tools/blender/glb.mjs` is a small glTF 2.0 writer with no dependencies (node only), tested in

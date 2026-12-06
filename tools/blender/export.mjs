@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { writeGlb, objectToMeshes } from './glb.mjs';
 import { buildCell } from '../../src/render/streets/geometry.js';
-import * as P from '../../src/ui/props3d.js';
+// Node has no canvas: give props3d one, so the canvas textures (labels, wood, fabric) are drawn and
+// exported. Must be set before props3d loads.
+import { createCanvas } from '@napi-rs/canvas';
+globalThis.OffscreenCanvas ||= function OffscreenCanvas(w, h) { return createCanvas(w, h); };
+const P = await import('../../src/ui/props3d.js');
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -73,7 +77,12 @@ const one = (dir, id, build, list) => {
 };
 for (const id of P.ITEM_MODEL_IDS) one('items', id, () => P.makeItemModel(id, 1), manifest.items);
 for (const k of P.PROP_KINDS) one('props', k, () => P.makeProp(k, 1), manifest.props);
-for (const t of P.FIXTURE_TYPES) one('fixtures', t, () => P.makeFixture(t, 1.2, 0.6, 1.8, 1), manifest.fixtures);
+// Sizes [w, d, h] in metres as the room plans use them (src/engine/interior.js).
+const FIX_SIZE = { bed: [2.0, 1.0, 0.6], fridge: [0.8, 0.8, 1.8], counter: [0.7, 2.0, 0.95], sofa: [0.9, 2.0, 0.8], tub: [0.8, 1.7, 0.6],
+  rack: [0.6, 2.2, 1.9], locker: [0.5, 1.6, 1.9], dresser: [0.5, 1.2, 1.0], cart: [0.6, 0.9, 1.0], table: [1.2, 1.2, 0.75], bench: [0.6, 2.0, 0.9],
+  cabinet: [0.6, 1.0, 1.4], checkout: [0.9, 2.2, 1.0], coolers: [6, 1.0, 2.1], rx_counter: [4, 0.9, 1.1], desk: [2.4, 0.8, 1.1],
+  shelf: [0.9, 4, 2.0], clothes: [0.9, 3, 1.5], endcap: [0.9, 0.55, 1.7] };
+for (const t of P.FIXTURE_TYPES) { const [w, d, h] = FIX_SIZE[t] || [1, 0.6, 0.9]; one('fixtures', t, () => P.makeFixture(t, w, d, h, 1), manifest.fixtures); }
 for (const k of ['items', 'props', 'fixtures']) console.log(`${k}: ${manifest[k].filter((e) => !e.error).length} ok, ${manifest[k].filter((e) => e.error).length} failed`);
 fs.copyFileSync('tools/blender/README.md', path.join(OUT, 'README.md'));
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));

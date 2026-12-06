@@ -5,6 +5,8 @@
 # away from the streets so each asset can be picked and edited). Vertex colours drive the
 # material colour, so Material Preview looks like the game.
 import bpy, json, os, sys, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from assemble_util import vc_material
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 IN, OUT = argv[0], argv[1]
@@ -19,22 +21,6 @@ def coll(name):
     c = bpy.data.collections.new(name)
     scene.collection.children.link(c)
     return c
-
-def vc_material(mat):
-    # base colour x vertex colour (COLOR_0 is called "Color" after import)
-    if not mat or not mat.use_nodes:
-        return
-    nt = mat.node_tree
-    bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-    if not bsdf or bsdf.inputs['Base Color'].is_linked:
-        return
-    attr = nt.nodes.new('ShaderNodeVertexColor')
-    attr.layer_name = 'Color'
-    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
-    mix.inputs['Factor'].default_value = 1.0
-    mix.inputs[6].default_value = bsdf.inputs['Base Color'].default_value[:]
-    nt.links.new(attr.outputs['Color'], mix.inputs[7])
-    nt.links.new(mix.outputs[2], bsdf.inputs['Base Color'])
 
 def load(path, into, offset=None):
     before = set(bpy.data.objects)
