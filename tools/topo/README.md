@@ -18,3 +18,17 @@ Python venv: `pip install bpy==5.3.0 rasterio pyproj pillow`.
 
 Checks done: home 59.9 m, Council Crest 327 m, Willamette ~2 m; 1 m vs 10 m median diff 0.0 m;
 lidar hillshade lines up with the street roads. Not done: streets still sit at y = 0 (no drape).
+
+## Drape streets and buildings on the terrain
+
+`python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--preview png]`
+(BLENDER_DIR = the export of tools/blender/export.mjs; `--ring 1` = the 3x3 cells round home,
+default all 576; `--rows -12,-1` keeps the north half, as project files take at most ~500 MB a file). Blender z stays "height minus home height" (`scene['terrain_zero_m']`).
+- Ground (roads, walks, grass): long edges are split to 8 m or less (`--split`), then each vertex goes to the
+  ground height under it, so roads follow hills.
+- Buildings (walls + roofs): parts that touch in plan are one group; the group moves up by the
+  median ground height under it, so it stays square. Wall bottoms then reach down to the ground
+  below them (a foundation), so no wall floats on the downhill side.
+- Props: a small part (< 8 m) moves by the height under its middle; a long part (fence, rail)
+  follows the ground per vertex.
+- Terrain 15 mi: the wide mesh with the 6 km area cut out, so the hills round the town show.
