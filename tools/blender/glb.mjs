@@ -34,7 +34,9 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
     const attributes = { POSITION: accessor(f32(m.positions), 'VEC3', 3, 34962, true) };
     if (m.normals) attributes.NORMAL = accessor(unitNormals(m.normals), 'VEC3', 3, 34962);
     if (m.uvs) attributes.TEXCOORD_0 = accessor(f32(m.uvs), 'VEC2', 2, 34962);
-    if (m.colors) attributes.COLOR_0 = accessor(f32(m.colors), m.colors.length === m.positions.length ? 'VEC3' : 'VEC4', m.colors.length === m.positions.length ? 3 : 4, 34962);
+    // Colours go out as RGB: an alpha channel makes Blender's importer switch the material to
+    // alpha blending, and the game's vertex colours are always opaque.
+    if (m.colors) attributes.COLOR_0 = accessor(rgb(m.colors, m.positions.length / 3), 'VEC3', 3, 34962);
     const prim = { attributes, mode: 4 };
     if (m.indices && m.indices.length) prim.indices = accessor(m.indices instanceof Uint32Array ? m.indices : new Uint32Array(m.indices), 'SCALAR', 1, 34963);
     json.materials.push({ name: (m.name || 'part') + '_mat', doubleSided: m.doubleSided !== false, pbrMetallicRoughness: { baseColorFactor: m.color || [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: m.roughness ?? 0.9 } });
@@ -53,6 +55,13 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
   head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(12 + 8 + js.length + 8 + bin.length, 8);
   const ch = (len, type) => { const b = Buffer.alloc(8); b.writeUInt32LE(len, 0); b.writeUInt32LE(type, 4); return b; };
   return Buffer.concat([head, ch(js.length, 0x4e4f534a), js, ch(bin.length, 0x004e4942), bin]);
+}
+
+function rgb(c, count) {
+  if (c.length === count * 3) return c instanceof Float32Array ? c : new Float32Array(c);
+  const o = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) { o[i * 3] = c[i * 4]; o[i * 3 + 1] = c[i * 4 + 1]; o[i * 3 + 2] = c[i * 4 + 2]; }
+  return o;
 }
 
 // glTF needs unit normals; flat (zero-area) triangles give zero vectors: point those up.
