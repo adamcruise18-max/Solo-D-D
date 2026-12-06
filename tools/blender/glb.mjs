@@ -28,8 +28,9 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
     json.accessors.push(a);
     return json.accessors.length - 1;
   };
-  for (const m of meshes) {
+  for (let m of meshes) {
     if (!m || !m.positions || m.positions.length < 9) continue;
+    m = weld(m);
     const f32 = (a) => (a instanceof Float32Array ? a : new Float32Array(a));
     const attributes = { POSITION: accessor(f32(m.positions), 'VEC3', 3, 34962, true) };
     if (m.normals) attributes.NORMAL = accessor(unitNormals(m.normals), 'VEC3', 3, 34962);
@@ -62,6 +63,26 @@ function rgb(c, count) {
   const o = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) { o[i * 3] = c[i * 4]; o[i * 3 + 1] = c[i * 4 + 1]; o[i * 3 + 2] = c[i * 4 + 2]; }
   return o;
+}
+
+// Merge vertices that are the same in every attribute (the game's arrays repeat each corner per
+// triangle). Same triangles, smaller files.
+function weld(m) {
+  const n = m.positions.length / 3;
+  const cs = m.colors ? m.colors.length / n : 0;
+  const parts = [[m.positions, 3], [m.normals, 3], [m.colors, cs], [m.uvs, 2]].filter(([a]) => a);
+  const map = new Map(); const remap = new Uint32Array(n); let next = 0; const keep = [];
+  for (let i = 0; i < n; i++) {
+    let key = '';
+    for (const [a, s] of parts) for (let k = 0; k < s; k++) key += Math.fround(a[i * s + k]) + ',';
+    let j = map.get(key);
+    if (j === undefined) { j = next++; map.set(key, j); keep.push(i); }
+    remap[i] = j;
+  }
+  if (next === n) return m;
+  const pick = (a, s) => { if (!a) return a; const o = new Float32Array(next * s); keep.forEach((i, j) => { for (let k = 0; k < s; k++) o[j * s + k] = a[i * s + k]; }); return o; };
+  const src = m.indices && m.indices.length ? m.indices : Uint32Array.from({ length: n }, (_, i) => i);
+  return { ...m, positions: pick(m.positions, 3), normals: pick(m.normals, 3), colors: pick(m.colors, cs), uvs: pick(m.uvs, 2), indices: src.map((i) => remap[i]) };
 }
 
 // glTF needs unit normals; flat (zero-area) triangles give zero vectors: point those up.

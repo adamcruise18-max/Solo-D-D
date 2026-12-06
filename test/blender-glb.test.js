@@ -77,3 +77,11 @@ test('export: home cell and a few items write valid files', async () => {
   assert.ok(json.meshes.length >= 4);
   fs.rmSync(out, { recursive: true, force: true });
 });
+
+test('glb: shared corners are merged (weld) without changing the triangles', () => {
+  const q = { name: 'q', positions: new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0]), indices: new Uint32Array([0, 1, 2, 3, 4, 5]) };
+  const { json } = readGlb(writeGlb({ meshes: [q] }));
+  const prim = json.meshes[0].primitives[0];
+  assert.equal(json.accessors[prim.attributes.POSITION].count, 4);
+  assert.equal(json.accessors[prim.indices].count, 6);
+});
