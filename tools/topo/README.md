@@ -27,7 +27,8 @@ default all 576). Blender z stays "height minus home height" (`scene['terrain_ze
 - Ground (roads, walks, grass): long edges are split to 4 m or less, then each vertex goes to the
   ground height under it, so roads follow hills.
 - Buildings (walls + roofs): parts that touch in plan are one group; the group moves up by the
-  lowest ground height under it, so it stays square and no wall floats.
+  median ground height under it, so it stays square. Wall bottoms then reach down to the ground
+  below them (a foundation), so no wall floats on the downhill side.
 - Props: a small part (< 8 m) moves by the height under its middle; a long part (fence, rail)
   follows the ground per vertex.
 - Terrain 15 mi: the wide mesh with the 6 km area cut out, so the hills round the town show.
