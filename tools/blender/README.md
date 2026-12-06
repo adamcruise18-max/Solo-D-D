@@ -26,5 +26,28 @@ Output (default `/mnt/project-files/blender/`, too big for git):
 - Street data licence: ODbL (© OpenStreetMap contributors, Overture). Keep `LICENSE.md` with the files.
 - Props and items are the game's own code-made art: no outside licence.
 
+## One .blend file
+
+    blender -b -P tools/blender/assemble.py -- /mnt/project-files/blender out.blend [--preview out.png]
+
+(or `python tools/blender/assemble.py IN OUT.blend` with the `bpy` 5.3 module). It imports every
+.glb into collections **Streets** (cells at their real places), **Items**, **Props** and
+**Fixtures** (in rows south-west of the map, 3 m apart). Material colour = base colour x vertex
+colour, so Material Preview and Cycles show the game's colours. `--preview` renders one CPU
+Cycles image of the home area (works with no GPU).
+
+## Changes made for Blender (the game itself is unchanged)
+- Street colours are written linear (glTF rule); the game arrays carry sRGB for Babylon.
+- Colours are RGB only, so Blender keeps the materials opaque.
+- Street parts have no custom normals (Blender makes flat normals and lights both sides).
+- The game paints ground layers on one plane and hides the overlap with a depth offset; in the
+  export each ground triangle is lifted by paint order (at most 3 cm a cell), or Blender shades
+  the overlap black.
+- Shared corners are merged (about 2.6x smaller files).
+
+## Not exported yet
+Canvas textures (signs, labels, wall and roof patterns), room shells (`shell3d`), rain and snow,
+season changes (export uses `--season winter`), collision walls (doors are in `streets/doors.json`).
+
 `tools/blender/glb.mjs` is a small glTF 2.0 writer with no dependencies (node only), tested in
 `test/blender-glb.test.js`.
