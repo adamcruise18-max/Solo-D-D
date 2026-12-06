@@ -14,20 +14,27 @@ opt = lambda k, d: argv[argv.index(k) + 1] if k in argv else d
 RING, PREVIEW = int(opt('--ring', 99)), opt('--preview', None)
 CX, CZ = map(int, opt('--center', '0,0').split(','))
 Z0, Z1 = map(int, opt('--rows', '-99,99').split(','))  # keep cells with Z0 <= cz <= Z1
-SPLIT, SMALL = float(opt('--split', 8)), 8.0
+SPLIT, SMALL = float(opt('--split', 4)), 8.0
 
 H = rasterio.open(os.path.join(TOPO, 'aloha-6km-1m.tif')).read(1).astype(np.float64)
 HALF = (H.shape[0] - 1) // 2
 ZERO = float(H[HALF, HALF])
 
 def height(x, y):
-    """Ground height minus ZERO at Blender (x, y); y = -game z. Bilinear on the 1 m grid."""
-    c = np.clip(np.asarray(x) + HALF, 0, H.shape[1] - 1.001)
-    r = np.clip(HALF - np.asarray(y), 0, H.shape[0] - 1.001)
-    c0, r0 = np.floor(c).astype(int), np.floor(r).astype(int)
-    fc, fr = c - c0, r - r0
-    h = (H[r0, c0] * (1 - fc) * (1 - fr) + H[r0, c0 + 1] * fc * (1 - fr)
-         + H[r0 + 1, c0] * (1 - fc) * fr + H[r0 + 1, c0 + 1] * fc * fr)
+    """Ground height minus ZERO at Blender (x, y); y = -game z. The surface is made of flat
+    triangles on a SPLIT-metre grid (each square cut on its x - y diagonal), so every ground
+    layer cut on the same lines (cut_grid) lies exactly on it and layers cannot cross."""
+    x = np.asarray(x, np.float64); y = np.asarray(y, np.float64); G = SPLIT
+    x0 = np.floor(x / G) * G; y0 = np.floor(y / G) * G
+    fx = np.clip((x - x0) / G, 0, 1); fy = np.clip((y - y0) / G, 0, 1)
+    def D(px, py):
+        c = np.clip(np.rint(px + HALF).astype(int), 0, H.shape[1] - 1)
+        r = np.clip(np.rint(HALF - py).astype(int), 0, H.shape[0] - 1)
+        return H[r, c]
+    h00, h10, h01, h11 = D(x0, y0), D(x0 + G, y0), D(x0, y0 + G), D(x0 + G, y0 + G)
+    up = fx >= fy
+    h = np.where(up, h00 + fx * (h10 - h00) + fy * (h11 - h10),
+                 h00 + fy * (h01 - h00) + fx * (h11 - h01))
     return h - ZERO
 
 def verts(me):
@@ -42,19 +49,30 @@ def islands(me):
     g = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n))
     return connected_components(g, directed=False)
 
-def split_long(ob):
-    bm = bmesh.new(); bm.from_mesh(ob.data)
-    for _ in range(10):
-        long = [e for e in bm.edges if e.calc_length() > SPLIT]
-        if not long: break
-        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=False)
-        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+def cut_grid(ob):
+    """Cut the ground on the lines of the height() triangles: x = kG, y = kG, x - y = kG."""
+    bm = bmesh.new(); bm.from_mesh(ob.data); G = SPLIT; L = ob.location
+    xs = [v.co.x + L.x for v in bm.verts]; ys = [v.co.y + L.y for v in bm.verts]
+    if not xs: bm.free(); return
+    lo_x, hi_x, lo_y, hi_y = min(xs), max(xs), min(ys), max(ys)
+    planes = [((k * G - L.x, 0, 0), (1, 0, 0)) for k in range(math.ceil(lo_x / G), math.floor(hi_x / G) + 1)]
+    planes += [((0, k * G - L.y, 0), (0, 1, 0)) for k in range(math.ceil(lo_y / G), math.floor(hi_y / G) + 1)]
+    planes += [((k * G - L.x + L.y, 0, 0), (1, -1, 0)) for k in range(math.ceil((lo_x - hi_y) / G), math.floor((hi_x - lo_y) / G) + 1)]
+    for co, no in planes:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=co, plane_no=no)
     bm.to_mesh(ob.data); bm.free()
 
+LEVELS, STEP = 10, 0.015  # paint order -> lift: up to 10 levels of 1.5 cm
+
 def drape_ground(ob):
-    split_long(ob)
+    v0 = verts(ob.data)
+    top = max(float(v0[:, 2].max()), 1e-9)
+    cut_grid(ob)
     v = verts(ob.data); L = ob.location
-    v[:, 2] += height(v[:, 0] + L.x, v[:, 1] + L.y)
+    # the export lifts each triangle a few micrometres by paint order; after the drape that is
+    # lost in rounding, so turn it into whole levels of STEP
+    lift = np.rint(np.clip(v[:, 2] / top, 0, 1) * LEVELS) * STEP
+    v[:, 2] = height(v[:, 0] + L.x, v[:, 1] + L.y) + lift
     set_verts(ob.data, v)
 
 def drape_props(ob):
