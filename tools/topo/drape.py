@@ -1,5 +1,5 @@
 # Puts the exported street cells on the real ground heights (see README.md, "Drape").
-#   python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--center cx,cz] [--preview out.png]
+#   python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--center cx,cz] [--rows z0,z1] [--preview out.png]
 import bpy, bmesh, json, math, os, sys
 import numpy as np
 import rasterio
@@ -13,7 +13,8 @@ IN, TOPO, OUT = argv[0], argv[1], argv[2]
 opt = lambda k, d: argv[argv.index(k) + 1] if k in argv else d
 RING, PREVIEW = int(opt('--ring', 99)), opt('--preview', None)
 CX, CZ = map(int, opt('--center', '0,0').split(','))
-SPLIT, SMALL = 4.0, 8.0
+Z0, Z1 = map(int, opt('--rows', '-99,99').split(','))  # keep cells with Z0 <= cz <= Z1
+SPLIT, SMALL = float(opt('--split', 8)), 8.0
 
 H = rasterio.open(os.path.join(TOPO, 'aloha-6km-1m.tif')).read(1).astype(np.float64)
 HALF = (H.shape[0] - 1) // 2
@@ -106,6 +107,7 @@ streets = bpy.data.collections.new('Streets'); sc.collection.children.link(stree
 man = json.load(open(os.path.join(IN, 'manifest.json')))
 # cell_<cx>_<cz>: ring N means cx, cz in [-N, N]
 cells = [e for e in man['streets'] if RING >= 99 or all(abs(int(c) - c0) <= RING for c, c0 in zip(os.path.basename(e['file'])[5:-4].split('_'), (CX, CZ)))]
+cells = [e for e in cells if Z0 <= int(os.path.basename(e['file'])[5:-4].split('_')[1]) <= Z1]
 for i, e in enumerate(cells):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(IN, e['file']))
