@@ -32,7 +32,7 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
     if (!m || !m.positions || m.positions.length < 9) continue;
     const f32 = (a) => (a instanceof Float32Array ? a : new Float32Array(a));
     const attributes = { POSITION: accessor(f32(m.positions), 'VEC3', 3, 34962, true) };
-    if (m.normals) attributes.NORMAL = accessor(f32(m.normals), 'VEC3', 3, 34962);
+    if (m.normals) attributes.NORMAL = accessor(unitNormals(m.normals), 'VEC3', 3, 34962);
     if (m.uvs) attributes.TEXCOORD_0 = accessor(f32(m.uvs), 'VEC2', 2, 34962);
     if (m.colors) attributes.COLOR_0 = accessor(f32(m.colors), m.colors.length === m.positions.length ? 'VEC3' : 'VEC4', m.colors.length === m.positions.length ? 3 : 4, 34962);
     const prim = { attributes, mode: 4 };
@@ -53,6 +53,16 @@ export function writeGlb({ meshes = [], name = 'scene' } = {}) {
   head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(12 + 8 + js.length + 8 + bin.length, 8);
   const ch = (len, type) => { const b = Buffer.alloc(8); b.writeUInt32LE(len, 0); b.writeUInt32LE(type, 4); return b; };
   return Buffer.concat([head, ch(js.length, 0x4e4f534a), js, ch(bin.length, 0x004e4942), bin]);
+}
+
+// glTF needs unit normals; flat (zero-area) triangles give zero vectors: point those up.
+function unitNormals(src) {
+  const n = new Float32Array(src);
+  for (let i = 0; i < n.length; i += 3) {
+    const l = Math.hypot(n[i], n[i + 1], n[i + 2]);
+    if (l < 1e-8) { n[i] = 0; n[i + 1] = 1; n[i + 2] = 0; } else if (Math.abs(l - 1) > 1e-6) { n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+  }
+  return n;
 }
 
 export function readGlb(buf) {

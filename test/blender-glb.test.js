@@ -55,3 +55,25 @@ test('glb: three.js object tree export keeps world transforms', async () => {
   assert.ok(Math.abs(minX - 9.5) < 1e-6);
   assert.equal(meshes[0].color[0], 1);
 });
+
+test('glb: zero-length normals (flat triangles) become unit length', () => {
+  const t = tri(); t.normals = new Float32Array([0, 0, 0, 0, 0, 2, 0, 0, 1]);
+  const { json, bin } = readGlb(writeGlb({ meshes: [{ name: 'n', ...t }] }));
+  const v = json.bufferViews[json.accessors[json.meshes[0].primitives[0].attributes.NORMAL].bufferView];
+  const n = new Float32Array(bin.buffer.slice(bin.byteOffset + v.byteOffset, bin.byteOffset + v.byteOffset + v.byteLength));
+  for (let i = 0; i < n.length; i += 3) assert.ok(Math.abs(Math.hypot(n[i], n[i + 1], n[i + 2]) - 1) < 1e-6);
+});
+
+test('export: home cell and a few items write valid files', async () => {
+  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'bx-'));
+  execFileSync(process.execPath, ['tools/blender/export.mjs', '--out', out, '--cells', '1']);
+  const man = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
+  assert.equal(man.streets.length, 1);
+  assert.equal(man.streets[0].cell, '0,0');
+  for (const k of ['items', 'props', 'fixtures']) assert.ok(man[k].length > 0 && man[k].every((e) => !e.error), k);
+  const { json } = readGlb(fs.readFileSync(path.join(out, man.streets[0].file)));
+  assert.ok(json.meshes.length >= 4);
+  fs.rmSync(out, { recursive: true, force: true });
+});
