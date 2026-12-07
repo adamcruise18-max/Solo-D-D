@@ -24,8 +24,10 @@ lidar hillshade lines up with the street roads. Not done: streets still sit at y
 `python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--preview png]`
 (BLENDER_DIR = the export of tools/blender/export.mjs; `--ring 1` = the 3x3 cells round home,
 default all 576; `--rows -12,-1` keeps the north half, as project files take at most ~500 MB a file). Blender z stays "height minus home height" (`scene['terrain_zero_m']`).
-- Ground (roads, walks, grass): long edges are split to 8 m or less (`--split`), then each vertex goes to the
-  ground height under it, so roads follow hills.
+- Ground (roads, walks, grass): the ground surface is flat triangles on a 4 m grid (`--split`).
+  Every ground layer is cut on the same grid lines, so all layers lie exactly on that surface
+  and grass cannot come up through a road. Paint order (grass, then roads, then crosswalks)
+  becomes lifts of 1.5 cm steps (at most 15 cm).
 - Buildings (walls + roofs): parts that touch in plan are one group; the group moves up by the
   median ground height under it, so it stays square. Wall bottoms then reach down to the ground
   below them (a foundation), so no wall floats on the downhill side.
