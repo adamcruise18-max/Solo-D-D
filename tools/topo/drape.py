@@ -1,5 +1,5 @@
 # Puts the exported street cells on the real ground heights (see README.md, "Drape").
-#   python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--center cx,cz] [--rows z0,z1] [--preview out.png]
+#   python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--center cx,cz] [--rows z0,z1] [--smooth m] [--preview out.png]
 import bpy, bmesh, json, math, os, sys
 import numpy as np
 import rasterio
@@ -17,6 +17,10 @@ Z0, Z1 = map(int, opt('--rows', '-99,99').split(','))  # keep cells with Z0 <= c
 SPLIT, SMALL = float(opt('--split', 4)), 8.0
 
 H = rasterio.open(os.path.join(TOPO, 'aloha-6km-1m.tif')).read(1).astype(np.float64)
+SMOOTH = float(opt('--smooth', 3))  # metres: Gaussian blur of the 1 m lidar (takes out small bumps)
+if SMOOTH > 0:
+    from scipy.ndimage import gaussian_filter
+    H = gaussian_filter(H, SMOOTH, mode='nearest')
 HALF = (H.shape[0] - 1) // 2
 ZERO = float(H[HALF, HALF])
 
@@ -74,6 +78,7 @@ def drape_ground(ob):
     lift = np.rint(np.clip(v[:, 2] / top, 0, 1) * LEVELS) * STEP
     v[:, 2] = height(v[:, 0] + L.x, v[:, 1] + L.y) + lift
     set_verts(ob.data, v)
+    ob.data.shade_smooth()
 
 def drape_props(ob):
     me = ob.data; v = verts(me); L = ob.location
@@ -164,7 +169,7 @@ mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.3
 mat.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.95
 me.materials.append(mat)
 tc = bpy.data.collections.new('Terrain 15 mi'); sc.collection.children.link(tc)
-tc.objects.link(bpy.data.objects.new('terrain_15mi', me))
+me.shade_smooth(); tc.objects.link(bpy.data.objects.new('terrain_15mi', me))
 
 sc['last_light'] = json.dumps({'source': 'Last Light: Portland export, draped on USGS 3DEP', 'cells': len(cells)})
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT), compress=True)

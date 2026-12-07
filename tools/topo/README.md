@@ -27,7 +27,8 @@ default all 576; `--rows -12,-1` keeps the north half, as project files take at 
 - Ground (roads, walks, grass): the ground surface is flat triangles on a 4 m grid (`--split`).
   Every ground layer is cut on the same grid lines, so all layers lie exactly on that surface
   and grass cannot come up through a road. Paint order (grass, then roads, then crosswalks)
-  becomes lifts of 1.5 cm steps (at most 15 cm).
+  becomes lifts of 1.5 cm steps (at most 15 cm). The lidar is blurred first (`--smooth`, 3 m)
+  to take out small bumps, and the ground uses smooth shading.
 - Buildings (walls + roofs): parts that touch in plan are one group; the group moves up by the
   median ground height under it, so it stays square. Wall bottoms then reach down to the ground
   below them (a foundation), so no wall floats on the downhill side.
