@@ -29,3 +29,21 @@ from `src/engine/packgrid.js`, so UPBGE draws the same grid as the rules check.
 - `node --test test/bridge.test.js`: the bundle loads with no Node globals and the API works.
 - `python game/test_bridge.py`: the golden replays (`test/golden/replay.json`) match when the
   rules run in QuickJS from Python (needs `pip install quickjs`).
+
+## Inventory screen (first screen, Adam 2026-12-09)
+
+Same rules as the web grid inventory: the pack grid (6 x 4, 6 x 10 with a backpack) and the
+"Items you found here" grid side by side. Grid space is the only carry limit.
+
+- **Open / close:** Tab or I. The game clock does not stop (real time).
+- **Move:** drag a tile to a free spot in the same grid. R while dragging turns it.
+  `LL.move(which, key, x, y, rot)` checks the spot with `fitsAt` and keeps it.
+- **Take / drop:** drag a tile from one grid to the other. `LL.transfer(from, key, x, y, rot)`
+  runs the `take` or `drop` action, then puts the new tile at that spot if it fits.
+- **Use:** right-click a tile: a list of its uses (Eat, Drink, Read...) from `view().uses`;
+  a click runs `act('use', id, verb)`.
+- **Tooltip:** item name and amount under the mouse.
+
+Code: `game/ui/invmodel.py` (layout in screen pixels, hit test, drag and drop; pure Python, no
+UPBGE) and `game/ui/inventory.py` (draws with UPBGE `gpu` + `blf`, reads `bge.logic` mouse
+and keys). Tests: `test/bridge.test.js` (move, transfer) and `game/test_invmodel.py`.
