@@ -617,7 +617,7 @@ function feedDog(state, id, bag) {
 }
 
 export function nameDog(state, name) {
-  const clean = String(name || '').replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 20) || 'Dog';
+  const clean = String(name || '').replace(/[^\p{L}\p{N} '-]/gu, '').trim().slice(0, 20) || 'Dog';
   state.dog.name = clean;
   state.pendingPrompt = null;
   log(state, `You call the dog ${clean}. ${clean} wags once.`, 'good');

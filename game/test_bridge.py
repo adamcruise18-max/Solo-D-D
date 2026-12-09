@@ -1,0 +1,30 @@
+# The golden replays must match when the rules run in QuickJS from Python (game/README.md).
+#   python game/test_bridge.py        (needs node/npx for the bundle and: pip install quickjs)
+import json, os, subprocess, sys, tempfile, time
+import quickjs
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'game'))
+from ll_rules import Rules, polyfills
+
+out = os.path.join(tempfile.mkdtemp(), 'replay.js')
+subprocess.run(['npx', 'esbuild', 'game/test/replay-entry.mjs', '--bundle', '--format=iife', '--platform=neutral',
+                '--alias:node:fs=./game/test/shim-fs.js', '--alias:node:url=./game/test/shim-url.js',
+                '--define:import.meta.url="file:///r/tools/x.mjs"', '--log-level=error', '--outfile=' + out], cwd=ROOT, check=True)
+ctx = quickjs.Context(); ctx.set_max_stack_size(8 << 20)
+ctx.eval(polyfills)
+ctx.set('__PLACES_SRC', open(os.path.join(ROOT, 'docs/data/places.js'), encoding='utf8').read())
+ctx.eval(open(out, encoding='utf8').read())
+t = time.time(); now = json.loads(ctx.eval('runReplay()')); dt = time.time() - t
+gold = json.load(open(os.path.join(ROOT, 'test/golden/replay.json')))['seeds']
+bad = [k for k in gold if now.get(k) != gold[k]]
+print('golden replay in QuickJS: %d seeds x 30 days, %.1f s, %s' % (len(gold), dt, 'MATCH' if not bad else 'DIFF ' + ','.join(bad)))
+
+# The game API through the Python bridge.
+r = Rules(os.path.join(ROOT, 'game/rules.js'), os.path.join(ROOT, 'docs/data/places.js'))
+v = r.new_game(42)
+assert v['pack']['cols'] > 0 and v['clock'], v
+v = r.advance(60)
+text = r.save(); v2 = r.load(text)
+assert v2['time'] == v['time'], (v2['time'], v['time'])
+print('bridge API ok: clock', v['clock'], '| pack', v['pack']['cols'], 'x', v['pack']['rows'], '| items', len(r.items()))
+sys.exit(1 if bad else 0)
