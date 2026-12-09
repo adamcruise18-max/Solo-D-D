@@ -3355,6 +3355,10 @@
     const overflow = placed.filter((p) => p.y + p.h > rows).length;
     return { tiles: placed, cols, rows, height: Math.max(rows, used), overflow };
   }
+  function fitsAt(layout, key, x, y, w, h2) {
+    if (x < 0 || y < 0 || x + w > layout.cols || y + h2 > layout.rows) return false;
+    return !layout.tiles.some((t) => t.key !== key && x < t.x + t.w && t.x < x + w && y < t.y + t.h && t.y < y + h2);
+  }
   var legacyPack = (state2) => state2.player?.worn?.back === void 0 && (state2.carried.backpack || 0) > 0;
   function wearsPack(state2) {
     return state2.player?.worn?.back === "backpack" || legacyPack(state2);
@@ -3468,14 +3472,14 @@
   }
 
   // src/engine/loot.js
-  function placeState(state2, place) {
-    let ps = state2.places[place.id];
+  function placeState(state2, place2) {
+    let ps = state2.places[place2.id];
     if (!ps) {
-      const r = mulberry32(hashString(`${state2.seed}:${place.id}:init`));
-      const cat = CATEGORIES[place.cat];
-      const big = BIG_BRANDS.some((b) => (place.name || "").includes(b));
+      const r = mulberry32(hashString(`${state2.seed}:${place2.id}:init`));
+      const cat = CATEGORIES[place2.cat];
+      const big = BIG_BRANDS.some((b) => (place2.name || "").includes(b));
       const empty = r() < 0.2;
-      ps = state2.places[place.id] = {
+      ps = state2.places[place2.id] = {
         zonesDone: 0,
         zones: cat.zones + (big ? 2 : 0),
         stock: Math.min(0.95, cat.stock * (big ? 1.25 : 1) * (empty ? 0.15 : 1)),
@@ -4769,9 +4773,9 @@
     d.withPlayer = !d.withPlayer;
     log(state2, d.withPlayer ? `${d.name} will come with you.` : `${d.name} will stay home and guard the house.`);
   }
-  function enterPlace(state2, place) {
-    const ps = placeState(state2, place);
-    const cat = CATEGORIES[place.cat];
+  function enterPlace(state2, place2) {
+    const ps = placeState(state2, place2);
+    const cat = CATEGORIES[place2.cat];
     if (!ps.visited) {
       ps.visited = true;
       state2.stats.placesSearched += 1;
@@ -4785,8 +4789,8 @@
     return has2(state2, "toolkit") ? { adv: ["tool kit"] } : {};
   }
   function forceEntry(state2) {
-    const place = getPlace(state2.location.id);
-    const ps = placeState(state2, place);
+    const place2 = getPlace(state2.location.id);
+    const ps = placeState(state2, place2);
     if (has2(state2, "pry_bar")) {
       ps.unlocked = true;
       log(state2, "You open the locked door with the pry bar.");
@@ -4805,9 +4809,9 @@
     }
   }
   function openCounter(state2) {
-    const place = getPlace(state2.location.id);
-    const ps = placeState(state2, place);
-    const lz2 = CATEGORIES[place.cat].lockedZone;
+    const place2 = getPlace(state2.location.id);
+    const ps = placeState(state2, place2);
+    const lz2 = CATEGORIES[place2.cat].lockedZone;
     if (has2(state2, "pry_bar")) {
       ps.counterOpen = true;
       log(state2, `You open the ${lz2.name} gate with the pry bar.`);
@@ -4859,15 +4863,15 @@
     if (counterIdx >= 0 && !done.includes(counterIdx)) return counterIdx;
     return -1;
   }
-  function counterIndex(place, ps) {
-    return CATEGORIES[place.cat].lockedZone ? ps.zones - 1 : -1;
+  function counterIndex(place2, ps) {
+    return CATEGORIES[place2.cat].lockedZone ? ps.zones - 1 : -1;
   }
   function zoneCtx(state2) {
     const loc = state2.location;
     if (loc.kind === "place") {
-      const place = getPlace(loc.id);
-      const ps = placeState(state2, place);
-      return { holder: ps, key: place.id, catId: place.cat, stock: ps.stock, zones: ps.zones, counterIdx: counterIndex(place, ps), house: false, place };
+      const place2 = getPlace(loc.id);
+      const ps = placeState(state2, place2);
+      return { holder: ps, key: place2.id, catId: place2.cat, stock: ps.stock, zones: ps.zones, counterIdx: counterIndex(place2, ps), house: false, place: place2 };
     }
     if (loc.kind === "house") {
       const hs = state2.houses[loc.id];
@@ -4978,8 +4982,8 @@
   function searchZone(state2, index) {
     const ctx = zoneCtx(state2);
     if (!ctx || ctx.house) return false;
-    const { holder: ps, place } = ctx;
-    const cat = CATEGORIES[place.cat];
+    const { holder: ps, place: place2 } = ctx;
+    const cat = CATEGORIES[place2.cat];
     if (!ps.unlocked) return false;
     const cIdx = ctx.counterIdx;
     const done = zonesDoneList(ps);
@@ -5134,13 +5138,13 @@
     advanceTime(state2, 5, "walk");
   }
   function goToPlace(state2, placeId) {
-    const place = getPlace(placeId);
-    if (!place) return;
-    const ok = travel(state2, place, place.name);
+    const place2 = getPlace(placeId);
+    if (!place2) return;
+    const ok = travel(state2, place2, place2.name);
     if (!ok) return;
     state2.location = { kind: "place", id: placeId };
-    log(state2, endDot(`You arrive at ${place.name}`), "travel");
-    enterPlace(state2, place);
+    log(state2, endDot(`You arrive at ${place2.name}`), "travel");
+    enterPlace(state2, place2);
   }
   function goHome(state2) {
     const ok = travel(state2, homeOf(state2), "home");
@@ -5193,12 +5197,12 @@
       add("house", "Search a house on your street", { disabled: nearbyHousesLeft(state2) <= 0 && "No more houses near here" });
     }
     if (loc.kind === "place") {
-      const place = getPlace(loc.id);
-      const cat = CATEGORIES[place.cat];
-      const ps = placeState(state2, place);
+      const place2 = getPlace(loc.id);
+      const cat = CATEGORIES[place2.cat];
+      const ps = placeState(state2, place2);
       if (!ps.unlocked) add("force", "Force the locked door", { note: has2(state2, "pry_bar") ? "pry bar: sure to work" : `${oddsText(odds(state2, 12, forceBonus(state2), forceOpts(state2)))} \xB7 fail: 30% sprain`, risk: !has2(state2, "pry_bar") });
       else if (ps.zonesDone < ps.zones) {
-        if (nextZone(ps, counterIndex(place, ps)) === counterIndex(place, ps) && !ps.counterOpen) {
+        if (nextZone(ps, counterIndex(place2, ps)) === counterIndex(place2, ps) && !ps.counterOpen) {
           add("counter", `Open the ${cat.lockedZone.name}`, { note: has2(state2, "pry_bar") ? "pry bar: sure to work" : `${oddsText(odds(state2, cat.lockedZone.dc, forceBonus(state2), forceOpts(state2)))} \xB7 fail: 25% cut`, risk: !has2(state2, "pry_bar") });
         } else {
           const env = environment(state2, "work");
@@ -5455,12 +5459,33 @@
     const L = layoutGrid(tilesFor(bag), cols, rows, saved);
     return { cols: L.cols, rows: L.rows, overflow: L.overflow, tiles: L.tiles };
   }
+  var hereRowsOf = (here) => Math.max(4, Math.ceil(Object.keys(here).length / 2));
+  function layoutOf(which) {
+    if (which === "pack") {
+      const { cols, rows } = packSize(state);
+      return grid(gridBag(state), cols, rows, gridPos.pack);
+    }
+    const here = hereBag(state);
+    return grid(here, GRID_COLS, hereRowsOf(here), gridPos.here);
+  }
+  var other = (which) => which === "pack" ? "here" : "pack";
+  function place(which, key, x, y, rot) {
+    const L = layoutOf(which);
+    const t = L.tiles.find((e) => e.key === key);
+    if (!t) return false;
+    const turn = !!rot !== !!t.rot;
+    const w = turn ? t.h : t.w;
+    const h2 = turn ? t.w : t.h;
+    if (!fitsAt(L, key, x, y, w, h2)) return false;
+    gridPos[which][key] = [x, y, !!rot];
+    return true;
+  }
   function view() {
     need();
     const p = state.player;
     const { cols, rows } = packSize(state);
     const here = hereBag(state);
-    const hereRows = Math.max(4, Math.ceil(Object.keys(here).length / 2));
+    const hereRows = hereRowsOf(here);
     const ids = /* @__PURE__ */ new Set([...Object.keys(state.carried), ...Object.keys(here)]);
     return {
       time: state.time,
@@ -5501,6 +5526,25 @@
     },
     view() {
       return out(view());
+    },
+    move(which, key, x, y, rot) {
+      need();
+      const ok = place(which, key, x, y, rot);
+      return out({ ok, ...view() });
+    },
+    // Drag from one grid to the other: drop (pack -> here) or take (here -> pack), then place it.
+    transfer(from, key, x, y, rot) {
+      need();
+      const t = layoutOf(from).tiles.find((e) => e.key === key);
+      if (!t) return out({ ok: false, ...view() });
+      const to = other(from);
+      const before = new Set(layoutOf(to).tiles.filter((e) => e.id === t.id).map((e) => e.key));
+      perform(state, from === "pack" ? "drop" : "take", t.id, t.q);
+      delete gridPos[from][key];
+      const added = layoutOf(to).tiles.filter((e) => e.id === t.id && !before.has(e.key));
+      const ok = added.length > 0;
+      if (ok && x != null) place(to, added[0].key, x, y, rot);
+      return out({ ok, ...view() });
     },
     setGridPos(which, json) {
       gridPos[which] = JSON.parse(json || "{}");

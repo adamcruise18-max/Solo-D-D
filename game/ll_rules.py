@@ -28,6 +28,9 @@ class Rules:
     def act(self, kind, a=None, b=None, c=None): return self._call('act', kind, a, b, c)
     def advance(self, minutes): return self._call('advance', float(minutes))
     def view(self): return self._call('view')
+    def move(self, which, key, x, y, rot=False): return self._call('move', which, key, int(x), int(y), bool(rot))
+    def transfer(self, frm, key, x=None, y=None, rot=False):
+        return self._call('transfer', frm, key, None if x is None else int(x), None if y is None else int(y), bool(rot))
     def items(self): return self._call('items')
     def set_grid_pos(self, which, pos): return self._call('setGridPos', which, json.dumps(pos))
     def save(self): return self.ctx.eval('LL.save()')
