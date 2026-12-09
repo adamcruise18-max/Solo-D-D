@@ -11,7 +11,7 @@
     "replay": "node tools/replay.mjs",
     "check:browser": "node tools/browser-check.mjs",
     "bench:save": "node tools/save-bench.mjs",
-    "build:rules": "esbuild src/bridge/api.js --bundle --format=iife --target=es2020 --outfile=game/rules.js"
+    "build:rules": "esbuild src/bridge/api.js --bundle --format=iife --target=es2020 --outfile=game/rules.js && node -e \"require('fs').copyFileSync('docs/data/places.js','game/places.js')\""
   },
   "repository": {
     "type": "git",
