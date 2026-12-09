@@ -7377,7 +7377,7 @@
     advanceTime(state3, 5);
   }
   function nameDog(state3, name) {
-    const clean = String(name || "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 20) || "Dog";
+    const clean = String(name || "").replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 20) || "Dog";
     state3.dog.name = clean;
     state3.pendingPrompt = null;
     log(state3, `You call the dog ${clean}. ${clean} wags once.`, "good");

@@ -1,6 +1,15 @@
 # Plan: game rules in Blender (UPBGE)
 
-Status: plan only (2026-12-09). Nothing is ported yet. Adam decides the open questions at the end.
+Status: approved direction (2026-12-09). Nothing is ported yet.
+
+## Adam's decisions (2026-12-09)
+
+1. Use the bridge (A) now.
+2. The web game is not kept live: the game becomes a download. No more web-only work.
+   (The GitHub Pages site stays up until Adam asks to take it down.)
+3. Install UPBGE on Adam's PC for the spike.
+4. First screen after the HUD: the grid inventory.
+5. Target: Windows only.
 
 ## Where we are
 
@@ -31,9 +40,8 @@ golden replays as the check, if the bridge is too slow or hard to ship.
 
 ## Choice 2: the live web game
 
-**Recommendation: keep it live.** With the bridge, a rule change in `src/engine/` goes to both
-games. Stop new Babylon-only 3D work (as now). Retire the web game only when the Blender build
-does all it does, and only when Adam says so.
+Decided: not kept. The rules stay in `src/core/`, `src/engine/` and `src/data/` (run through the
+bridge); browser screens and Babylon code are not changed again.
 
 ## Steps (each step: plan or test first, then code, commit, push; Adam merges)
 
@@ -48,12 +56,12 @@ does all it does, and only when Adam says so.
 4. **First playable in UPBGE.** Home cell and its 3 x 3 neighbours on the draped terrain;
    first-person walk; real-time clock (rules `advance`); doors open the room scenes; cells load
    and unload as you walk (same 256 m grid and budgets as now).
-5. **Screens.** Clock and needs on the HUD, then the grid inventory and "items you found here",
-   then the journal and the map. This is the largest step: the web screens cannot move, so they
+5. **Screens.** Clock and needs on the HUD, then the grid inventory and "items you found here"
+   (Adam's choice), then the journal and the map. This is the largest step: the web screens cannot move, so they
    are made again in UPBGE.
 6. **Saves.** Same save text as the web game, kept in a file. Import a web save from its
    downloaded backup.
-7. **Ship.** UPBGE exports a Windows build. Credits: OpenStreetMap (ODbL), USGS 3DEP.
+7. **Ship.** UPBGE exports a Windows build (Windows only). Credits: OpenStreetMap (ODbL), USGS 3DEP.
 
 ## Risks
 
@@ -65,8 +73,4 @@ does all it does, and only when Adam says so.
 
 ## Open questions for Adam
 
-1. Bridge first (A, recommended) or port to Python now (B)?
-2. Keep the web game live while the Blender build grows (recommended: yes)?
-3. Can we install UPBGE on your PC for the spike (step 1)?
-4. Which screens first after the HUD: inventory, journal or map?
-5. Target: Windows desktop only, or also Mac and Linux?
+All answered on 2026-12-09 (see the top).

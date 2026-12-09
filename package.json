@@ -3,14 +3,15 @@
   "version": "1.0.0",
   "description": "Last Light: Portland - a solo survival game on the real map of the Portland area",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=docs/game.js && esbuild src/ui/inside3d.js --bundle --format=iife --target=es2020 --minify --outfile=docs/inside3d.js && esbuild src/dev/devtools.js --bundle --format=iife --target=es2020 --minify --outfile=docs/devtools.js && esbuild src/render/babylon/main.js --bundle --format=iife --target=es2020 --minify --outfile=docs/world.js && esbuild src/render/babylon/insideMain.js --bundle --format=iife --target=es2020 --minify --outfile=docs/inside-bjs.js",
+    "build": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=docs/game.js && esbuild src/ui/inside3d.js --bundle --format=iife --target=es2020 --minify --outfile=docs/inside3d.js && esbuild src/dev/devtools.js --bundle --format=iife --target=es2020 --minify --outfile=docs/devtools.js && esbuild src/render/babylon/main.js --bundle --format=iife --target=es2020 --minify --outfile=docs/world.js && esbuild src/render/babylon/insideMain.js --bundle --format=iife --target=es2020 --minify --outfile=docs/inside-bjs.js && npm run build:rules",
     "places": "node tools/build-places.mjs",
     "test": "node --test",
     "serve": "python3 -m http.server 8080 -d docs",
     "sim": "node tools/sim.mjs",
     "replay": "node tools/replay.mjs",
     "check:browser": "node tools/browser-check.mjs",
-    "bench:save": "node tools/save-bench.mjs"
+    "bench:save": "node tools/save-bench.mjs",
+    "build:rules": "esbuild src/bridge/api.js --bundle --format=iife --target=es2020 --outfile=game/rules.js && node -e \"require('fs').copyFileSync('docs/data/places.js','game/places.js')\""
   },
   "repository": {
     "type": "git",

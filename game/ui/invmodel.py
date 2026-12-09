@@ -1,0 +1,138 @@
+# Inventory screen model (game/README.md, "Inventory screen"). Pure Python, no UPBGE:
+# layout in screen pixels (origin top-left, y down), hit test, drag and drop, use menu.
+# game/ui/inventory.py draws it and feeds it the mouse and keys.
+
+GAP = 0.04  # space between and round the grids, as a part of the screen width
+
+
+class InvModel:
+    def __init__(self, rules, width, height):
+        self.rules = rules
+        self.items = rules.items()
+        self.view = rules.view()
+        self.resize(width, height)
+        self.drag = None    # {which, tile, dx, dy, rot}
+        self.menu = None    # {x, y, id, entries: [(label, verb)]}
+        self.mouse = (0, 0)
+
+    def resize(self, width, height):
+        self.w, self.h = width, height
+
+    # ---------- layout ----------
+    def cell(self):
+        v = self.view
+        cols = v['pack']['cols'] + v['here']['cols']
+        rows = max(v['pack']['rows'], v['here']['rows'])
+        return max(16, int(min((self.w * (1 - 3 * GAP)) / cols, (self.h * 0.7) / rows)))
+
+    def origin(self, which):
+        c = self.cell(); v = self.view
+        total = (v['pack']['cols'] + v['here']['cols']) * c + self.w * GAP
+        x0 = (self.w - total) / 2
+        y0 = self.h * 0.15
+        return (x0, y0) if which == 'pack' else (x0 + v['pack']['cols'] * c + self.w * GAP, y0)
+
+    def grid_rect(self, which):
+        g = self.view[which]; c = self.cell(); ox, oy = self.origin(which)
+        return ox, oy, g['cols'] * c, g['rows'] * c
+
+    def tile_rects(self):
+        c = self.cell(); out = []
+        for which in ('pack', 'here'):
+            ox, oy = self.origin(which)
+            for t in self.view[which]['tiles']:
+                out.append((which, t, ox + t['x'] * c, oy + t['y'] * c, t['w'] * c, t['h'] * c))
+        return out
+
+    # ---------- hit test ----------
+    def hit(self, mx, my):
+        if self.menu:
+            for i, (label, verb) in enumerate(self.menu['entries']):
+                x, y, w, h = self.menu_rect(i)
+                if x <= mx < x + w and y <= my < y + h:
+                    return ('menu', i)
+        for which, t, x, y, w, h in self.tile_rects():
+            if x <= mx < x + w and y <= my < y + h:
+                return ('tile', which, t)
+        for which in ('pack', 'here'):
+            gx, gy, gw, gh = self.grid_rect(which)
+            if gx <= mx < gx + gw and gy <= my < gy + gh:
+                c = self.cell()
+                return ('cell', which, int((mx - gx) // c), int((my - gy) // c))
+        return None
+
+    def menu_rect(self, i):
+        c = self.cell()
+        return self.menu['x'], self.menu['y'] + i * c * 0.6, c * 3, c * 0.6
+
+    def tooltip(self):
+        if self.drag:
+            return None
+        h = self.hit(*self.mouse)
+        if h and h[0] == 'tile':
+            t = h[2]; name = self.items.get(t['id'], {}).get('name', t['id'])
+            q = t['q']
+            return name if q == 1 else '%s x%s' % (name, ('%g' % q))
+        return None
+
+    # ---------- input ----------
+    def move_mouse(self, mx, my):
+        self.mouse = (mx, my)
+
+    def press(self, mx, my, button):
+        self.mouse = (mx, my)
+        h = self.hit(mx, my)
+        if self.menu:
+            if h and h[0] == 'menu':
+                label, verb = self.menu['entries'][h[1]]
+                self.view = self.rules.act('use', self.menu['id'], verb, self.menu['from'])
+            self.menu = None
+            return
+        if not h or h[0] != 'tile':
+            return
+        which, t = h[1], h[2]
+        if button == 'right':
+            uses = self.view['uses'].get(t['id'], [])
+            if uses:
+                frm = 'carried' if which == 'pack' else 'here'
+                self.menu = {'x': mx, 'y': my, 'id': t['id'], 'from': frm,
+                             'entries': [(u['label'], u['verb']) for u in uses]}
+            return
+        x, y = self.tile_xy(which, t)
+        self.drag = {'which': which, 'tile': t, 'dx': mx - x, 'dy': my - y, 'rot': bool(t.get('rot'))}
+
+    def tile_xy(self, which, t):
+        c = self.cell(); ox, oy = self.origin(which)
+        return ox + t['x'] * c, oy + t['y'] * c
+
+    def turn(self):
+        if self.drag:
+            self.drag['rot'] = not self.drag['rot']
+
+    def drag_size(self):
+        t = self.drag['tile']
+        turned = self.drag['rot'] != bool(t.get('rot'))
+        return (t['h'], t['w']) if turned else (t['w'], t['h'])
+
+    def release(self, mx, my):
+        self.mouse = (mx, my)
+        d, self.drag = self.drag, None
+        if not d:
+            return False
+        c = self.cell()
+        # the cell under the tile's top-left corner (rounded to the nearest cell)
+        tx, ty = mx - d['dx'] + c / 2, my - d['dy'] + c / 2
+        for which in ('pack', 'here'):
+            gx, gy, gw, gh = self.grid_rect(which)
+            if gx <= tx < gx + gw and gy <= ty < gy + gh:
+                cx, cy = int((tx - gx) // c), int((ty - gy) // c)
+                if which == d['which']:
+                    r = self.rules.move(which, d['tile']['key'], cx, cy, d['rot'])
+                else:
+                    r = self.rules.transfer(d['which'], d['tile']['key'], cx, cy, d['rot'])
+                self.view = r
+                return bool(r.get('ok'))
+        return False
+
+    def refresh(self):
+        self.view = self.rules.view()
