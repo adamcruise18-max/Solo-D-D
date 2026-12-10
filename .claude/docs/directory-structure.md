@@ -1,5 +1,13 @@
 # Directory Structure
 
+> **This repo (Last Light: Portland).** The real layout differs from the CCGS template below:
+> UPBGE game code and the rules bundle in `game/`; JavaScript rules in `src/core`, `src/engine`,
+> `src/data`; JS tests in `test/` (Python tests in `game/test*.py`); art in `art/`; build and
+> export tools in `tools/`; old web game (GitHub Pages) in `docs/`; design docs in `design/`;
+> ADRs in `docs/architecture/`; sprints and milestones in `production/`.
+
+## CCGS template layout (reference)
+
 ```text
 /
 ├── CLAUDE.md                    # Master configuration
