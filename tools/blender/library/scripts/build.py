@@ -1,0 +1,55 @@
+# Build, fit and export review-board assets, then render a picture of each.
+#   blender -b --factory-startup -P build.py -- [ids...|all|kenney|built] [--no-render]
+import sys, os, json, traceback
+sys.path.insert(0, os.path.dirname(__file__))
+import bpy
+import lib
+from lib import reset, finalize, export, OUT, GROUP
+from specs_kenney import SPECS as KS
+try:
+    from specs_built import SPECS as BS
+    import specs_built2, specs_built3  # noqa: F401  (they add to BS)
+except ImportError as e:
+    print("IMPORT", e)
+    from specs_built import SPECS as BS
+import render
+
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+do_render = "--no-render" not in args
+ids = [a for a in args if not a.startswith("--")]
+ALL = {**BS, **KS}  # Kenney match wins when both exist
+if not ids or ids == ["all"]:
+    ids = list(ALL)
+elif ids == ["kenney"]:
+    ids = list(KS)
+elif ids == ["built"]:
+    ids = list(BS)
+
+man_p = os.path.join(OUT, "manifest.json")
+man = json.load(open(man_p)) if os.path.exists(man_p) else {}
+fails = []
+for aid in ids:
+    if aid not in ALL:
+        print("NOSPEC", aid); continue
+    try:
+        reset()
+        lib._MATS.clear()
+        fit, rot, src = ALL[aid]()
+        o = finalize(aid, fit=fit, rot=rot)
+        rec = export(o, aid)
+        rec["source"] = src
+        rec["licence"] = "CC0 1.0 (Kenney, www.kenney.nl)" if src.startswith("Kenney") else "project-owned (built in Blender, Kenney style)"
+        man[aid] = rec
+        if do_render:
+            render.setup_scene()
+            front = (1, 0, 0) if GROUP.get(aid) == "fixtures" else (0, -1, 0)
+            render.shoot(o, os.path.join(OUT, "pictures", rec["group"], aid + ".png"), front)
+        print("OK", aid, rec["size_m"], "old", rec["old_size_m"], "tris", rec["tris"])
+    except Exception:
+        traceback.print_exc(); fails.append(aid)
+json.dump(dict(sorted(man.items())), open(man_p, "w"), indent=1)
+with open(os.path.join(OUT, "last_run.txt"), "w") as f:
+    for aid in ids:
+        if aid in man and aid not in fails:
+            f.write(os.path.join(OUT, "pictures", man[aid]["group"], aid + ".png") + "\n")
+print("FAILS", fails)

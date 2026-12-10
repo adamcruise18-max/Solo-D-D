@@ -1,0 +1,3042 @@
+{
+ "antibiotics": {
+  "id": "antibiotics",
+  "group": "items",
+  "file": "items/antibiotics.glb",
+  "size_m": [
+   0.047,
+   0.049,
+   0.095
+  ],
+  "old_size_m": [
+   0.05,
+   0.049,
+   0.095
+  ],
+  "tris": 688,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "arrows": {
+  "id": "arrows",
+  "group": "items",
+  "file": "items/arrows.glb",
+  "size_m": [
+   0.742,
+   0.06,
+   0.028
+  ],
+  "old_size_m": [
+   0.742,
+   0.08,
+   0.03
+  ],
+  "tris": 264,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "backpack": {
+  "id": "backpack",
+  "group": "items",
+  "file": "items/backpack.glb",
+  "size_m": [
+   0.311,
+   0.302,
+   0.508
+  ],
+  "old_size_m": [
+   0.34,
+   0.272,
+   0.508
+  ],
+  "tris": 692,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "bandages": {
+  "id": "bandages",
+  "group": "items",
+  "file": "items/bandages.glb",
+  "size_m": [
+   0.177,
+   0.132,
+   0.138
+  ],
+  "old_size_m": [
+   0.177,
+   0.135,
+   0.132
+  ],
+  "tris": 1304,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "basket": {
+  "id": "basket",
+  "group": "props",
+  "file": "props/basket.glb",
+  "size_m": [
+   0.468,
+   0.468,
+   0.334
+  ],
+  "old_size_m": [
+   0.468,
+   0.351,
+   0.395
+  ],
+  "tris": 296,
+  "mats": 1,
+  "source": "Kenney mini-shop_2.1: shopping-basket",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "batteries": {
+  "id": "batteries",
+  "group": "items",
+  "file": "items/batteries.glb",
+  "size_m": [
+   0.11,
+   0.17,
+   0.018
+  ],
+  "old_size_m": [
+   0.12,
+   0.17,
+   0.019
+  ],
+  "tris": 1772,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "battery_module": {
+  "id": "battery_module",
+  "group": "items",
+  "file": "items/battery_module.glb",
+  "size_m": [
+   0.508,
+   0.169,
+   0.742
+  ],
+  "old_size_m": [
+   0.512,
+   0.172,
+   0.742
+  ],
+  "tris": 1284,
+  "mats": 6,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "bed": {
+  "id": "bed",
+  "group": "fixtures",
+  "file": "fixtures/bed.glb",
+  "size_m": [
+   2.0,
+   1.0,
+   0.6
+  ],
+  "old_size_m": [
+   2.0,
+   1.0,
+   0.6
+  ],
+  "tris": 264,
+  "mats": 4,
+  "source": "Kenney furniture-kit: bedDouble",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "bench": {
+  "id": "bench",
+  "group": "fixtures",
+  "file": "fixtures/bench.glb",
+  "size_m": [
+   0.592,
+   2.0,
+   0.88
+  ],
+  "old_size_m": [
+   0.592,
+   2.0,
+   0.88
+  ],
+  "tris": 170,
+  "mats": 1,
+  "source": "Kenney furniture-kit: bench",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "blanket": {
+  "id": "blanket",
+  "group": "items",
+  "file": "items/blanket.glb",
+  "size_m": [
+   0.425,
+   0.312,
+   0.132
+  ],
+  "old_size_m": [
+   0.425,
+   0.312,
+   0.125
+  ],
+  "tris": 376,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "bleach": {
+  "id": "bleach",
+  "group": "items",
+  "file": "items/bleach.glb",
+  "size_m": [
+   0.155,
+   0.102,
+   0.3
+  ],
+  "old_size_m": [
+   0.158,
+   0.102,
+   0.3
+  ],
+  "tris": 1596,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "book_cooking": {
+  "id": "book_cooking",
+  "group": "items",
+  "file": "items/book_cooking.glb",
+  "size_m": [
+   0.15,
+   0.03,
+   0.22
+  ],
+  "old_size_m": [
+   0.15,
+   0.03,
+   0.22
+  ],
+  "tris": 1372,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "book_first_aid": {
+  "id": "book_first_aid",
+  "group": "items",
+  "file": "items/book_first_aid.glb",
+  "size_m": [
+   0.176,
+   0.237,
+   0.03
+  ],
+  "old_size_m": [
+   0.176,
+   0.237,
+   0.03
+  ],
+  "tris": 1028,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "book_repair": {
+  "id": "book_repair",
+  "group": "items",
+  "file": "items/book_repair.glb",
+  "size_m": [
+   0.151,
+   0.221,
+   0.03
+  ],
+  "old_size_m": [
+   0.151,
+   0.221,
+   0.03
+  ],
+  "tris": 308,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "book_survival": {
+  "id": "book_survival",
+  "group": "items",
+  "file": "items/book_survival.glb",
+  "size_m": [
+   0.15,
+   0.03,
+   0.22
+  ],
+  "old_size_m": [
+   0.15,
+   0.03,
+   0.22
+  ],
+  "tris": 472,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "bookshelf": {
+  "id": "bookshelf",
+  "group": "props",
+  "file": "props/bookshelf.glb",
+  "size_m": [
+   0.961,
+   0.601,
+   2.115
+  ],
+  "old_size_m": [
+   0.92,
+   0.32,
+   2.115
+  ],
+  "tris": 320,
+  "mats": 1,
+  "source": "Kenney furniture-kit: bookcaseOpen",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "boots": {
+  "id": "boots",
+  "group": "items",
+  "file": "items/boots.glb",
+  "size_m": [
+   0.255,
+   0.298,
+   0.266
+  ],
+  "old_size_m": [
+   0.271,
+   0.298,
+   0.256
+  ],
+  "tris": 608,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "bow": {
+  "id": "bow",
+  "group": "items",
+  "file": "items/bow.glb",
+  "size_m": [
+   0.938,
+   0.228,
+   0.035
+  ],
+  "old_size_m": [
+   0.938,
+   0.275,
+   0.047
+  ],
+  "tris": 216,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "box_stack": {
+  "id": "box_stack",
+  "group": "props",
+  "file": "props/box_stack.glb",
+  "size_m": [
+   1.592,
+   0.674,
+   1.172
+  ],
+  "old_size_m": [
+   1.592,
+   0.813,
+   1.347
+  ],
+  "tris": 180,
+  "mats": 6,
+  "source": "Kenney furniture-kit: cardboard boxes",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "broken_bike": {
+  "id": "broken_bike",
+  "group": "items",
+  "file": "items/broken_bike.glb",
+  "size_m": [
+   1.696,
+   0.88,
+   0.057
+  ],
+  "old_size_m": [
+   1.696,
+   0.981,
+   0.072
+  ],
+  "tris": 1548,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "broken_radio": {
+  "id": "broken_radio",
+  "group": "items",
+  "file": "items/broken_radio.glb",
+  "size_m": [
+   0.566,
+   0.128,
+   0.112
+  ],
+  "old_size_m": [
+   0.566,
+   0.106,
+   0.085
+  ],
+  "tris": 228,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "cabinet": {
+  "id": "cabinet",
+  "group": "fixtures",
+  "file": "fixtures/cabinet.glb",
+  "size_m": [
+   0.6,
+   1.0,
+   1.4
+  ],
+  "old_size_m": [
+   0.6,
+   1.0,
+   1.4
+  ],
+  "tris": 114,
+  "mats": 3,
+  "source": "Kenney furniture-kit: kitchenCabinet",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "can_opener": {
+  "id": "can_opener",
+  "group": "items",
+  "file": "items/can_opener.glb",
+  "size_m": [
+   0.206,
+   0.069,
+   0.021
+  ],
+  "old_size_m": [
+   0.206,
+   0.068,
+   0.047
+  ],
+  "tris": 240,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "candles": {
+  "id": "candles",
+  "group": "items",
+  "file": "items/candles.glb",
+  "size_m": [
+   0.312,
+   0.326,
+   0.245
+  ],
+  "old_size_m": [
+   0.326,
+   0.184,
+   0.193
+  ],
+  "tris": 162,
+  "mats": 1,
+  "source": "Kenney graveyard-kit_5.0: candle-multiple",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "canned_food": {
+  "id": "canned_food",
+  "group": "items",
+  "file": "items/canned_food.glb",
+  "size_m": [
+   0.105,
+   0.105,
+   0.112
+  ],
+  "old_size_m": [
+   0.077,
+   0.077,
+   0.112
+  ],
+  "tris": 156,
+  "mats": 1,
+  "source": "Kenney food-kit: can",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "canned_fruit": {
+  "id": "canned_fruit",
+  "group": "items",
+  "file": "items/canned_fruit.glb",
+  "size_m": [
+   0.077,
+   0.077,
+   0.11
+  ],
+  "old_size_m": [
+   0.077,
+   0.077,
+   0.11
+  ],
+  "tris": 156,
+  "mats": 1,
+  "source": "Kenney food-kit: can",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "cardboard_box": {
+  "id": "cardboard_box",
+  "group": "props",
+  "file": "props/cardboard_box.glb",
+  "size_m": [
+   0.333,
+   0.333,
+   0.44
+  ],
+  "old_size_m": [
+   0.42,
+   0.44,
+   0.34
+  ],
+  "tris": 60,
+  "mats": 2,
+  "source": "Kenney furniture-kit: cardboardBoxClosed",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "ceiling_tile": {
+  "id": "ceiling_tile",
+  "group": "props",
+  "file": "props/ceiling_tile.glb",
+  "size_m": [
+   0.962,
+   0.892,
+   0.055
+  ],
+  "old_size_m": [
+   0.962,
+   0.895,
+   0.081
+  ],
+  "tris": 396,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "chair": {
+  "id": "chair",
+  "group": "props",
+  "file": "props/chair.glb",
+  "size_m": [
+   0.977,
+   0.425,
+   0.425
+  ],
+  "old_size_m": [
+   0.977,
+   0.469,
+   0.46
+  ],
+  "tris": 198,
+  "mats": 2,
+  "source": "Kenney furniture-kit: chairCushion (tipped over)",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "checkout": {
+  "id": "checkout",
+  "group": "fixtures",
+  "file": "fixtures/checkout.glb",
+  "size_m": [
+   0.9,
+   2.2,
+   0.997
+  ],
+  "old_size_m": [
+   0.9,
+   2.2,
+   0.997
+  ],
+  "tris": 416,
+  "mats": 4,
+  "source": "Kenney furniture-kit kitchenBar + mini-shop cash-register",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "chips": {
+  "id": "chips",
+  "group": "items",
+  "file": "items/chips.glb",
+  "size_m": [
+   0.2,
+   0.073,
+   0.3
+  ],
+  "old_size_m": [
+   0.21,
+   0.08,
+   0.3
+  ],
+  "tris": 1472,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "clothes_pile": {
+  "id": "clothes_pile",
+  "group": "props",
+  "file": "props/clothes_pile.glb",
+  "size_m": [
+   0.882,
+   0.787,
+   0.19
+  ],
+  "old_size_m": [
+   0.882,
+   0.676,
+   0.171
+  ],
+  "tris": 432,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "comfort": {
+  "id": "comfort",
+  "group": "items",
+  "file": "items/comfort.glb",
+  "size_m": [
+   0.149,
+   0.26,
+   0.025
+  ],
+  "old_size_m": [
+   0.153,
+   0.26,
+   0.036
+  ],
+  "tris": 772,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "cooking_pot": {
+  "id": "cooking_pot",
+  "group": "items",
+  "file": "items/cooking_pot.glb",
+  "size_m": [
+   0.222,
+   0.278,
+   0.122
+  ],
+  "old_size_m": [
+   0.278,
+   0.208,
+   0.167
+  ],
+  "tris": 228,
+  "mats": 1,
+  "source": "Kenney food-kit: pot",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "coolers": {
+  "id": "coolers",
+  "group": "fixtures",
+  "file": "fixtures/coolers.glb",
+  "size_m": [
+   6.0,
+   1.0,
+   2.1
+  ],
+  "old_size_m": [
+   6.0,
+   1.0,
+   2.1
+  ],
+  "tris": 588,
+  "mats": 3,
+  "source": "Kenney mini-shop: freezers-standing x3",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "counter": {
+  "id": "counter",
+  "group": "fixtures",
+  "file": "fixtures/counter.glb",
+  "size_m": [
+   0.7,
+   2.0,
+   0.95
+  ],
+  "old_size_m": [
+   0.7,
+   2.0,
+   0.95
+  ],
+  "tris": 76,
+  "mats": 3,
+  "source": "Kenney furniture-kit: kitchenBar",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "covered_body": {
+  "id": "covered_body",
+  "group": "props",
+  "file": "props/covered_body.glb",
+  "size_m": [
+   0.65,
+   1.929,
+   0.249
+  ],
+  "old_size_m": [
+   0.65,
+   1.929,
+   0.387
+  ],
+  "tris": 896,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "curtain": {
+  "id": "curtain",
+  "group": "props",
+  "file": "props/curtain.glb",
+  "size_m": [
+   1.78,
+   0.19,
+   1.626
+  ],
+  "old_size_m": [
+   1.78,
+   0.19,
+   1.626
+  ],
+  "tris": 940,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "desk": {
+  "id": "desk",
+  "group": "fixtures",
+  "file": "fixtures/desk.glb",
+  "size_m": [
+   2.4,
+   0.8,
+   1.1
+  ],
+  "old_size_m": [
+   2.4,
+   0.8,
+   1.1
+  ],
+  "tris": 198,
+  "mats": 2,
+  "source": "Kenney furniture-kit: desk",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "desk_lamp": {
+  "id": "desk_lamp",
+  "group": "items",
+  "file": "items/desk_lamp.glb",
+  "size_m": [
+   0.123,
+   0.123,
+   0.297
+  ],
+  "old_size_m": [
+   0.23,
+   0.233,
+   0.297
+  ],
+  "tris": 60,
+  "mats": 2,
+  "source": "Kenney furniture-kit: lampSquareTable",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "dish_stack": {
+  "id": "dish_stack",
+  "group": "props",
+  "file": "props/dish_stack.glb",
+  "size_m": [
+   0.507,
+   0.513,
+   0.078
+  ],
+  "old_size_m": [
+   0.504,
+   0.513,
+   0.095
+  ],
+  "tris": 700,
+  "mats": 5,
+  "source": "Kenney food-kit: plate x5",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "dog_food": {
+  "id": "dog_food",
+  "group": "items",
+  "file": "items/dog_food.glb",
+  "size_m": [
+   0.42,
+   0.155,
+   0.62
+  ],
+  "old_size_m": [
+   0.42,
+   0.16,
+   0.62
+  ],
+  "tris": 1744,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "dresser": {
+  "id": "dresser",
+  "group": "fixtures",
+  "file": "fixtures/dresser.glb",
+  "size_m": [
+   0.5,
+   1.2,
+   1.0
+  ],
+  "old_size_m": [
+   0.5,
+   1.2,
+   1.0
+  ],
+  "tris": 140,
+  "mats": 3,
+  "source": "Kenney furniture-kit: cabinetBedDrawerTable",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "dry_food": {
+  "id": "dry_food",
+  "group": "items",
+  "file": "items/dry_food.glb",
+  "size_m": [
+   0.17,
+   0.074,
+   0.25
+  ],
+  "old_size_m": [
+   0.17,
+   0.08,
+   0.25
+  ],
+  "tris": 952,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "duct_tape": {
+  "id": "duct_tape",
+  "group": "items",
+  "file": "items/duct_tape.glb",
+  "size_m": [
+   0.144,
+   0.144,
+   0.053
+  ],
+  "old_size_m": [
+   0.129,
+   0.144,
+   0.05
+  ],
+  "tris": 320,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "energy_bar": {
+  "id": "energy_bar",
+  "group": "items",
+  "file": "items/energy_bar.glb",
+  "size_m": [
+   0.189,
+   0.052,
+   0.029
+  ],
+  "old_size_m": [
+   0.189,
+   0.127,
+   0.067
+  ],
+  "tris": 720,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "extension_cord": {
+  "id": "extension_cord",
+  "group": "items",
+  "file": "items/extension_cord.glb",
+  "size_m": [
+   0.295,
+   0.281,
+   0.023
+  ],
+  "old_size_m": [
+   0.295,
+   0.242,
+   0.04
+  ],
+  "tris": 980,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "fire_extinguisher": {
+  "id": "fire_extinguisher",
+  "group": "props",
+  "file": "props/fire_extinguisher.glb",
+  "size_m": [
+   0.157,
+   0.185,
+   0.518
+  ],
+  "old_size_m": [
+   0.187,
+   0.172,
+   0.518
+  ],
+  "tris": 440,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "firewood": {
+  "id": "firewood",
+  "group": "items",
+  "file": "items/firewood.glb",
+  "size_m": [
+   0.261,
+   0.437,
+   0.213
+  ],
+  "old_size_m": [
+   0.328,
+   0.437,
+   0.3
+  ],
+  "tris": 184,
+  "mats": 2,
+  "source": "Kenney nature-kit: log_stack",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "first_aid": {
+  "id": "first_aid",
+  "group": "items",
+  "file": "items/first_aid.glb",
+  "size_m": [
+   0.284,
+   0.269,
+   0.113
+  ],
+  "old_size_m": [
+   0.284,
+   0.245,
+   0.095
+  ],
+  "tris": 1644,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "fishing_line": {
+  "id": "fishing_line",
+  "group": "items",
+  "file": "items/fishing_line.glb",
+  "size_m": [
+   0.12,
+   0.12,
+   0.034
+  ],
+  "old_size_m": [
+   0.12,
+   0.086,
+   0.033
+  ],
+  "tris": 348,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "fishing_rod": {
+  "id": "fishing_rod",
+  "group": "items",
+  "file": "items/fishing_rod.glb",
+  "size_m": [
+   0.932,
+   0.06,
+   0.039
+  ],
+  "old_size_m": [
+   0.932,
+   0.092,
+   0.062
+  ],
+  "tris": 372,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "flashlight": {
+  "id": "flashlight",
+  "group": "items",
+  "file": "items/flashlight.glb",
+  "size_m": [
+   0.214,
+   0.062,
+   0.062
+  ],
+  "old_size_m": [
+   0.214,
+   0.057,
+   0.057
+  ],
+  "tris": 428,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "flea_spray": {
+  "id": "flea_spray",
+  "group": "items",
+  "file": "items/flea_spray.glb",
+  "size_m": [
+   0.063,
+   0.064,
+   0.228
+  ],
+  "old_size_m": [
+   0.071,
+   0.071,
+   0.228
+  ],
+  "tris": 296,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "formula": {
+  "id": "formula",
+  "group": "items",
+  "file": "items/formula.glb",
+  "size_m": [
+   0.13,
+   0.055,
+   0.217
+  ],
+  "old_size_m": [
+   0.13,
+   0.05,
+   0.217
+  ],
+  "tris": 1064,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "fridge": {
+  "id": "fridge",
+  "group": "fixtures",
+  "file": "fixtures/fridge.glb",
+  "size_m": [
+   0.8,
+   0.8,
+   1.8
+  ],
+  "old_size_m": [
+   0.8,
+   0.8,
+   1.8
+  ],
+  "tris": 436,
+  "mats": 2,
+  "source": "Kenney furniture-kit: kitchenFridgeLarge",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "garden_hose": {
+  "id": "garden_hose",
+  "group": "items",
+  "file": "items/garden_hose.glb",
+  "size_m": [
+   0.427,
+   0.406,
+   0.031
+  ],
+  "old_size_m": [
+   0.403,
+   0.427,
+   0.072
+  ],
+  "tris": 796,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "gas_can": {
+  "id": "gas_can",
+  "group": "items",
+  "file": "items/gas_can.glb",
+  "size_m": [
+   0.243,
+   0.123,
+   0.31
+  ],
+  "old_size_m": [
+   0.247,
+   0.124,
+   0.31
+  ],
+  "tris": 904,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "generator": {
+  "id": "generator",
+  "group": "items",
+  "file": "items/generator.glb",
+  "size_m": [
+   0.54,
+   0.417,
+   0.483
+  ],
+  "old_size_m": [
+   0.54,
+   0.4,
+   0.452
+  ],
+  "tris": 480,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "glass_shards": {
+  "id": "glass_shards",
+  "group": "props",
+  "file": "props/glass_shards.glb",
+  "size_m": [
+   1.573,
+   1.383,
+   0.023
+  ],
+  "old_size_m": [
+   1.573,
+   1.383,
+   0.023
+  ],
+  "tris": 336,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "gloves": {
+  "id": "gloves",
+  "group": "items",
+  "file": "items/gloves.glb",
+  "size_m": [
+   0.263,
+   0.184,
+   0.026
+  ],
+  "old_size_m": [
+   0.242,
+   0.263,
+   0.065
+  ],
+  "tris": 520,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "gurney": {
+  "id": "gurney",
+  "group": "props",
+  "file": "props/gurney.glb",
+  "size_m": [
+   0.82,
+   2.019,
+   1.008
+  ],
+  "old_size_m": [
+   0.809,
+   2.019,
+   0.963
+  ],
+  "tris": 1004,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "hand_warmers": {
+  "id": "hand_warmers",
+  "group": "items",
+  "file": "items/hand_warmers.glb",
+  "size_m": [
+   0.263,
+   0.188,
+   0.017
+  ],
+  "old_size_m": [
+   0.263,
+   0.213,
+   0.022
+  ],
+  "tris": 304,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "hardware_parts": {
+  "id": "hardware_parts",
+  "group": "items",
+  "file": "items/hardware_parts.glb",
+  "size_m": [
+   0.299,
+   0.219,
+   0.076
+  ],
+  "old_size_m": [
+   0.299,
+   0.224,
+   0.092
+  ],
+  "tris": 1040,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "helmet_rack": {
+  "id": "helmet_rack",
+  "group": "props",
+  "file": "props/helmet_rack.glb",
+  "size_m": [
+   2.039,
+   0.51,
+   1.937
+  ],
+  "old_size_m": [
+   2.039,
+   0.572,
+   1.9
+  ],
+  "tris": 1840,
+  "mats": 6,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "hose_reel": {
+  "id": "hose_reel",
+  "group": "props",
+  "file": "props/hose_reel.glb",
+  "size_m": [
+   0.785,
+   1.25,
+   0.944
+  ],
+  "old_size_m": [
+   0.82,
+   1.25,
+   0.968
+  ],
+  "tris": 1652,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "ibuprofen": {
+  "id": "ibuprofen",
+  "group": "items",
+  "file": "items/ibuprofen.glb",
+  "size_m": [
+   0.124,
+   0.056,
+   0.124
+  ],
+  "old_size_m": [
+   0.124,
+   0.052,
+   0.117
+  ],
+  "tris": 836,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "instant_noodles": {
+  "id": "instant_noodles",
+  "group": "items",
+  "file": "items/instant_noodles.glb",
+  "size_m": [
+   0.121,
+   0.121,
+   0.108
+  ],
+  "old_size_m": [
+   0.121,
+   0.108,
+   0.104
+  ],
+  "tris": 1396,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "insulation": {
+  "id": "insulation",
+  "group": "items",
+  "file": "items/insulation.glb",
+  "size_m": [
+   0.61,
+   0.31,
+   0.112
+  ],
+  "old_size_m": [
+   0.61,
+   0.313,
+   0.11
+  ],
+  "tris": 1160,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "iv_stand": {
+  "id": "iv_stand",
+  "group": "props",
+  "file": "props/iv_stand.glb",
+  "size_m": [
+   0.521,
+   0.497,
+   1.975
+  ],
+  "old_size_m": [
+   0.533,
+   0.558,
+   1.975
+  ],
+  "tris": 1000,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "jerky": {
+  "id": "jerky",
+  "group": "items",
+  "file": "items/jerky.glb",
+  "size_m": [
+   0.14,
+   0.2,
+   0.029
+  ],
+  "old_size_m": [
+   0.14,
+   0.2,
+   0.035
+  ],
+  "tris": 848,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "kids_toy": {
+  "id": "kids_toy",
+  "group": "props",
+  "file": "props/kids_toy.glb",
+  "size_m": [
+   0.261,
+   0.211,
+   0.349
+  ],
+  "old_size_m": [
+   0.282,
+   0.242,
+   0.349
+  ],
+  "tris": 3744,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "kitchen_counter_items": {
+  "id": "kitchen_counter_items",
+  "group": "props",
+  "file": "props/kitchen_counter_items.glb",
+  "size_m": [
+   0.947,
+   0.359,
+   0.341
+  ],
+  "old_size_m": [
+   0.947,
+   0.54,
+   0.29
+  ],
+  "tris": 632,
+  "mats": 8,
+  "source": "Kenney furniture-kit: coffee machine, toaster, blender",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "knife": {
+  "id": "knife",
+  "group": "items",
+  "file": "items/knife.glb",
+  "size_m": [
+   0.351,
+   0.065,
+   0.02
+  ],
+  "old_size_m": [
+   0.351,
+   0.131,
+   0.025
+  ],
+  "tris": 39,
+  "mats": 1,
+  "source": "Kenney food-kit: cooking-knife",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "lamp": {
+  "id": "lamp",
+  "group": "props",
+  "file": "props/lamp.glb",
+  "size_m": [
+   0.29,
+   0.335,
+   0.599
+  ],
+  "old_size_m": [
+   0.35,
+   0.456,
+   0.599
+  ],
+  "tris": 76,
+  "mats": 2,
+  "source": "Kenney furniture-kit: lampRoundTable",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "lighter": {
+  "id": "lighter",
+  "group": "items",
+  "file": "items/lighter.glb",
+  "size_m": [
+   0.028,
+   0.089,
+   0.013
+  ],
+  "old_size_m": [
+   0.026,
+   0.089,
+   0.017
+  ],
+  "tris": 244,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "locker": {
+  "id": "locker",
+  "group": "fixtures",
+  "file": "fixtures/locker.glb",
+  "size_m": [
+   0.5,
+   1.6,
+   1.9
+  ],
+  "old_size_m": [
+   0.5,
+   1.6,
+   1.9
+  ],
+  "tris": 1056,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "locker_row": {
+  "id": "locker_row",
+  "group": "props",
+  "file": "props/locker_row.glb",
+  "size_m": [
+   1.321,
+   0.866,
+   1.91
+  ],
+  "old_size_m": [
+   1.24,
+   0.677,
+   1.91
+  ],
+  "tris": 836,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "magazine": {
+  "id": "magazine",
+  "group": "props",
+  "file": "props/magazine.glb",
+  "size_m": [
+   0.332,
+   0.328,
+   0.007
+  ],
+  "old_size_m": [
+   0.332,
+   0.299,
+   0.005
+  ],
+  "tris": 132,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "mail_pile": {
+  "id": "mail_pile",
+  "group": "props",
+  "file": "props/mail_pile.glb",
+  "size_m": [
+   0.488,
+   0.435,
+   0.028
+  ],
+  "old_size_m": [
+   0.488,
+   0.4,
+   0.033
+  ],
+  "tris": 108,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "matches": {
+  "id": "matches",
+  "group": "items",
+  "file": "items/matches.glb",
+  "size_m": [
+   0.134,
+   0.209,
+   0.027
+  ],
+  "old_size_m": [
+   0.164,
+   0.209,
+   0.032
+  ],
+  "tris": 2776,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "medical_cart": {
+  "id": "medical_cart",
+  "group": "props",
+  "file": "props/medical_cart.glb",
+  "size_m": [
+   0.936,
+   0.561,
+   1.228
+  ],
+  "old_size_m": [
+   0.91,
+   0.56,
+   1.228
+  ],
+  "tris": 1060,
+  "mats": 8,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "metal_bin": {
+  "id": "metal_bin",
+  "group": "items",
+  "file": "items/metal_bin.glb",
+  "size_m": [
+   0.342,
+   0.386,
+   0.705
+  ],
+  "old_size_m": [
+   0.539,
+   0.49,
+   0.705
+  ],
+  "tris": 68,
+  "mats": 2,
+  "source": "Kenney furniture-kit: trashcan",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "mop_bucket": {
+  "id": "mop_bucket",
+  "group": "props",
+  "file": "props/mop_bucket.glb",
+  "size_m": [
+   0.519,
+   0.367,
+   1.58
+  ],
+  "old_size_m": [
+   0.573,
+   0.381,
+   1.58
+  ],
+  "tris": 1036,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "multitool": {
+  "id": "multitool",
+  "group": "items",
+  "file": "items/multitool.glb",
+  "size_m": [
+   0.155,
+   0.025,
+   0.015
+  ],
+  "old_size_m": [
+   0.155,
+   0.107,
+   0.032
+  ],
+  "tris": 196,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "oatmeal": {
+  "id": "oatmeal",
+  "group": "items",
+  "file": "items/oatmeal.glb",
+  "size_m": [
+   0.139,
+   0.14,
+   0.197
+  ],
+  "old_size_m": [
+   0.138,
+   0.138,
+   0.197
+  ],
+  "tris": 1328,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "office_chair": {
+  "id": "office_chair",
+  "group": "props",
+  "file": "props/office_chair.glb",
+  "size_m": [
+   0.61,
+   0.572,
+   1.106
+  ],
+  "old_size_m": [
+   0.757,
+   0.643,
+   1.106
+  ],
+  "tris": 588,
+  "mats": 2,
+  "source": "Kenney furniture-kit: chairDesk",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "old_phone": {
+  "id": "old_phone",
+  "group": "props",
+  "file": "props/old_phone.glb",
+  "size_m": [
+   0.152,
+   0.076,
+   0.011
+  ],
+  "old_size_m": [
+   0.152,
+   0.082,
+   0.01
+  ],
+  "tris": 184,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "old_toaster": {
+  "id": "old_toaster",
+  "group": "items",
+  "file": "items/old_toaster.glb",
+  "size_m": [
+   0.28,
+   0.149,
+   0.194
+  ],
+  "old_size_m": [
+   0.28,
+   0.144,
+   0.182
+  ],
+  "tris": 220,
+  "mats": 2,
+  "source": "Kenney furniture-kit: toaster",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "ors": {
+  "id": "ors",
+  "group": "items",
+  "file": "items/ors.glb",
+  "size_m": [
+   0.182,
+   0.136,
+   0.131
+  ],
+  "old_size_m": [
+   0.182,
+   0.133,
+   0.132
+  ],
+  "tris": 1332,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "pain_pills": {
+  "id": "pain_pills",
+  "group": "items",
+  "file": "items/pain_pills.glb",
+  "size_m": [
+   0.062,
+   0.065,
+   0.122
+  ],
+  "old_size_m": [
+   0.061,
+   0.061,
+   0.122
+  ],
+  "tris": 584,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "pallet": {
+  "id": "pallet",
+  "group": "props",
+  "file": "props/pallet.glb",
+  "size_m": [
+   1.2,
+   1.0,
+   0.142
+  ],
+  "old_size_m": [
+   1.2,
+   1.0,
+   0.142
+  ],
+  "tris": 528,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "paper_map": {
+  "id": "paper_map",
+  "group": "items",
+  "file": "items/paper_map.glb",
+  "size_m": [
+   0.168,
+   0.276,
+   0.011
+  ],
+  "old_size_m": [
+   0.168,
+   0.276,
+   0.031
+  ],
+  "tris": 252,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "paper_scatter": {
+  "id": "paper_scatter",
+  "group": "props",
+  "file": "props/paper_scatter.glb",
+  "size_m": [
+   1.964,
+   1.591,
+   0.023
+  ],
+  "old_size_m": [
+   1.964,
+   1.591,
+   0.023
+  ],
+  "tris": 264,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "peanut_butter": {
+  "id": "peanut_butter",
+  "group": "items",
+  "file": "items/peanut_butter.glb",
+  "size_m": [
+   0.119,
+   0.119,
+   0.149
+  ],
+  "old_size_m": [
+   0.096,
+   0.096,
+   0.149
+  ],
+  "tris": 172,
+  "mats": 1,
+  "source": "Kenney food-kit: peanut-butter",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "pipe_fittings": {
+  "id": "pipe_fittings",
+  "group": "items",
+  "file": "items/pipe_fittings.glb",
+  "size_m": [
+   0.504,
+   0.382,
+   0.061
+  ],
+  "old_size_m": [
+   0.504,
+   0.314,
+   0.056
+  ],
+  "tris": 428,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "plastic_sheet": {
+  "id": "plastic_sheet",
+  "group": "items",
+  "file": "items/plastic_sheet.glb",
+  "size_m": [
+   0.62,
+   0.279,
+   0.129
+  ],
+  "old_size_m": [
+   0.62,
+   0.266,
+   0.142
+  ],
+  "tris": 232,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "potted_plant_dead": {
+  "id": "potted_plant_dead",
+  "group": "props",
+  "file": "props/potted_plant_dead.glb",
+  "size_m": [
+   0.251,
+   0.285,
+   0.773
+  ],
+  "old_size_m": [
+   0.759,
+   0.792,
+   0.773
+  ],
+  "tris": 60,
+  "mats": 3,
+  "source": "Kenney furniture-kit: pottedPlant (leaves recoloured dead brown)",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "price_strip": {
+  "id": "price_strip",
+  "group": "props",
+  "file": "props/price_strip.glb",
+  "size_m": [
+   0.02,
+   1.024,
+   0.044
+  ],
+  "old_size_m": [
+   0.02,
+   1.024,
+   0.044
+  ],
+  "tris": 264,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_filter_station": {
+  "id": "proj_filter_station",
+  "group": "props",
+  "file": "props/proj_filter_station.glb",
+  "size_m": [
+   0.613,
+   0.511,
+   1.38
+  ],
+  "old_size_m": [
+   0.6,
+   0.503,
+   1.38
+  ],
+  "tris": 796,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_home_battery": {
+  "id": "proj_home_battery",
+  "group": "props",
+  "file": "props/proj_home_battery.glb",
+  "size_m": [
+   0.45,
+   0.156,
+   0.7
+  ],
+  "old_size_m": [
+   0.512,
+   0.18,
+   0.7
+  ],
+  "tris": 712,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_insulate_living": {
+  "id": "proj_insulate_living",
+  "group": "props",
+  "file": "props/proj_insulate_living.glb",
+  "size_m": [
+   3.0,
+   0.1,
+   2.17
+  ],
+  "old_size_m": [
+   3.0,
+   0.1,
+   2.17
+  ],
+  "tris": 660,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_led_lights": {
+  "id": "proj_led_lights",
+  "group": "props",
+  "file": "props/proj_led_lights.glb",
+  "size_m": [
+   1.47,
+   1.245,
+   0.039
+  ],
+  "old_size_m": [
+   1.47,
+   1.245,
+   0.039
+  ],
+  "tris": 152,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_med_cabinet": {
+  "id": "proj_med_cabinet",
+  "group": "props",
+  "file": "props/proj_med_cabinet.glb",
+  "size_m": [
+   0.472,
+   0.267,
+   0.8
+  ],
+  "old_size_m": [
+   0.6,
+   0.315,
+   0.8
+  ],
+  "tris": 64,
+  "mats": 3,
+  "source": "Kenney furniture-kit: bathroomCabinet",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "proj_rain_barrels": {
+  "id": "proj_rain_barrels",
+  "group": "props",
+  "file": "props/proj_rain_barrels.glb",
+  "size_m": [
+   1.328,
+   0.659,
+   1.572
+  ],
+  "old_size_m": [
+   1.42,
+   0.695,
+   1.572
+  ],
+  "tris": 564,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_rocket_stove": {
+  "id": "proj_rocket_stove",
+  "group": "props",
+  "file": "props/proj_rocket_stove.glb",
+  "size_m": [
+   0.691,
+   0.647,
+   0.608
+  ],
+  "old_size_m": [
+   0.691,
+   0.645,
+   0.64
+  ],
+  "tris": 532,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_sealed_store": {
+  "id": "proj_sealed_store",
+  "group": "props",
+  "file": "props/proj_sealed_store.glb",
+  "size_m": [
+   0.99,
+   0.325,
+   0.569
+  ],
+  "old_size_m": [
+   0.99,
+   0.32,
+   0.568
+  ],
+  "tris": 1848,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_second_battery": {
+  "id": "proj_second_battery",
+  "group": "props",
+  "file": "props/proj_second_battery.glb",
+  "size_m": [
+   0.495,
+   0.171,
+   0.77
+  ],
+  "old_size_m": [
+   0.567,
+   0.18,
+   0.77
+  ],
+  "tris": 1084,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_sick_room": {
+  "id": "proj_sick_room",
+  "group": "props",
+  "file": "props/proj_sick_room.glb",
+  "size_m": [
+   0.974,
+   0.885,
+   1.925
+  ],
+  "old_size_m": [
+   0.95,
+   0.857,
+   1.925
+  ],
+  "tris": 552,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "proj_wood_stove": {
+  "id": "proj_wood_stove",
+  "group": "props",
+  "file": "props/proj_wood_stove.glb",
+  "size_m": [
+   0.9,
+   0.9,
+   1.64
+  ],
+  "old_size_m": [
+   0.92,
+   0.92,
+   1.64
+  ],
+  "tris": 540,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "propane_1lb": {
+  "id": "propane_1lb",
+  "group": "items",
+  "file": "items/propane_1lb.glb",
+  "size_m": [
+   0.119,
+   0.121,
+   0.241
+  ],
+  "old_size_m": [
+   0.115,
+   0.116,
+   0.241
+  ],
+  "tris": 2036,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "pry_bar": {
+  "id": "pry_bar",
+  "group": "items",
+  "file": "items/pry_bar.glb",
+  "size_m": [
+   0.703,
+   0.024,
+   0.076
+  ],
+  "old_size_m": [
+   0.703,
+   0.028,
+   0.101
+  ],
+  "tris": 172,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "rack": {
+  "id": "rack",
+  "group": "fixtures",
+  "file": "fixtures/rack.glb",
+  "size_m": [
+   0.6,
+   2.2,
+   1.9
+  ],
+  "old_size_m": [
+   0.6,
+   2.2,
+   1.9
+  ],
+  "tris": 724,
+  "mats": 1,
+  "source": "Kenney mini-shop_2.1: shelf-boxes",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "radio": {
+  "id": "radio",
+  "group": "items",
+  "file": "items/radio.glb",
+  "size_m": [
+   0.328,
+   0.102,
+   0.238
+  ],
+  "old_size_m": [
+   0.241,
+   0.089,
+   0.328
+  ],
+  "tris": 432,
+  "mats": 3,
+  "source": "Kenney furniture-kit: radio",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "rain_barrel": {
+  "id": "rain_barrel",
+  "group": "items",
+  "file": "items/rain_barrel.glb",
+  "size_m": [
+   0.64,
+   0.678,
+   0.914
+  ],
+  "old_size_m": [
+   0.624,
+   0.68,
+   0.914
+  ],
+  "tris": 1056,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "rain_jacket": {
+  "id": "rain_jacket",
+  "group": "items",
+  "file": "items/rain_jacket.glb",
+  "size_m": [
+   0.954,
+   0.756,
+   0.062
+  ],
+  "old_size_m": [
+   0.954,
+   0.808,
+   0.046
+  ],
+  "tris": 656,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "register": {
+  "id": "register",
+  "group": "props",
+  "file": "props/register.glb",
+  "size_m": [
+   0.736,
+   0.695,
+   0.483
+  ],
+  "old_size_m": [
+   0.736,
+   0.43,
+   0.581
+  ],
+  "tris": 340,
+  "mats": 1,
+  "source": "Kenney mini-shop_2.1: cash-register",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "rifle": {
+  "id": "rifle",
+  "group": "items",
+  "file": "items/rifle.glb",
+  "size_m": [
+   0.972,
+   0.158,
+   0.041
+  ],
+  "old_size_m": [
+   0.972,
+   0.161,
+   0.052
+  ],
+  "tris": 428,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "rifle_rounds": {
+  "id": "rifle_rounds",
+  "group": "items",
+  "file": "items/rifle_rounds.glb",
+  "size_m": [
+   0.15,
+   0.072,
+   0.07
+  ],
+  "old_size_m": [
+   0.15,
+   0.072,
+   0.042
+  ],
+  "tris": 548,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "rope": {
+  "id": "rope",
+  "group": "items",
+  "file": "items/rope.glb",
+  "size_m": [
+   0.398,
+   0.376,
+   0.026
+  ],
+  "old_size_m": [
+   0.398,
+   0.345,
+   0.109
+  ],
+  "tris": 640,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "rug": {
+  "id": "rug",
+  "group": "props",
+  "file": "props/rug.glb",
+  "size_m": [
+   2.117,
+   1.42,
+   0.084
+  ],
+  "old_size_m": [
+   2.117,
+   1.42,
+   0.084
+  ],
+  "tris": 28,
+  "mats": 2,
+  "source": "Kenney furniture-kit: rugRectangle",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "rx_counter": {
+  "id": "rx_counter",
+  "group": "fixtures",
+  "file": "fixtures/rx_counter.glb",
+  "size_m": [
+   4.0,
+   0.9,
+   1.1
+  ],
+  "old_size_m": [
+   4.0,
+   0.9,
+   1.1
+  ],
+  "tris": 1472,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "saline": {
+  "id": "saline",
+  "group": "items",
+  "file": "items/saline.glb",
+  "size_m": [
+   0.145,
+   0.3,
+   0.028
+  ],
+  "old_size_m": [
+   0.15,
+   0.3,
+   0.03
+  ],
+  "tris": 1008,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "scrap_wood": {
+  "id": "scrap_wood",
+  "group": "items",
+  "file": "items/scrap_wood.glb",
+  "size_m": [
+   0.966,
+   1.062,
+   0.211
+  ],
+  "old_size_m": [
+   1.062,
+   0.508,
+   0.164
+  ],
+  "tris": 108,
+  "mats": 1,
+  "source": "Kenney graveyard-kit_5.0: debris-wood",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "seeds": {
+  "id": "seeds",
+  "group": "items",
+  "file": "items/seeds.glb",
+  "size_m": [
+   0.203,
+   0.139,
+   0.013
+  ],
+  "old_size_m": [
+   0.203,
+   0.199,
+   0.009
+  ],
+  "tris": 264,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "shoes": {
+  "id": "shoes",
+  "group": "props",
+  "file": "props/shoes.glb",
+  "size_m": [
+   0.225,
+   0.274,
+   0.098
+  ],
+  "old_size_m": [
+   0.214,
+   0.274,
+   0.115
+  ],
+  "tris": 304,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "shopping_cart": {
+  "id": "shopping_cart",
+  "group": "props",
+  "file": "props/shopping_cart.glb",
+  "size_m": [
+   0.701,
+   1.067,
+   0.773
+  ],
+  "old_size_m": [
+   0.616,
+   0.997,
+   1.067
+  ],
+  "tris": 480,
+  "mats": 1,
+  "source": "Kenney mini-shop_2.1: shopping-cart",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "sleeping_bag": {
+  "id": "sleeping_bag",
+  "group": "items",
+  "file": "items/sleeping_bag.glb",
+  "size_m": [
+   0.503,
+   0.289,
+   0.293
+  ],
+  "old_size_m": [
+   0.503,
+   0.283,
+   0.283
+  ],
+  "tris": 496,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "snacks": {
+  "id": "snacks",
+  "group": "items",
+  "file": "items/snacks.glb",
+  "size_m": [
+   0.201,
+   0.067,
+   0.222
+  ],
+  "old_size_m": [
+   0.201,
+   0.071,
+   0.222
+  ],
+  "tris": 1312,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "snare_wire": {
+  "id": "snare_wire",
+  "group": "items",
+  "file": "items/snare_wire.glb",
+  "size_m": [
+   0.173,
+   0.166,
+   0.005
+  ],
+  "old_size_m": [
+   0.173,
+   0.139,
+   0.021
+  ],
+  "tris": 1016,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "soap": {
+  "id": "soap",
+  "group": "items",
+  "file": "items/soap.glb",
+  "size_m": [
+   0.217,
+   0.072,
+   0.035
+  ],
+  "old_size_m": [
+   0.217,
+   0.115,
+   0.042
+  ],
+  "tris": 304,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "soda": {
+  "id": "soda",
+  "group": "items",
+  "file": "items/soda.glb",
+  "size_m": [
+   0.079,
+   0.079,
+   0.124
+  ],
+  "old_size_m": [
+   0.069,
+   0.068,
+   0.124
+  ],
+  "tris": 164,
+  "mats": 1,
+  "source": "Kenney food-kit: soda-can",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "sofa": {
+  "id": "sofa",
+  "group": "fixtures",
+  "file": "fixtures/sofa.glb",
+  "size_m": [
+   0.9,
+   2.0,
+   0.8
+  ],
+  "old_size_m": [
+   0.9,
+   2.0,
+   0.8
+  ],
+  "tris": 128,
+  "mats": 2,
+  "source": "Kenney furniture-kit: loungeSofa",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "sports_drink": {
+  "id": "sports_drink",
+  "group": "items",
+  "file": "items/sports_drink.glb",
+  "size_m": [
+   0.076,
+   0.066,
+   0.246
+  ],
+  "old_size_m": [
+   0.072,
+   0.073,
+   0.246
+  ],
+  "tris": 100,
+  "mats": 1,
+  "source": "Kenney food-kit: soda-bottle",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "stove_kit": {
+  "id": "stove_kit",
+  "group": "items",
+  "file": "items/stove_kit.glb",
+  "size_m": [
+   0.825,
+   0.855,
+   0.717
+  ],
+  "old_size_m": [
+   0.855,
+   0.85,
+   0.605
+  ],
+  "tris": 1080,
+  "mats": 7,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "table": {
+  "id": "table",
+  "group": "fixtures",
+  "file": "fixtures/table.glb",
+  "size_m": [
+   1.2,
+   1.2,
+   0.75
+  ],
+  "old_size_m": [
+   1.2,
+   1.2,
+   0.75
+  ],
+  "tris": 120,
+  "mats": 1,
+  "source": "Kenney furniture-kit: table",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "tarp": {
+  "id": "tarp",
+  "group": "items",
+  "file": "items/tarp.glb",
+  "size_m": [
+   0.36,
+   0.309,
+   0.116
+  ],
+  "old_size_m": [
+   0.36,
+   0.306,
+   0.118
+  ],
+  "tris": 428,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "toilet_paper": {
+  "id": "toilet_paper",
+  "group": "items",
+  "file": "items/toilet_paper.glb",
+  "size_m": [
+   0.365,
+   0.237,
+   0.127
+  ],
+  "old_size_m": [
+   0.365,
+   0.285,
+   0.141
+  ],
+  "tris": 1936,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "toolkit": {
+  "id": "toolkit",
+  "group": "items",
+  "file": "items/toolkit.glb",
+  "size_m": [
+   0.472,
+   0.244,
+   0.28
+  ],
+  "old_size_m": [
+   0.472,
+   0.238,
+   0.265
+  ],
+  "tris": 456,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "toothpaste": {
+  "id": "toothpaste",
+  "group": "items",
+  "file": "items/toothpaste.glb",
+  "size_m": [
+   0.305,
+   0.06,
+   0.054
+  ],
+  "old_size_m": [
+   0.305,
+   0.104,
+   0.056
+  ],
+  "tris": 264,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "traffic_cone": {
+  "id": "traffic_cone",
+  "group": "props",
+  "file": "props/traffic_cone.glb",
+  "size_m": [
+   0.556,
+   0.556,
+   0.695
+  ],
+  "old_size_m": [
+   0.36,
+   0.36,
+   0.695
+  ],
+  "tris": 66,
+  "mats": 1,
+  "source": "Kenney city-kit-roads: construction-cone",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "trash_bag": {
+  "id": "trash_bag",
+  "group": "props",
+  "file": "props/trash_bag.glb",
+  "size_m": [
+   0.703,
+   0.658,
+   0.637
+  ],
+  "old_size_m": [
+   0.703,
+   0.641,
+   0.506
+  ],
+  "tris": 604,
+  "mats": 1,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "trash_bags": {
+  "id": "trash_bags",
+  "group": "items",
+  "file": "items/trash_bags.glb",
+  "size_m": [
+   0.26,
+   0.129,
+   0.177
+  ],
+  "old_size_m": [
+   0.26,
+   0.13,
+   0.162
+  ],
+  "tris": 1680,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "trash_pile": {
+  "id": "trash_pile",
+  "group": "props",
+  "file": "props/trash_pile.glb",
+  "size_m": [
+   1.873,
+   1.596,
+   0.655
+  ],
+  "old_size_m": [
+   1.873,
+   1.643,
+   0.506
+  ],
+  "tris": 1644,
+  "mats": 7,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "tub": {
+  "id": "tub",
+  "group": "fixtures",
+  "file": "fixtures/tub.glb",
+  "size_m": [
+   0.8,
+   1.7,
+   0.6
+  ],
+  "old_size_m": [
+   0.8,
+   1.7,
+   0.6
+  ],
+  "tris": 602,
+  "mats": 3,
+  "source": "Kenney furniture-kit: bathtub",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "tv": {
+  "id": "tv",
+  "group": "props",
+  "file": "props/tv.glb",
+  "size_m": [
+   1.23,
+   0.231,
+   0.817
+  ],
+  "old_size_m": [
+   1.23,
+   0.243,
+   0.81
+  ],
+  "tris": 72,
+  "mats": 2,
+  "source": "Kenney furniture-kit: televisionModern",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "vitamins": {
+  "id": "vitamins",
+  "group": "items",
+  "file": "items/vitamins.glb",
+  "size_m": [
+   0.083,
+   0.086,
+   0.142
+  ],
+  "old_size_m": [
+   0.077,
+   0.077,
+   0.142
+  ],
+  "tris": 332,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "wall_clock": {
+  "id": "wall_clock",
+  "group": "props",
+  "file": "props/wall_clock.glb",
+  "size_m": [
+   0.305,
+   0.047,
+   0.305
+  ],
+  "old_size_m": [
+   0.305,
+   0.051,
+   0.305
+  ],
+  "tris": 992,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "wall_frame": {
+  "id": "wall_frame",
+  "group": "props",
+  "file": "props/wall_frame.glb",
+  "size_m": [
+   0.787,
+   0.034,
+   0.598
+  ],
+  "old_size_m": [
+   0.787,
+   0.027,
+   0.605
+  ],
+  "tris": 200,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "water_bottle": {
+  "id": "water_bottle",
+  "group": "items",
+  "file": "items/water_bottle.glb",
+  "size_m": [
+   0.156,
+   0.158,
+   0.289
+  ],
+  "old_size_m": [
+   0.156,
+   0.156,
+   0.289
+  ],
+  "tris": 1944,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "water_filter": {
+  "id": "water_filter",
+  "group": "items",
+  "file": "items/water_filter.glb",
+  "size_m": [
+   0.164,
+   0.379,
+   0.048
+  ],
+  "old_size_m": [
+   0.222,
+   0.379,
+   0.057
+  ],
+  "tris": 412,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "water_tablets": {
+  "id": "water_tablets",
+  "group": "items",
+  "file": "items/water_tablets.glb",
+  "size_m": [
+   0.04,
+   0.041,
+   0.083
+  ],
+  "old_size_m": [
+   0.043,
+   0.043,
+   0.083
+  ],
+  "tris": 268,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "waxed_cheese": {
+  "id": "waxed_cheese",
+  "group": "items",
+  "file": "items/waxed_cheese.glb",
+  "size_m": [
+   0.145,
+   0.145,
+   0.047
+  ],
+  "old_size_m": [
+   0.145,
+   0.145,
+   0.065
+  ],
+  "tris": 576,
+  "mats": 1,
+  "source": "Kenney food-kit: cheese",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "wet_floor_sign": {
+  "id": "wet_floor_sign",
+  "group": "props",
+  "file": "props/wet_floor_sign.glb",
+  "size_m": [
+   0.278,
+   0.251,
+   0.686
+  ],
+  "old_size_m": [
+   0.3,
+   0.279,
+   0.686
+  ],
+  "tris": 296,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "wheelchair": {
+  "id": "wheelchair",
+  "group": "props",
+  "file": "props/wheelchair.glb",
+  "size_m": [
+   0.717,
+   0.999,
+   1.171
+  ],
+  "old_size_m": [
+   0.725,
+   0.955,
+   1.171
+  ],
+  "tris": 1444,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "winter_coat": {
+  "id": "winter_coat",
+  "group": "items",
+  "file": "items/winter_coat.glb",
+  "size_m": [
+   0.982,
+   0.847,
+   0.079
+  ],
+  "old_size_m": [
+   0.982,
+   0.845,
+   0.089
+  ],
+  "tris": 848,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "winter_hat": {
+  "id": "winter_hat",
+  "group": "items",
+  "file": "items/winter_hat.glb",
+  "size_m": [
+   0.196,
+   0.196,
+   0.221
+  ],
+  "old_size_m": [
+   0.212,
+   0.209,
+   0.221
+  ],
+  "tris": 604,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "wiring": {
+  "id": "wiring",
+  "group": "items",
+  "file": "items/wiring.glb",
+  "size_m": [
+   0.449,
+   0.364,
+   0.014
+  ],
+  "old_size_m": [
+   0.449,
+   0.315,
+   0.077
+  ],
+  "tris": 1192,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "wooden_chair": {
+  "id": "wooden_chair",
+  "group": "items",
+  "file": "items/wooden_chair.glb",
+  "size_m": [
+   0.4,
+   0.4,
+   0.94
+  ],
+  "old_size_m": [
+   0.42,
+   0.4,
+   0.94
+  ],
+  "tris": 170,
+  "mats": 1,
+  "source": "Kenney furniture-kit: chair",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
+ "wool_socks": {
+  "id": "wool_socks",
+  "group": "items",
+  "file": "items/wool_socks.glb",
+  "size_m": [
+   0.258,
+   0.378,
+   0.03
+  ],
+  "old_size_m": [
+   0.26,
+   0.378,
+   0.049
+  ],
+  "tris": 520,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
+ }
+}
