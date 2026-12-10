@@ -26,6 +26,8 @@ def frame(cont):
         else:
             _rules.new_game(int(time.time()) % (2 ** 31))
         _last = time.perf_counter()
+        v = _rules.view()
+        print('Last Light: rules ready', v['clock'], 'pack', v['pack']['cols'], 'x', v['pack']['rows'], flush=True)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
     # real-time clock: game minutes from real seconds, given to the rules in whole minutes
