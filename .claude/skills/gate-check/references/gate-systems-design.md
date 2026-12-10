@@ -30,4 +30,4 @@ only thing that adds one.
 
 - **`full`** — game-concept.md + pillars + Visual Identity Anchor all required
 - **`standard`** — pillars + Visual Identity Anchor → recommended; `game-concept.md` stays required
-- **`minimal`** — gate target is **`design/game-brief.md`** (not `game-concept.md`); the GDD / pillars / Visual Identity Anchor checks **drop** (a brief with content = PASS). `/brainstorm` writes `design/game-brief.md` at this tier (Option A); `game-concept.md` remains the `standard`/`full` concept doc.
+- **`minimal`** — gate target is **`design/game-brief.md`** (not `game-concept.md`); the GDD / pillars / Visual Identity Anchor checks **drop** (a brief with content = PASS). `superpowers:brainstorming` writes `design/game-brief.md` at this tier (Option A); `game-concept.md` remains the `standard`/`full` concept doc.

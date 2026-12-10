@@ -45,7 +45,7 @@ paths:
 
       - id: game-brief
         name: "Game Brief"
-        command: /brainstorm
+        command: superpowers:brainstorming
         required: true
         artifact:
           glob: "design/game-brief.md"
@@ -84,13 +84,13 @@ phases:
     steps:
       - id: brainstorm
         name: "Brainstorm"
-        command: /brainstorm
+        command: superpowers:brainstorming
         required: false
         description: "Explore the game concept using MDA, verb-first, and player psychology frameworks"
 
       - id: game-concept
         name: "Game Concept Document"
-        command: /brainstorm
+        command: superpowers:brainstorming
         required: true
         artifact:
           glob: "design/gdd/game-concept.md"
@@ -132,7 +132,7 @@ phases:
         required: true
         artifact:
           glob: "design/art/art-bible.md"
-        description: "Author the visual identity specification (9 sections). Uses the Visual Identity Anchor produced by /brainstorm. Run after game concept is formed, before systems design."
+        description: "Author the visual identity specification (9 sections). Uses the Visual Identity Anchor produced by superpowers:brainstorming. Run after game concept is formed, before systems design."
 
       - id: map-systems
         name: "Systems Map"
@@ -465,7 +465,7 @@ phases:
 
       - id: security-audit
         name: "Security Audit"
-        command: /security-audit
+        command: /security-review
         required: true
         artifact:
           glob: "production/security/security-audit-*.md"

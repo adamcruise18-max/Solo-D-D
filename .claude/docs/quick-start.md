@@ -28,7 +28,7 @@ The main path starts with a game, not an engine:
 
 `/setup-engine` is for an engine other than web (Godot, Unity, Unreal), or for later; with
 an engine set, `/prototype` builds a throwaway prototype in it instead. `/prototype --spike`
-is the quick test of one mechanic. `/brainstorm` helps when you have no idea yet.
+is the quick test of one mechanic. `superpowers:brainstorming` helps when you have no idea yet.
 
 `modes.rigor` defaults to `minimal` (`/start` infers it from what you describe and shows it
 before saving; `/project-settings` changes it any time). At `minimal` the one-page brief
@@ -103,7 +103,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | Build GDExtension modules | `godot-gdextension-specialist` |
 | Plan live events and seasons | `live-ops-designer` |
 | Write patch notes for players | `community-manager` |
-| Brainstorm a new game idea | Use `/brainstorm` skill |
+| Brainstorm a new game idea | Use `superpowers:brainstorming` skill |
 
 ### 3. Use Slash Commands for Common Tasks
 
@@ -114,7 +114,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/project-stage-detect` | Analyze project state, detect stage, identify gaps |
 | `/setup-engine` | Configure engine + version, populate reference docs |
 | `/adopt` | Brownfield audit and migration plan for existing projects |
-| `/brainstorm` | Guided game concept ideation from scratch |
+| `superpowers:brainstorming` | Guided game concept ideation from scratch |
 | `/map-systems` | Decompose concept into systems, map dependencies, guide per-system GDDs |
 | `/design-system` | Guided, section-by-section GDD authoring for a single game system |
 | `/quick-design` | Lightweight spec for small changes — tuning, tweaks, minor additions |
@@ -146,7 +146,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/tech-debt` | Scan, track, and prioritize tech debt |
 | `/gate-check` | Validate phase readiness (PASS/CONCERNS/NOT ASSESSED/FAIL) |
 | `/consistency-check` | Scan all GDDs for cross-document inconsistencies (conflicting stats, names, rules) |
-| `/security-audit` | Audit for security vulnerabilities: save tampering, cheat vectors, network exploits, data exposure |
+| `/security-review` | Audit for security vulnerabilities: save tampering, cheat vectors, network exploits, data exposure |
 | `/reverse-document` | Generate design/architecture docs from existing code |
 | `/milestone-review` | Reviews milestone progress |
 | `/retrospective` | Runs sprint/milestone retrospective |
@@ -246,12 +246,12 @@ If you already know what you need, jump directly to the relevant path:
 
 ### Path A: "I have no idea what to build"
 
-1. **Run `/start`** (or `/brainstorm open`) — guided creative exploration:
+1. **Run `/start`** (or `superpowers:brainstorming open`) — guided creative exploration:
    what excites you, what you've played, your constraints
    - Generates 3 concepts, helps you pick one, defines core loop and pillars
    - Produces a game concept document and recommends an engine
 2. **Validate the concept** — Run `/design-review design/gdd/game-concept.md`
-   (or `design/game-brief.md`, if `/brainstorm` wrote the one-page brief)
+   (or `design/game-brief.md`, if `superpowers:brainstorming` wrote the one-page brief)
 3. **Play it first** — Run `/prototype design/gdd/game-concept.md`: with no engine set,
    it builds the concept as a playable browser game, to test that the core idea is fun
    before you write GDDs. With an engine set, it builds a throwaway prototype in that

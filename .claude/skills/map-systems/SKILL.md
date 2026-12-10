@@ -81,7 +81,7 @@ limit.
 **Required:**
 - Read `design/gdd/game-concept.md` (at `minimal`, read `design/game-brief.md`
   instead) — **fail with a clear message if neither is found**:
-  > "No game concept found. Run `/brainstorm` first to create one, then come back
+  > "No game concept found. Run `superpowers:brainstorming` first to create one, then come back
   > to decompose it into systems."
 
 **Optional (read if they exist):**

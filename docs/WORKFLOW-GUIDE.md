@@ -63,10 +63,10 @@ This guided onboarding asks where you are and routes you to the right phase:
 
 - **Path A** -- Make me a game (playable in your browser): routes to `/prototype`,
   which asks a few quick questions and builds a browser game
-- **Path B** -- An idea, or none yet: routes to `/brainstorm`, with your idea as
+- **Path B** -- An idea, or none yet: routes to `superpowers:brainstorming`, with your idea as
   the seed when you have one
 - **Path C** -- Clear concept: routes to `/prototype` to build it now (with no
-  engine set), `/brainstorm` to write it down, or straight to `/setup-engine`
+  engine set), `superpowers:brainstorming` to write it down, or straight to `/setup-engine`
 - **Path D** -- Existing work: routes to `/setup-engine` when no engine is set
   and there is no more than a concept; otherwise to `/project-stage-detect`,
   then `/adopt` for brownfield migration
@@ -167,7 +167,7 @@ The main path starts with a game, not an engine:
 
 `/setup-engine` is for an engine other than web (Godot, Unity, Unreal), or for later;
 with an engine set, `/prototype` builds a throwaway prototype in it instead.
-`/prototype --spike` is the quick test of one mechanic. `/brainstorm` helps when you
+`/prototype --spike` is the quick test of one mechanic. `superpowers:brainstorming` helps when you
 have no idea yet.
 
 `modes.rigor` defaults to `minimal` (`/start` infers the tier from your description and shows it
@@ -199,7 +199,7 @@ with defined pillars and a player journey. This is where you figure out
 ### Phase 1 Pipeline
 
 ```
-/brainstorm  -->  game-concept.md  -->  /design-review  -->  /setup-engine
+superpowers:brainstorming  -->  game-concept.md  -->  /design-review  -->  /setup-engine
      |                                        |                    |
      v                                        v                    v
   10 concepts     Concept doc with       Validation          Engine pinned in
@@ -209,7 +209,7 @@ with defined pillars and a player journey. This is where you figure out
                                                                    v
                                                              /prototype
                                                   (browser game, or a 1-day engine prototype)
-                                                        PROCEED ↓     PIVOT → /brainstorm
+                                                        PROCEED ↓     PIVOT → superpowers:brainstorming
                                                                    |
                                                                    v (PROCEED)
                                                              /map-systems
@@ -220,18 +220,18 @@ with defined pillars and a player journey. This is where you figure out
                                                              priority tiers)
 ```
 
-### Step 1.1: Brainstorm With /brainstorm
+### Step 1.1: Brainstorm With superpowers:brainstorming
 
 This is your starting point. Run the brainstorm skill:
 
 ```
-/brainstorm
+superpowers:brainstorming
 ```
 
 Or with a genre hint:
 
 ```
-/brainstorm roguelike deckbuilder
+superpowers:brainstorming roguelike deckbuilder
 ```
 
 **What happens:** The brainstorm skill guides you through a collaborative 6-phase
@@ -751,7 +751,7 @@ in the full slice.
 NOT ASSESSED while nobody has played it through.
 - **PROCEED** → move to Step 4.3 (epics and stories)
 - **PIVOT** → revise affected GDDs with `/design-system [mechanic]`, then re-run `/vertical-slice`
-- **KILL** → return to `/brainstorm` with what you learned
+- **KILL** → return to `superpowers:brainstorming` with what you learned
 
 ### Step 4.3: Create Epics and Stories From Design Artifacts
 
@@ -1057,7 +1057,7 @@ performance, balance, accessibility, audio, visual polish, and playtesting.
   prioritize       performance + art +
   debt items       audio + UX + QA
 
-  /security-audit  -->  /localize qa  -->  /release-checklist  -->  /write-changelog
+  /security-review  -->  /localize qa  -->  /release-checklist  -->  /write-changelog
                         (per language)                           + /patch-notes
   Release readiness: the Polish -> Release gate checks all four.
 ```
@@ -1142,7 +1142,7 @@ requirements document.
 ### Step 6.8: Security Audit
 
 ```
-/security-audit
+/security-review
 ```
 
 Required for the release gate at `standard` and `full`: the newest report must
@@ -1207,7 +1207,7 @@ now; `/team-release` publishes them once the release is a GO.
 - Smoke check PASS on the release candidate, and the test suite passing
 - `/balance-check` run, the release checklist completed, and the changelog or
   patch notes drafted
-- No open S1–S3 bugs, the newest `/security-audit` with no open CRITICAL or
+- No open S1–S3 bugs, the newest `/security-review` with no open CRITICAL or
   HIGH finding, and a `/localize qa` pass for every locale you ship
 
 This is the `full` list. `standard` and `minimal` drop items; the gate's own
@@ -1335,7 +1335,7 @@ for your machine only. `/start` does not set it.
 **Override for a single run** without changing your setting:
 
 ```
-/brainstorm space horror --review full
+superpowers:brainstorming space horror --review full
 /architecture-decision --review solo
 ```
 
@@ -1528,7 +1528,7 @@ Reads existing code and generates GDD-format design documentation from it.
 
 | I need to... | Agent | Tier |
 |-------------|-------|------|
-| Come up with a game idea | `/brainstorm` skill | -- |
+| Come up with a game idea | `superpowers:brainstorming` skill | -- |
 | Design a game mechanic | `game-designer` | 2 |
 | Design specific formulas/numbers | `systems-designer` | 3 |
 | Design a game level | `level-designer` | 3 |
@@ -1620,7 +1620,7 @@ conflicts go to `producer`.
 
 | Command | Purpose | Phase |
 |---------|---------|-------|
-| `/brainstorm` | Collaborative ideation with MDA analysis | 1 |
+| `superpowers:brainstorming` | Collaborative ideation with MDA analysis | 1 |
 | `/map-systems` | Decompose concept into systems index | 1-2 |
 | `/design-system` | Guided section-by-section GDD authoring | 2 |
 | `/quick-design` | Lightweight spec for small changes | 2+ |
@@ -1672,7 +1672,7 @@ conflicts go to `producer`.
 | `/tech-debt` | Tech debt scanning and prioritization | 6 |
 | `/gate-check` | Formal phase gate with PASS/CONCERNS/NOT ASSESSED/FAIL | All transitions |
 | `/reverse-document` | Generate design docs from existing code | Any |
-| `/security-audit` | Security vulnerability audit (save, network, input) | 6 |
+| `/security-review` | Security vulnerability audit (save, network, input) | 6 |
 
 #### QA and Testing (9)
 
@@ -1742,7 +1742,7 @@ conflicts go to `producer`.
 
 ```
 1. /start (routes you based on where you are)
-2. /brainstorm (collaborative ideation, pick a concept)
+2. superpowers:brainstorming (collaborative ideation, pick a concept)
 3. /setup-engine (pin engine and version)
 4. /design-review on concept doc (optional, recommended)
 5. /map-systems (decompose concept into systems with deps and priorities)
@@ -1819,7 +1819,7 @@ conflicts go to `producer`.
 
 ```
 1. /tech-debt (decide what's acceptable at launch)
-2. /security-audit (the release gate reads the newest report)
+2. /security-review (the release gate reads the newest report)
 3. /localize qa for every language you ship
 4. /release-checklist all
 5. /write-changelog and /patch-notes (drafts; /team-release finalizes them)

@@ -57,7 +57,7 @@ Read `design/gdd/game-concept.md` — or `design/game-brief.md`, the one-page br
 that replaces it at `rigor: minimal`. Read it by section: find the headings you need
 with the Grep tool (pattern `^#`, content mode) and Read those ranges with offset
 and limit. If neither exists, fail with:
-> "No game concept found. Run `/brainstorm` first — the art bible is authored after the game concept is approved."
+> "No game concept found. Run `superpowers:brainstorming` first — the art bible is authored after the game concept is approved."
 
 Extract from game-concept.md (from the brief: working title, pitch, "Who it's for /
 what they feel" line and Label line, "Art & audio direction" in older briefs — it has no pillars, Visual

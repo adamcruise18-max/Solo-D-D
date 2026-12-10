@@ -26,7 +26,7 @@ ranges with offset and limit.
 
 - **Game concept**: Read `design/gdd/game-concept.md` — or `design/game-brief.md`,
   the one-page brief that replaces it at `rigor: minimal` — if neither exists, warn:
-  > "No game concept found. Run `/brainstorm` first to establish the game's
+  > "No game concept found. Run `superpowers:brainstorming` first to establish the game's
   > foundation before designing UX."
   > Continue anyway if the user asks.
 

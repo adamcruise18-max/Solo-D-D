@@ -35,8 +35,8 @@ section: list its headings with `bash .claude/scripts/md-section.sh list <file>`
 the ones you need with `md-section.sh extract <file> "<heading>"`:
 - **`standard` / `full`**: read `design/gdd/game-concept.md` if it exists —
   extract genre, scope, platform targets, art style, team size, and the engine
-  preference `/brainstorm` recorded (an engine the user named, or "undecided":
-  `/brainstorm` never recommends one, so the recommendation is made here).
+  preference `superpowers:brainstorming` recorded (an engine the user named, or "undecided":
+  `superpowers:brainstorming` never recommends one, so the recommendation is made here).
 - **`minimal`**: read `design/game-brief.md` if it exists — extract genre,
   scope, platform, and art direction from its fields. Its absence is **expected**
   at `minimal` (the brief is authored *after* engine setup in the minimal path), so

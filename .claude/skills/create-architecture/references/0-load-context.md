@@ -69,7 +69,7 @@ matter just as much:
   At `minimal` the index is not required (the `workflow` list in SKILL.md) — say so and proceed
   from the brief instead.
 - **`game-concept.md` absent** — at `standard`/`full`, stop and point at
-  `/brainstorm`. At `minimal`, read `design/game-brief.md` in its place; if that
+  `superpowers:brainstorming`. At `minimal`, read `design/game-brief.md` in its place; if that
   is absent too, stop — there is no design record to architect against.
 - **Either present but empty or still template placeholders** — treat as absent.
   Present-but-empty is the case that most looks like present.

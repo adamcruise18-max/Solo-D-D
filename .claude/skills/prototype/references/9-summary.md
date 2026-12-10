@@ -43,7 +43,7 @@ the revised hypothesis for the next prototype. The next `/prototype` run picks i
 up at the start of Phase 1.
 
 - Run `/prototype [revised-concept]` to test the adjusted direction
-- Or `/brainstorm [hint]` if the concept needs more fundamental rethinking
+- Or `superpowers:brainstorming [hint]` if the concept needs more fundamental rethinking
 
 **If KILL:**
 
@@ -70,7 +70,7 @@ Ask: "May I append this concept to `prototypes/GRAVEYARD.md`?" If yes, add one e
 
 This file exists so the same mistake doesn't get made twice on the next concept.
 
-- Run `/brainstorm open` or `/brainstorm [new-hint]` to explore a different concept
+- Run `superpowers:brainstorming open` or `superpowers:brainstorming [new-hint]` to explore a different concept
 - The prototype report is the deliverable — no further action needed
 
 **If NOT ASSESSED (nobody has played it):**

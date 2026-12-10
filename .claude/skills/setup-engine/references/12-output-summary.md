@@ -44,7 +44,7 @@ the code root)?
 
 At `standard` or `full`, add this line under the list:
 ```
-Studio mode (design documents first): /brainstorm, then /map-systems and
+Studio mode (design documents first): superpowers:brainstorming, then /map-systems and
 /design-system, then /sprint-plan new.
 ```
 

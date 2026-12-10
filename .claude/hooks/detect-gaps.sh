@@ -72,12 +72,12 @@ fi
 #
 # TWO FILES, NOT ONE. `game-concept.md` is the `standard`/`full` concept doc;
 # at `minimal` the design record is the one-page `design/game-brief.md`, which
-# `/brainstorm` writes in its place. workflow-modes.md states the rule this
+# `superpowers:brainstorming` writes in its place. workflow-modes.md states the rule this
 # check has to satisfy: any check, gate or glob for the minimal design artifact
 # must target `design/game-brief.md`.
 #
 # Testing only for `game-concept.md` means a minimal-tier project that has
-# already run `/start` AND `/brainstorm` is greeted with "NEW PROJECT ... Run:
+# already run `/start` AND `superpowers:brainstorming` is greeted with "NEW PROJECT ... Run:
 # /start" at every session start -- the banner wrong about the one artifact
 # that tier produces.
 if [ -f "design/gdd/game-concept.md" ] || [ -f "design/game-brief.md" ]; then

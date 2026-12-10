@@ -59,10 +59,10 @@ mode) and Read those ranges with offset and limit.
 >
 > Without this rule, an overridden system resolves to `full`, falls through to
 > the fail-fast reads below, and aborts on its first step with *"No game concept
-> found. Run `/brainstorm` first"*.
+> found. Run `superpowers:brainstorming` first"*.
 
 - **Game concept**: Read `design/gdd/game-concept.md` — fail if missing:
-  > "No game concept found. Run `/brainstorm` first."
+  > "No game concept found. Run `superpowers:brainstorming` first."
 - **Systems index**: Read `design/gdd/systems-index.md` — fail if missing:
   > "No systems index found. Run `/map-systems` first to map your systems."
 - **Target system**: Find the system in the index. If not listed, warn:

@@ -120,7 +120,7 @@ A vague answer gets one follow-up at most. Then, in one reply:
   change: the next brief reads it), then offer the next game: `/prototype <the changed idea, in
   their words>`.
 - **Drop it:** say in one line that it is dropped and the game stays in `prototypes/<name>/`,
-  then offer `/brainstorm` for another idea.
+  then offer `superpowers:brainstorming` for another idea.
 
 **Nobody can play it this session:** ask for no verdict and infer none from how it looks. Say it
 is built and not yet played, and that saying "I've played it" brings back this section.

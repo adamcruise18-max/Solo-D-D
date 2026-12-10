@@ -33,7 +33,7 @@ MINIMAL PATH (modes.rigor: minimal — the default; no /gate-check, stage stays 
   /create-stories → /dev-story ↔ /story-done (the brief's build order is the plan)
 
   Side roads: /setup-engine for an engine other than web, or later · /prototype --spike
-  for a quick test of one mechanic · /brainstorm when there is no idea yet
+  for a quick test of one mechanic · superpowers:brainstorming when there is no idea yet
 ```
 
 The overview below is the `standard`/`full` pipeline.
@@ -45,7 +45,7 @@ The overview below is the `standard`/`full` pipeline.
 ```
 PHASE 1: CONCEPT
   /start ──────────────────────────────────────────────────────► routes to A/B/C/D
-  /brainstorm ──────────────────────────────────────────────────► design/gdd/game-concept.md
+  superpowers:brainstorming ──────────────────────────────────────────────────► design/gdd/game-concept.md
   /setup-engine ────────────────────────────────────────────────► project.yaml + CLAUDE.md
   /prototype [core-mechanic] ───────────────────────────────────► prototypes/[name]-concept/REPORT.md
         │ PROCEED                                                  (validate idea BEFORE writing GDDs)
@@ -137,7 +137,7 @@ PHASE 6: POLISH
   /soak-test ──────────────────────────────────────────────────► soak test protocol + results
   /team-polish ────────────────────────────────────────────────► polish sprint orchestrated
   /team-qa ────────────────────────────────────────────────────► full QA cycle sign-off
-  /security-audit ─────────────────────────────────────────────► production/security/security-audit-[date]-[scope].md
+  /security-review ─────────────────────────────────────────────► production/security/security-audit-[date]-[scope].md
   /localize qa ────────────────────────────────────────────────► production/localization/loc-qa-[locale]-[date].md
   /release-checklist ──────────────────────────────────────────► production/releases/release-checklist-[version].md
   /write-changelog ──────────────────────────────────────────────────► docs/CHANGELOG.md
@@ -389,7 +389,7 @@ For projects with existing work (use `/start` option D or run directly):
 
 | Where you are | Run this |
 |---------------|---------|
-| Brand new, no idea | `/start` → `/brainstorm` |
+| Brand new, no idea | `/start` → `superpowers:brainstorming` |
 | Have a concept, no engine | `/setup-engine` |
 | Have concept + engine | `/map-systems` |
 | Mid-systems design | `/design-system [next system]` or `/map-systems next` |

@@ -271,7 +271,7 @@ absent GDD at `minimal`, where code is the expected next step):
 
 - **No `design/game-brief.md` at `minimal`?** → `/reverse-document design <code root>`
   when the code root already holds the game (10 or more source files): it writes
-  the brief from what is built. With little or no code, `/brainstorm`.
+  the brief from what is built. With little or no code, `superpowers:brainstorming`.
 - **Concept exists but no systems index?** → `/map-systems` to decompose into systems
 - **Missing design docs?** → `/reverse-document design <code root>/[system]`
 - **Missing architecture docs?** → `/architecture-decision` or `/reverse-document architecture`

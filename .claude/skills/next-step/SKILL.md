@@ -220,8 +220,8 @@ step is the first of these that applies:
    what is built. Otherwise, with nothing under `prototypes/` yet, the main
    path first: `→ Next up` is `/prototype` (say the game in one line; on Web it
    is playable, and writes the brief, on an engine it is a quick
-   throwaway build), with `/brainstorm` under "Coming up after that" for
-   someone with no idea yet. With a prototype made, `/brainstorm` (at `minimal`
+   throwaway build), with `superpowers:brainstorming` under "Coming up after that" for
+   someone with no idea yet. With a prototype made, `superpowers:brainstorming` (at `minimal`
    it writes the one-page brief), which on a built game would start a new idea.
 3. `create-stories` not PRESENT:
    - **a grown game** (a `production/qa/evidence/grow-*/replay.args` file) → `→ Next up` is one feature a sitting:

@@ -18,7 +18,7 @@ being entered, so `/gate-check systems-design` is the Concept → Systems Design
 **At `workflow: minimal`, skip the menus below.** They walk the phase ladder, and
 the minimal route is not the ladder: offer the first incomplete step of
 `paths.minimal` instead (the `--path minimal` rows from Section 3):
-`/setup-engine`, then `/brainstorm` (or `/reverse-document design [code root]`
+`/setup-engine`, then `superpowers:brainstorming` (or `/reverse-document design [code root]`
 when the code root already holds the game: it writes the brief from what is
 built), then `/create-stories`, then `/dev-story` on the next story — the route
 `/next-step` gives.
@@ -79,7 +79,7 @@ Based on the verdict, suggest specific next steps:
 
 - **No art bible?** → `/art-bible` to create the visual identity specification
 - **Art bible exists but no asset specs?** → `/asset-spec system:[name]` to generate per-asset visual specs and generation prompts from approved GDDs
-- **No game concept?** → `/brainstorm` to create one
+- **No game concept?** → `superpowers:brainstorming` to create one
 - **No systems index?** → `/map-systems` to decompose the concept into systems
 - **Missing design documents?** → `/reverse-document`, or ask `game-designer`
 - **Small design change needed?** → `/quick-design` for changes under about one week of implementation (bypasses full GDD pipeline)
@@ -114,7 +114,7 @@ Based on the verdict, suggest specific next steps:
 - **Need a quick sprint check?** → `/sprint-status` for current sprint progress snapshot
 - **Performance unknown?** → `/perf-profile`
 - **Not localized?** → `/localize`
-- **No security audit, or open CRITICAL/HIGH findings?** → `/security-audit` (after fixes, `/security-audit quick` to confirm)
+- **No security audit, or open CRITICAL/HIGH findings?** → `/security-review` (after fixes, `/security-review quick` to confirm)
 - **Ready for release?** → `/launch-checklist`
 
 ---

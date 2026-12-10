@@ -147,7 +147,7 @@ artifacts must exist on disk).
 > to Web.
 
 > **"Game brief" is a real artifact at `minimal`: `design/game-brief.md`.**
-> `/brainstorm` writes it from the one-page template
+> `superpowers:brainstorming` writes it from the one-page template
 > (`.claude/docs/templates/game-brief.md`) when the effective tier is `minimal`,
 > in place of the full-length `design/gdd/game-concept.md` it writes at
 > `standard`/`full`. The browser game `/prototype` builds writes it at any tier. The two are distinct files for distinct tiers: any check,

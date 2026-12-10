@@ -1561,7 +1561,7 @@ _yh_engine_name() {
 # Every hook that filtered staged or on-disk files with a literal `^src/`
 # therefore matched NOTHING on a Unity or Unreal project — and matching nothing
 # is indistinguishable from scanning cleanly. That is the exact row
-# `.claude/rules/skill-authoring.md` records for `/security-audit`
+# `.claude/rules/skill-authoring.md` records for `/security-review`
 # ("Godot-only greps returned zero hits on Unity/Unreal, and zero hits read as
 # clean"), reproduced in four more places.
 #

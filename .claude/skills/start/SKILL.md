@@ -102,17 +102,17 @@ Name the immediate next step only. The full path waits for Phase 6, after the ri
   assumptions card, and this route writes no setting (a rigor left unset reads as `minimal`). Go
   to Phase 7 with `/prototype`.
 - **B, an idea or none yet:** ask in plain text: "What's the idea, in a few words? A theme,
-  feeling or genre is enough, or say none." None: `/brainstorm open`, which explores freely. A
-  hint: `/brainstorm [their words]`, taken as it is. A hint, with no engine set: ask "How would
+  feeling or genre is enough, or say none." None: `superpowers:brainstorming open`, which explores freely. A
+  hint: `superpowers:brainstorming [their words]`, taken as it is. A hint, with no engine set: ask "How would
   you like to go on?" with `Build it now (Recommended)` (`/prototype [their words]`: pitches
   from the idea, then a playable browser game) / `Shape the idea first`
-  (`/brainstorm [their words]`). `Build it now` goes on as route A. Describe it as "turns an idea, or none, into
+  (`superpowers:brainstorming [their words]`). `Build it now` goes on as route A. Describe it as "turns an idea, or none, into
   a written design the next step builds from"; how long that design is depends on the rigor, so
   leave that for Phase 6.
 - **C, clear concept:** ask for the concept in one sentence (genre and core mechanic), as plain
   text. Then ask: "How would you like to proceed?" With no engine set and none named in the
   sentence, the options are `Build it now (Recommended)` (`/prototype` makes it a playable
-  browser game) / `Formalize it first` (`/brainstorm [concept]` writes it down) /
+  browser game) / `Formalize it first` (`superpowers:brainstorming [concept]` writes it down) /
   `Jump straight in` (`/setup-engine` now, write the design after). With an engine set or named:
   `Formalize it first` / `Jump straight in` / `Browser sketch first` (`/prototype --path html`, a
   throwaway in the browser; not recommended, since the game is rebuilt in the engine). The next
@@ -248,21 +248,21 @@ with the steps below." At `standard` or `full`, add one line after the path: "Th
 mode: the design documents, agents and `team-*` pipelines. It fits a team, a long project, or
 someone who wants the paperwork."
 
-The path starts with the step Phase 3 named. When that was `/brainstorm` (path B and C's
-`Formalize it first`), list `/brainstorm` first and `/setup-engine` after it: each runs without
+The path starts with the step Phase 3 named. When that was `superpowers:brainstorming` (path B and C's
+`Formalize it first`), list `superpowers:brainstorming` first and `/setup-engine` after it: each runs without
 the other. With no engine set, `/prototype` goes between them.
 
 **`minimal`: 4 steps to running code**
 1. `/setup-engine`: choose and configure the engine (web, unless you name another)
-2. `/brainstorm`: write the one-page `design/game-brief.md`
+2. `superpowers:brainstorming`: write the one-page `design/game-brief.md`
 3. `/create-stories`: turn the brief's Features list into stories (no epics or sprint plan needed)
 4. `/dev-story`: the first line of game code
 
 With no engine set, `/prototype` builds the brief as a playable browser game: list it
-straight after `/brainstorm`, as the recommended next step, and `/setup-engine` after it.
+straight after `superpowers:brainstorming`, as the recommended next step, and `/setup-engine` after it.
 
 **`standard`** (studio mode)
-- Concept: `/setup-engine` → `/brainstorm` → `/prototype` → `/art-bible` → `/map-systems` →
+- Concept: `/setup-engine` → `superpowers:brainstorming` → `/prototype` → `/art-bible` → `/map-systems` →
   `/gate-check`. With no engine set, `/setup-engine` moves after `/prototype`: the playable
   first, the engine last
 - Systems Design: `/design-system` (once per system) → `/review-all-gdds` → `/gate-check`
@@ -288,7 +288,7 @@ engine other than `web`, add `/prototype --path html` after step 1 as the fast o
 3. `/setup-engine`: only when no engine is set; leave it out when `engine` names one
 4. The brief, only if `concept` is absent: `/reverse-document design [code_root]` when the code
    root holds 10 or more source files (it writes the brief from the game), and then do not mention
-   `/brainstorm` at all; `/brainstorm` only when it holds fewer
+   `superpowers:brainstorming` at all; `superpowers:brainstorming` only when it holds fewer
 
 At `standard` and `full`, steps 1 to 3, then `/design-system retrofit [path]`,
 `/architecture-decision retrofit [path]`, `/architecture-review` and `/gate-check`.
