@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groundChunks, isBuilt, roomShell, readPlaces, placeBoxes, toGame, RADIUS, CELL } from '../tools/whitebox/whitebox.mjs';
+import { groundChunks, isBuilt, roomShell, readPlaces, placeBoxes, planFor, toGame, RADIUS, CELL } from '../tools/whitebox/whitebox.mjs';
 import { readGlb, writeGlb } from '../tools/blender/glb.mjs';
 import { CATEGORIES } from '../src/data/places.js';
 
@@ -46,4 +46,27 @@ test('places outside the built square become boxes; places inside it do not', ()
   assert.equal(boxes.length, 1);
   assert.equal(boxes[0].type, 'gas');
   assert.ok(boxes[0].z < 0, 'north is -z');
+});
+
+test('white-box terrain: 16-bit PNG reader, bilinear height, boxes stand on the ground', async () => {
+  const zlib = await import('node:zlib');
+  const { readPng16Gray, makeHeight } = await import('../tools/whitebox/terrain.mjs');
+  // 3 x 2 image; rows use filters 1 (sub) and 2 (up) to test the unfilter.
+  const vals = [[0, 1000, 65535], [300, 2000, 40000]];
+  const be = (v) => [v >> 8, v & 255];
+  const r0 = vals[0].flatMap(be), r1 = vals[1].flatMap(be);
+  const sub = r0.map((b, i) => (b - (i >= 2 ? r0[i - 2] : 0)) & 255), up = r1.map((b, i) => (b - r0[i]) & 255);
+  const chunk = (type, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length, 0); b.write(type, 4, 'ascii'); data.copy(b, 8); return b; };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(3, 0); ihdr.writeUInt32BE(2, 4); ihdr[8] = 16;
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(Buffer.from([1, ...sub, 2, ...up]))), chunk('IEND', Buffer.alloc(0))]);
+  const img = readPng16Gray(png);
+  assert.deepEqual([...img.data], vals.flat());
+  const meta = { x_range_m: [0, 20], z_range_m: [0, 10], spacing_m: 10, height_m: { min: 0, max: 65.535 } };
+  const hf = makeHeight(img, meta, 0.5);
+  assert.ok(Math.abs(hf(10, 0) - 0.5) < 1e-9); // 1000 * 0.001 - 0.5
+  assert.ok(Math.abs(hf(5, 5) - (0 + 1 + 0.3 + 2) / 4 + 0.5) < 1e-9);
+  const sloped = (x) => x / 100;
+  const [b] = placeBoxes([{ type: 'gas', name: 'G', x: 5000, z: 0 }], sloped);
+  const half = (planFor('gas').size.w + 0.4) / 2;
+  assert.ok(Math.abs(b.y - (5000 - half) / 100) < 1e-9, 'box base is the lowest ground under it');
 });
