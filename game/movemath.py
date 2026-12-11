@@ -27,3 +27,14 @@ def look(yaw, pitch, dx, dy):
     yaw -= dx * SENS
     pitch = max(-PITCH_MAX, min(PITCH_MAX, pitch - dy * SENS))
     return yaw, pitch
+
+
+FAR = 0.2  # a cursor further than this from the centre (part of the window) is not a mouse move
+
+
+def mouse_delta(px, py, width, height):
+    """Pixels moved since the cursor was put in the centre, or None when the cursor is far
+    from the centre (window not focused, or the re-centre has not taken effect yet)."""
+    if abs(px - 0.5) > FAR or abs(py - 0.5) > FAR:
+        return None
+    return (px - 0.5) * width, (py - 0.5) * height

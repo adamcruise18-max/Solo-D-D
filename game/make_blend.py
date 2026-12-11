@@ -45,6 +45,11 @@ def make():
     if sc.world is None:
         sc.world = bpy.data.worlds.new('Sky')
     sc.world.color = (0.55, 0.65, 0.78)
+    sc.world.use_nodes = True  # the game renders the node background, not world.color
+    bg = next((n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND'), None)
+    if bg:
+        bg.inputs['Color'].default_value = (0.55, 0.65, 0.78, 1)
+        bg.inputs['Strength'].default_value = 1.0
 
     # player: a capsule with character physics, the camera at eye height
     sp = json.load(open(os.path.join(world, 'spawn.json')))
@@ -73,6 +78,8 @@ def make():
     for a in bpy.context.window.screen.areas:
         if a.type == 'LOGIC_EDITOR':
             a.type = 'VIEW_3D'
+            # blenderplayer renders through the saved 3D View: it must look through the camera
+            a.spaces[0].region_3d.view_perspective = 'CAMERA'
     out = os.path.join(HERE, 'last-light.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('saved', out)
