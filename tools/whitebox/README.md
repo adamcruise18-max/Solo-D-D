@@ -15,14 +15,18 @@ home (Aloha) at 0,0.
 
 | Gap | White box | Files |
 |---|---|---|
-| Map from the 6 km square to the 15-mile (24.14 km) circle | Flat grey ground, one square per 256 m cell, two grey tones like a checker board. Cells on the 15-mile edge are darker. The 576 built cells (cx, cz from -12 to 11) are left out. | `outer/chunk_<X>_<Z>.glb`, one per 2048 m chunk (8 x 8 cells), at its real place |
+| Map from the 6 km square to the 15-mile (24.14 km) circle | Grey ground on the real hills, one square per 256 m cell, two grey tones like a checker board. Cells on the 15-mile edge are darker. The 576 built cells (cx, cz from -12 to 11) are left out. | `outer/chunk_<X>_<Z>.glb`, one per 2048 m chunk (8 x 8 cells), at its real place |
 | Stores, clinics, fire stations and hospitals outside the 6 km square | One grey box per place in the 15-mile place list (`map-data/poi-15mi-97078.csv`, OpenStreetMap), at its real place. Box size = the room plan of its type (`buildInterior`) plus walls. Node name `poi_<type>_<name>`. | in the chunk file of the place |
 | Room insides (`shell3d`, not exported) | One grey shell per place type from the game's own floor plan (`src/engine/interior.js`): floor, walls with the door gap, ceiling (own node, so you can hide it), fixtures as grey boxes. Door at x = 0, z = 0; the room goes to -z. | `rooms/<type>.glb` |
 | | List of every file | `manifest.json` |
 
 ## Rules
-- The ground is flat at height 0, the same as the built 6 km cells. Real hills (`tools/topo/`)
-  can come later.
+- The ground follows the real hills, the same as the UPBGE world (`game/world/`): height =
+  ground height (USGS 10 m DEM, `topo/portland-15mi-10m-16bit.png`) minus the home ground
+  (`zero_m` in `game/world/spawn.json`, 59.97 m). One vertex every 64 m. Each place box stands
+  on the lowest ground under it. Without the DEM file the ground is flat at height 0.
+- The built cells use 1 m lidar, so at the edge of the 6 km square the two grounds can differ
+  by a little.
 - No roads or homes outside the 6 km square: that needs a street data download for the full
   15-mile area, which Adam must agree to first.
 - No game rules change. The tool only reads `src/engine/interior.js` and `src/data/places.js`.
