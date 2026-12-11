@@ -22,8 +22,13 @@ class InvModel:
     def cell(self):
         v = self.view
         cols = v['pack']['cols'] + v['here']['cols']
-        rows = max(v['pack']['rows'], v['here']['rows'])
+        rows = max(self.rows('pack'), self.rows('here'))
         return max(16, int(min((self.w * (1 - 3 * GAP)) / cols, (self.h * 0.7) / rows)))
+
+    def rows(self, which):
+        """Rows to show: the grid, plus rows of tiles that did not fit (overflow)."""
+        g = self.view[which]
+        return max(g['rows'], g.get('height', g['rows']))
 
     def origin(self, which):
         c = self.cell(); v = self.view
@@ -34,7 +39,7 @@ class InvModel:
 
     def grid_rect(self, which):
         g = self.view[which]; c = self.cell(); ox, oy = self.origin(which)
-        return ox, oy, g['cols'] * c, g['rows'] * c
+        return ox, oy, g['cols'] * c, self.rows(which) * c
 
     def tile_rects(self):
         c = self.cell(); out = []

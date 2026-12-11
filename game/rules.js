@@ -5457,7 +5457,7 @@
   };
   function grid(bag, cols, rows, saved) {
     const L = layoutGrid(tilesFor(bag), cols, rows, saved);
-    return { cols: L.cols, rows: L.rows, overflow: L.overflow, tiles: L.tiles };
+    return { cols: L.cols, rows: L.rows, height: L.height, overflow: L.overflow, tiles: L.tiles };
   }
   var hereRowsOf = (here) => Math.max(4, Math.ceil(Object.keys(here).length / 2));
   function layoutOf(which) {

@@ -35,3 +35,8 @@ assert m.tooltip(), 'tooltip'
 # right-click opens the use menu when the item has uses
 m.press(gx + 2, gy + 3 * c + 2, 'right')
 print('inventory model ok: cell', c, 'px | took', t['id'], '| menu', m.menu and [e[0] for e in m.menu['entries']])
+# every grid fits on the screen (rows of overflow tiles too)
+for which in ('pack', 'here'):
+    gx, gy, gw, gh = m.grid_rect(which)
+    assert gy + gh <= m.h and gx + gw <= m.w, (which, gy + gh, m.h)
+print('grids fit on the screen')

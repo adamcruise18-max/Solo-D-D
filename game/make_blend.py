@@ -39,6 +39,10 @@ def make():
     c.mode = 'MODULE'; c.module = 'main.frame'
     s.link(c)
 
+    # blenderplayer crashes on a .blend saved with a Logic Editor as the main area
+    for a in bpy.context.window.screen.areas:
+        if a.type == 'LOGIC_EDITOR':
+            a.type = 'VIEW_3D'
     out = os.path.join(HERE, 'last-light.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('saved', out)
