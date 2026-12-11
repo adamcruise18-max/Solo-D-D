@@ -2,8 +2,8 @@
 #   blender.exe --factory-startup --python game/make_blend.py
 # (UPBGE 0.50: bpy.ops.logic.sensor_add crashes in background mode; it needs a Logic Editor
 # area. So the script waits for the window, builds the scene in a Logic Editor, saves, quits.)
-# Scene: a ground plane, a light, a camera, and the "Game" object whose Always sensor runs
-# main.frame (game/main.py) every logic tick.
+# Scene: the draped home cells (game/world/), a sun, the Player (character capsule + Eye camera)
+# and the "Game" object whose Always sensor runs main.frame (game/main.py) every logic tick.
 import bpy, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,16 +19,46 @@ def build():
 
 
 def make():
+    import json, math, sys
+    sys.path.insert(0, HERE)
+    from blendutil import vc_material
     sc = bpy.context.scene
     for o in list(sc.objects):
         bpy.data.objects.remove(o)
 
-    bpy.ops.mesh.primitive_plane_add(size=20)
-    bpy.context.object.name = 'Ground'
-    bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
-    cam_data = bpy.data.cameras.new('Camera')
-    cam = bpy.data.objects.new('Camera', cam_data); sc.collection.objects.link(cam)
-    cam.location = (0, -8, 2); cam.rotation_euler = (1.45, 0, 0); sc.camera = cam
+    # world: the draped street cells round home, static triangle-mesh colliders
+    world = os.path.join(HERE, 'world')
+    for f in sorted(os.listdir(world)):
+        if not f.endswith('.glb'):
+            continue
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(world, f))
+        for o in set(bpy.data.objects) - before:
+            for slot in o.material_slots:
+                if slot.material and not slot.material.get('_vc'):
+                    slot.material['_vc'] = 1
+                    vc_material(slot.material)
+            if o.type == 'MESH':
+                o.game.physics_type = 'STATIC'
+    bpy.ops.object.light_add(type='SUN', location=(0, 0, 100))
+    sun = bpy.context.object; sun.data.energy = 3; sun.rotation_euler = (math.radians(50), 0, math.radians(30))
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new('Sky')
+    sc.world.color = (0.55, 0.65, 0.78)
+
+    # player: a capsule with character physics, the camera at eye height
+    sp = json.load(open(os.path.join(world, 'spawn.json')))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=1.8, location=(sp['x'], sp['y'], sp['z'] + 0.9))
+    player = bpy.context.object; player.name = 'Player'
+    player.rotation_euler = (0, 0, math.radians(sp['yaw_deg']))
+    player.game.physics_type = 'CHARACTER'
+    player.game.use_collision_bounds = True
+    player.game.collision_bounds_type = 'CAPSULE'
+    player.game.radius = 0.4
+    cam = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye')); sc.collection.objects.link(cam)
+    cam.parent = player; cam.location = (0, 0, 0.75)  # 0.9 + 0.75 = 1.65 m eye height
+    cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.clip_end = 3000; cam.data.lens = 24
+    sc.camera = cam
 
     game = bpy.data.objects.new('Game', None); sc.collection.objects.link(game)
     bpy.context.view_layer.objects.active = game

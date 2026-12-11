@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from ll_rules import Rules
 from ui import inventory
+import player
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
 _rules = None
@@ -35,7 +36,8 @@ def frame(cont):
     if _carry >= 1.0:
         whole = int(_carry); _carry -= whole
         _rules.advance(whole)
-    inventory.frame(_rules)
+    ui_open = inventory.frame(_rules)
+    player.frame(bge.logic.getCurrentScene(), ui_open)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
         with open(os.path.join(HERE, 'save.json'), 'w', encoding='utf8') as f:
             f.write(_rules.save())
