@@ -15,6 +15,11 @@ for g in ("items", "props", "fixtures"):
         x, y, z = a["size_m"]            # glTF x, y(up), z
         SIZE[a["id"]] = Vector((x, z, y))  # Blender x, y, z(up)
         GROUP[a["id"]] = g
+OLD = dict(SIZE)
+from realref import REF, filename  # real-life size wins where the old game size was off
+for _k, (_n, _real, _note) in REF.items():
+    if _real is not None:
+        SIZE[_k] = Vector(_real)
 
 
 def reset():
@@ -136,7 +141,7 @@ def _finish(o, m, bevel=0.0, segs=1, smooth=False, loc=(0, 0, 0), rot=(0, 0, 0))
     return o
 
 
-def box(sx, sy, sz, m, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.004, segs=1, base=True):
+def box(sx, sy, sz, m, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.004, segs=2, base=True):
     """Box sized sx,sy,sz. base=True: loc is the bottom centre."""
     bpy.ops.mesh.primitive_cube_add(size=1)
     o = bpy.context.active_object
@@ -144,7 +149,7 @@ def box(sx, sy, sz, m, loc=(0, 0, 0), rot=(0, 0, 0), bevel=0.004, segs=1, base=T
     return _finish(o, m, min(bevel, min(sx, sy, sz) * 0.3), segs, False, loc, rot)
 
 
-def cyl(r, h, m, loc=(0, 0, 0), rot=(0, 0, 0), verts=16, bevel=0.003, r2=None, base=True, smooth=True):
+def cyl(r, h, m, loc=(0, 0, 0), rot=(0, 0, 0), verts=24, bevel=0.003, r2=None, base=True, smooth=True):
     """Cylinder (or cone when r2 given) along Z, loc = bottom centre."""
     if r2 is None:
         bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=h)
@@ -153,7 +158,7 @@ def cyl(r, h, m, loc=(0, 0, 0), rot=(0, 0, 0), verts=16, bevel=0.003, r2=None, b
     o = bpy.context.active_object
     if base:
         o.data.transform(Matrix.Translation((0, 0, h / 2)))
-    o = _finish(o, m, min(bevel, h * 0.3, r * 0.3), 1, smooth, loc, rot)
+    o = _finish(o, m, min(bevel, h * 0.3, r * 0.3), 2, smooth, loc, rot)
     _sharp_caps(o)
     return o
 
@@ -165,7 +170,7 @@ def _sharp_caps(o):
             p.use_smooth = False
 
 
-def sphere(r, m, loc=(0, 0, 0), scale=(1, 1, 1), segs=16, rings=10):
+def sphere(r, m, loc=(0, 0, 0), scale=(1, 1, 1), segs=24, rings=14):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=rings, radius=r)
     o = bpy.context.active_object
     o.scale = scale
@@ -202,7 +207,7 @@ def text_wrap(s, size, m, r, z, depth=0.0012):
     return t
 
 
-def lathe(profile, m, verts=24, loc=(0, 0, 0), smooth=True):
+def lathe(profile, m, verts=32, loc=(0, 0, 0), smooth=True):
     """Revolve a list of (radius, z) points around Z."""
     bm = bmesh.new()
     vs = [bm.verts.new((r, 0, z)) for r, z in profile]
@@ -296,12 +301,16 @@ def finalize(aid, fit="uniform", rot=None, objs=None):
 def export(o, aid):
     g = GROUP.get(aid, "items")
     d = os.path.join(OUT, g); os.makedirs(d, exist_ok=True)
+    name, real, note = REF[aid]
+    o.name = name; o.data.name = name
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
-    p = os.path.join(d, aid + ".glb")
+    fn = filename(aid)
+    p = os.path.join(d, fn + ".glb")
     bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", use_selection=True, export_apply=True,
                               export_yup=True, export_materials="EXPORT")
     mn, mx = bbox([o])
     tris = sum(len(pl.vertices) - 2 for pl in o.data.polygons)
-    return dict(id=aid, group=g, file=f"{g}/{aid}.glb", size_m=[round(v, 3) for v in (mx - mn)],
-                old_size_m=[round(v, 3) for v in SIZE.get(aid, Vector((0, 0, 0)))], tris=tris,
+    return dict(id=aid, name=name, group=g, file=f"{g}/{fn}.glb", size_m=[round(v, 3) for v in (mx - mn)],
+                old_size_m=[round(v, 3) for v in OLD.get(aid, Vector((0, 0, 0)))],
+                real_size_m=[round(v, 3) for v in real] if real else None, real_note=note, tris=tris,
                 mats=len(o.data.materials))

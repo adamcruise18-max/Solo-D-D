@@ -4,12 +4,25 @@ Adam (2026-12-09): replace each asset on the review board with a like asset from
 gave (the Kenney packs). If there is no like asset, build one in the same style.
 
 Result: all 160 review-board assets (92 items, 53 props, 15 fixtures) have a new `.glb` with the
-same name as the old one.
+same name as the old one (renamed to normal names in the real-life pass, below).
 
 - 45 use a Kenney model (CC0, see `KENNEY-LICENSE.txt`), alone or as a small group of Kenney parts.
 - 115 are built in Blender from simple bevelled shapes in the Kenney style: low poly, flat warm
   colours, chunky shapes, made-up labels only.
 - `manifest.json` lists each asset: source, licence, new size, old size, triangles, materials.
+
+## Real-life pass and normal names (2026-12-11)
+
+Adam: compare each asset to its real-life object, run a quality pass, and use normal names.
+
+- `scripts/realref.py` gives each asset its normal name and, where the old game size was off, its
+  real-life size (typical US retail product). Models fit that real size.
+- Files now have normal names: `bleach-jug.glb`, `oral-rehydration-salts.glb`, `soda-bottle-2-liter.glb`.
+  The Blender object has the same name with capitals and spaces ("Bleach jug"). `manifest.json` maps the
+  game id to the file (`id`, `name`, `file`, `real_size_m`, `real_note`).
+- `scripts/specs_real.py` rebuilds the assets that were not the real object (for example the soda was a can,
+  the game item is a 2 L bottle; the water was a small bottle, the game item is a 1 gal jug).
+- Smoother shapes: more sides on round parts, two-step bevels on boxes.
 
 ## Rules the scripts keep
 

@@ -8,7 +8,7 @@ from lib import reset, finalize, export, OUT, GROUP
 from specs_kenney import SPECS as KS
 try:
     from specs_built import SPECS as BS
-    import specs_built2, specs_built3  # noqa: F401  (they add to BS)
+    import specs_built2, specs_built3, specs_real  # noqa: F401  (they add to BS / replace KS entries)
 except ImportError as e:
     print("IMPORT", e)
     from specs_built import SPECS as BS
@@ -17,7 +17,7 @@ import render
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 do_render = "--no-render" not in args
 ids = [a for a in args if not a.startswith("--")]
-ALL = {**BS, **KS}  # Kenney match wins when both exist
+ALL = {**KS, **BS}  # built specs (incl. the real-life pass) win where both exist
 if not ids or ids == ["all"]:
     ids = list(ALL)
 elif ids == ["kenney"]:
@@ -43,7 +43,7 @@ for aid in ids:
         if do_render:
             render.setup_scene()
             front = (1, 0, 0) if GROUP.get(aid) == "fixtures" else (0, -1, 0)
-            render.shoot(o, os.path.join(OUT, "pictures", rec["group"], aid + ".png"), front)
+            render.shoot(o, os.path.join(OUT, "pictures", rec["file"][:-4] + ".png"), front)
         print("OK", aid, rec["size_m"], "old", rec["old_size_m"], "tris", rec["tris"])
     except Exception:
         traceback.print_exc(); fails.append(aid)
@@ -51,5 +51,5 @@ json.dump(dict(sorted(man.items())), open(man_p, "w"), indent=1)
 with open(os.path.join(OUT, "last_run.txt"), "w") as f:
     for aid in ids:
         if aid in man and aid not in fails:
-            f.write(os.path.join(OUT, "pictures", man[aid]["group"], aid + ".png") + "\n")
+            f.write(os.path.join(OUT, "pictures", man[aid]["file"][:-4] + ".png") + "\n")
 print("FAILS", fails)

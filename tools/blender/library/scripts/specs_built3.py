@@ -83,7 +83,7 @@ def _():
     box(0.42, 0.34, 0.3, C("#c49a62"), loc=(0.6, -0.4, 0), rot=(0, 0, 25), bevel=0.01)
     for i in range(8):
         cyl(0.033, 0.12, C(("#c8524a", "#4f86c6", "#e9e4da")[i % 3], 0.4, 0.4), loc=(R.uniform(-0.8, 0.8), R.uniform(-0.75, 0.75), 0.033),
-            rot=(90, 0, R.uniform(0, 180)), verts=10, base=False)
+            rot=(90, 0, R.uniform(0, 180)), verts=16, base=False)
 
 
 @spec("clothes_pile")
@@ -161,7 +161,7 @@ def _():
     for k in range(4):
         torus(0.26 - k * 0.04, 0.03, C("#e9e4da", 0.6), loc=(0, 0.27, 0.5), rot=(90, 0, 0), major=24, minor=6)
     tube(bend_curve([(0.26, 0.27, 0.5), (0.3, 0.0, 0.2), (0.1, -0.4, 0.03), (-0.2, -0.6, 0.03)], 4), 0.03, C("#e9e4da", 0.6))
-    cyl(0.03, 0.12, METAL("#c98a4e"), loc=(-0.25, -0.62, 0.03), rot=(90, 0, 60), verts=10, base=False)
+    cyl(0.03, 0.12, METAL("#c98a4e"), loc=(-0.25, -0.62, 0.03), rot=(90, 0, 60), verts=16, base=False)
 
 
 @spec("locker_row")
@@ -350,7 +350,7 @@ def _():
         lathe([(0, 0), (0.15, 0), (0.17, 0.4), (0, 0.4)], white, loc=(0, 0, z0), verts=20)
         torus(0.168, 0.01, blue, loc=(0, 0, z0 + 0.3), major=20, minor=4)
     cyl(0.175, 0.03, blue, loc=(0, 0, 1.32), verts=20, bevel=0.006)
-    cyl(0.014, 0.06, METAL(), loc=(0, -0.18, 0.62), rot=(90, 0, 0), verts=10, base=False)
+    cyl(0.014, 0.06, METAL(), loc=(0, -0.18, 0.62), rot=(90, 0, 0), verts=16, base=False)
 
 
 @spec("proj_sealed_store")
@@ -362,14 +362,14 @@ def _():
         cyl(0.16, 0.06, C("#7f878f", 0.4, 0.8), loc=(x, 0, 0.48), verts=18, bevel=0.01)
         for z in (0.15, 0.33):
             torus(0.147, 0.006, tin, loc=(x, 0, z), major=18, minor=4)
-        cyl(0.03, 0.02, C("#2f3238"), loc=(x, 0, 0.54), verts=10)
+        cyl(0.03, 0.02, C("#2f3238"), loc=(x, 0, 0.54), verts=16)
 
 
 @spec("proj_rocket_stove")
 def _():
     tin = C("#9aa1a8", 0.45, 0.7)
     lathe([(0, 0), (0.2, 0), (0.2, 0.42), (0, 0.42)], tin, verts=18)
-    cyl(0.07, 0.15, C("#3d3f44", 0.5, 0.6), loc=(0, 0, 0.42), verts=14)
+    cyl(0.07, 0.15, C("#3d3f44", 0.5, 0.6), loc=(0, 0, 0.42), verts=24)
     box(0.12, 0.3, 0.12, C("#3d3f44", 0.5, 0.6), loc=(0, -0.28, 0.04), bevel=0.01)
     for k in range(3):
         a = k / 3 * math.tau
@@ -414,7 +414,7 @@ def _():
     legs_frame(0.7, 1.8, 0.42, 0.014, m)
     box(0.5, 0.3, 0.1, C("#e9e4da", 0.9), loc=(0, 0.72, 0.5), bevel=0.04, segs=2)
     box(0.77, 1.1, 0.06, C("#c8524a", 0.95), loc=(0, -0.3, 0.48), bevel=0.02, segs=2)
-    cyl(0.13, 0.25, C("#4f86c6", 0.5), loc=(0.2, -1.0, 0), verts=14, bevel=0.01)
+    cyl(0.13, 0.25, C("#4f86c6", 0.5), loc=(0.2, -1.0, 0), verts=24, bevel=0.01)
 
 
 
