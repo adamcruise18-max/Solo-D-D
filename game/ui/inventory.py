@@ -72,7 +72,7 @@ def _tile(m, t, x, y, w, h, H, alpha=1.0):
     _rect(x + 3, y + 3, w - 6, h - 6, (r, g, b, alpha), H)
     c = m.cell()
     name = it.get('name', t['id'])
-    size = int(c * 0.15)
+    size = max(14, int(c * 0.18))  # readable at normal distance
     for i, line in enumerate(_wrap(name, w - 14, size)[: max(1, int((h - 10) // (size * 1.25)))]):
         _text(x + 7, y + 6 + i * size * 1.25, line, size, H, (0.08, 0.08, 0.08, 1))
     if t['q'] != 1:
