@@ -41,7 +41,7 @@ def _draw():
         _rect(gx, gy, gw, gh, GRID, H)
         for i in range(m.view[which]['cols'] + 1):
             _rect(gx + i * c - 1, gy, 2, gh, LINE, H)
-        for j in range(m.view[which]['rows'] + 1):
+        for j in range(m.rows(which) + 1):
             _rect(gx, gy + j * c - 1, gw, 2, LINE, H)
     pk = m.view['pack']
     _text(m.grid_rect('pack')[0], m.grid_rect('pack')[1] + m.grid_rect('pack')[3] + c * 0.15,
@@ -72,9 +72,26 @@ def _tile(m, t, x, y, w, h, H, alpha=1.0):
     _rect(x + 3, y + 3, w - 6, h - 6, (r, g, b, alpha), H)
     c = m.cell()
     name = it.get('name', t['id'])
-    _text(x + 8, y + 6, name[: max(4, int(w / (c * 0.13)))], int(c * 0.16), H, (0.08, 0.08, 0.08, 1))
+    size = max(14, int(c * 0.18))  # readable at normal distance
+    for i, line in enumerate(_wrap(name, w - 14, size)[: max(1, int((h - 10) // (size * 1.25)))]):
+        _text(x + 7, y + 6 + i * size * 1.25, line, size, H, (0.08, 0.08, 0.08, 1))
     if t['q'] != 1:
         _text(x + w - c * 0.5, y + h - c * 0.3, '%g' % t['q'], int(c * 0.18), H, (0.08, 0.08, 0.08, 1))
+
+
+def _wrap(text, width, size):
+    """Split text into lines that fit width pixels (blf measures each word)."""
+    blf.size(0, size)
+    lines, cur = [], ''
+    for word in text.split():
+        test = (cur + ' ' + word).strip()
+        if cur and blf.dimensions(0, test)[0] > width:
+            lines.append(cur); cur = word
+        else:
+            cur = test
+    if cur:
+        lines.append(cur)
+    return lines
 
 
 def frame(rules):

@@ -44,6 +44,6 @@ Same rules as the web grid inventory: the pack grid (6 x 4, 6 x 10 with a backpa
   a click runs `act('use', id, verb)`.
 - **Tooltip:** item name and amount under the mouse.
 
-Entry: `game/main.py` (real-time clock 12x, F5 saves to `game/save.json`). Code: `game/ui/invmodel.py` (layout in screen pixels, hit test, drag and drop; pure Python, no
+Scene: `game/make_blend.py` makes `game/last-light.blend` (run it with UPBGE `blender.exe --factory-startup --python game/make_blend.py`, not `-b`: `logic.sensor_add` crashes in background mode). Play: `blenderplayer.exe game/last-light.blend`. Entry: `game/main.py` (real-time clock 12x, F5 saves to `game/save.json`). Code: `game/ui/invmodel.py` (layout in screen pixels, hit test, drag and drop; pure Python, no
 UPBGE) and `game/ui/inventory.py` (draws with UPBGE `gpu` + `blf`, reads `bge.logic` mouse
 and keys). Tests: `test/bridge.test.js` (move, transfer) and `game/test_invmodel.py`.
