@@ -1,5 +1,5 @@
 # Puts the exported street cells on the real ground heights (see README.md, "Drape").
-#   python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--center cx,cz] [--rows z0,z1] [--smooth m] [--preview out.png]
+#   python tools/topo/drape.py BLENDER_DIR TOPO_DIR OUT.blend [--ring N] [--center cx,cz] [--rows z0,z1] [--smooth m] [--glb dir] [--preview out.png]
 import bpy, bmesh, json, math, os, sys
 import numpy as np
 import rasterio
@@ -170,6 +170,25 @@ mat.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.95
 me.materials.append(mat)
 tc = bpy.data.collections.new('Terrain 15 mi'); sc.collection.children.link(tc)
 me.shade_smooth(); tc.objects.link(bpy.data.objects.new('terrain_15mi', me))
+
+GLB = opt('--glb', None)  # also write each draped cell as <dir>/cell_cx_cz.glb (for the UPBGE game)
+if GLB:
+    os.makedirs(GLB, exist_ok=True)
+    for e in cells:
+        tag = os.path.basename(e['file'])[5:-4]  # cx_cz
+        bpy.ops.object.select_all(action='DESELECT')
+        obs = [o for o in streets.objects if o.name.endswith('_' + tag)]
+        for o in obs: o.select_set(True)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(GLB, 'cell_%s.glb' % tag), export_format='GLB',
+                                  use_selection=True, export_vertex_color='ACTIVE', export_materials='EXPORT')
+    # spawn: 5 m outside the door nearest home, on the ground (Blender axes)
+    doors = json.load(open(os.path.join(IN, 'streets', 'doors.json')))
+    d = min(doors, key=lambda d: d['x'] ** 2 + d['z'] ** 2)
+    sx, sy = d['x'] + d['nx'] * 5, -(d['z'] + d['nz'] * 5)
+    json.dump({'x': sx, 'y': sy, 'z': float(height(sx, sy)) + 1.0, 'yaw_deg': math.degrees(math.atan2(d['nx'], d['nz'])),  # face the door (camera looks +Y at yaw 0)
+               'door': d['id'], 'street': d.get('street'), 'zero_m': ZERO},
+              open(os.path.join(GLB, 'spawn.json'), 'w'), indent=1)
+    print('glb', len(cells), 'cells ->', GLB, flush=True)
 
 sc['last_light'] = json.dumps({'source': 'Last Light: Portland export, draped on USGS 3DEP', 'cells': len(cells)})
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT), compress=True)

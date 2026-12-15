@@ -47,3 +47,15 @@ Same rules as the web grid inventory: the pack grid (6 x 4, 6 x 10 with a backpa
 Scene: `game/make_blend.py` makes `game/last-light.blend` (run it with UPBGE `blender.exe --factory-startup --python game/make_blend.py`, not `-b`: `logic.sensor_add` crashes in background mode). Play: `blenderplayer.exe game/last-light.blend`. Entry: `game/main.py` (real-time clock 12x, F5 saves to `game/save.json`). Code: `game/ui/invmodel.py` (layout in screen pixels, hit test, drag and drop; pure Python, no
 UPBGE) and `game/ui/inventory.py` (draws with UPBGE `gpu` + `blf`, reads `bge.logic` mouse
 and keys). Tests: `test/bridge.test.js` (move, transfer) and `game/test_invmodel.py`.
+
+## First-person walk (Adam 2026-12-11)
+
+- **World:** the 9 street cells round home (cells -1..1), draped on the lidar terrain
+  (`tools/topo/drape.py --glb game/world`), one `.glb` per cell in `game/world/`, with
+  `game/world/spawn.json` (a point 5 m outside the door nearest home). `make_blend.py`
+  imports them as static triangle-mesh colliders, vertex colours on.
+- **Player:** a capsule (0.4 m radius, 1.8 m) with UPBGE character physics; the camera at
+  1.65 m eye height. `game/player.py`: W A S D walk (1.4 m/s), Shift run (3.5 m/s), Space
+  jump, mouse look (pitch limited to ±85°). No walk or look while the inventory is open.
+- **Test:** `game/test_player.py` checks the move maths (direction from yaw and keys, speeds,
+  pitch limit) with no UPBGE. On Adam's PC: walk round the block, screenshot.
