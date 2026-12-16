@@ -30,12 +30,14 @@ def _mesh(name, boxes, solid):
         for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
             faces.append(tuple(o + i for i in f))
             mat_of.append(names.index(MATS.get(b['kind'], 'RoomFixture')))
+    used = sorted(set(mat_of))  # only the materials this mesh uses (no empty slots)
+    slot = {m: i for i, m in enumerate(used)}
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
-    for n in names:
-        me.materials.append(bpy.data.materials.get(n))
+    for m in used:
+        me.materials.append(bpy.data.materials.get(names[m]))
     for p, m in zip(me.polygons, mat_of):
-        p.material_index = m
+        p.material_index = slot[m]
     me.update()
     ob = bpy.data.objects.new(name, me)
     ob.game.physics_type = 'STATIC' if solid else 'NO_COLLISION'

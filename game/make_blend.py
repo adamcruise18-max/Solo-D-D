@@ -72,13 +72,12 @@ def make():
                       ('RoomDoor', (0.40, 0.25, 0.15))):
         m = bpy.data.materials.new(name); m.use_fake_user = True
         m.diffuse_color = col + (1,)
-        m.use_nodes = True
         b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
         if b:
             b.inputs['Base Color'].default_value = col + (1,)
             b.inputs['Roughness'].default_value = 0.9
     lamp = bpy.data.objects.new('RoomLamp', bpy.data.lights.new('RoomLamp', 'POINT'))
-    lamp.data.energy = 1500; lamp.data.shadow_soft_size = 1.0; lamp.location = (0, 0, -2000)
+    lamp.data.energy = 250; lamp.data.shadow_soft_size = 1.0; lamp.location = (0, 0, -2000)
     sc.collection.objects.link(lamp)
 
     game = bpy.data.objects.new('Game', None); sc.collection.objects.link(game)

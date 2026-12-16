@@ -6,6 +6,7 @@ NEEDS = [('food', 'Food'), ('water', 'Water'), ('warmth', 'Warmth'),
 STAGE_COL = [(0.55, 0.78, 0.50, 1), (0.95, 0.82, 0.30, 1), (0.95, 0.55, 0.20, 1), (0.90, 0.25, 0.20, 1)]
 PANEL = (0.0, 0.0, 0.0, 0.45)  # dark panel behind the text, so it reads on a light sky
 MIN_TEXT = 14
+PROMPT_COL = (1.0, 0.92, 0.55, 1)  # warm yellow: reads on a dark door and on the sky
 WEATHER = {'clear': 'Clear', 'cloudy': 'Cloudy', 'rain': 'Rain', 'heavy_rain': 'Heavy rain',
            'snow': 'Snow', 'fog': 'Fog', 'storm': 'Storm', 'drizzle': 'Drizzle'}
 
@@ -68,9 +69,9 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
         texts.append((pad, pad, t, size, (0.95, 0.93, 0.88, 1)))
         rects.append((half, half, est_width(t, size) + pad, int(size * 1.3) + half, PANEL))
     centre = []
-    lines = [(t, (0.95, 0.93, 0.88, 1)) for t in (message or [])] + ([(prompt, STAGE_COL[0])] if prompt else [])
+    lines = [(t, (0.95, 0.93, 0.88, 1)) for t in (message or [])] + ([(prompt, PROMPT_COL)] if prompt else [])
     if lines:
-        size = fs(1)
+        size = fs(1.2)
         y = int(height * 0.72) - len(lines) * int(size * 1.4)
         top = y
         widest = max(est_width(t, size) for t, _ in lines)
