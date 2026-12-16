@@ -25,6 +25,20 @@ elif ids == ["kenney"]:
 elif ids == ["built"]:
     ids = list(BS)
 
+ITEM_TRIS = 2500  # the game's per-item triangle limit
+
+
+def budget(o, limit=ITEM_TRIS - 50):
+    """Collapse-decimate an item that is over the triangle limit, keeping UVs and materials."""
+    tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    if tris <= limit:
+        return
+    md = o.modifiers.new("budget", "DECIMATE"); md.decimate_type = "COLLAPSE"; md.ratio = limit / tris
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=md.name)
+    print("BUDGET", o.name, tris, "->", sum(len(p.vertices) - 2 for p in o.data.polygons))
+
+
 man_p = os.path.join(OUT, "manifest.json")
 man = json.load(open(man_p)) if os.path.exists(man_p) else {}
 fails = []
@@ -36,6 +50,8 @@ for aid in ids:
         lib._MATS.clear()
         fit, rot, src = ALL[aid]()
         o = finalize(aid, fit=fit, rot=rot)
+        if GROUP.get(aid) == "items":
+            budget(o)
         rec = export(o, aid)
         rec["source"] = src
         rec["licence"] = "CC0 1.0 (Kenney, www.kenney.nl)" if src.startswith("Kenney") else "project-owned (built in Blender, Kenney style)"

@@ -894,7 +894,7 @@
   ],
   "real_size_m": null,
   "real_note": "small table lamp",
-  "tris": 2692,
+  "tris": 2450,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -986,7 +986,7 @@
    0.24
   ],
   "real_note": "2 lb rice bag, flat bottom, folded top",
-  "tris": 3096,
+  "tris": 2450,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1438,7 +1438,7 @@
   ],
   "real_size_m": null,
   "real_note": "parts tray",
-  "tris": 2512,
+  "tris": 2450,
   "mats": 4,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1824,7 +1824,7 @@
   ],
   "real_size_m": null,
   "real_note": "kitchen match box",
-  "tris": 4968,
+  "tris": 2450,
   "mats": 5,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2726,7 +2726,7 @@
   ],
   "real_size_m": null,
   "real_note": "coil of rope",
-  "tris": 2588,
+  "tris": 2450,
   "mats": 2,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2936,7 +2936,7 @@
    0.24
   ],
   "real_note": "cracker box, about 20 x 6 x 24 cm",
-  "tris": 2788,
+  "tris": 2450,
   "mats": 5,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2947,8 +2947,8 @@
   "group": "items",
   "file": "items/snare-wire.glb",
   "size_m": [
-   0.173,
-   0.171,
+   0.172,
+   0.17,
    0.018
   ],
   "old_size_m": [
@@ -2958,7 +2958,7 @@
   ],
   "real_size_m": null,
   "real_note": "small wire coil",
-  "tris": 3464,
+  "tris": 2450,
   "mats": 2,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3426,7 +3426,7 @@
    0.27
   ],
   "real_note": "1 gal square jug with top handle",
-  "tris": 2740,
+  "tris": 2450,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3562,7 +3562,7 @@
   ],
   "real_size_m": null,
   "real_note": "down coat laid flat",
-  "tris": 2696,
+  "tris": 2450,
   "mats": 4,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3595,9 +3595,9 @@
   "group": "items",
   "file": "items/electrical-wire.glb",
   "size_m": [
-   0.449,
-   0.336,
-   0.071
+   0.447,
+   0.335,
+   0.07
   ],
   "old_size_m": [
    0.449,
@@ -3606,7 +3606,7 @@
   ],
   "real_size_m": null,
   "real_note": "coils of wire",
-  "tris": 4552,
+  "tris": 2450,
   "mats": 5,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3650,7 +3650,7 @@
   ],
   "real_size_m": null,
   "real_note": "pair",
-  "tris": 4384,
+  "tris": 2450,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
