@@ -6,7 +6,7 @@ import {
 } from '../engine/state.js';
 import { airTemp, isNight, sunFor, weatherInfo } from '../engine/world.js';
 import { feltTemp, injuryName, environment } from '../engine/tick.js';
-import { enterHouse, forceOpts, listActions, itemUses, hereBag, locationLabel, searchMinutes, zonesDoneList, quickChoice, buildingItems, openedContainers } from '../engine/actions.js';
+import { enterHouse, houseRooms, forceOpts, listActions, itemUses, hereBag, locationLabel, searchMinutes, zonesDoneList, quickChoice, buildingItems, openedContainers } from '../engine/actions.js';
 import { buildInterior, buildHome } from '../engine/interior.js';
 import { odds, oddsText } from '../engine/checks.js';
 import { allSkills, SKILLS, noticeOf, forceBonus } from '../engine/skills.js';
@@ -1071,7 +1071,8 @@ async function walkInside() {
   } else if (loc.kind === 'house') {
     const hs = state.houses[loc.id];
     cat = CATEGORIES.house;
-    plan = buildInterior('house', loc.id, 6, { body: hs.body });
+    const rooms = houseRooms(hs);
+    plan = buildInterior('house', loc.id, rooms.length, { body: hs.body, rooms });
     zoneList = () => zonesDoneList(hs, 'roomsDone', 'doneList');
     stock = cat.stock;
     title = loc.label;

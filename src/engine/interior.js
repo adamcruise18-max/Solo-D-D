@@ -135,7 +135,8 @@ function roomsPlan(cat, zones, r, opts) {
   const plan = { kind: 'rooms', size: { w: W, d: D, h: house ? 2.6 : 3.0 }, walls: outerWalls(W, D), fixtures: [], spots: [], bodies: [], debris: [] };
   const hx = HALLW / 2;
   const DOOR = 1.1;
-  const names = house ? HOUSE_ROOMS : null;
+  // A house's own rooms (house DNA), else the six HOUSE_ROOMS.
+  const names = house ? (Array.isArray(opts.rooms) && opts.rooms.length === zones ? opts.rooms : HOUSE_ROOMS) : null;
   for (let i = 0; i < zones; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     const row = Math.floor(i / 2);
@@ -169,6 +170,16 @@ function roomsPlan(cat, zones, r, opts) {
   return plan;
 }
 
+// Furniture for a house room name, also for DNA names like 'bedroom 2' or 'family room'.
+const ROOM_WORDS = [[/bed/, 'bedroom'], [/bath|toilet|wash/, 'bathroom'], [/kitchen/, 'kitchen'],
+  [/living|family|lounge|den/, 'living room'], [/garage|shop|utility|laundry|storage/, 'garage']];
+function houseFurniture(name) {
+  const n = String(name).toLowerCase();
+  const base = n.replace(/\s*\d+$/, '');
+  const word = ROOM_WORDS.find(([re]) => re.test(n));
+  return HOUSE_FURNITURE[n] || HOUSE_FURNITURE[base] || (word && HOUSE_FURNITURE[word[1]]) || ['cabinet'];
+}
+
 function furnishRoom(plan, cat, name, zone, room, r, opts) {
   const { cx, cz, side, RW, RD, xout } = room;
   const wallX = xout - side * 0.55; // near the outer wall
@@ -189,7 +200,7 @@ function furnishRoom(plan, cat, name, zone, room, r, opts) {
     plan.fixtures.push({ type, x, z: zz, w, d, h, zone, solid: true, ...extra });
   };
   let items;
-  if (cat === 'house') items = HOUSE_FURNITURE[name] || ['cabinet'];
+  if (cat === 'house') items = houseFurniture(name);
   else if (cat === 'hospital') items = ['bed', 'bed', 'cart'];
   else if (cat === 'clinic') items = ['bed', 'cabinet'];
   else items = zone === 0 ? ['locker', 'locker', 'bench'] : ['bed', 'locker'];

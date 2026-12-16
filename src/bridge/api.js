@@ -4,7 +4,9 @@
 import { newGame as makeGame, formatClock, formatDate } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
-import { listActions, hereBag, itemUses, locationLabel } from '../engine/actions.js';
+import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms } from '../engine/actions.js';
+import { buildInterior, buildHome } from '../engine/interior.js';
+import { built } from '../engine/base.js';
 import { tilesFor, layoutGrid, gridBag, packSize, packUse, fitsAt } from '../engine/packgrid.js';
 import { parseSave } from '../engine/save.js';
 import { setPlaces } from '../engine/placesdb.js';
@@ -65,12 +67,76 @@ function view() {
   };
 }
 
+// ---------- doors and rooms (game/README.md, "Doors and rooms") ----------
+const HOUSE_KINDS = [0, 3];
+const newLines = (n0) => state.log.slice(n0).map((e) => e.text);
+const isInside = () => state.location.kind === 'house' || state.location.kind === 'home';
+
+// Plan of the place the player is in: the home, or the house.
+function roomPlan() {
+  const loc = state.location;
+  if (loc.kind === 'house') {
+    const hs = state.houses[loc.id];
+    const rooms = houseRooms(hs);
+    return buildInterior('house', loc.id, rooms.length, { body: !!hs?.body, rooms });
+  }
+  return buildHome((id) => built(state, id));
+}
+
+// Boxes in game axes (door at x = 0, z = 0, room toward -z): {x, z, y0, w, h, d, kind, solid}.
+function roomBoxes(plan) {
+  const { w: W, d: D, h: H } = plan.size;
+  const box = (kind, x, z, y0, w, h, d, solid = true) => ({ kind, x, z, y0, w, h, d, solid });
+  const out = [box('floor', 0, -D / 2, -0.1, W + 0.2, 0.1, D + 0.2), box('ceiling', 0, -D / 2, H, W + 0.2, 0.1, D + 0.2)];
+  for (const b of plan.walls) out.push(box('wall', b.x, b.z, 0, b.w, H, b.d));
+  const DH = Math.min(2.2, H);
+  out.push(box('door', 0, 0, 0, 2.0, DH, 0.1)); // the inside of the front door: E here leaves
+  // a frame and a handle, so the door does not read as a wall
+  out.push(box('frame', -1.0, -0.06, 0, 0.12, DH, 0.08), box('frame', 1.0, -0.06, 0, 0.12, DH, 0.08));
+  out.push(box('frame', 0, -0.06, DH - 0.1, 2.12, 0.12, 0.08), box('frame', 0.75, -0.09, 1.0, 0.14, 0.05, 0.06));
+  if (H > DH) out.push(box('wall', 0, 0, DH, 2.0, H - DH, 0.1));
+  for (const f of plan.fixtures) {
+    const solid = f.solid !== false;
+    if (f.tipped) out.push(box('fixture', f.x, f.z, 0, f.h, f.w, f.d, solid));
+    else out.push(box('fixture', f.x, f.z, f.y || 0, f.w, f.h ?? 1, f.d, solid));
+  }
+  return { size: plan.size, boxes: out };
+}
+
 const LL = {
   setPlaces(src) { const win = {}; new Function('window', src)(win); setPlaces(win.LL_PLACES || []); return out((win.LL_PLACES || []).length); },
   newGame(seed) { state = makeGame(Number(seed)); gridPos = { pack: {}, here: {} }; return out(view()); },
   act(kind, a, b, c) { need(); perform(state, kind, a ?? undefined, b ?? undefined, c ?? undefined); return out(view()); },
   advance(minutes) { need(); if (!state.dead) advanceTime(state, Number(minutes)); return out(view()); },
   view() { return out(view()); },
+  // A street door: d = {id, kind, street, place, home}. Houses use the web game's rules.
+  door(json) {
+    need();
+    const d = JSON.parse(json);
+    const n0 = state.log.length;
+    let visited = false;
+    if (state.dead) return out({ inside: false, visited: false, text: [] });
+    if (d.home) {
+      state.location = { kind: 'home' };
+    } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name) {
+      const id = `b:${d.id}`;
+      visited = !!state.houses[id];
+      enterHouse(state, id, d.street ? `House on ${d.street}` : 'House', null, { walkMinutes: 1, rooms: d.rooms });
+    } else {
+      return out({ inside: false, visited: false, text: ['The door is locked.'] });
+    }
+    gridPos.here = {};
+    return out({ inside: isInside() && !state.dead, visited, text: newLines(n0) });
+  },
+  room() { need(); return out(roomBoxes(roomPlan())); },
+  visited(id) { need(); return out(!!state.houses[`b:${id}`]); },
+  leave() {
+    need();
+    const n0 = state.log.length;
+    if (state.location.kind === 'house') leaveHouse(state);
+    gridPos.here = {};
+    return out({ inside: false, text: newLines(n0) });
+  },
   move(which, key, x, y, rot) { need(); const ok = place(which, key, x, y, rot); return out({ ok, ...view() }); },
   // Drag from one grid to the other: drop (pack -> here) or take (here -> pack), then place it.
   transfer(from, key, x, y, rot) {

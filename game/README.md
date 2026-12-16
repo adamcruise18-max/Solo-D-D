@@ -87,3 +87,26 @@ Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.p
   full name.
 - **Frame rate:** F3 shows or hides the frame rate ("60 fps") at the top left, on a dark panel.
   It is off at the start.
+
+## Doors and rooms (plan step 4)
+
+- **Doors:** `game/world/doors.json` lists the street doors of the 9 cells (Blender axes: `x`, `y`,
+  outward normal `nx`, `ny`, `id`, `kind`, `street`, `place`). `tools/blender/game_doors.py` makes it
+  from the street export. The door of `spawn.json` is the home door.
+- **Door ahead:** `doors.door_ahead()` finds the nearest door within 3 m, with the player on its
+  outside and looking at it (within 60 degrees). The HUD then shows a prompt at the bottom middle:
+  "E  Go into the house", "E  Go back into the house", "E  Go inside your home", or "Locked" for
+  shops and other doors (they open in a later step).
+- **Enter:** E calls `LL.door(d)`. For a house this is `enterHouse(state, 'b:<id>', ...)`, the same
+  rules as the web game (locks, kick, body or not). For the home door it is home. The new log lines
+  show for 5 s in the middle of the screen. Then the player moves into the room.
+- **Room:** `LL.room()` gives the boxes of the room plan of the current place (`buildHome` or
+  `buildInterior('house', id, 6)`): floor, ceiling, walls, solid fixtures and the inside door, each
+  `{x, z, y0, w, h, d, kind}` in game axes (door at x = 0, z = 0, room toward -z). `game/rooms.py`
+  builds one mesh from them with bpy at runtime (`convertBlenderObject`), 1000 m below the home
+  ground, with a lamp. The player starts 1 m inside, looking in.
+- **Leave:** E at the inside door calls `LL.leave()` (house: `leave_house`). The room is hidden
+  and its physics suspended (UPBGE 0.50 crashes if bpy data is removed while the game runs; the
+  same room shows again on the next visit), and the player stands 1.5 m outside the street door, looking away from it.
+- **Tests:** `game/test_doors.py` (door ahead, maths only) and `game/test_bridge.py` (door, room,
+  leave through QuickJS).

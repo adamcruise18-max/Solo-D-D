@@ -8,7 +8,8 @@ import { applyLegacy } from './legacy.js';
 import { systemVersions, initNewSystems } from './systems.js';
 import { activity } from './activity.js';
 
-export const SAVE_VERSION = 1;
+// 2 (2026-12-16): houses[id].rooms, a house's own room list (ENGINE.md, Saves).
+export const SAVE_VERSION = 2;
 export const START_MINUTE = 9 * 60 + 5; // Day 1, 9:05 AM
 export const HOME = { lat: HOME_LAT, lon: HOME_LON };
 export const MAP_RADIUS_MILES = 15;

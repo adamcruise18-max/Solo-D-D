@@ -32,6 +32,10 @@ class Rules:
     def transfer(self, frm, key, x=None, y=None, rot=False):
         return self._call('transfer', frm, key, None if x is None else int(x), None if y is None else int(y), bool(rot))
     def items(self): return self._call('items')
+    def door(self, d): return self._call('door', json.dumps(d))
+    def room(self): return self._call('room')
+    def leave(self): return self._call('leave')
+    def visited(self, door_id): return self._call('visited', str(door_id))
     def set_grid_pos(self, which, pos): return self._call('setGridPos', which, json.dumps(pos))
     def save(self): return self.ctx.eval('LL.save()')
     def load(self, text): return self._call('load', text)

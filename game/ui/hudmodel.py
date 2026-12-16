@@ -6,13 +6,16 @@ NEEDS = [('food', 'Food'), ('water', 'Water'), ('warmth', 'Warmth'),
 STAGE_COL = [(0.55, 0.78, 0.50, 1), (0.95, 0.82, 0.30, 1), (0.95, 0.55, 0.20, 1), (0.90, 0.25, 0.20, 1)]
 PANEL = (0.0, 0.0, 0.0, 0.45)  # dark panel behind the text, so it reads on a light sky
 MIN_TEXT = 14
+PROMPT_COL = (1.0, 0.92, 0.55, 1)  # warm yellow: reads on a dark door and on the sky
 WEATHER = {'clear': 'Clear', 'cloudy': 'Cloudy', 'rain': 'Rain', 'heavy_rain': 'Heavy rain',
            'snow': 'Snow', 'fog': 'Fog', 'storm': 'Storm', 'drizzle': 'Drizzle'}
 
 
-def layout(view, width, height, fps=None):
+def layout(view, width, height, fps=None, prompt=None, message=None):
     """Everything to draw: {'texts': [(x, y, text, size, colour)], 'rects': [(x, y, w, h, colour)]}.
-    Rects draw in list order: the dark panels come first. fps: frame rate to show (F3), or None."""
+    Rects draw in list order: the dark panels come first. fps: frame rate to show (F3), or None.
+    prompt: door text (E ...); message: lines to show. Both go in 'centre': [(y, text, size, colour)],
+    centred in x by hud.py."""
     u = max(10, int(height / 54))          # one unit: about 20 px at 1080 p
     fs = lambda k: max(MIN_TEXT, int(u * k))
     texts, rects = [], []
@@ -65,8 +68,33 @@ def layout(view, width, height, fps=None):
         t, size = '%d fps' % round(fps), fs(1)
         texts.append((pad, pad, t, size, (0.95, 0.93, 0.88, 1)))
         rects.append((half, half, est_width(t, size) + pad, int(size * 1.3) + half, PANEL))
+    centre = []
+    size = fs(1.2)
+    room = width - 6 * pad
+    lines = [(t, (0.95, 0.93, 0.88, 1)) for m in (message or []) for t in _wrap(m, size, room)]
+    lines += [(prompt, PROMPT_COL)] if prompt else []
+    if lines:
+        y = int(height * 0.72) - len(lines) * int(size * 1.4)
+        top = y
+        widest = max(est_width(t, size) for t, _ in lines)
+        for t, col in lines:
+            centre.append((y, t, size, col))
+            y += int(size * 1.4)
+        rects.append((max(0, (width - widest) // 2 - pad), top - half, min(width, widest + 2 * pad), y - top + half, PANEL))
     rects += bars
-    return {'texts': texts, 'rects': rects, 'unit': u}
+    return {'texts': texts, 'rects': rects, 'unit': u, 'centre': centre}
+
+
+def _wrap(text, size, room):
+    """Split text into lines no wider than room pixels (by est_width)."""
+    out, cur = [], ''
+    for w in str(text).split():
+        t = (cur + ' ' + w).strip()
+        if cur and est_width(t, size) > room:
+            out.append(cur); cur = w
+        else:
+            cur = t
+    return out + ([cur] if cur else [])
 
 
 def est_width(text, size):
