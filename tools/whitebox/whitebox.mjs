@@ -7,6 +7,8 @@ import { writeGlb } from '../blender/glb.mjs';
 import { buildInterior } from '../../src/engine/interior.js';
 import { CATEGORIES } from '../../src/data/places.js';
 import { loadHeight } from './terrain.mjs';
+import zlib from 'node:zlib';
+import { meshHeight, buildingMeshes, roadMeshes, toMeshes } from './streets.mjs';
 
 export const CELL = 256;
 export const CHUNK_CELLS = 8; // 2048 m chunks
@@ -169,7 +171,8 @@ export function groundChunks(hf = FLAT, step = STEP) {
 }
 
 /** Write every white-box file. Returns the manifest. */
-export function exportAll(out, placesCsv, hf = FLAT) {
+/** streetsDir: labelled map data (map-data/streets-15mi) or null; then place boxes are used. */
+export function exportAll(out, placesCsv, hf = FLAT, streetsDir = null) {
   fs.mkdirSync(path.join(out, 'outer'), { recursive: true });
   fs.mkdirSync(path.join(out, 'rooms'), { recursive: true });
   const manifest = { made: 'tools/whitebox/whitebox.mjs', spec: 'tools/whitebox/README.md', frame: 'metres, Y-up, x east, z south, home 0,0; y = ground height minus zero_m', zero_m: hf === FLAT ? null : ZERO_M, ground: hf === FLAT ? 'flat' : `USGS 3DEP 10 m DEM, one vertex every ${STEP} m`, licence: 'Place positions: ODbL, © OpenStreetMap contributors', rooms: [], outer: [] };
@@ -186,15 +189,31 @@ export function exportAll(out, placesCsv, hf = FLAT) {
     const c = chunks.get(key);
     if (c) (c.places ??= []).push(b);
   }
+  const hm = meshHeight(hf, STEP);
+  let nB = 0, nR = 0;
   for (const [key, c] of chunks) {
     const [X, Z] = key.split(',').map(Number);
     const file = `outer/chunk_${X}_${Z}.glb`;
     const meshes = [c.light, c.dark, c.edge].filter((a) => !a.empty).map((a) => a.mesh());
-    for (const b of c.places ?? []) meshes.push(b.mesh);
+    const src = streetsDir && path.join(streetsDir, 'chunks', `chunk_${X}_${Z}.json.gz`);
+    let entry = { file, chunk: [X, Z], cells: c.cells };
+    if (src && fs.existsSync(src)) {
+      const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(src)));
+      const map = roadMeshes(data, hm, inBuiltSquare, buildingMeshes(data, hm, inBuiltSquare));
+      const sm = toMeshes(map);
+      meshes.push(...sm);
+      const nb = data.buildings.filter((b) => !inBuiltSquare(b.p[0][0], b.p[0][1])).length;
+      nB += nb; nR += data.roads.length;
+      entry = { ...entry, buildings: nb, meshes: sm.map((m) => m.name) };
+    } else {
+      for (const b of c.places ?? []) meshes.push(b.mesh);
+      entry.places = (c.places ?? []).length;
+    }
     fs.writeFileSync(path.join(out, file), writeGlb({ name: `whitebox_${X}_${Z}`, meshes }));
-    manifest.outer.push({ file, chunk: [X, Z], cells: c.cells, places: (c.places ?? []).length });
+    manifest.outer.push(entry);
   }
-  manifest.totals = { chunks: manifest.outer.length, cells: manifest.outer.reduce((s, o) => s + o.cells, 0), places: boxes.length, rooms: manifest.rooms.length };
+  if (streetsDir) manifest.streets = { source: streetsDir, labels: 'tools/streets/LABELS.md', buildings: nB };
+  manifest.totals = { chunks: manifest.outer.length, cells: manifest.outer.reduce((s, o) => s + o.cells, 0), places: streetsDir ? 0 : boxes.length, buildings: nB, rooms: manifest.rooms.length };
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
   return manifest;
 }
@@ -207,6 +226,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!csv) console.warn(`No place list at ${csvPath}: ground only.`);
   const hf = loadHeight('/mnt/project-files/topo/portland-15mi-10m-16bit.png', '/mnt/project-files/topo/portland-15mi-10m.json', ZERO_M);
   if (!hf) console.warn('No DEM in /mnt/project-files/topo/: flat ground.');
-  const m = exportAll(out, csv, hf ?? FLAT);
+  const sd = '/mnt/project-files/map-data/streets-15mi';
+  const m = exportAll(out, csv, hf ?? FLAT, fs.existsSync(path.join(sd, 'chunks')) ? sd : null);
   console.log(`White box written to ${out}:`, m.totals);
 }
