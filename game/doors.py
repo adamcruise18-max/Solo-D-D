@@ -2,7 +2,7 @@
 player looks at, the prompt text, and where to stand after leaving."""
 import math
 
-REACH = 2.0                     # metres from the door point
+REACH = 3.0                     # metres from the door point (you see the whole door from here)
 FACING = math.radians(60)       # the door must be this close to the view direction
 OUT = 1.5                       # stand this far outside after leaving
 HOUSE_KINDS = (0, 3)

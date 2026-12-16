@@ -93,7 +93,7 @@ Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.p
 - **Doors:** `game/world/doors.json` lists the street doors of the 9 cells (Blender axes: `x`, `y`,
   outward normal `nx`, `ny`, `id`, `kind`, `street`, `place`). `tools/blender/game_doors.py` makes it
   from the street export. The door of `spawn.json` is the home door.
-- **Door ahead:** `doors.door_ahead()` finds the nearest door within 2 m, with the player on its
+- **Door ahead:** `doors.door_ahead()` finds the nearest door within 3 m, with the player on its
   outside and looking at it (within 60 degrees). The HUD then shows a prompt at the bottom middle:
   "E  Go into the house", "E  Go back into the house", "E  Go inside your home", or "Locked" for
   shops and other doors (they open in a later step).
