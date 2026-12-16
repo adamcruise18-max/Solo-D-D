@@ -1,0 +1,70 @@
+# Tests for the building label rules (tools/streets/LABELS.md). Run: python tools/streets/test_labels.py
+import os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from labels import label, KIND, TYPES
+
+RES = ('residential', 'residential')
+def place(cat, hier=(), conf=0.9, brand=None, name='X', status='open'):
+    return {'cat': cat, 'hierarchy': list(hier), 'conf': conf, 'brand': brand, 'name': name, 'status': status}
+
+class Labels(unittest.TestCase):
+    def test_every_type_has_a_look(self):
+        for t in TYPES: self.assertIn(t, KIND)
+
+    def test_game_place_wins(self):
+        r = label({'class': 'house', 'area': 200}, poi=('gas', 'Shell'))
+        self.assertEqual((r['type'], r['use'], r['src'], r['sure']), ('store', 'gas', 'poi', 'high'))
+
+    def test_tagged_house_stays_house_with_home_business(self):
+        r = label({'class': 'detached', 'area': 180}, places=[place('real_estate_service', ['services_and_business', 'real_estate_service'])], land=RES)
+        self.assertEqual(r['type'], 'house')
+
+    def test_untagged_home_business_stays_house(self):
+        r = label({'area': 160}, places=[place('home_service', ['services_and_business', 'home_service'])], land=RES)
+        self.assertEqual((r['type'], r['src']), ('house', 'landuse'))
+
+    def test_home_daycare_stays_house(self):
+        r = label({'area': 170}, places=[place('preschool', ['education', 'preschool'])], land=RES)
+        self.assertEqual(r['type'], 'house')
+
+    def test_church_in_houses_is_church(self):
+        r = label({'area': 260}, places=[place('christian_place_of_worship', ['religious_organization', 'christian_place_of_worship'])], land=RES)
+        self.assertEqual(r['type'], 'church')
+
+    def test_brand_supermarket(self):
+        r = label({'area': 4000}, places=[place('supermarket', ['shopping', 'food_and_beverage_store', 'grocery_store', 'supermarket'], brand='Safeway')], land=('developed', 'retail'))
+        self.assertEqual((r['type'], r['use'], r['src']), ('store', 'supermarket', 'place'))
+
+    def test_generic_commercial_tag_refined_by_place(self):
+        r = label({'class': 'commercial', 'area': 900}, places=[place('pharmacy', ['health_care', 'pharmacy'])])
+        self.assertEqual((r['type'], r['use'], r['src']), ('store', 'pharmacy', 'class+place'))
+
+    def test_strip_mall_game_store_wins_over_restaurant(self):
+        r = label({'class': 'retail', 'area': 1500}, places=[place('restaurant', ['food_and_drink', 'restaurant']), place('convenience_store', ['shopping', 'convenience_store'])])
+        self.assertEqual((r['type'], r['use']), ('store', 'convenience'))
+
+    def test_low_confidence_and_closed_places_ignored(self):
+        r = label({'area': 900}, places=[place('hospital', ['health_care', 'hospital'], conf=0.3), place('school', ['education', 'school'], status='permanently_closed')])
+        self.assertEqual(r['src'], 'size')
+
+    def test_school_ground(self):
+        self.assertEqual(label({'area': 5000}, land=('education', 'school'))['type'], 'school')
+        self.assertEqual(label({'area': 30}, land=('education', 'school'))['type'], 'shed')
+
+    def test_untagged_sizes(self):
+        self.assertEqual(label({'area': 30})['type'], 'shed')
+        self.assertEqual(label({'area': 150})['type'], 'house')
+        self.assertEqual(label({'area': 1200})['type'], 'store')
+        self.assertEqual(label({'area': 9000})['type'], 'warehouse')
+        self.assertEqual(label({'area': 900}, land=RES)['type'], 'apartments')
+
+    def test_farm(self):
+        self.assertEqual(label({'area': 800}, land=('agriculture', 'farmyard'))['type'], 'farm')
+        self.assertEqual(label({'area': 150}, land=('agriculture', 'farmyard'))['type'], 'house')
+
+    def test_subtype_used_when_no_class(self):
+        self.assertEqual(label({'subtype': 'education', 'area': 2000})['type'], 'school')
+        self.assertEqual(label({'subtype': 'religious', 'area': 400})['type'], 'church')
+
+if __name__ == '__main__':
+    unittest.main()
