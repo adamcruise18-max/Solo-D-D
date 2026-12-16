@@ -125,3 +125,8 @@ def frame(rules):
     if kb[ev.RKEY].activated:
         _model.turn()
     return True  # open: the game should not move the player
+
+
+def is_open():
+    """True while the inventory screen is open (the HUD hides then)."""
+    return _open

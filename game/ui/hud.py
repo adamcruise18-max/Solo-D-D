@@ -1,0 +1,43 @@
+# Clock and needs display in UPBGE (game/README.md, "Clock and needs display (HUD)").
+# Draws hudmodel.layout(view, W, H) with gpu + blf. Call frame(view) once per logic tick
+# (game/main.py) before inventory.frame, so the inventory draws on top.
+import bge
+import blf
+import gpu
+from gpu_extras.batch import batch_for_shader
+from . import hudmodel
+
+_shader = gpu.shader.from_builtin('UNIFORM_COLOR')
+_view = None
+_hidden = False
+
+
+def _draw():
+    if _hidden or not _view:
+        return
+    W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
+    lay = hudmodel.layout(_view, W, H)
+    gpu.state.blend_set('ALPHA')
+    for x, y, w, h, col in lay['rects']:
+        y0 = H - y - h
+        b = batch_for_shader(_shader, 'TRIS', {'pos': [(x, y0), (x + w, y0), (x + w, y0 + h), (x, y0 + h)]},
+                             indices=[(0, 1, 2), (0, 2, 3)])
+        _shader.uniform_float('color', col); b.draw(_shader)
+    pad = lay['unit']
+    for x, y, s, size, col in lay['texts']:
+        blf.size(0, size)
+        if x > W / 2:  # right-aligned text: measure the real width
+            x = W - pad - blf.dimensions(0, s)[0]
+        blf.color(0, *col); blf.position(0, x, H - y - size, 0); blf.draw(0, s)
+    gpu.state.blend_set('NONE')
+
+
+def frame(view, hidden=False):
+    """Once per logic tick: keep the latest view. hidden=True while a full screen is open."""
+    global _view, _hidden
+    if view is not None:
+        _view = view
+    _hidden = hidden
+    sc = bge.logic.getCurrentScene()
+    if _draw not in sc.post_draw:
+        sc.post_draw.insert(0, _draw)
