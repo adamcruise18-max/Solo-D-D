@@ -99,7 +99,8 @@ log('game places on a building', sum(1 for p_ in poi_rows if p_['building'] is n
 labs = []
 for i in range(len(idx)):
     j = idx[i]
-    b = {'class': B['class'][j], 'subtype': B['subtype'][j], 'area': float(area[i]), 'name': nm(B['names'][j])}
+    b = {'class': B['class'][j], 'subtype': B['subtype'][j], 'area': float(area[i]), 'name': nm(B['names'][j]),
+         'height': B['height'][j], 'floors': B['num_floors'][j]}
     lu = lkeys[lsel[land[i]]] if i in land else None
     ln = nm(L['names'][lsel[land[i]]]) if i in land else None
     labs.append(label(b, poi=poi_of.get(i), places=[pdict(k) for k in inside.get(i, ())], land=lu, land_name=ln))

@@ -44,7 +44,8 @@ home (Aloha) at 0,0.
 
 (`bpy` 5.3 module, about 4 minutes.) Collections **Whitebox Outer** (chunks at their real places)
 and **Whitebox Rooms** (one shell per type, in a row 300 m south of the 15-mile edge, 40 m apart).
-`--preview` renders five CPU Cycles pictures: the whole map, one place box, the hills, the room
+`--preview` renders CPU Cycles pictures: the whole map, one place box, the hills, downtown
+Portland, Beaverton from above (label colours), the room
 row and the supermarket from its door. Last run: `production/qa/evidence/whitebox/`.
 
 ## Last run (2026-12-16, on the hills)

@@ -36,6 +36,11 @@ parking (parking garage), utility (tank, pump house, substation).
    or apartments by size). Sure: medium if the building is big enough for that use, else low.
 5. **size**: under 45 m2 = shed, under 450 m2 = house, else store or warehouse. Sure: low.
 
+6. **tall buildings** (over 15 m or 5 floors or more), after the rules above: a house becomes
+   apartments; a store, restaurant, clinic, gym, bank, car shop or office from a business inside
+   becomes an office block (a tower with a cafe on the ground floor), unless it is a game place or
+   tagged `retail`. A tall building tagged `commercial` with no shop in it is an office block.
+
 The rules are in `tools/streets/labels.py`, with tests in `tools/streets/test_labels.py`.
 The check report (`labels-report.json`) gives counts by type and source, and checks that every
 place in the game place list is on a building with the right `use`.

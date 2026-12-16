@@ -71,6 +71,23 @@ class Labels(unittest.TestCase):
         r = label({'class': 'school', 'area': 20000}, places=[place('high_school', ['education', 'school', 'high_school'], name='Aloha High School')])
         self.assertEqual((r['type'], r['name']), ('school', 'Aloha High School'))
 
+    def test_tall_commercial_is_office(self):
+        self.assertEqual(label({'class': 'commercial', 'area': 1500, 'height': 60})['type'], 'office')
+        self.assertEqual(label({'class': 'commercial', 'area': 1500, 'height': 6})['type'], 'store')
+
+    def test_tower_with_a_cafe_is_office(self):
+        r = label({'class': 'office', 'area': 2000, 'height': 80}, places=[place('cafe', ['food_and_drink', 'cafe'])])
+        self.assertEqual(r['type'], 'office')
+        r = label({'area': 900, 'floors': 12}, places=[place('dental_clinic', ['health_care', 'dental_clinic'])], land=('developed', 'commercial'))
+        self.assertEqual(r['type'], 'office')
+
+    def test_tall_house_is_apartments(self):
+        self.assertEqual(label({'class': 'residential', 'area': 800, 'height': 40})['type'], 'apartments')
+
+    def test_tall_hospital_and_game_store_stay(self):
+        self.assertEqual(label({'area': 9000, 'height': 40}, places=[place('hospital', ['health_care', 'hospital'])])['type'], 'hospital')
+        self.assertEqual(label({'area': 900, 'height': 40}, poi=('pharmacy', 'Walgreens'))['use'], 'pharmacy')
+
     def test_untagged_sizes(self):
         self.assertEqual(label({'area': 30})['type'], 'shed')
         self.assertEqual(label({'area': 150})['type'], 'house')

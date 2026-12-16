@@ -114,9 +114,24 @@ def _out(t, use, src, sure, name=None, also=None):
     return {'type': t, 'use': use, 'kind': KIND[t], 'src': src, 'sure': sure, 'name': name, 'also': also}
 
 
+MIXED = {'restaurant', 'store', 'clinic', 'gym', 'bank', 'auto', 'office', 'storage'}
+
+
 def label(b, poi=None, places=(), land=None, land_name=None):
+    """Label one building (see _label), then fix tall buildings: a tower with a cafe or a dentist in it
+    is an office block, and a tall house is an apartment block. Tall = over 15 m or 5 floors or more."""
+    r = _label(b, poi, places, land, land_name)
+    if (b.get('height') or 0) > 15 or (b.get('floors') or 0) >= 5:
+        if r['type'] == 'house':
+            r = {**r, 'type': 'apartments', 'kind': KIND['apartments']}
+        elif r['type'] in MIXED and not r['use'] and b.get('class') not in ('retail', 'supermarket'):
+            r = {**r, 'type': 'office', 'kind': KIND['office'], 'sure': 'medium' if r['sure'] == 'high' else r['sure']}
+    return r
+
+
+def _label(b, poi, places, land, land_name):
     """Label one building.
-    b: {class, subtype, area (m2), name}; poi: (use, name) or a list of them, from the game place list;
+    b: {class, subtype, area (m2), name, height (m), floors}; poi: (use, name) or a list of them, from the game place list;
     places: place dicts inside the footprint; land: (subtype, class) of the land use around it, or None;
     land_name: name of that land use area (a school or church name), used for buildings of that type."""
     area = b.get('area') or 0
@@ -144,6 +159,8 @@ def label(b, poi=None, places=(), land=None, land_name=None):
             return _out(best[1][0], best[1][1], 'class+place', 'high', best[2].get('name') or b.get('name'))
         if cls in ('retail', 'supermarket') and best and best[1][0] == 'store':
             return _out('store', best[1][1], 'class+place', 'high', best[2].get('name') or b.get('name'))
+        if cls == 'commercial' and ((b.get('height') or 0) > 12 or (b.get('floors') or 0) >= 4):
+            t = 'office'  # a tall "commercial" building with no shop in it is an office block
         name = b.get('name') or (best[2].get('name') if best and best[1][0] == t else None) or (land_name if land and LAND.get(land) == t else None)
         return _out(t, None, 'class', 'high', name)
     residential_land = land == ('residential', 'residential')
