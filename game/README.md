@@ -68,6 +68,8 @@ Always on screen (also under the inventory screen):
   Bar colour by stage from `statStage` in `src/engine/status.js`: fine, then yellow, orange, red.
   The stage word ("Hungry", "Thirsty"...) shows next to a bar past its first limit.
 - **Above the bars:** the yellow risk warnings (`risks()`, for example "Water is low: drink soon").
+- **Readable on a light sky:** a dark panel (alpha 0.45) sits behind the clock and behind the bars
+  and warnings. Text has a black shadow. No HUD text is smaller than 14 px.
 - The HUD reads the view that `LL.advance` returns (once a game minute) or that an action returns.
 
 Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.py`) and

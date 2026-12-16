@@ -3,14 +3,18 @@ import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'game'))
 from ll_rules import Rules
-from ui.hudmodel import layout, NEEDS, STAGE_COL
+from ui.hudmodel import layout, NEEDS, STAGE_COL, PANEL
 
 r = Rules(os.path.join(ROOT, 'game/rules.js'), os.path.join(ROOT, 'docs/data/places.js'))
 v = r.new_game(42)
 assert set(v['stages']) == {k for k, _ in NEEDS} and isinstance(v['risks'], list), v.keys()
 for W, H in ((1280, 720), (1920, 1080), (3840, 2160)):
     L = layout(v, W, H)
-    assert len(L['rects']) == 2 * len(NEEDS)
+    assert len(L['rects']) == 2 * len(NEEDS) + 2          # bars + 2 dark panels
+    assert all(size >= 14 for _, _, _, size, _ in L['texts']), 'text under 14 px'
+    panels = [r for r in L['rects'] if r[4] == PANEL]
+    for x, y, t, size, _ in L['texts']:                    # every text sits on a panel
+        assert any(px <= x and py <= y and y + size <= py + ph for px, py, pw, ph, _ in panels), (W, H, t)
     for x, y, w, h, c in L['rects']:
         assert 0 <= x and x + w <= W and 0 <= y and y + h <= H, (W, H, x, y, w, h)
     for x, y, t, s, c in L['texts']:
