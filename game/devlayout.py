@@ -56,3 +56,10 @@ def plan(assets):
     y1 = max(q['y'] + q['d'] / 2 for q in ped) + WALL
     room = tuple(round(v, 4) for v in (x0, y0, x1, y1))
     return {'pedestals': ped, 'room': room, 'spawn': (0.0, round(y0 + 1.2, 4), 0)}
+
+
+def box_edges(lo, hi):
+    """The 12 edges of the box lo..hi (the asset hitbox), as (start, end) corner pairs."""
+    c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+    return [(a, b) for i, a in enumerate(c) for b in c[i + 1:]
+            if sum(p != q for p, q in zip(a, b)) == 1]
