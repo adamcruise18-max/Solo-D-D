@@ -103,6 +103,10 @@ so every subsystem counts its own bytes with `profiler.memory(name, bytes)`.
   no worker is needed yet; check again when the map state grows.
 - `askPersistentStorage()` asks the browser not to clear the saves (Safari can clear
   site storage after 7 days without a visit). The backup file is the safe copy.
+- **Save version 2 (2026-12-16, Adam approved):** a house can keep its own room list,
+  `houses[id].rooms` (3 to 12 room names). Version 1 saves load: the upgrade to 2 changes
+  nothing, and a house with no `rooms` keeps the six `HOUSE_ROOMS`. A version 2 save does
+  not load in an older game, which would read the room list as the six rooms.
 
 ## Rules for new code
 
@@ -438,3 +442,19 @@ The game is now real-time first person. Plan: https://claude.ai/artifact/1QhguK8
 - `src/render/babylon/world.js` `openWorld({ canvas, state, cells, start, onSave, onExit, onFrame })`: Babylon Engine and Scene (`useRightHandedSystem`, same axes as the three.js cell builder), first-person walker (WASD, Shift, mouse look with pointer lock, wall collisions from the cell colliders), cells streamed by the engine streamer and `WORLD_GRID`, light and fog from `sceneEnv`. Walking sets the clock mode to `walk`; miles go to `state.stats.miles`. Test hooks: `window.__llWorld` (`info()`, `walk(dx, dz)`, `idle()`, `look(yaw, pitch)`, `rt`).
 - `src/render/babylon/adapter.js`: turns the three.js cell geometry into Babylon arrays (vertex colors to sRGB). It goes when the streets thread ports the cell builder to plain arrays (M3).
 - Dependency: `@babylonjs/core` 9.35.0 (Apache-2.0), deep imports only, so the bundle holds only the parts used.
+
+## House rooms from the house DNA (Adam, 2026-12-16)
+
+Each street house has its own rooms. `game/interiors/dna/<door id>.json` (interiors thread)
+gives `search_rooms`, for example `["kitchen", "living room", "bedroom", "bedroom 2",
+"bathroom", "laundry", "garage"]`.
+
+- `enterHouse(state, id, label, pos, { rooms })` keeps the list in `houses[id].rooms` on the
+  first visit only (names are cut to 30 characters, 3 to 12 rooms; a bad list keeps the six).
+- `houseRooms(hs)` gives `hs.rooms`, or `HOUSE_ROOMS` for houses without a list (old saves,
+  random "Search a house" houses). Search zones, "Search the <room>", the "x/N rooms" note, the
+  "<room> is empty" line and the room plan (`buildInterior('house', id, rooms.length,
+  { rooms })`) all use it. One search zone per room, so a bigger house has more to find.
+- Loot per room uses the same house loot table as before (seeded by house and room index).
+- The UPBGE game reads `search_rooms` and passes it in `LL.door(d)` as `d.rooms`.
+- Tests: `test/house-rooms.test.js`.
