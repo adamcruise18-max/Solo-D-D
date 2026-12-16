@@ -5786,6 +5786,8 @@
     for (const b of plan.walls) out2.push(box("wall", b.x, b.z, 0, b.w, H, b.d));
     const DH = Math.min(2.2, H);
     out2.push(box("door", 0, 0, 0, 2, DH, 0.1));
+    out2.push(box("frame", -1, -0.06, 0, 0.12, DH, 0.08), box("frame", 1, -0.06, 0, 0.12, DH, 0.08));
+    out2.push(box("frame", 0, -0.06, DH - 0.1, 2.12, 0.12, 0.08), box("frame", 0.75, -0.09, 1, 0.14, 0.05, 0.06));
     if (H > DH) out2.push(box("wall", 0, 0, DH, 2, H - DH, 0.1));
     for (const f of plan.fixtures) {
       const solid = f.solid !== false;

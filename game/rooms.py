@@ -6,7 +6,7 @@ import bge
 
 ORIGIN = (0.0, 0.0, -1000.0)   # the front door, inside; the room goes toward +Y (game -z)
 MATS = {'floor': 'RoomFloor', 'wall': 'RoomWall', 'ceiling': 'RoomCeiling',
-        'fixture': 'RoomFixture', 'door': 'RoomDoor'}
+        'fixture': 'RoomFixture', 'door': 'RoomDoor', 'frame': 'RoomFrame'}
 _made = []   # (kx game object, bpy object, bpy mesh)
 
 

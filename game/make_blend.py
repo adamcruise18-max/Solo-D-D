@@ -69,7 +69,7 @@ def make():
     # room scenes (game/rooms.py): grey materials and a lamp, kept for the runtime room mesh
     for name, col in (('RoomFloor', (0.42, 0.36, 0.30)), ('RoomWall', (0.72, 0.70, 0.66)),
                       ('RoomCeiling', (0.85, 0.85, 0.83)), ('RoomFixture', (0.50, 0.50, 0.52)),
-                      ('RoomDoor', (0.40, 0.25, 0.15))):
+                      ('RoomDoor', (0.40, 0.25, 0.15)), ('RoomFrame', (0.88, 0.86, 0.80))):
         m = bpy.data.materials.new(name); m.use_fake_user = True
         m.diffuse_color = col + (1,)
         b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)

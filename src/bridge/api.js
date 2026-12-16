@@ -87,6 +87,9 @@ function roomBoxes(plan) {
   for (const b of plan.walls) out.push(box('wall', b.x, b.z, 0, b.w, H, b.d));
   const DH = Math.min(2.2, H);
   out.push(box('door', 0, 0, 0, 2.0, DH, 0.1)); // the inside of the front door: E here leaves
+  // a frame and a handle, so the door does not read as a wall
+  out.push(box('frame', -1.0, -0.06, 0, 0.12, DH, 0.08), box('frame', 1.0, -0.06, 0, 0.12, DH, 0.08));
+  out.push(box('frame', 0, -0.06, DH - 0.1, 2.12, 0.12, 0.08), box('frame', 0.75, -0.09, 1.0, 0.14, 0.05, 0.06));
   if (H > DH) out.push(box('wall', 0, 0, DH, 2.0, H - DH, 0.1));
   for (const f of plan.fixtures) {
     const solid = f.solid !== false;
