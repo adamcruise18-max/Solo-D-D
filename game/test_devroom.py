@@ -33,4 +33,9 @@ assert all(abs(sx - q['x']) > q['w'] / 2 + 0.5 or abs(sy - q['y']) > q['d'] / 2 
 # same input gives the same room
 assert plan(A) == p and plan(list(reversed(A))) == p
 assert label('items', 'canned_food') == 'canned_food\nitems'
+# hitbox wireframe: the 12 edges of the asset box
+from devlayout import box_edges
+e = box_edges((0, 0, 0), (1, 2, 3))
+assert len(e) == 12 and len(set(e)) == 12
+assert all(sum(a != b for a, b in zip(p0, p1)) == 1 for p0, p1 in e)   # each edge is on one axis
 print('dev room layout ok')
