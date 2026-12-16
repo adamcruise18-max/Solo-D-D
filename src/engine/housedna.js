@@ -1162,6 +1162,26 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
     scores: null,
     validation: null,
   };
+  // short blocks in the shape other threads read (textures: game/texture_dna.py, yard: game/landscape.py)
+  const yaw = (place.yaw_deg * Math.PI) / 180;
+  const north = [];
+  poly.forEach((p0, i) => {
+    const p1 = poly[(i + 1) % poly.length], L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    if (L < 0.5) return;
+    let nx = (p1[1] - p0[1]) / L, nz = -(p1[0] - p0[0]) / L;
+    if (pointInPoly(poly, (p0[0] + p1[0]) / 2 + nx * 0.1, (p0[1] + p1[1]) / 2 + nz * 0.1)) { nx = -nx; nz = -nz; }
+    if (nx * Math.sin(yaw) + nz * Math.cos(yaw) < -0.5) north.push(i);   // world z points south
+  });
+  const RENOV = { siding: 'reside', roof: 'reroof' };
+  d.texture = {
+    id: d.id, year: L.built, condition: maintenance, walls: { primary: L.primary, accent: L.secondary ?? L.accent ?? null },
+    roof: { material: roofing, colour: roofColour },
+    renovations: L.renov.filter((r) => RENOV[r.what]).map((r) => ({ year: r.year, what: RENOV[r.what], material: r.what === 'roof' ? roofing : r.to })),
+    north_faces: north, avoid_colors: [],
+  };
+  const gw = garageRoom ? r2(Math.min(W(garageRoom.rect), Dp(garageRoom.rect))) : 0;
+  d.yard = { id: d.id, w: r2(Math.max(...xs) - Math.min(...xs)), d: r2(-Math.min(...zs)), x1: r2(Math.min(...xs)), x2: r2(Math.max(...xs)), year: L.built,
+    z_front: r2(Math.max(0, ...zs)), garage: gx == null ? null : gx < 0 ? 'left' : 'right', garage_w: gw, door_x: P.doorX, upkeep: maintenance };
   d.validation = { ...validate(d), repairs: P.repairs };
   return d;
 }
@@ -1244,6 +1264,8 @@ export function generateAreaFull(houses, opts = {}) {
   }
   for (const d of out) {
     d.scores = scoreOne(d, out);
+    // the two nearest houses' wall colours, so the textures step does not repeat them
+    d.texture.avoid_colors = d.scores.nearest.slice(0, 2).map((q) => out.find((o) => o.id === q.id).arch.colours.wall);
     if (d.scores.max_similarity > LIMITS.similar) d.validation.similarity_exception = `kept after ${d.attempt + 1} tries: tract houses on one street`;
   }
   const variety = { counts: Object.fromEntries(Object.entries(memory.counts).filter(([, v]) => v > 0).sort()), regenerated: memory.regenerated };

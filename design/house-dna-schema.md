@@ -13,18 +13,22 @@ Rules for readers
 
 ## Frames
 
-**Plan frame** (all `plan`, `footprint`, `windows`, `entrance`, `garage` coordinates): the front
-door is at x = 0, z = 0, the house goes to -z, x is across, y is up. The same frame as
-`game/interiors/*.json`.
+**Plan frame** (all `plan`, `exterior`, `footprint`, `windows`, `entrance`, `garage`, `yard`
+coordinates): the front wall is the line z = 0, the front door is at x = 0 (`arch.entrance.x`
+if a repair moved it), the house goes to -z, x is across, y is up. Rooms stop 0.15 m inside
+the outer wall line. The same frame as `game/interiors/*.json`.
 
-**Plan to world** (street cells, x east, z south): with the door point `world.door` = (dx, dz)
-and the outward wall normal `world.normal` = (nx, nz):
+**Plan to world** (street cells, x east, z south). `place` = the front wall point at the door
+(the doors.json point less 0.9 m along the outward normal) and the turn `yaw_deg`:
 
-    world_x = dx + x * nz + z * nx
-    world_z = dz - x * nx + z * nz
+    yaw = yaw_deg * pi / 180
+    world_x = place.x + x * cos(yaw) - z * sin(yaw)
+    world_z = place.z + x * sin(yaw) + z * cos(yaw)
 
-(Plan +z is the outward normal; plan +x is (nz, -nx). Same handedness, no mirror.)
-Blender (Z up): X = world_x, Y = -world_z, Z = y + ground height.
+(`yaw = atan2(-nx, nz)` for the outward normal (nx, nz). Plan +z is the outward normal. Same
+handedness, no mirror.) Blender (Z up): X = world_x, Y = -world_z, Z = y + ground height.
+`place.ground_y` is null: sample the terrain at the door. Test: every `exterior.footprint`
+corner goes back to the real street-cell polygon corner within 2 cm (test/housedna.test.js).
 
 ## Fields
 
@@ -36,7 +40,8 @@ Blender (Z up): X = world_x, Y = -world_z, Z = y + ground height.
   "cell": "0,0",
   "seed": 2771633105,                // hash("house:" + id); attempt is added on regeneration
   "attempt": 0,
-  "world": { "ref": "portland-metro/1", "door": [17.15, 1.338], "normal": [-1.0, -0.013], "ground_m": 0.0 },
+  "world": { "ref": "portland-metro/1", "door": [24.15, 37.041], "normal": [-1.0, -0.01], "ground_m": null },
+  "place": { "x": 25.05, "z": 37.05, "yaw_deg": 90.5457, "ground_y": null },   // see Frames
   "neighbourhood": "nb:0,0:sw-191st-court",   // key in neighbourhoods.json
   "property": {
     "lot": { "w": 18.0, "d": 30.0 },          // plan frame, estimated from neighbours
@@ -54,10 +59,10 @@ Blender (Z up): X = world_x, Y = -world_z, Z = y + ground height.
       "wings": [[6.4, -6.5, 12.5, 0]]
     },
     "roof": { "type": "gable", "pitch_deg": 24, "ridge": "x", "overhang_m": 0.45,
-              "material": "asphalt_shingle", "colour": "#4a4a48",
+              "material": "roof_comp", "colour": "#4a4a48",
               "dormers": 0, "chimney": [2.0, -5.0], "skylights": 0, "gutters": true, "solar": false },
     "symmetry": "asymmetric",         // symmetric | near | asymmetric
-    "materials": { "primary": "wood_lap_siding", "secondary": "brick_veneer", "accent": null },
+    "materials": { "primary": "siding_lap_wood", "secondary": "brick_veneer", "accent": null },
     "colours": { "family": "earth", "wall": "#8c7b63", "trim": "#e8e2d4", "door": "#5a2e24", "secondary": "#7a4a3a" },
     "windows": { "style": "slider", "frame": "aluminium", "shutters": false },
     "entrance": { "x": 0, "z": 0, "w": 0.9, "door_style": "six_panel", "covered": true,
@@ -80,6 +85,26 @@ Blender (Z up): X = world_x, Y = -world_z, Z = y + ground height.
     } ],
     "stairs": [ { "from": 0, "to": 1, "rect": [-1, -6, 0, -2.5] } ]
   },
+  "exterior": {                       // for the building shell (white-box thread)
+    "footprint": [[-15.31, 0.0], [5.25, 0.0], ...],   // plan frame, the real polygon, CCW seen from above
+    "stories": 1, "floor_h": 2.7, "foundation_h": 0.45, "split_level": false,
+    "roof": { "type": "cross_gable", "pitch_deg": 22, "ridge_deg": 0, "overhang_m": 0.5, "material": "roof_comp",
+              "colour": "#4a4a48", "parts": [ { "rect": [x1, z1, x2, z2], "type": "gable", "ridge_deg": 0 } ] },
+    "windows": [ { "wall": 3, "at": 2.4, "floor": 0, "w": 1.2, "h": 1.2, "sill": 0.85, "style": "slider" } ],
+    "doors": [ { "wall": 0, "at": 4.1, "w": 0.9, "h": 2.03, "kind": "front" } ],   // front | back | patio | garage
+    "garage": { "type": "attached", "bays": 2, "rect": [...], "door": { "wall": 5, "at": 3.2, "w": 4.9 } },
+    "porch": { "wall": 0, "from": 2.8, "to": 5.4, "depth": 1.2, "roof": true, "steps": 3 },   // or null
+    "chimney": { "x": -6.2, "z": -8.1, "w": 0.9, "d": 0.6, "above_roof": 0.9, "room": "r3" },  // or null
+    "dormers": [ { "wall": 0, "at": 4.1, "w": 1.6 } ]
+  },
+  // wall: index of the footprint edge (corner wall -> corner wall + 1); at: metres from that corner
+  "texture": { "id": "...", "year": 1994, "condition": 0.37,          // for game/texture_dna.py
+               "walls": { "primary": "siding_lap_wood", "accent": "siding_shingle" },
+               "roof": { "material": "roof_comp", "colour": "#4a4a48" },
+               "renovations": [ { "year": 2023, "what": "reroof", "material": "roof_comp" } ],
+               "north_faces": [1, 3, 9], "avoid_colors": ["#8a8d8f", "#8c7b63"] },
+  "yard": { "id": "...", "w": 20.57, "d": 7.9, "x1": -15.31, "x2": 5.25, "z_front": 6.85, "year": 1994,
+            "garage": "left", "garage_w": 7.15, "door_x": 0, "upkeep": 0.37 },   // for game/landscape.py
   "search_rooms": ["kitchen", "living room", "bedroom", "bathroom", "bedroom 2", "garage"],
   "scores": { "max_similarity": 0.62, "nearest": [ { "id": "...", "score": 0.62 } ],
               "by_part": { "silhouette": 0.7, "roof": 0.5, "openings": 0.6, "details": 0.4,
@@ -94,5 +119,9 @@ garage, office, utility, storage, mudroom, stairs`. `name` is the player-facing 
 ("bedroom 2"); `kind` is what the code checks.
 
 ## Materials, roof and colours
-Names are keys in `src/data/housegen.js` (`MATERIALS`, `ROOFS`, `COLOUR_FAMILIES`). The textures
-thread maps each material key to a texture set; a key with no texture uses a plain colour.
+Wall and roof material names are the keys of the textures thread's contract
+`art/textures/dna-materials.json`: walls `siding_lap_vinyl, siding_lap_wood, siding_t111,
+siding_shingle, siding_batten, brick_veneer, stucco, stone_veneer, concrete, metal_panel`; roofs
+`roof_comp, roof_shake, roof_metal, roof_tile, roof_membrane`. Fibre-cement lap looks like painted
+wood lap, so it uses `siding_lap_wood`. Roof types and colour families: `ROOFS`, `COLOUR_FAMILIES`
+in `src/data/housegen.js`.
