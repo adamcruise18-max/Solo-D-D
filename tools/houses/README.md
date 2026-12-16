@@ -20,9 +20,9 @@ house toward -z. `place.yaw_deg` turns it onto the map.
 
 | Field | Meaning |
 |---|---|
-| `footprint` | Outer wall line `[[x, z], ...]`. Any order (the tool orders it). |
+| `footprint` | Outer wall line `[[x, z], ...]`, either winding. |
 | `stories`, `floor_h`, `foundation_h` | Number of floors, floor height (default 2.7 m), foundation above ground (default 0.45 m). |
-| `roof` | `type` gable, hip, flat, shed, gambrel, mansard, cross_gable, cross_hip; `pitch_deg`; `ridge_deg` (0 = ridge along local x); `overhang_m`; optional `parts` (one roof per wing: `{footprint, type, pitch_deg, ridge_deg}`). Each roof part covers the turned box of its footprint. Without `parts`, cross_gable and cross_hip are made from the footprint's two biggest boxes. |
+| `roof` | `type` gable, hip, flat, shed, gambrel, mansard, cross_gable, cross_hip; `pitch_deg`; `ridge_deg` (0 = ridge along local x); `overhang_m`; optional `parts` (one roof per wing: `{footprint, type, pitch_deg, ridge_deg}`). Each roof part covers the box of its footprint turned to the ridge direction. Without `parts`, cross_gable and cross_hip are made as gable and hip on the whole footprint (the interiors thread sends `parts` for wings). |
 | `windows` | `{wall, at, floor, w, h, sill, style}`. `wall` = edge i (footprint[i] to footprint[i+1]) of the ordered footprint; `at` = metres along the edge to the centre. Styles: double_hung, picture, slider, casement, bay, small_high. |
 | `doors` | `{wall, at, w, h, kind}` (front, side, rear, patio). |
 | `garage` | `{wall, at, w, h, doors}` or null. |
@@ -30,8 +30,10 @@ house toward -z. `place.yaw_deg` turns it onto the map.
 | `chimney` | `{x, z, w, d, above_roof}` or null. |
 | `dormers` | `[{wall, at, w, type}]`, gable or shed, on the roof slope above that wall. |
 
-Wall numbers count edges after the tool orders the footprint counter-clockwise seen from above
-(x right, z down on the page), starting at the point nearest to the front door.
+Wall numbers count the edges of `footprint` as given: edge i runs from footprint[i] to
+footprint[i+1] (the last edge closes the ring). The tool finds the outside of each edge itself.
+A door with no porch in front of it gets a small landing and steps (the floor is
+`foundation_h` above the ground).
 
 ## Mesh names (for the textures thread)
 `foundation`, `walls`, `roof`, `trim` (window and door frames, fascia), `glass`, `door`,
