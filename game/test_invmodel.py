@@ -53,4 +53,14 @@ for name in ('Antibiotics (amoxicillin)', 'Canned beans', 'Flashlight', 'Snacks 
         assert len(lines) * size * 1.25 <= h, (name, w, h, size, lines)
 assert fit_label('Flashlight', 200, 60, est, 14) == (14, ['Flashlight'])
 assert fit_label('Snacks (crackers)', 70, 70, est, 14)[1][0].startswith('Snacks')
+# hyphens fall between syllable-like parts, not inside 'sh', 'ck', 'th'
+assert fit_label('Flashlight', 50, 60, est, 14) == (12, ['Flash-', 'light']), fit_label('Flashlight', 50, 60, est, 14)
+assert fit_label('Canned food', 36, 60, est, 14)[1][0] == 'Can-', fit_label('Canned food', 36, 60, est, 14)
+# tooltip: inside the screen, text in the middle of its box, not below the cursor
+from ui.invmodel import tooltip_rect
+for mx, my in ((5, 5), (640, 360), (1275, 715)):
+    x, y, w, h, tx, ty = tooltip_rect(mx, my, 200, 14, 1280, 720)
+    assert 0 <= x and x + w <= 1280 and 0 <= y and y + h <= 720, (mx, my)
+    assert abs((ty - y) - (y + h - ty - 14)) <= 1, 'text in the middle'
+    assert y + h <= my or my < h + 20, 'above the cursor when there is room'
 print('names fit their tiles')
