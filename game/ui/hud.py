@@ -24,11 +24,13 @@ def _draw():
                              indices=[(0, 1, 2), (0, 2, 3)])
         _shader.uniform_float('color', col); b.draw(_shader)
     pad = lay['unit']
+    blf.enable(0, blf.SHADOW); blf.shadow(0, 3, 0, 0, 0, 0.9); blf.shadow_offset(0, 1, -1)
     for x, y, s, size, col in lay['texts']:
         blf.size(0, size)
         if x > W / 2:  # right-aligned text: measure the real width
             x = W - pad - blf.dimensions(0, s)[0]
         blf.color(0, *col); blf.position(0, x, H - y - size, 0); blf.draw(0, s)
+    blf.disable(0, blf.SHADOW)
     gpu.state.blend_set('NONE')
 
 
