@@ -1,0 +1,656 @@
+{
+ "about": "Building and outdoor texture library (design/textures-plan.md). Files are NOT in git: /mnt/project-files/blender/textures/{photo,toon}/<key>/<id>/ and on Adam's PC under Claude Blender/textures/ambientcg (zips). toon = tools/textures/toonify.py output plus tools/textures/procedural.py sets.",
+ "licence": "ambientCG sets are CC0 1.0. *_LL sets are made by this repo (procedural.py).",
+ "defaults": {
+  "siding": "siding_lap_vinyl/VinylLap_LL",
+  "brick": "brick_veneer/Bricks101",
+  "roof": "roof_comp/CompShingle_LL",
+  "garage_door": "garage_door/GarageDoor_LL",
+  "front_door": "door_wood/DoorPanel_LL",
+  "foundation": "concrete_found/Concrete046",
+  "driveway_sidewalk": "concrete_sidewalk/Concrete047A",
+  "road": "asphalt_road/Road012B",
+  "lawn": "grass_winter/Grass004",
+  "mulch": "bark_mulch/WoodChips003",
+  "curb": "concrete_found/Concrete030"
+ },
+ "sets": [
+  {
+   "key": "siding_lap_vinyl",
+   "assetId": "WoodSiding009",
+   "displayName": "Wood Siding 009",
+   "url": "https://ambientcg.com/view?id=WoodSiding009",
+   "note": "No vinyl siding on ambientCG; horizontal wood lap siding as stand-in (tint in shader).",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.5329
+  },
+  {
+   "key": "siding_lap_vinyl",
+   "assetId": "WoodSiding005",
+   "displayName": "Wood Siding 005",
+   "url": "https://ambientcg.com/view?id=WoodSiding005",
+   "note": "No vinyl siding on ambientCG; horizontal wood lap siding as stand-in (tint in shader).",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0459
+  },
+  {
+   "key": "siding_lap_wood",
+   "assetId": "WoodSiding008",
+   "displayName": "Wood Siding 008",
+   "url": "https://ambientcg.com/view?id=WoodSiding008",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0533
+  },
+  {
+   "key": "siding_lap_wood",
+   "assetId": "Planks010",
+   "displayName": "Planks 010",
+   "url": "https://ambientcg.com/view?id=Planks010",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2209
+  },
+  {
+   "key": "siding_t111",
+   "assetId": "Wood087",
+   "displayName": "Wood 087",
+   "url": "https://ambientcg.com/view?id=Wood087",
+   "note": "Plywood face; T1-11 grooves would need to be added in shader.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3651
+  },
+  {
+   "key": "siding_t111",
+   "assetId": "Wood089",
+   "displayName": "Wood 089",
+   "url": "https://ambientcg.com/view?id=Wood089",
+   "note": "Plywood face; T1-11 grooves would need to be added in shader.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1374
+  },
+  {
+   "key": "siding_shingle",
+   "assetId": "WoodSiding013",
+   "displayName": "Wood Siding 013",
+   "url": "https://ambientcg.com/view?id=WoodSiding013",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1048
+  },
+  {
+   "key": "siding_shingle",
+   "assetId": "WoodSiding011",
+   "displayName": "Wood Siding 011",
+   "url": "https://ambientcg.com/view?id=WoodSiding011",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1073
+  },
+  {
+   "key": "siding_batten",
+   "assetId": "Planks023A",
+   "displayName": "Planks 023 A",
+   "url": "https://ambientcg.com/view?id=Planks023A",
+   "note": "Planks rotated 90 deg for vertical board and batten.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0821
+  },
+  {
+   "key": "siding_batten",
+   "assetId": "Planks037A",
+   "displayName": "Planks 037 A",
+   "url": "https://ambientcg.com/view?id=Planks037A",
+   "note": "Planks rotated 90 deg for vertical board and batten.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0542
+  },
+  {
+   "key": "brick_veneer",
+   "assetId": "Bricks101",
+   "displayName": "Bricks 101",
+   "url": "https://ambientcg.com/view?id=Bricks101",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2107
+  },
+  {
+   "key": "brick_veneer",
+   "assetId": "Bricks059",
+   "displayName": "Bricks 059",
+   "url": "https://ambientcg.com/view?id=Bricks059",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2278
+  },
+  {
+   "key": "stucco",
+   "assetId": "Plaster001",
+   "displayName": "Plaster 001",
+   "url": "https://ambientcg.com/view?id=Plaster001",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.6569
+  },
+  {
+   "key": "stucco",
+   "assetId": "PaintedPlaster017",
+   "displayName": "Painted Plaster 017",
+   "url": "https://ambientcg.com/view?id=PaintedPlaster017",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.5164
+  },
+  {
+   "key": "roof_comp",
+   "assetId": "RoofingTiles006",
+   "displayName": "Roofing Tiles 006",
+   "url": "https://ambientcg.com/view?id=RoofingTiles006",
+   "note": "No asphalt composition shingles on ambientCG; flat modern tiles as closest stand-in.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0847
+  },
+  {
+   "key": "roof_comp",
+   "assetId": "RoofingTiles015A",
+   "displayName": "Roofing Tiles 015 A",
+   "url": "https://ambientcg.com/view?id=RoofingTiles015A",
+   "note": "No asphalt composition shingles on ambientCG; flat modern tiles as closest stand-in.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1138
+  },
+  {
+   "key": "roof_moss",
+   "assetId": "Moss002",
+   "displayName": "Moss 002",
+   "url": "https://ambientcg.com/view?id=Moss002",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1115
+  },
+  {
+   "key": "roof_moss",
+   "assetId": "Moss001",
+   "displayName": "Moss 001",
+   "url": "https://ambientcg.com/view?id=Moss001",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2317
+  },
+  {
+   "key": "roof_metal",
+   "assetId": "CorrugatedSteel005",
+   "displayName": "Corrugated Steel 005",
+   "url": "https://ambientcg.com/view?id=CorrugatedSteel005",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3288
+  },
+  {
+   "key": "roof_metal",
+   "assetId": "CorrugatedSteel009",
+   "displayName": "Corrugated Steel 009",
+   "url": "https://ambientcg.com/view?id=CorrugatedSteel009",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2276
+  },
+  {
+   "key": "trim_paint",
+   "assetId": "PaintedWood009C",
+   "displayName": "Painted Wood 009 C",
+   "url": "https://ambientcg.com/view?id=PaintedWood009C",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3916
+  },
+  {
+   "key": "trim_paint",
+   "assetId": "PaintedWood005",
+   "displayName": "Painted Wood 005",
+   "url": "https://ambientcg.com/view?id=PaintedWood005",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0117
+  },
+  {
+   "key": "concrete_found",
+   "assetId": "Concrete030",
+   "displayName": "Concrete 030",
+   "url": "https://ambientcg.com/view?id=Concrete030",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1187
+  },
+  {
+   "key": "concrete_found",
+   "assetId": "Concrete046",
+   "displayName": "Concrete 046",
+   "url": "https://ambientcg.com/view?id=Concrete046",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.605
+  },
+  {
+   "key": "cmu_block",
+   "assetId": "Bricks088",
+   "displayName": "Bricks 088",
+   "url": "https://ambientcg.com/view?id=Bricks088",
+   "note": "Only one cinder-block material found.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1621
+  },
+  {
+   "key": "concrete_tiltup",
+   "assetId": "Concrete034",
+   "displayName": "Concrete 034",
+   "url": "https://ambientcg.com/view?id=Concrete034",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.4816
+  },
+  {
+   "key": "concrete_tiltup",
+   "assetId": "Concrete042A",
+   "displayName": "Concrete 042 A",
+   "url": "https://ambientcg.com/view?id=Concrete042A",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1112
+  },
+  {
+   "key": "metal_corrugated",
+   "assetId": "CorrugatedSteel007A",
+   "displayName": "Corrugated Steel 007 A",
+   "url": "https://ambientcg.com/view?id=CorrugatedSteel007A",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3664
+  },
+  {
+   "key": "metal_corrugated",
+   "assetId": "CorrugatedSteel006A",
+   "displayName": "Corrugated Steel 006 A",
+   "url": "https://ambientcg.com/view?id=CorrugatedSteel006A",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0712
+  },
+  {
+   "key": "roof_membrane",
+   "assetId": "Gravel043",
+   "displayName": "Gravel 043",
+   "url": "https://ambientcg.com/view?id=Gravel043",
+   "note": "No tar/torch-down membrane; fine gravel and asphalt as stand-ins.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1518
+  },
+  {
+   "key": "roof_membrane",
+   "assetId": "Asphalt031",
+   "displayName": "Asphalt 031",
+   "url": "https://ambientcg.com/view?id=Asphalt031",
+   "note": "No tar/torch-down membrane; fine gravel and asphalt as stand-ins.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.19
+  },
+  {
+   "key": "asphalt_road",
+   "assetId": "Road013A",
+   "displayName": "Road 013 A",
+   "url": "https://ambientcg.com/view?id=Road013A",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0463
+  },
+  {
+   "key": "asphalt_road",
+   "assetId": "Road012B",
+   "displayName": "Road 012 B",
+   "url": "https://ambientcg.com/view?id=Road012B",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0527
+  },
+  {
+   "key": "road_paint",
+   "assetId": "Road007",
+   "displayName": "Road 007",
+   "url": "https://ambientcg.com/view?id=Road007",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0825
+  },
+  {
+   "key": "road_paint",
+   "assetId": "Road015C",
+   "displayName": "Road 015 C",
+   "url": "https://ambientcg.com/view?id=Road015C",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0471
+  },
+  {
+   "key": "concrete_sidewalk",
+   "assetId": "Concrete047A",
+   "displayName": "Concrete 047 A",
+   "url": "https://ambientcg.com/view?id=Concrete047A",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2478
+  },
+  {
+   "key": "concrete_sidewalk",
+   "assetId": "PavingStones152",
+   "displayName": "Paving Stones 152",
+   "url": "https://ambientcg.com/view?id=PavingStones152",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1652
+  },
+  {
+   "key": "grass_winter",
+   "assetId": "Grass005",
+   "displayName": "Grass 005",
+   "url": "https://ambientcg.com/view?id=Grass005",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1959
+  },
+  {
+   "key": "grass_winter",
+   "assetId": "Grass004",
+   "displayName": "Grass 004",
+   "url": "https://ambientcg.com/view?id=Grass004",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1398
+  },
+  {
+   "key": "grass_overgrown",
+   "assetId": "Grass007",
+   "displayName": "Grass 007",
+   "url": "https://ambientcg.com/view?id=Grass007",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1801
+  },
+  {
+   "key": "grass_overgrown",
+   "assetId": "Ground037",
+   "displayName": "Ground 037",
+   "url": "https://ambientcg.com/view?id=Ground037",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2859
+  },
+  {
+   "key": "bark_mulch",
+   "assetId": "WoodChips003",
+   "displayName": "Wood Chips 003",
+   "url": "https://ambientcg.com/view?id=WoodChips003",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2642
+  },
+  {
+   "key": "bark_mulch",
+   "assetId": "WoodChips002",
+   "displayName": "Wood Chips 002",
+   "url": "https://ambientcg.com/view?id=WoodChips002",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.4861
+  },
+  {
+   "key": "dirt_mud",
+   "assetId": "Ground094C",
+   "displayName": "Ground 094 C",
+   "url": "https://ambientcg.com/view?id=Ground094C",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1398
+  },
+  {
+   "key": "dirt_mud",
+   "assetId": "Ground100",
+   "displayName": "Ground 100",
+   "url": "https://ambientcg.com/view?id=Ground100",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1408
+  },
+  {
+   "key": "gravel",
+   "assetId": "Gravel043",
+   "displayName": "Gravel 043",
+   "url": "https://ambientcg.com/view?id=Gravel043",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1518
+  },
+  {
+   "key": "gravel",
+   "assetId": "Ground110",
+   "displayName": "Ground 110",
+   "url": "https://ambientcg.com/view?id=Ground110",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1172
+  },
+  {
+   "key": "leaves_wet",
+   "assetId": "Ground106",
+   "displayName": "Ground 106",
+   "url": "https://ambientcg.com/view?id=Ground106",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1358
+  },
+  {
+   "key": "leaves_wet",
+   "assetId": "ScatteredLeaves009",
+   "displayName": "Scattered Leaves 009",
+   "url": "https://ambientcg.com/view?id=ScatteredLeaves009",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1778
+  },
+  {
+   "key": "moss_ground",
+   "assetId": "Moss001",
+   "displayName": "Moss 001",
+   "url": "https://ambientcg.com/view?id=Moss001",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2317
+  },
+  {
+   "key": "moss_ground",
+   "assetId": "Ground024",
+   "displayName": "Ground 024",
+   "url": "https://ambientcg.com/view?id=Ground024",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1419
+  },
+  {
+   "key": "pavers",
+   "assetId": "PavingStones152",
+   "displayName": "Paving Stones 152",
+   "url": "https://ambientcg.com/view?id=PavingStones152",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1652
+  },
+  {
+   "key": "pavers",
+   "assetId": "PavingStones128",
+   "displayName": "Paving Stones 128",
+   "url": "https://ambientcg.com/view?id=PavingStones128",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3366
+  },
+  {
+   "key": "fence_cedar",
+   "assetId": "Planks039",
+   "displayName": "Planks 039",
+   "url": "https://ambientcg.com/view?id=Planks039",
+   "note": "No dedicated wood-fence material; weathered planks/siding as stand-in.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3502
+  },
+  {
+   "key": "fence_cedar",
+   "assetId": "WoodSiding012",
+   "displayName": "Wood Siding 012",
+   "url": "https://ambientcg.com/view?id=WoodSiding012",
+   "note": "No dedicated wood-fence material; weathered planks/siding as stand-in.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.0495
+  },
+  {
+   "key": "chainlink",
+   "assetId": "Fence003",
+   "displayName": "Fence 003",
+   "url": "https://ambientcg.com/view?id=Fence003",
+   "note": "Wire mesh fence (alpha); no true diamond chainlink found.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3421
+  },
+  {
+   "key": "chainlink",
+   "assetId": "Fence006",
+   "displayName": "Fence 006",
+   "url": "https://ambientcg.com/view?id=Fence006",
+   "note": "Wire mesh fence (alpha); no true diamond chainlink found.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3116
+  },
+  {
+   "key": "ivy",
+   "assetId": "LeafSet029",
+   "displayName": "Leaf Set 029",
+   "url": "https://ambientcg.com/view?id=LeafSet029",
+   "note": "Leaf atlases (cut-out cards), not tiling materials.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.5448
+  },
+  {
+   "key": "ivy",
+   "assetId": "LeafSet017",
+   "displayName": "Leaf Set 017",
+   "url": "https://ambientcg.com/view?id=LeafSet017",
+   "note": "Leaf atlases (cut-out cards), not tiling materials.",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.2069
+  },
+  {
+   "key": "snow",
+   "assetId": "Snow013",
+   "displayName": "Snow 013",
+   "url": "https://ambientcg.com/view?id=Snow013",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.3974
+  },
+  {
+   "key": "snow",
+   "assetId": "Snow010A",
+   "displayName": "Snow 010 A",
+   "url": "https://ambientcg.com/view?id=Snow010A",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.8414
+  },
+  {
+   "key": "rust_metal",
+   "assetId": "Rust009",
+   "displayName": "Rust 009",
+   "url": "https://ambientcg.com/view?id=Rust009",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1106
+  },
+  {
+   "key": "rust_metal",
+   "assetId": "Metal064",
+   "displayName": "Metal 064",
+   "url": "https://ambientcg.com/view?id=Metal064",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "lum_linear": 0.1142
+  },
+  {
+   "key": "roof_comp",
+   "assetId": "CompShingle_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR; same files in photo/ and toon/",
+   "lum_linear": 0.0998
+  },
+  {
+   "key": "siding_lap_vinyl",
+   "assetId": "VinylLap_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR; same files in photo/ and toon/",
+   "lum_linear": 0.7174
+  },
+  {
+   "key": "garage_door",
+   "assetId": "GarageDoor_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR; same files in photo/ and toon/",
+   "lum_linear": 0.6332
+  },
+  {
+   "key": "door_wood",
+   "assetId": "DoorPanel_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR; same files in photo/ and toon/",
+   "lum_linear": 0.6437
+  },
+  {
+   "key": "bark",
+   "assetId": "Bark013",
+   "displayName": "Bark 013",
+   "url": "https://ambientcg.com/view?id=Bark013",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "note": "tree trunks",
+   "lum_linear": 0.214
+  },
+  {
+   "key": "bark",
+   "assetId": "Bark014",
+   "displayName": "Bark 014",
+   "url": "https://ambientcg.com/view?id=Bark014",
+   "source": "ambientCG",
+   "res": "1K-JPG",
+   "note": "tree trunks",
+   "lum_linear": 0.1461
+  }
+ ],
+ "default_look": "photo"
+}

@@ -1,0 +1,645 @@
+{
+ "about": "Exterior material contract for house DNA (design/yards-and-exteriors.md). DNA names a material KEY; this maps it to a texture set under /mnt/project-files/blender/textures/<photo|toon>/<set>/. tile_m = metres per texture tile (null = 0..1 UV per object). tint = multiply paint colour. rotate = degrees (grain direction). Sets are CC0 (ambientCG) or made by tools/textures/procedural.py (*_LL).",
+ "version": 1,
+ "default_look": "photo",
+ "materials": {
+  "siding_lap_vinyl": {
+   "set": "siding_lap_vinyl/VinylLap_LL",
+   "alts": [
+    "siding_lap_vinyl/WoodSiding009"
+   ],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "siding",
+   "metal": 0
+  },
+  "siding_lap_wood": {
+   "set": "siding_lap_wood/WoodSiding008",
+   "alts": [
+    "siding_lap_wood/Planks010"
+   ],
+   "tile_m": 1.2,
+   "tint": true,
+   "cat": "siding",
+   "metal": 0,
+   "note": "wood and fibre cement lap"
+  },
+  "siding_t111": {
+   "set": "siding_t111/Wood089",
+   "alts": [
+    "siding_t111/Wood087"
+   ],
+   "tile_m": 1.2,
+   "tint": true,
+   "cat": "siding",
+   "metal": 0,
+   "rotate": 90,
+   "note": "grooves run up"
+  },
+  "siding_shingle": {
+   "set": "siding_shingle/WoodSiding011",
+   "alts": [
+    "siding_shingle/WoodSiding013"
+   ],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "siding",
+   "metal": 0
+  },
+  "siding_batten": {
+   "set": "siding_batten/Planks023A",
+   "alts": [
+    "siding_batten/Planks037A"
+   ],
+   "tile_m": 1.2,
+   "tint": true,
+   "cat": "siding",
+   "metal": 0,
+   "rotate": 90
+  },
+  "brick_veneer": {
+   "set": "brick_veneer/Bricks101",
+   "alts": [
+    "brick_veneer/Bricks059"
+   ],
+   "tile_m": 1.2,
+   "tint": false,
+   "cat": "brick",
+   "metal": 0
+  },
+  "stucco": {
+   "set": "stucco/PaintedPlaster017",
+   "alts": [
+    "stucco/Plaster001"
+   ],
+   "tile_m": 2.0,
+   "tint": true,
+   "cat": "stucco",
+   "metal": 0
+  },
+  "stone_veneer": {
+   "set": "pavers/PavingStones128",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "stone",
+   "metal": 0,
+   "missing": true,
+   "note": "stand-in until a stone veneer set is downloaded"
+  },
+  "concrete": {
+   "set": "concrete_tiltup/Concrete042A",
+   "alts": [
+    "concrete_tiltup/Concrete034"
+   ],
+   "tile_m": 2.0,
+   "tint": false,
+   "cat": "concrete",
+   "metal": 0
+  },
+  "metal_panel": {
+   "set": "metal_corrugated/CorrugatedSteel007A",
+   "alts": [
+    "metal_corrugated/CorrugatedSteel006A"
+   ],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.6,
+   "rotate": 90
+  },
+  "cmu_block": {
+   "set": "cmu_block/Bricks088",
+   "alts": [],
+   "tile_m": 1.6,
+   "tint": true,
+   "cat": "concrete",
+   "metal": 0
+  },
+  "roof_comp": {
+   "set": "roof_comp/CompShingle_LL",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "roofing",
+   "metal": 0,
+   "note": "tint = shingle colour; follows the slope"
+  },
+  "roof_shake": {
+   "set": "siding_shingle/WoodSiding013",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "roofing",
+   "metal": 0,
+   "missing": true,
+   "note": "stand-in: wall shingles"
+  },
+  "roof_metal": {
+   "set": "roof_metal/CorrugatedSteel005",
+   "alts": [
+    "roof_metal/CorrugatedSteel009"
+   ],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.6,
+   "rotate": 90
+  },
+  "roof_tile": {
+   "set": "roof_comp/RoofingTiles006",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "roofing",
+   "metal": 0
+  },
+  "roof_membrane": {
+   "set": "roof_membrane/Gravel043",
+   "alts": [
+    "roof_membrane/Asphalt031"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "roofing",
+   "metal": 0
+  },
+  "trim_paint": {
+   "set": "trim_paint/PaintedWood009C",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "painted_wood",
+   "metal": 0
+  },
+  "door_wood": {
+   "set": "door_wood/DoorPanel_LL",
+   "alts": [],
+   "tile_m": null,
+   "tint": true,
+   "cat": "painted_wood",
+   "metal": 0,
+   "note": "UV 0..1 = one door"
+  },
+  "garage_door": {
+   "set": "garage_door/GarageDoor_LL",
+   "alts": [],
+   "tile_m": null,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.3,
+   "note": "UV 0..1 = one door"
+  },
+  "concrete_found": {
+   "set": "concrete_found/Concrete046",
+   "alts": [
+    "concrete_found/Concrete030"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "concrete",
+   "metal": 0
+  },
+  "grass_winter": {
+   "set": "grass_winter/Grass004",
+   "alts": [
+    "grass_winter/Grass005"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "grass",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "grass_overgrown": {
+   "set": "grass_overgrown/Grass007",
+   "alts": [
+    "grass_overgrown/Ground037"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "grass",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "bark_mulch": {
+   "set": "bark_mulch/WoodChips003",
+   "alts": [
+    "bark_mulch/WoodChips002"
+   ],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "bark",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "concrete_sidewalk": {
+   "set": "concrete_sidewalk/Concrete047A",
+   "alts": [],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "concrete",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "concrete_drive": {
+   "set": "concrete_sidewalk/Concrete047A",
+   "alts": [
+    "concrete_found/Concrete030"
+   ],
+   "tile_m": 2.0,
+   "tint": false,
+   "cat": "concrete",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "asphalt_road": {
+   "set": "asphalt_road/Road012B",
+   "alts": [
+    "asphalt_road/Road013A"
+   ],
+   "tile_m": 3.0,
+   "tint": false,
+   "cat": "asphalt",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "gravel": {
+   "set": "gravel/Gravel043",
+   "alts": [
+    "gravel/Ground110"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "rock",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "pavers": {
+   "set": "pavers/PavingStones152",
+   "alts": [
+    "pavers/PavingStones128"
+   ],
+   "tile_m": 1.2,
+   "tint": false,
+   "cat": "stone",
+   "metal": 0,
+   "rough_min": 0.7
+  },
+  "dirt_mud": {
+   "set": "dirt_mud/Ground100",
+   "alts": [
+    "dirt_mud/Ground094C"
+   ],
+   "tile_m": 2.0,
+   "tint": false,
+   "cat": "dirt",
+   "metal": 0,
+   "rough_min": 0.6
+  },
+  "leaves_wet": {
+   "set": "leaves_wet/Ground106",
+   "alts": [
+    "leaves_wet/ScatteredLeaves009"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "leaves",
+   "metal": 0,
+   "rough_min": 0.5
+  },
+  "moss_ground": {
+   "set": "moss_ground/Moss001",
+   "alts": [
+    "moss_ground/Ground024"
+   ],
+   "tile_m": 1.5,
+   "tint": false,
+   "cat": "grass",
+   "metal": 0,
+   "rough_min": 0.8
+  },
+  "fence_cedar": {
+   "set": "fence_cedar/Planks039",
+   "alts": [
+    "fence_cedar/WoodSiding012"
+   ],
+   "tile_m": 1.8,
+   "tint": false,
+   "cat": "wood",
+   "metal": 0,
+   "rotate": 90
+  },
+  "chainlink": {
+   "set": "chainlink/Fence003",
+   "alts": [
+    "chainlink/Fence006"
+   ],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "steel",
+   "metal": 1,
+   "alpha": true
+  },
+  "roof_moss": {
+   "set": "roof_moss/Moss002",
+   "alts": [
+    "roof_moss/Moss001"
+   ],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "overlay",
+   "metal": 0
+  },
+  "rust": {
+   "set": "rust_metal/Rust009",
+   "alts": [
+    "rust_metal/Metal064"
+   ],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "overlay",
+   "metal": 0
+  },
+  "dirt_overlay": {
+   "set": "dirt_mud/Ground094C",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "overlay",
+   "metal": 0
+  },
+  "bark": {
+   "set": "bark/Bark014",
+   "alts": [
+    "bark/Bark013"
+   ],
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "bark",
+   "metal": 0
+  }
+ },
+ "palettes": {
+  "classic": {
+   "era": [
+    1900,
+    1964
+   ],
+   "body": [
+    "#e8e4d8",
+    "#e9dca0",
+    "#bcd0b0",
+    "#a9c1d6",
+    "#d9c9a8"
+   ],
+   "trim": [
+    "#ece9e0"
+   ],
+   "door": [
+    "#8e2a22",
+    "#26282a",
+    "#2f4a33"
+   ]
+  },
+  "earth70": {
+   "era": [
+    1965,
+    1984
+   ],
+   "body": [
+    "#c8a24a",
+    "#7d8a4a",
+    "#6b4f35",
+    "#9a5a36",
+    "#6f6a3c",
+    "#b89c6a"
+   ],
+   "trim": [
+    "#e6dcc0",
+    "#5a4330"
+   ],
+   "door": [
+    "#5a3a24",
+    "#a0432a"
+   ]
+  },
+  "pastel80": {
+   "era": [
+    1980,
+    1994
+   ],
+   "body": [
+    "#a8bccb",
+    "#b9bcbc",
+    "#e6dcc2",
+    "#d7c4a0",
+    "#c9a9a2"
+   ],
+   "trim": [
+    "#ece9e0",
+    "#5d6873"
+   ],
+   "door": [
+    "#2a3550",
+    "#6e2430"
+   ]
+  },
+  "natural90": {
+   "era": [
+    1990,
+    2009
+   ],
+   "body": [
+    "#c9b48e",
+    "#97a585",
+    "#a89a87",
+    "#b5a77e",
+    "#a5a77a",
+    "#b07e60"
+   ],
+   "trim": [
+    "#ece6d6",
+    "#e2d6b8"
+   ],
+   "door": [
+    "#2f4a33",
+    "#6e2430",
+    "#3a2c24"
+   ]
+  },
+  "modern": {
+   "era": [
+    2008,
+    2030
+   ],
+   "body": [
+    "#9b9a95",
+    "#b8b2a6",
+    "#4a4c4f",
+    "#34435a",
+    "#e6e3dc"
+   ],
+   "trim": [
+    "#ece9e0",
+    "#2a2b2d"
+   ],
+   "door": [
+    "#2a2b2d",
+    "#9c2f2a",
+    "#2f6b6b",
+    "#8a6a48"
+   ]
+  },
+  "stain": {
+   "era": [
+    1960,
+    2030
+   ],
+   "body": [
+    "#a0683f",
+    "#6e4b33",
+    "#8f8a80"
+   ],
+   "trim": [
+    "#4a3526",
+    "#e6dcc0"
+   ],
+   "door": [
+    "#8a6a48"
+   ],
+   "for": [
+    "siding_t111",
+    "siding_shingle",
+    "siding_batten"
+   ]
+  }
+ },
+ "roof_colors": {
+  "roof_comp": [
+   "#4c4e52",
+   "#5e5a52",
+   "#3a3b3d",
+   "#6a5a48",
+   "#59605a"
+  ],
+  "roof_metal": [
+   "#5a5f63",
+   "#3f4a40",
+   "#6e3a30",
+   "#2f3538"
+  ]
+ },
+ "era_rules": [
+  {
+   "from": 1900,
+   "to": 1949,
+   "walls": {
+    "siding_lap_wood": 50,
+    "siding_shingle": 20,
+    "stucco": 15,
+    "brick_veneer": 15
+   },
+   "roof": {
+    "roof_comp": 85,
+    "roof_shake": 15
+   }
+  },
+  {
+   "from": 1950,
+   "to": 1969,
+   "walls": {
+    "siding_lap_wood": 55,
+    "brick_veneer": 25,
+    "siding_batten": 20
+   },
+   "roof": {
+    "roof_comp": 100
+   }
+  },
+  {
+   "from": 1970,
+   "to": 1979,
+   "walls": {
+    "siding_t111": 35,
+    "siding_lap_wood": 35,
+    "brick_veneer": 15,
+    "siding_shingle": 15
+   },
+   "roof": {
+    "roof_comp": 80,
+    "roof_shake": 20
+   }
+  },
+  {
+   "from": 1980,
+   "to": 1994,
+   "walls": {
+    "siding_lap_vinyl": 40,
+    "siding_t111": 25,
+    "siding_lap_wood": 25,
+    "brick_veneer": 10
+   },
+   "roof": {
+    "roof_comp": 100
+   }
+  },
+  {
+   "from": 1995,
+   "to": 2009,
+   "walls": {
+    "siding_lap_vinyl": 45,
+    "siding_lap_wood": 35,
+    "stone_veneer": 10,
+    "stucco": 10
+   },
+   "roof": {
+    "roof_comp": 100
+   }
+  },
+  {
+   "from": 2010,
+   "to": 2030,
+   "walls": {
+    "siding_lap_wood": 55,
+    "siding_batten": 30,
+    "metal_panel": 15
+   },
+   "roof": {
+    "roof_comp": 80,
+    "roof_metal": 20
+   }
+  }
+ ],
+ "renovation": {
+  "residing": {
+   "siding_lap_vinyl": [
+    1985,
+    2030
+   ],
+   "siding_lap_wood": [
+    2000,
+    2030
+   ]
+  },
+  "reroof_every_years": [
+   18,
+   28
+  ],
+  "repaint_every_years": [
+   8,
+   15
+  ]
+ },
+ "weathering": {
+  "paint_dark": 0.25,
+  "paint_desat": 0.4,
+  "dirt_base_m": [
+   0.15,
+   0.6
+  ],
+  "moss_per_month": 0.04,
+  "moss_side": "north and shade"
+ },
+ "tint_rule": "tinted colour = paint * (1 + detail * (luminance(texture) / lum_linear - 1)); lum_linear per set is in art/textures/manifest.json; detail 0.6"
+}

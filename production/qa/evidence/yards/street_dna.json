@@ -1,0 +1,188 @@
+{
+ "months": 0,
+ "houses": [
+  {
+   "id": "b:test_1958",
+   "palette": "classic",
+   "colors": {
+    "body": "#bcd0b0",
+    "trim": "#ece9e0",
+    "door": "#8e2a22",
+    "roof": "#5e5a52"
+   },
+   "why": {
+    "wall_primary": "from house DNA",
+    "roof": "from house DNA",
+    "colors": "family classic (1958)"
+   },
+   "yard": {
+    "driveway": {
+     "value": "5.5 m to the garage",
+     "why": "garage door on the front"
+    },
+    "walkway": {
+     "value": "door to driveway",
+     "why": "door near the driveway"
+    },
+    "lawn": {
+     "value": "grass_winter",
+     "why": "upkeep 0.2, 0 months with no care"
+    },
+    "beds": {
+     "value": "none",
+     "why": "lawn to the wall (20 % of houses)"
+    },
+    "trees": {
+     "value": [
+      "flowering_cherry",
+      "paper_birch",
+      "douglas_fir"
+     ],
+     "why": "built 1958: era weights, sized by lot age 68 years"
+    },
+    "fence": {
+     "value": "chainlink, 1.2 m, back yard",
+     "why": "older lot"
+    }
+   }
+  },
+  {
+   "id": "b:test_1976",
+   "palette": "stain",
+   "colors": {
+    "body": "#6e4b33",
+    "trim": "#e6dcc0",
+    "door": "#8a6a48",
+    "roof": "#5e5a52"
+   },
+   "why": {
+    "wall_primary": "from house DNA",
+    "roof": "from house DNA",
+    "colors": "family stain (1976), avoids neighbour colours"
+   },
+   "yard": {
+    "driveway": {
+     "value": "5.5 m to the garage",
+     "why": "garage door on the front"
+    },
+    "walkway": {
+     "value": "door to driveway",
+     "why": "door near the driveway"
+    },
+    "lawn": {
+     "value": "grass_winter",
+     "why": "upkeep 0.5, 0 months with no care"
+    },
+    "beds": {
+     "value": "front bed 8.8 x 1.5 m, bark mulch",
+     "why": "common PNW front bed"
+    },
+    "trees": {
+     "value": [
+      "japanese_maple",
+      "flowering_cherry"
+     ],
+     "why": "built 1976: era weights, sized by lot age 50 years"
+    },
+    "fence": {
+     "value": "none",
+     "why": "open back yard"
+    }
+   }
+  },
+  {
+   "id": "b:test_1988",
+   "palette": "pastel80",
+   "colors": {
+    "body": "#b9bcbc",
+    "trim": "#ece9e0",
+    "door": "#2a3550",
+    "roof": "#6a5a48"
+   },
+   "why": {
+    "wall_primary": "re-sided in 2003",
+    "roof": "from house DNA",
+    "colors": "family pastel80 (1988), avoids neighbour colours"
+   },
+   "yard": {
+    "driveway": {
+     "value": "3 m beside the house",
+     "why": "no garage: parking strip"
+    },
+    "walkway": {
+     "value": "door to sidewalk",
+     "why": "straight path"
+    },
+    "lawn": {
+     "value": "grass_winter",
+     "why": "upkeep 0.3, 0 months with no care"
+    },
+    "beds": {
+     "value": "front bed 12.0 x 1.3 m, bark mulch",
+     "why": "common PNW front bed"
+    },
+    "trees": {
+     "value": [
+      "red_maple"
+     ],
+     "why": "built 1988: era weights, sized by lot age 38 years"
+    },
+    "fence": {
+     "value": "fence_cedar, 1.8 m, back yard",
+     "why": "cedar fences are the Aloha standard after 1970"
+    }
+   }
+  },
+  {
+   "id": "b:test_2004",
+   "palette": "natural90",
+   "colors": {
+    "body": "#b07e60",
+    "trim": "#e2d6b8",
+    "door": "#3a2c24",
+    "roof": "#6a5a48"
+   },
+   "why": {
+    "wall_primary": "from house DNA",
+    "roof": "from house DNA",
+    "colors": "family natural90 (2004), avoids neighbour colours"
+   },
+   "yard": {
+    "driveway": {
+     "value": "5.5 m to the garage",
+     "why": "garage door on the front"
+    },
+    "walkway": {
+     "value": "door to driveway",
+     "why": "door near the driveway"
+    },
+    "lawn": {
+     "value": "grass_winter",
+     "why": "upkeep 0.1, 0 months with no care"
+    },
+    "beds": {
+     "value": "front bed 7.8 x 1.5 m, bark mulch",
+     "why": "common PNW front bed"
+    },
+    "trees": {
+     "value": [
+      "flowering_cherry",
+      "red_maple",
+      "flowering_cherry",
+      "japanese_maple",
+      "douglas_fir"
+     ],
+     "why": "built 2004: era weights, sized by lot age 22 years"
+    },
+    "fence": {
+     "value": "chainlink, 1.2 m, back yard",
+     "why": "older lot"
+    },
+    "hedge": {
+     "value": "arborvitae on the right line",
+     "why": "privacy screen"
+    }
+   }
+  }
+ ]
+}
