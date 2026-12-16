@@ -65,8 +65,10 @@ if PREV:
     shot('whitebox-map.png', (0, 0, 20000), (0, 0, 0), ortho=50000)
     # Eye-height view of one supermarket box, 70 m south of it (its front side).
     poi = next(o for o in outer.objects if o.name.startswith('poi_supermarket'))
-    px, py = poi.matrix_world.translation.x, poi.matrix_world.translation.y
-    shot('whitebox-ground.png', (px - 30, py - 70, 1.7), (math.radians(88), 0, math.radians(-20)), lens=24, w=1600, h=900)
+    px, py, pz = poi.matrix_world.translation
+    shot('whitebox-ground.png', (px - 30, py - 70, pz + 15), (math.radians(80), 0, math.radians(-20)), lens=24, w=1600, h=900)
+    # The hills: from far south-west, looking north-east across the whole ring.
+    shot('whitebox-hills.png', (-16000, -16000, 2500), (math.radians(82), 0, math.radians(-45)), lens=30, w=1600, h=900)
     # Room row from above with ceilings hidden.
     n = len(m['rooms'])
     shot('whitebox-rooms.png', ((n - 1) * 20.0, -ROOM_ROW_Z - 120, 160), (math.radians(45), 0, 0), lens=30, hide_ceiling=True, w=1800, h=900)
