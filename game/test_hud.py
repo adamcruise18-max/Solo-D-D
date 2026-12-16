@@ -37,3 +37,12 @@ assert t and t[0][0] < 640 and t[0][1] < 100, t
 assert len([r for r in L['rects'] if r[4] == PANEL]) == 3
 assert not any('fps' in e[2] for e in layout(v, 1280, 720)['texts'])
 print('fps ok')
+
+# door prompt and message lines: centred near the bottom middle, on a panel
+L = layout(v, 1280, 720, prompt='E  Go into the house', message=['The door is not locked.', 'The house is quiet.'])
+c = L['centre']
+assert [t for _, t, _, _ in c] == ['The door is not locked.', 'The house is quiet.', 'E  Go into the house'], c
+assert all(360 < y < 720 - 100 for y, _, _, _ in c) and all(s >= 14 for _, _, s, _ in c), c
+assert len([r for r in L['rects'] if r[4] == PANEL]) == 3
+assert layout(v, 1280, 720)['centre'] == []
+print('prompt ok')

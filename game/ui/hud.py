@@ -11,13 +11,16 @@ _shader = gpu.shader.from_builtin('UNIFORM_COLOR')
 _view = None
 _hidden = False
 _show_fps = False  # F3
+_prompt = None
+_message = []
 
 
 def _draw():
     if _hidden or not _view:
         return
     W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
-    lay = hudmodel.layout(_view, W, H, fps=bge.logic.getAverageFrameRate() if _show_fps else None)
+    lay = hudmodel.layout(_view, W, H, fps=bge.logic.getAverageFrameRate() if _show_fps else None,
+                          prompt=_prompt, message=_message)
     gpu.state.blend_set('ALPHA')
     for x, y, w, h, col in lay['rects']:
         y0 = H - y - h
@@ -31,13 +34,18 @@ def _draw():
         if x > W / 2:  # right-aligned text: measure the real width
             x = W - pad - blf.dimensions(0, s)[0]
         blf.color(0, *col); blf.position(0, x, H - y - size, 0); blf.draw(0, s)
+    for y, s, size, col in lay['centre']:
+        blf.size(0, size)
+        blf.color(0, *col); blf.position(0, (W - blf.dimensions(0, s)[0]) / 2, H - y - size, 0); blf.draw(0, s)
     blf.disable(0, blf.SHADOW)
     gpu.state.blend_set('NONE')
 
 
-def frame(view, hidden=False):
-    """Once per logic tick: keep the latest view. hidden=True while a full screen is open."""
-    global _view, _hidden, _show_fps
+def frame(view, hidden=False, prompt=None, message=None):
+    """Once per logic tick: keep the latest view. hidden=True while a full screen is open.
+    prompt: the door text, or None. message: lines to show now (main.py times them)."""
+    global _view, _hidden, _show_fps, _prompt, _message
+    _prompt, _message = prompt, list(message or [])
     if bge.logic.keyboard.inputs[bge.events.F3KEY].activated:
         _show_fps = not _show_fps
     if view is not None:

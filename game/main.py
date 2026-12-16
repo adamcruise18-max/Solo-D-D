@@ -1,7 +1,7 @@
 # UPBGE entry (game/README.md). In the .blend: one object with an Always sensor (True level
 # triggering) and a Python controller in Module mode: main.frame. Add the game/ folder to
 # the Python path (the .blend sits in game/).
-import os, sys, time
+import json, os, sys, time
 import bge
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,16 +9,24 @@ sys.path.insert(0, HERE)
 from ll_rules import Rules
 from ui import inventory, hud
 import player
+import rooms
+from doors import door_ahead, outside_spot, prompt as door_prompt, opens
+from movemath import capsule_centre
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
 _rules = None
 _last = None
 _carry = 0.0
 _view = None
+_doors, _home_id = [], None
+_inside = None          # {'door': street door, 'inner': inside door, 'z': capsule z outside}
+_msg, _msg_until = [], 0.0
+_visited = {}
+MSG_SECONDS = 5.0
 
 
 def frame(cont):
-    global _rules, _last, _carry, _view
+    global _rules, _last, _carry, _view, _doors, _home_id
     if _rules is None:
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
         save = os.path.join(HERE, 'save.json')
@@ -30,6 +38,10 @@ def frame(cont):
         _last = time.perf_counter()
         v = _view = _rules.view()
         print('Last Light: rules ready', v['clock'], 'pack', v['pack']['cols'], 'x', v['pack']['rows'], flush=True)
+        world = os.path.join(HERE, 'world')
+        _doors = json.load(open(os.path.join(world, 'doors.json'), encoding='utf8'))
+        _home_id = json.load(open(os.path.join(world, 'spawn.json'), encoding='utf8'))['door']
+        _resume_inside(v)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
     # real-time clock: game minutes from real seconds, given to the rules in whole minutes
@@ -41,8 +53,87 @@ def frame(cont):
     ui_open = inventory.frame(_rules)
     if was_open and not ui_open:
         _view = _rules.view()  # items used in the inventory change the needs
-    hud.frame(_view, hidden=ui_open)
-    player.frame(bge.logic.getCurrentScene(), ui_open)
+    sc = bge.logic.getCurrentScene()
+    player.frame(sc, ui_open)
+    text = None if ui_open else _doors_frame(sc)
+    hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
         with open(os.path.join(HERE, 'save.json'), 'w', encoding='utf8') as f:
             f.write(_rules.save())
+
+
+def _say(lines):
+    global _msg, _msg_until
+    _msg, _msg_until = [l for l in lines if l][-3:], time.perf_counter() + MSG_SECONDS
+
+
+def _visited_door(d):
+    if d['id'] not in _visited:
+        _visited[d['id']] = bool(_rules.visited(d['id']))
+    return _visited[d['id']]
+
+
+def _go_in(sc, d, z_out):
+    """Build the room of the current place and put the player 1 m inside, looking in."""
+    global _inside
+    inner = rooms.build(_rules.room())
+    player.set_pose(sc, inner['x'], inner['y'] + 1.0, capsule_centre(rooms.ORIGIN[2]), 0.0)
+    _inside = {'door': d, 'inner': inner, 'z': z_out}
+
+
+def _ground_z(sc, x, y, top=500.0):
+    """Height of the first surface below (x, y, top), or None. top: just above the street
+    (the capsule height when the player went in), so trees and roofs are not hit."""
+    hit, pos, _ = sc.objects['Player'].rayCast((x, y, top - 600.0), (x, y, top), 0)
+    return pos.z if hit else None
+
+
+def _resume_inside(v):
+    """A save made inside a house: go back into that room."""
+    loc = v['location']
+    if loc.get('kind') != 'house':
+        return
+    d = next((e for e in _doors if 'b:' + e['id'] == loc.get('id')), None)
+    sc = bge.logic.getCurrentScene()
+    if d:
+        _go_in(sc, d, None)
+    else:
+        _rules.leave()  # a house of the old web map: walk back out
+
+
+def _doors_frame(sc):
+    """Door prompt and E (game/README.md, "Doors and rooms"). Returns the prompt text or None."""
+    global _inside, _view
+    x, y, z, yaw = player.pose(sc)
+    e = bge.logic.keyboard.inputs[bge.events.EKEY].activated
+    if _inside:
+        d = door_ahead([_inside['inner']], x, y, yaw)
+        if not d:
+            return None
+        if e:
+            res = _rules.leave()
+            rooms.clear()
+            ox, oy, oyaw = outside_spot(_inside['door'])
+            gz = _ground_z(sc, ox, oy, _inside['z'] + 1.5 if _inside['z'] is not None else 500.0)
+            player.set_pose(sc, ox, oy, capsule_centre(gz) if gz is not None else (_inside['z'] or 0) + 0.1, oyaw)
+            _inside = None
+            _say(res.get('text', []))
+            _view = _rules.view()
+        return 'E  Go outside'
+    d = door_ahead(_doors, x, y, yaw)
+    if not d:
+        return None
+    home = d['id'] == _home_id
+    text = door_prompt(d, home, _visited_door(d) if opens(d) else False)
+    if e:
+        if not (home or opens(d)):
+            _say(['The door is locked.'])
+        else:
+            res = _rules.door({'id': d['id'], 'kind': d['kind'], 'street': d.get('street'),
+                               'place': d.get('place'), 'name': d.get('name'), 'home': home})
+            _visited[d['id']] = True
+            _say(res.get('text', []))
+            if res.get('inside'):
+                _go_in(sc, d, z)
+            _view = _rules.view()
+    return text

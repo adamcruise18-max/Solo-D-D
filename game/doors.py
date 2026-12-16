@@ -1,0 +1,48 @@
+"""Street doors (game/README.md, "Doors and rooms"). Pure Python, no UPBGE: which door the
+player looks at, the prompt text, and where to stand after leaving."""
+import math
+
+REACH = 2.0                     # metres from the door point
+FACING = math.radians(60)       # the door must be this close to the view direction
+OUT = 1.5                       # stand this far outside after leaving
+HOUSE_KINDS = (0, 3)
+
+
+def door_ahead(doors, px, py, yaw, reach=REACH):
+    """Nearest door within reach that the player stands outside of and looks at, or None.
+    yaw 0 looks +Y; forward = (-sin yaw, cos yaw)."""
+    fx, fy = -math.sin(yaw), math.cos(yaw)
+    best, best_d = None, reach
+    for d in doors:
+        dx, dy = d['x'] - px, d['y'] - py
+        dist = math.hypot(dx, dy)
+        if dist > best_d:
+            continue
+        if (px - d['x']) * d['nx'] + (py - d['y']) * d['ny'] <= 0:
+            continue  # behind the door (inside the wall)
+        if dist > 0.05 and (dx * fx + dy * fy) / dist < math.cos(FACING):
+            continue  # not looking at it
+        best, best_d = d, dist
+    return best
+
+
+def outside_spot(d):
+    """(x, y, yaw) 1.5 m outside the door, looking away from it."""
+    x, y = d['x'] + d['nx'] * OUT, d['y'] + d['ny'] * OUT
+    return x, y, math.atan2(-d['nx'], d['ny'])  # forward (-sin yaw, cos yaw) = (nx, ny)
+
+
+def opens(d):
+    """True for the doors that open in this step: houses (not shops or named places)."""
+    return d.get('kind') in HOUSE_KINDS and not d.get('place') and not d.get('name')
+
+
+def prompt(d, home, visited):
+    """Text at the bottom middle of the screen when the player looks at door d."""
+    if home:
+        return 'E  Go inside your home'
+    if not opens(d):
+        return 'Locked. Nothing to find here yet'
+    if visited:
+        return 'E  Go back into the house'
+    return 'E  Go into the house (most doors are locked)'

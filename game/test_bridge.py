@@ -50,6 +50,7 @@ res = r.leave()
 assert r.view()['location']['kind'] == 'home' and not res['inside'], r.view()['location']
 res = r.door({'id': 'abc123', 'kind': 0, 'street': 'Southwest 191st Court', 'home': False})
 assert res['inside'] and res['visited'], 'second visit goes back in'
+assert r.visited('abc123') is True and r.visited('nope') is False
 r.leave()
 res = r.door({'id': 'shop1', 'kind': 2, 'place': 'p1', 'home': False})
 assert not res['inside'] and r.view()['location']['kind'] == 'home', 'shops are locked for now'

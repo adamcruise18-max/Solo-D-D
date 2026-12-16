@@ -5841,6 +5841,10 @@
       need();
       return out(roomBoxes(roomPlan()));
     },
+    visited(id) {
+      need();
+      return out(!!state.houses[`b:${id}`]);
+    },
     leave() {
       need();
       const n0 = state.log.length;

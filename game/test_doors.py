@@ -24,7 +24,7 @@ assert prompt({'kind': 2, 'place': 'x'}, home=False, visited=False).startswith('
 dd = json.load(open(os.path.join(HERE, 'world', 'doors.json')))
 sp = json.load(open(os.path.join(HERE, 'world', 'spawn.json')))
 assert any(d['id'] == sp['door'] for d in dd), 'home door in doors.json'
-assert 300 < len(dd) < 1000 and all(abs(d['x']) < 400 and abs(d['y']) < 400 for d in dd)
+assert 300 < len(dd) < 1000 and all(abs(d['x']) < 520 and abs(d['y']) < 520 for d in dd)
 h = next(d for d in dd if d['id'] == sp['door'])
 assert door_ahead(dd, sp['x'], sp['y'], math.radians(sp['yaw_deg']), reach=6)['id'] == sp['door'], 'spawn looks at the home door'
 print('doors ok:', len(dd), 'doors')

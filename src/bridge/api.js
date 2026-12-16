@@ -121,6 +121,7 @@ const LL = {
     return out({ inside: isInside() && !state.dead, visited, text: newLines(n0) });
   },
   room() { need(); return out(roomBoxes(roomPlan())); },
+  visited(id) { need(); return out(!!state.houses[`b:${id}`]); },
   leave() {
     need();
     const n0 = state.log.length;

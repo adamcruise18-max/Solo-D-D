@@ -66,6 +66,21 @@ def make():
     cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.clip_end = 3000; cam.data.lens = 24
     sc.camera = cam
 
+    # room scenes (game/rooms.py): grey materials and a lamp, kept for the runtime room mesh
+    for name, col in (('RoomFloor', (0.42, 0.36, 0.30)), ('RoomWall', (0.72, 0.70, 0.66)),
+                      ('RoomCeiling', (0.85, 0.85, 0.83)), ('RoomFixture', (0.50, 0.50, 0.52)),
+                      ('RoomDoor', (0.40, 0.25, 0.15))):
+        m = bpy.data.materials.new(name); m.use_fake_user = True
+        m.diffuse_color = col + (1,)
+        m.use_nodes = True
+        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if b:
+            b.inputs['Base Color'].default_value = col + (1,)
+            b.inputs['Roughness'].default_value = 0.9
+    lamp = bpy.data.objects.new('RoomLamp', bpy.data.lights.new('RoomLamp', 'POINT'))
+    lamp.data.energy = 1500; lamp.data.shadow_soft_size = 1.0; lamp.location = (0, 0, -2000)
+    sc.collection.objects.link(lamp)
+
     game = bpy.data.objects.new('Game', None); sc.collection.objects.link(game)
     bpy.context.view_layer.objects.active = game
     bpy.ops.logic.sensor_add(type='ALWAYS', object='Game')

@@ -1,0 +1,79 @@
+"""Room scenes in UPBGE (game/README.md, "Doors and rooms"). Builds the room of the current
+place from LL.room() boxes as two meshes with bpy at runtime (solid, and see-through fixtures),
+1000 m below the home ground, and moves the RoomLamp into it. build() / clear()."""
+import bpy
+import bge
+
+ORIGIN = (0.0, 0.0, -1000.0)   # the front door, inside; the room goes toward +Y (game -z)
+MATS = {'floor': 'RoomFloor', 'wall': 'RoomWall', 'ceiling': 'RoomCeiling',
+        'fixture': 'RoomFixture', 'door': 'RoomDoor'}
+_made = []   # (kx game object, bpy object, bpy mesh)
+
+
+def to_blender(x, z, y0=0.0):
+    """Game axes (x, z south, y up) in the room -> Blender world axes."""
+    ox, oy, oz = ORIGIN
+    return ox + x, oy - z, oz + y0
+
+
+def _mesh(name, boxes, solid):
+    verts, faces, mat_of = [], [], []
+    names = list(MATS.values())
+    for b in boxes:
+        x0, x1 = b['x'] - b['w'] / 2, b['x'] + b['w'] / 2
+        z0, z1 = b['z'] - b['d'] / 2, b['z'] + b['d'] / 2
+        y0, y1 = b['y0'], b['y0'] + b['h']
+        o = len(verts)
+        for (x, z, y) in ((x0, z0, y0), (x1, z0, y0), (x1, z1, y0), (x0, z1, y0),
+                          (x0, z0, y1), (x1, z0, y1), (x1, z1, y1), (x0, z1, y1)):
+            verts.append(to_blender(x, z, y))
+        for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            faces.append(tuple(o + i for i in f))
+            mat_of.append(names.index(MATS.get(b['kind'], 'RoomFixture')))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    for n in names:
+        me.materials.append(bpy.data.materials.get(n))
+    for p, m in zip(me.polygons, mat_of):
+        p.material_index = m
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    ob.game.physics_type = 'STATIC' if solid else 'NO_COLLISION'
+    bpy.context.scene.collection.objects.link(ob)
+    kx = bge.logic.getCurrentScene().convertBlenderObject(ob)
+    _made.append((kx, ob, me))
+
+
+def build(room):
+    """Build the room (LL.room() result). Returns the inside door {x, y, nx, ny} in Blender axes."""
+    clear()
+    boxes = room['boxes']
+    solid = [b for b in boxes if b.get('solid', True)]
+    loose = [b for b in boxes if not b.get('solid', True)]
+    _mesh('RoomSolid', solid, True)
+    if loose:
+        _mesh('RoomLoose', loose, False)
+    sz = room['size']
+    lamp = bge.logic.getCurrentScene().objects.get('RoomLamp')
+    if lamp:
+        lamp.worldPosition = to_blender(0, -sz['d'] / 2, sz['h'] - 0.3)
+    ox, oy, _ = ORIGIN
+    return {'id': 'inside', 'x': ox, 'y': oy, 'nx': 0.0, 'ny': 1.0, 'kind': 'inside'}
+
+
+def clear():
+    """Remove the room meshes."""
+    while _made:
+        kx, ob, me = _made.pop()
+        try:
+            kx.endObject()
+        except Exception as e:  # already gone
+            print('rooms: endObject', e)
+        try:
+            bpy.data.objects.remove(ob, do_unlink=True)
+            bpy.data.meshes.remove(me)
+        except Exception as e:
+            print('rooms: remove', e)
+    lamp = bge.logic.getCurrentScene().objects.get('RoomLamp')
+    if lamp:
+        lamp.worldPosition = (0, 0, -2000)

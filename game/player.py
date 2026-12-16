@@ -41,3 +41,21 @@ def frame(scene, ui_open):
     char.walkDirection = (vx / tic, vy / tic, 0)
     if kb[ev.SPACEKEY].activated and char.onGround:
         char.jump()
+
+
+def set_pose(scene, x, y, z, yaw):
+    """Move the player (doors): stand at x, y with the capsule centre at z, looking along yaw."""
+    player = scene.objects.get('Player')
+    if not player:
+        return
+    char = bge.constraints.getCharacter(player)
+    char.walkDirection = (0, 0, 0)
+    player.worldPosition = (x, y, z)
+    _state['yaw'], _state['pitch'], _state['skip'] = yaw, 0.0, 2
+    player.worldOrientation = Euler((0, 0, yaw)).to_matrix()
+
+
+def pose(scene):
+    """(x, y, z, yaw) of the player now."""
+    p = scene.objects['Player']
+    return p.worldPosition.x, p.worldPosition.y, p.worldPosition.z, _state['yaw'] or 0.0
