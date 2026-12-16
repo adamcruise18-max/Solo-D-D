@@ -1,0 +1,178 @@
+// Interior layouts for Blender/UPBGE (design/interiors-pass-plan.md).
+//   node tools/interiors/layout.mjs [--doors /mnt/project-files/blender/streets/doors.json]
+// Writes game/interiors/home.json (ring 0) and game/interiors/order.json (all building doors in
+// the 3 x 3 cells round home, nearest first). Rooms come from the game's own floor plans
+// (src/engine/interior.js); room props use tools/interiors/sets.json and a fixed seed.
+// Units: metres, plan frame (x across, z into the building is negative, door at 0,0).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildHome, solidBoxes } from '../../src/engine/interior.js';
+import { hashString, mulberry32 } from '../../src/rng.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/interiors/sets.json'), 'utf8'));
+
+const r3 = (v) => Math.round(v * 1000) / 1000;
+const sizeOf = (group, kind) => SETS.sizes[group]?.[kind] || [0.4, 0.4, 0.4];
+
+// One plan -> a list of parts. Each part: { group, model, x, y, z, rot, w, h, d, room, ghost }.
+// model is the .glb name ("fixtures/sofa") or null for shell parts. Whitebox draws w x h x d boxes.
+export function dress(plan, key) {
+  const parts = [];
+  const add = (p) => parts.push({ ...p, x: r3(p.x), y: r3(p.y || 0), z: r3(p.z), rot: r3(p.rot || 0), w: r3(p.w), h: r3(p.h), d: r3(p.d) });
+  const { w: W, d: D, h: H } = plan.size;
+  const roomAt = (x, z) => plan.spots.find((s) => s.area && x >= s.area.x1 && x <= s.area.x2 && z >= s.area.z1 && z <= s.area.z2)?.label || 'hall';
+
+  // shell
+  add({ group: 'shell', model: null, kind: 'floor', x: 0, y: -0.1, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4 });
+  add({ group: 'shell', model: null, kind: 'ceiling', x: 0, y: H, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4 });
+  // QA fix: the plan has room walls that lie inside the outer walls (same plane). Two faces in
+  // one place flicker in UPBGE and render black in Cycles: keep only the outer one.
+  const inside = (a, b) => a !== b && Math.abs(a.x - b.x) + a.w / 2 <= b.w / 2 + 0.001 && Math.abs(a.z - b.z) + a.d / 2 <= b.d / 2 + 0.001;
+  const walls = plan.walls.filter((a, i) => !plan.walls.some((b, j) => inside(a, b) && (!inside(b, a) || j < i)));
+  for (const b of walls) add({ group: 'shell', model: null, kind: 'wall', x: b.x, y: 0, z: b.z, w: b.w, h: H, d: b.d });
+
+  // fixtures and home projects
+  const occ = []; // [x, z, rad, y0, y1]
+  const occupied = (x, z, rad, y0 = 0, y1 = 9) => occ.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + rad && y0 < o[4] && y1 > o[3]);
+  // QA fix: some planned pieces reach a few cm into the room's front or back wall (the plan
+  // slides only pieces that hit other pieces). Move the model inside; the rules' plan stays.
+  const inRoom = (f) => {
+    const a = f.zone != null ? plan.spots.find((p) => p.zone === f.zone)?.area : null;
+    if (!a) return f.z;
+    const lo = Math.min(a.z1, a.z2) + 0.1 + f.d / 2 + 0.01;
+    const hi = Math.max(a.z1, a.z2) - 0.1 - f.d / 2 - 0.01;
+    return lo <= hi ? Math.min(hi, Math.max(lo, f.z)) : f.z;
+  };
+  for (const f of plan.fixtures) {
+    if (f.type === 'proj') {
+      const s = sizeOf('props', `proj_${f.proj}`);
+      add({ group: 'proj', model: `props/proj_${f.proj}`, kind: f.proj, x: f.x, y: f.y || 0, z: inRoom(f), w: f.w, h: f.h, d: f.d, room: roomAt(f.x, f.z), ghost: !f.built, size: s });
+      continue;
+    }
+    const spot = f.zone != null ? plan.spots.find((p) => p.zone === f.zone) : null;
+    const tx = spot ? spot.x - f.x : 0;
+    const tz = spot ? spot.z - f.z : 1;
+    const front = f.w >= f.d ? tz : tx;
+    let fz = inRoom(f);
+    let fd = f.d;
+    // A piece that now meets an earlier piece on the same wall gets shorter (the model is
+    // scaled to its box), so it fits the gap between that piece and the wall.
+    const a = spot?.area;
+    for (const q of parts) {
+      if (q.group !== 'fixture' || !a || Math.abs(q.x - f.x) > 0.05 || q.room !== roomAt(f.x, f.z)) continue;
+      if (Math.abs(q.z - fz) >= (q.d + fd) / 2) continue;
+      const wallZ = fz < q.z ? Math.min(a.z1, a.z2) + 0.1 : Math.max(a.z1, a.z2) - 0.1;
+      const qEdge = fz < q.z ? q.z - q.d / 2 : q.z + q.d / 2;
+      fd = Math.abs(qEdge - wallZ) - 0.04;
+      fz = (qEdge + wallZ) / 2;
+    }
+    add({ group: 'fixture', model: `fixtures/${f.type}`, kind: f.type, x: f.x, y: 0, z: fz, rot: front < 0 ? Math.PI : 0, w: f.w, h: f.h, d: fd, room: roomAt(f.x, f.z) });
+  }
+
+  // room props: same rules as the web game (src/ui/inside3d.js), seeded by the building key
+  const rnd = mulberry32(hashString(`dress:${key}`));
+  const solid = solidBoxes(plan, { counter: true });
+  const taken = [];
+  const free = (x, z, rad) => !solid.some((b) => Math.abs(x - b.x) < b.w / 2 + rad && Math.abs(z - b.z) < b.d / 2 + rad)
+    && !(Math.abs(x) < 1.6 && z > -3) && !taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + rad) && !occupied(x, z, rad)
+    && x > -W / 2 + rad && x < W / 2 - rad && z < -rad && z > -D + rad;
+  const place = (kind, nearWall, A, room) => {
+    const [sw, sh, sd] = sizeOf('props', kind);
+    const rad = Math.min(1.2, Math.max(sw, sd) / 2 + 0.1);
+    const flat = SETS.flat.includes(kind);
+    for (let i = 0; i < 30; i++) {
+      let x = A.x1 + rad + rnd() * Math.max(0, A.x2 - A.x1 - 2 * rad);
+      if (nearWall) x = rnd() < 0.5 ? A.x1 + rad + 0.05 : A.x2 - rad - 0.05;
+      const z = A.z1 + rad + rnd() * Math.max(0, A.z2 - A.z1 - 2 * rad);
+      if (flat) {
+        // flat things lie on the floor under furniture: keep them off walls and the door only
+        if (!(x > -W / 2 + rad && x < W / 2 - rad && z < -rad && z > -D + rad) || (Math.abs(x) < 1.6 && z > -3)) continue;
+        add({ group: 'prop', model: `props/${kind}`, kind, x, y: 0, z, rot: rnd() * Math.PI, w: sw, h: sh, d: sd, room });
+        return true;
+      }
+      if (!free(x, z, rad)) continue;
+      const rot = nearWall ? (x > (A.x1 + A.x2) / 2 ? -Math.PI / 2 : Math.PI / 2) + (rnd() - 0.5) * 0.3 : rnd() * Math.PI * 2;
+      add({ group: 'prop', model: `props/${kind}`, kind, x, y: 0, z, rot, w: sw, h: sh, d: sd, room });
+      taken.push([x, z, rad]);
+      occ.push([x, z, rad, 0, sh]);
+      return true;
+    }
+    return false;
+  };
+  for (const sp of plan.spots) {
+    if (!sp.area) continue;
+    const A = { x1: sp.area.x1, x2: sp.area.x2, z1: Math.min(sp.area.z1, sp.area.z2), z2: Math.max(sp.area.z1, sp.area.z2) };
+    for (const [kind, n, wall] of SETS.room[sp.label] || []) {
+      if (plan.home && SETS.mess.includes(kind)) continue;
+      for (let i = 0; i < n; i++) place(kind, !!wall, A, sp.label);
+    }
+    (SETS.wall[sp.label] || []).forEach((kind, i) => {
+      const [sw, sh, sd] = sizeOf('props', kind);
+      const back = i % 2 === 0;
+      const wz = back ? A.z1 + 0.09 : A.z2 - 0.09;
+      for (let k = 0; k < 10; k++) {
+        const tx = A.x1 + 0.6 + rnd() * Math.max(0, A.x2 - A.x1 - 1.2);
+        if (occupied(tx, wz, 0.4, 1.45, 2.85)) continue;
+        occ.push([tx, wz, 0.4, 1.45, 2.85]);
+        add({ group: 'prop', model: `props/${kind}`, kind, x: tx, y: 1.45, z: wz, rot: back ? 0 : Math.PI, w: sw, h: sh, d: sd, room: sp.label });
+        break;
+      }
+    });
+  }
+  // things on tables and kitchen counters
+  for (const f of plan.fixtures) {
+    if (f.type === 'table') {
+      for (const [kind, dx] of SETS.table_top) {
+        if (rnd() < 0.3) continue;
+        const [sw, sh, sd] = sizeOf('props', kind);
+        const x = f.x + dx;
+        const z = f.z + (rnd() - 0.5) * 0.4;
+        const rad = Math.max(0.12, Math.max(sw, sd) / 2);
+        if (occupied(x, z, rad, f.h, f.h + 0.3)) continue;
+        occ.push([x, z, rad, f.h, f.h + sh]);
+        add({ group: 'prop', model: `props/${kind}`, kind, x, y: f.h, z, rot: rnd() * Math.PI, w: sw, h: sh, d: sd, room: roomAt(f.x, f.z) });
+      }
+    }
+    if (f.type === 'counter' && plan.cat === 'house') {
+      const kind = SETS.counter_top;
+      const [sw, sh, sd] = sizeOf('props', kind);
+      add({ group: 'prop', model: `props/${kind}`, kind, x: f.x, y: f.h, z: f.z, rot: 0, w: sw, h: sh, d: sd, room: roomAt(f.x, f.z) });
+    }
+  }
+  return {
+    key, cat: plan.cat, size: { w: W, d: D, h: H },
+    start: plan.start, exit: plan.exit,
+    rooms: plan.spots.filter((s) => s.area).map((s) => ({ label: s.label, area: s.area, door: { x: r3(s.x), z: r3(s.z) } })),
+    parts,
+  };
+}
+
+// All building doors in the 3 x 3 cells, nearest first (ring 0 = home, 1 = home cell, 2 = rest).
+export function order(doors, homeId) {
+  const home = doors.find((d) => d.id === homeId);
+  return doors
+    .filter((d) => d.kind !== 'car' && ['-1', '0', '1'].includes(d.cell.split(',')[0]) && ['-1', '0', '1'].includes(d.cell.split(',')[1]))
+    .map((d) => ({ id: d.id, cell: d.cell, kind: d.kind, placeId: d.placeId, name: d.name, street: d.street,
+      x: r3(d.x), z: r3(d.z), nx: r3(d.nx), nz: r3(d.nz), dist: r3(Math.hypot(d.x - home.x, d.z - home.z)),
+      ring: d.id === homeId ? 0 : d.cell === '0,0' ? 1 : 2, stage: d.id === homeId ? 'basic' : 'none' }))
+    .sort((a, b) => a.ring - b.ring || a.dist - b.dist);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const out = path.join(ROOT, 'game/interiors');
+  fs.mkdirSync(out, { recursive: true });
+  const spawn = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/world/spawn.json'), 'utf8'));
+  const home = dress(buildHome(() => false), 'home');
+  home.door = spawn.door;
+  fs.writeFileSync(path.join(out, 'home.json'), JSON.stringify(home, null, 1));
+  console.log(`home: ${home.parts.length} parts`);
+  const i = process.argv.indexOf('--doors');
+  const doorsFile = i > 0 ? process.argv[i + 1] : '/mnt/project-files/blender/streets/doors.json';
+  if (fs.existsSync(doorsFile)) {
+    const list = order(JSON.parse(fs.readFileSync(doorsFile, 'utf8')), spawn.door);
+    fs.writeFileSync(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
+    console.log(`order: ${list.length} doors (ring 1: ${list.filter((d) => d.ring === 1).length})`);
+  }
+}
