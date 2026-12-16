@@ -32,17 +32,39 @@ export function dress(plan, key) {
   // fixtures and home projects
   const occ = []; // [x, z, rad, y0, y1]
   const occupied = (x, z, rad, y0 = 0, y1 = 9) => occ.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + rad && y0 < o[4] && y1 > o[3]);
+  // QA fix: some planned pieces reach a few cm into the room's front or back wall (the plan
+  // slides only pieces that hit other pieces). Move the model inside; the rules' plan stays.
+  const inRoom = (f) => {
+    const a = f.zone != null ? plan.spots.find((p) => p.zone === f.zone)?.area : null;
+    if (!a) return f.z;
+    const lo = Math.min(a.z1, a.z2) + 0.1 + f.d / 2 + 0.01;
+    const hi = Math.max(a.z1, a.z2) - 0.1 - f.d / 2 - 0.01;
+    return lo <= hi ? Math.min(hi, Math.max(lo, f.z)) : f.z;
+  };
   for (const f of plan.fixtures) {
     if (f.type === 'proj') {
       const s = sizeOf('props', `proj_${f.proj}`);
-      add({ group: 'proj', model: `props/proj_${f.proj}`, kind: f.proj, x: f.x, y: f.y || 0, z: f.z, w: f.w, h: f.h, d: f.d, room: roomAt(f.x, f.z), ghost: !f.built, size: s });
+      add({ group: 'proj', model: `props/proj_${f.proj}`, kind: f.proj, x: f.x, y: f.y || 0, z: inRoom(f), w: f.w, h: f.h, d: f.d, room: roomAt(f.x, f.z), ghost: !f.built, size: s });
       continue;
     }
     const spot = f.zone != null ? plan.spots.find((p) => p.zone === f.zone) : null;
     const tx = spot ? spot.x - f.x : 0;
     const tz = spot ? spot.z - f.z : 1;
     const front = f.w >= f.d ? tz : tx;
-    add({ group: 'fixture', model: `fixtures/${f.type}`, kind: f.type, x: f.x, y: 0, z: f.z, rot: front < 0 ? Math.PI : 0, w: f.w, h: f.h, d: f.d, room: roomAt(f.x, f.z) });
+    let fz = inRoom(f);
+    let fd = f.d;
+    // A piece that now meets an earlier piece on the same wall gets shorter (the model is
+    // scaled to its box), so it fits the gap between that piece and the wall.
+    const a = spot?.area;
+    for (const q of parts) {
+      if (q.group !== 'fixture' || !a || Math.abs(q.x - f.x) > 0.05 || q.room !== roomAt(f.x, f.z)) continue;
+      if (Math.abs(q.z - fz) >= (q.d + fd) / 2) continue;
+      const wallZ = fz < q.z ? Math.min(a.z1, a.z2) + 0.1 : Math.max(a.z1, a.z2) - 0.1;
+      const qEdge = fz < q.z ? q.z - q.d / 2 : q.z + q.d / 2;
+      fd = Math.abs(qEdge - wallZ) - 0.04;
+      fz = (qEdge + wallZ) / 2;
+    }
+    add({ group: 'fixture', model: `fixtures/${f.type}`, kind: f.type, x: f.x, y: 0, z: fz, rot: front < 0 ? Math.PI : 0, w: f.w, h: f.h, d: fd, room: roomAt(f.x, f.z) });
   }
 
   // room props: same rules as the web game (src/ui/inside3d.js), seeded by the building key
