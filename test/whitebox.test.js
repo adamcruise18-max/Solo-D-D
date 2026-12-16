@@ -70,3 +70,45 @@ test('white-box terrain: 16-bit PNG reader, bilinear height, boxes stand on the 
   const half = (planFor('gas').size.w + 0.4) / 2;
   assert.ok(Math.abs(b.y - (5000 - half) / 100) < 1e-9, 'box base is the lowest ground under it');
 });
+
+test('white-box streets: buildings face out and up, sit on the ground mesh, roads skip the built square', async () => {
+  const { meshHeight, buildingMeshes, roadMeshes, toMeshes, tint, GAME } = await import('../tools/whitebox/streets.mjs');
+  const hf = (x, z) => x / 100 + (z * z) / 1e5;
+  const hm = meshHeight(hf, 64);
+  // On grid points the mesh height is the true height; inside, it is on the triangle plane.
+  assert.ok(Math.abs(hm(128, 64) - hf(128, 64)) < 1e-9);
+  const data = {
+    buildings: [
+      { t: 'house', p: [[0, 0], [10, 0], [10, 8], [0, 8]], h: 5 }, // shoelace positive: gets reversed
+      { t: 'store', u: 'gas', p: [[100, 0], [100, 10], [110, 10], [110, 0]] },
+      { t: 'house', p: [[-5000, 0], [-4990, 0], [-4990, 8]] },
+    ],
+    roads: [{ c: 'residential', w: 7, p: [[0, 50], [100, 50]] }, { c: 'sidewalk', w: 2, p: [[0, 60], [100, 60]] }],
+  };
+  const skip = (x) => x < -1000;
+  const meshes = toMeshes(roadMeshes(data, hm, skip, buildingMeshes(data, hm, skip)));
+  assert.deepEqual(meshes.map((m) => m.name).sort(), ['bld_house', 'bld_store_gas', 'road_residential']);
+  assert.deepEqual(meshes.find((m) => m.name === 'bld_store_gas').color.slice(0, 3), GAME);
+  assert.deepEqual(tint('school').length, 4);
+  const house = meshes.find((m) => m.name === 'bld_house');
+  assert.equal(house.positions.length / 3, 8, 'one house (the skipped one is left out)');
+  // Every triangle: walls face away from the centre, roofs face up.
+  for (const m of meshes.filter((q) => q.name.startsWith('bld_'))) {
+    const P = m.positions, I = m.indices;
+    let cx = 0, cz = 0;
+    for (let k = 0; k < P.length; k += 3) { cx += P[k]; cz += P[k + 2]; }
+    cx /= P.length / 3; cz /= P.length / 3;
+    for (let k = 0; k < I.length; k += 3) {
+      const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
+      const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const mx = (P[a] + P[b] + P[c]) / 3 - cx, mz = (P[a + 2] + P[b + 2] + P[c + 2]) / 3 - cz;
+      assert.ok(n[1] > 1e-9 || n[0] * mx + n[2] * mz > 0, `${m.name} triangle ${k / 3} faces in or down`);
+    }
+  }
+  // Road: up-facing, 0.25 m above the ground mesh.
+  const road = meshes.find((m) => m.name === 'road_residential');
+  assert.ok(Math.abs(road.positions[1] - (hm(road.positions[0], road.positions[2]) + 0.25)) < 1e-6);
+  // Base of a building is under its lowest corner.
+  assert.ok(house.positions[1] < Math.min(hm(0, 0), hm(10, 8)));
+});

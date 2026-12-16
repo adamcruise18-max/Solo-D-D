@@ -63,12 +63,21 @@ if PREV:
 
     # Whole 15-mile map from above (the hole in the middle is the built 6 km square).
     shot('whitebox-map.png', (0, 0, 20000), (0, 0, 0), ortho=50000)
-    # Eye-height view of one supermarket box, 70 m south of it (its front side).
-    poi = next(o for o in outer.objects if o.name.startswith('poi_supermarket'))
-    px, py, pz = poi.matrix_world.translation
-    shot('whitebox-ground.png', (px - 30, py - 70, pz + 15), (math.radians(80), 0, math.radians(-20)), lens=24, w=1600, h=900)
+    # Street view in Beaverton (outside the built square), 1.7 m above a road found by rays down.
+    def road_at(x, y):
+        for k in range(400):
+            hit = scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x + k * 3, y, 3000), (0, 0, -1))
+            if hit[0] and hit[4].name.startswith('road_'):
+                return hit[1]
+        return None
+    p = road_at(5300, 450)
+    if p:
+        shot('whitebox-ground.png', (p.x, p.y, p.z + 1.7), (math.radians(88), 0, math.radians(-60)), lens=24, w=1600, h=900)
     # The hills: from far south-west, looking north-east across the whole ring.
     shot('whitebox-hills.png', (-16000, -16000, 2500), (math.radians(82), 0, math.radians(-45)), lens=30, w=1600, h=900)
+    # Labelled buildings and roads: downtown Portland from the south-west, and Beaverton from above.
+    shot('whitebox-portland.png', (14700, 3000, 450), (math.radians(62), 0, math.radians(-45)), lens=35, w=1600, h=900)
+    shot('whitebox-beaverton-top.png', (5400, 300, 3000), (0, 0, 0), ortho=2000, w=1400, h=1400)
     # Room row from above with ceilings hidden.
     n = len(m['rooms'])
     shot('whitebox-rooms.png', ((n - 1) * 20.0, -ROOM_ROW_Z - 120, 160), (math.radians(45), 0, 0), lens=30, hide_ceiling=True, w=1800, h=900)
