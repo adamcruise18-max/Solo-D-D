@@ -170,7 +170,23 @@ export function roofParts(ex) {
   const o = roof.overhang_m ?? 0.45;
   const base = (type) => (type === 'cross_gable' ? 'gable' : type === 'cross_hip' ? 'hip' : type);
   const list = roof.parts?.length ? roof.parts : [{ footprint: ex.footprint, type: roof.type, pitch_deg: roof.pitch_deg, ridge_deg: roof.ridge_deg }];
-  return list.map((q) => ({ ...roofBox(q.footprint, q.ridge_deg ?? roof.ridge_deg ?? 0), t: Math.tan(((q.pitch_deg ?? roof.pitch_deg ?? 30) * Math.PI) / 180), o, type: base(q.type ?? roof.type ?? 'gable') }));
+  const parts = list.map((q) => ({ ...roofBox(q.footprint, q.ridge_deg ?? roof.ridge_deg ?? 0), t: Math.tan(((q.pitch_deg ?? roof.pitch_deg ?? 30) * Math.PI) / 180), o, type: base(q.type ?? roof.type ?? 'gable') }));
+  // A wing's ridge runs on into the bigger roof until it meets that roof's slope (cross gable).
+  for (const p of parts) {
+    if (p.type === 'flat' || p.type === 'shed') continue;
+    const ridge = p.hw * p.t, others = parts.filter((q) => q !== p);
+    for (const sgn of [-1, 1]) {
+      let ext = 0;
+      for (let d = 0.1; d < 30; d += 0.1) {
+        const x = p.c[0] + p.a[0] * sgn * (p.hl + d), z = p.c[1] + p.a[1] * sgn * (p.hl + d);
+        const under = others.some((q) => { const dx = x - q.c[0], dz = z - q.c[1]; const y = partHeight(q, dx * q.a[0] + dz * q.a[1], dx * q.b[0] + dz * q.b[1]); return y !== null && y < ridge; });
+        if (!under) break;
+        ext = d;
+      }
+      if (ext > 0) { p.hl += ext / 2; p.c = [p.c[0] + p.a[0] * sgn * (ext / 2), p.c[1] + p.a[1] * sgn * (ext / 2)]; }
+    }
+  }
+  return parts;
 }
 
 /** Highest roof point at local (x, z), or the eave height if no roof part is there. */
@@ -285,7 +301,17 @@ export function buildShell(ex) {
     const { A, a, n } = edge(fp, dm.wall), w = dm.w ?? 1.4, inset = 0.9;
     const P = (s, y, t) => [A[0] + a[0] * s + n[0] * t, y, A[1] + a[1] * s + n[1] * t];
     const fx = A[0] - n[0] * inset + a[0] * dm.at, fz = A[1] - n[1] * inset + a[1] * dm.at;
-    const yb = roofHeightAt(parts, top, fx, fz), H = 1.4, depth = 2.2;
+    const yb = roofHeightAt(parts, top, fx, fz), rise = dm.type === 'shed' ? 0.15 : w * 0.35;
+    // Walk in to the ridge: the dormer must fit under it, and its back end stays under the roof.
+    let ridgeD = 0, hR = yb;
+    for (let d = 0.1; d < 30; d += 0.1) {
+      const h = roofHeightAt(parts, top, fx - n[0] * d, fz - n[1] * d);
+      if (h < hR + 1e-6) break;
+      hR = h; ridgeD = d;
+    }
+    const H = Math.min(1.4, hR - yb - rise - 0.1);
+    if (H < 0.8) continue; // no room for a dormer on this roof
+    const depth = Math.min(ridgeD - 0.05, ((H + rise + 0.1) / (hR - yb)) * ridgeD);
     sh.obox('walls', A, a, n, dm.at - w / 2, dm.at + w / 2, yb - 0.3, yb + H, -inset - depth, -inset);
     sh.face('glass', [P(dm.at - w / 2 + 0.2, yb + 0.25, -inset + 0.01), P(dm.at + w / 2 - 0.2, yb + 0.25, -inset + 0.01), P(dm.at + w / 2 - 0.2, yb + H - 0.2, -inset + 0.01), P(dm.at - w / 2 + 0.2, yb + H - 0.2, -inset + 0.01)], [n[0], 0, n[1]]);
     const yr = yb + H + (dm.type === 'shed' ? 0.15 : w * 0.35);
