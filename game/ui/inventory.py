@@ -4,7 +4,7 @@ import bge
 import blf
 import gpu
 from gpu_extras.batch import batch_for_shader
-from .invmodel import InvModel
+from .invmodel import InvModel, fit_label
 
 KIND_COL = {  # tile colours by item kind (warm soft palette)
     'food': (0.80, 0.55, 0.30, 1), 'drink': (0.35, 0.60, 0.85, 1), 'med': (0.85, 0.40, 0.45, 1),
@@ -72,26 +72,17 @@ def _tile(m, t, x, y, w, h, H, alpha=1.0):
     _rect(x + 3, y + 3, w - 6, h - 6, (r, g, b, alpha), H)
     c = m.cell()
     name = it.get('name', t['id'])
-    size = max(14, int(c * 0.18))  # readable at normal distance
-    for i, line in enumerate(_wrap(name, w - 14, size)[: max(1, int((h - 10) // (size * 1.25)))]):
+    qh = c * 0.3 if t['q'] != 1 else 0  # room for the count at the bottom right
+    size, lines = fit_label(name, w - 14, h - 10 - qh, _measure, max(14, int(c * 0.18)))
+    for i, line in enumerate(lines):
         _text(x + 7, y + 6 + i * size * 1.25, line, size, H, (0.08, 0.08, 0.08, 1))
     if t['q'] != 1:
         _text(x + w - c * 0.5, y + h - c * 0.3, '%g' % t['q'], int(c * 0.18), H, (0.08, 0.08, 0.08, 1))
 
 
-def _wrap(text, width, size):
-    """Split text into lines that fit width pixels (blf measures each word)."""
+def _measure(text, size):
     blf.size(0, size)
-    lines, cur = [], ''
-    for word in text.split():
-        test = (cur + ' ' + word).strip()
-        if cur and blf.dimensions(0, test)[0] > width:
-            lines.append(cur); cur = word
-        else:
-            cur = test
-    if cur:
-        lines.append(cur)
-    return lines
+    return blf.dimensions(0, text)[0]
 
 
 def frame(rules):

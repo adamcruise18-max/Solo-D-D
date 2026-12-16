@@ -141,3 +141,61 @@ class InvModel:
 
     def refresh(self):
         self.view = self.rules.view()
+
+
+def _wrap_words(words, width, size, measure):
+    lines, cur = [], ''
+    for word in words:
+        test = (cur + ' ' + word).strip()
+        if cur and measure(test, size) > width:
+            lines.append(cur); cur = word
+        else:
+            cur = test
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _hyphenate(word, width, size, measure):
+    """Break one word that is wider than width into parts that end with a hyphen."""
+    parts = []
+    while measure(word, size) > width and len(word) > 2:
+        n = len(word) - 1
+        while n > 1 and measure(word[:n] + '-', size) > width:
+            n -= 1
+        parts.append(word[:n] + '-'); word = word[n:]
+    if parts and len(word) < 3:  # no part of one or two letters at the end
+        k = 3 - len(word); head = parts[-1][:-1]
+        if len(head) > k + 2:
+            parts[-1] = head[:-k] + '-'; word = head[-k:] + word
+    return parts + [word]
+
+
+def fit_label(name, width, height, measure, max_size, min_size=12, line_h=1.25):
+    """Text for an item tile (game/README.md, "Small fixes before doors"): (size, lines).
+    measure(text, size) gives the width in pixels. No line is wider than width and the lines
+    are not higher than height."""
+    short = name.split(' (')[0].strip() if ' (' in name else None
+    for text in [name] + ([short] if short else []):
+        for size in range(max_size, min_size - 1, -1):
+            lines = _wrap_words(text.split(), width, size, measure)
+            if all(measure(l, size) <= width for l in lines) and len(lines) * size * line_h <= height:
+                return size, lines
+    size = min_size
+    words = []
+    for w in (short or name).split():
+        words += _hyphenate(w, width, size, measure)
+    lines = []
+    for w in words:  # hyphen parts stay on their own line; other words wrap
+        if lines and not lines[-1].endswith('-') and measure(lines[-1] + ' ' + w, size) <= width:
+            lines[-1] += ' ' + w
+        else:
+            lines.append(w)
+    keep = max(1, int(height // (size * line_h)))
+    if len(lines) > keep:
+        lines = lines[:keep]
+        last = lines[-1].rstrip('-')
+        while last and measure(last + '...', size) > width:
+            last = last[:-1]
+        lines[-1] = last + '...'
+    return size, lines
