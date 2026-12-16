@@ -242,7 +242,7 @@ function lengthsAnchored(total, items, depth, k, lo, hi) {
 // Drop the least needed items until the line fits.
 const DROP = ['closet', 'office', 'utility', 'laundry', 'half_bath', 'family', 'dining', 'bedroom', 'bathroom'];
 // With an anchor room: other rooms may go on either side of it (first fit, keeping their order).
-function anchoredOrder(total, list, depth, k, lo, hi) {
+function anchoredOrder(total, list, depth, k, lo, hi, ends = (l) => l) {
   const others = list.filter((_, i) => i !== k), n = others.length;
   const pref = others.map((it) => list.indexOf(it) < k);
   const masks = [...Array(1 << Math.min(n, 6)).keys()].sort((p, q) => {
@@ -252,19 +252,27 @@ function anchoredOrder(total, list, depth, k, lo, hi) {
   for (const m of masks) {
     const left = others.filter((_, i) => (m >> i) & 1), right = others.filter((_, i) => !((m >> i) & 1));
     const order = [...left, list[k], ...right];
-    const L = lengthsAnchored(total, order, depth, left.length, lo, hi);
+    const L = lengthsAnchored(total, ends(order), depth, left.length, lo, hi);
     if (L) return { list: order, L };
   }
   return null;
 }
-function fitLine(total, items, depth, anchorKind, lo, hi, dropped) {
+function fitLine(total, items, depth, anchorKind, lo, hi, dropped, edge = {}) {
   let list = items.filter((it) => it.min <= depth + 1e-6 || it.kind === anchorKind);
   for (const it of items) if (!list.includes(it)) dropped.push(it);
+  // rooms in a deep row get longer so they are not thin strips (when the line has room for it)
+  const wide = (l) => l.map((it) => ({ ...it, min: Math.max(it.min, Math.min(depth / 2.4, it.kind === 'closet' ? it.min : 9)), _src: it._src ?? it }));
+  const ends = (l) => l.map((it, i) => ((i === 0 && edge.first) || (i === l.length - 1 && edge.last) ? { ...it, min: Math.max(it.min, i === 0 && edge.first ? edge.first : edge.last), _src: it._src ?? it } : it));
+  const back = (f) => f && { list: f.list.map((it) => it._src ?? it), L: f.L };
+  const line = (l, k) => {
+    if (k < 0) { for (const v of [wide(l), l]) { const L = lengths(total, ends(v), depth); if (L) return { list: v, L }; } return null; }
+    for (const v of [wide(l), l]) { const f = anchoredOrder(total, v, depth, k, lo, hi, ends); if (f) return f; }
+    return null;
+  };
   for (;;) {
     const k = anchorKind ? list.findIndex((it) => it.kind === anchorKind) : -1;
-    if (k >= 0) { const f = anchoredOrder(total, list, depth, k, lo, hi); if (f) return f; }
-    const L = k >= 0 ? null : lengths(total, list, depth);
-    if (L) return { list, L };
+    const f = back(line(list, k));
+    if (f) return f;
     const d = DROP.map((kind) => list.findIndex((it) => it.kind === kind && !it.main && it.kind !== anchorKind)).find((i) => i >= 0);
     if (d === undefined) return null;
     dropped.push(list[d]);
@@ -275,6 +283,8 @@ function fitLine(total, items, depth, anchorKind, lo, hi, dropped) {
 // ---------- layouts ----------
 
 const NEEDED = new Set(['living', 'kitchen', 'bathroom', 'bedroom']);
+// Long thin rooms are poor rooms: count them (halls and closets may be long).
+const thinRooms = (rooms) => rooms.filter((r) => !['hall', 'closet', 'stairs'].includes(r.kind) && Math.max(W(r.rect), Dp(r.rect)) / Math.min(W(r.rect), Dp(r.rect)) > 2.6).length;
 
 // Rooms in a band: a hall along `axis` with a row of rooms on each side, an end room and stairs.
 // u runs along the hall from the connection side (from: 'lo' | 'hi'); v runs across.
@@ -289,7 +299,6 @@ function bandLayout(R, o) {
   const st = o.stairs;
   const stairMin = st ? st.len + 1.0 : 0;
   const maxMin = (l) => Math.max(0, ...l.map((i) => i.min));
-  const withStairs = (l) => l.map((it, i) => (st && ((st.at === 'start' && i === 0) || (st.at === 'end' && i === l.length - 1)) ? { ...it, min: Math.max(it.min, stairMin), _src: it } : it));
   const exp = o.exposure ?? [1, 1];
   const WINDOWED = new Set(['bedroom', 'office', 'family', 'living', 'dining']);
   // one way to lay out the band: { rooms, dropped, hallV } or null
@@ -326,10 +335,10 @@ function bandLayout(R, o) {
       } else { rows[0].push(o.end); if (o.endEnsuite) rows[1].push(o.endEnsuite); }
     } else if (o.end) { rows[0].push(o.end); if (o.endEnsuite) rows[0].push(o.endEnsuite); }
     const place = (list, v1, v2, anchor) => {
-      const f = fitLine(Lb, withStairs(list), v2 - v1, anchor?.kind, anchor?.lo, anchor?.hi, dropped);
+      const f = fitLine(Lb, list, v2 - v1, anchor?.kind, anchor?.lo, anchor?.hi, dropped, st ? (st.at === 'start' ? { first: stairMin } : { last: stairMin }) : {});
       if (!f) { dropped.push(...list); return; }
       let u = 0;
-      f.list.forEach((it, i) => { const { _src, ...rest } = it; out.push({ ...(_src ?? rest), rect: map(u, u + f.L[i], v1, v2) }); u += f.L[i]; });
+      f.list.forEach((it, i) => { out.push({ ...it, rect: map(u, u + f.L[i], v1, v2) }); u += f.L[i]; });
     };
     const hall = (v1, v2) => {
       const u1 = st && st.at === 'start' ? st.len : 0, u2 = st && st.at === 'end' ? Lb - st.len : Lb;
@@ -391,8 +400,7 @@ function bandLayout(R, o) {
   for (const m of modes) {
     const r = attempt(m);
     if (!r) continue;
-    const deep = m === 'one' && across - HALL > 5.6 ? 2 : 0;
-    const lost = r.dropped.filter((i) => NEEDED.has(i.kind)).length * 10 + r.dropped.length + blind(r) * 5 + deep;
+    const lost = r.dropped.filter((i) => NEEDED.has(i.kind)).length * 10 + r.dropped.length + blind(r) * 5 + thinRooms(r.rooms) * 2;
     if (!best || lost < best.lost) best = { ...r, lost };
     if (!lost) break;
   }
@@ -409,7 +417,7 @@ function stripLayout(P, strips, anchor) {
   let best = null;
   for (const t of tries) {
     const r = stripTry(P, t, anchor);
-    const lost = r.dropped.filter((i) => NEEDED.has(i.kind)).length * 10 + r.dropped.length;
+    const lost = r.dropped.filter((i) => NEEDED.has(i.kind)).length * 10 + r.dropped.length + thinRooms(r.rooms) * 2;
     if (!best || lost < best.lost) best = { ...r, lost };
     if (!lost) break;
   }
@@ -507,7 +515,7 @@ function connect(floors, frontId, repairs) {
       p.A.f.doors.push({ a: p.A.r.id, b: p.B.r.id, x: r2(p.s.wall === 'x' ? p.s.at : c), z: r2(p.s.wall === 'x' ? c : p.s.at), w, wall: p.s.wall, kind });
     }
     reached.add(p.B.r.id);
-    if (forced) repairs.push(`no hall to ${p.B.r.name}: door from ${p.A.r.name}`);
+    if (forced) repairs.push(`no hall to ${p.B.r.id} (${p.B.r.kind}): door from ${p.A.r.id} (${p.A.r.kind})`);
   };
   for (let pass = 0; pass < 2; pass++) {
     for (;;) {
@@ -517,7 +525,7 @@ function connect(floors, frontId, repairs) {
       add(cand[0], pass === 1);
       if (pass === 1) break;
     }
-    if (pass === 1 && all.some((x) => !reached.has(x.r.id)) && pairs.some((p) => reached.has(p.A.r.id) && !reached.has(p.B.r.id))) pass = 0;
+    if (pass === 1 && all.some((x) => !reached.has(x.r.id)) && pairs.some((p) => reached.has(p.A.r.id) && !reached.has(p.B.r.id))) pass = -1;
   }
   // open plan: wide openings between public rooms that touch and have no door yet
   for (const p of pairs) {
@@ -758,6 +766,10 @@ function planHouse(g, a, rng, opt) {
       const [fr, bk] = pubRows(pub.splice(0));
       if (gSide && bk.length > 1) bk.sort((p, q) => (p.kind === 'kitchen' ? -1 : 0) - (q.kind === 'kitchen' ? -1 : 0) || 0);
       if (gSide === 'lo') bk.reverse();
+      if (sp.axis === 'x') {
+        const rLo = sp.from === 'hi';
+        for (const l of [fr, bk]) l.sort((p, q) => ((CIRC.has(p.kind) ? 0 : 1) - (CIRC.has(q.kind) ? 0 : 1)) * (rLo ? 1 : -1));
+      }
       const Pfr = fr.length ? [fr, bk] : [bk];
       const s = stripLayout(sp.P, Dp(sp.P) >= 6.0 ? Pfr : [[...fr, ...bk]], fi === ci ? anchor : null);
       F0.rooms.push(...s.rooms);
@@ -1049,12 +1061,12 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
   // repairs: bedrooms with no window become offices; small houses keep 2 bedrooms
   const rooms = P.floors.flatMap((f) => f.rooms);
   for (const f of P.floors) for (const r of f.rooms) {
-    if (r.kind === 'bedroom' && !f.windows.some((w) => w.room === r.id)) { r.kind = area(r.rect) >= 6 ? 'office' : 'storage'; P.repairs.push(`${r.name} has no outside wall: made it a ${r.kind}`); r.name = r.kind === 'office' ? 'office' : 'storage room'; }
+    if (r.kind === 'bedroom' && !f.windows.some((w) => w.room === r.id)) { r.kind = area(r.rect) >= 6 ? 'office' : 'storage'; P.repairs.push(`${r.id} (bedroom) has no outside wall: made it a ${r.kind}`); r.name = r.kind === 'office' ? 'office' : 'storage room'; }
   }
   const garageRoom = rooms.find((r) => r.kind === 'garage');
   const heated = sum(rooms.filter((r) => r.kind !== 'garage'), (r) => area(r.rect)) * 1.08;
   let beds = rooms.filter((r) => r.kind === 'bedroom');
-  if (heated < 90) for (const r of beds.slice(2)) { r.kind = 'office'; P.repairs.push(`${r.name}: a small house keeps 2 bedrooms, made it an office`); r.name = 'office'; }
+  if (heated < 90) for (const r of beds.slice(2)) { r.kind = 'office'; P.repairs.push(`${r.id} (bedroom): a small house keeps 2 bedrooms, made it an office`); r.name = 'office'; }
   // rename after repairs so names stay unique
   const count = {};
   for (const r of rooms.filter((q) => q.kind === 'bedroom' || q.kind === 'office' || q.kind === 'bathroom')) {
