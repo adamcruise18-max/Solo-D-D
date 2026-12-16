@@ -84,16 +84,17 @@ def wire_box(name, lo, hi, material, coll):
     return o
 
 
-def text(name, body, x, y, z, width, material, coll):
+def text(name, body, x, y, z, width, material, coll, size=0.09):
     """Name plate text on the pedestal front (faces -y), shrunk to fit the pedestal width."""
     cu = bpy.data.curves.new(name, 'FONT'); cu.body = body
-    cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = 0.09
+    cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = size
     o = bpy.data.objects.new(name, cu); coll.objects.link(o)
     o.rotation_euler = (1.5708, 0, 0); o.location = (x, y, z)
     bpy.context.view_layer.update()
     w = o.dimensions.x
     if w > width:
         o.scale = (width / w,) * 3
+        bpy.context.view_layer.update()  # matrix_world must hold the new scale
     # a mesh, so the game draws it like any other object
     me = bpy.data.meshes.new_from_object(o)
     mo = bpy.data.objects.new(name, me); coll.objects.link(mo)
@@ -101,6 +102,42 @@ def text(name, body, x, y, z, width, material, coll):
     bpy.data.objects.remove(o); bpy.data.curves.remove(cu)
     phys(mo, 'NO_COLLISION')
     return mo
+
+
+def material_parts(objs):
+    """One dict per material: which PBR inputs are textures, and the texture sizes."""
+    out, seen = [], set()
+    for o in objs:
+        for slot in getattr(o, 'material_slots', []):
+            m = slot.material
+            if not m or m.name in seen or not m.use_nodes:
+                continue
+            seen.add(m.name)
+            nt = m.node_tree
+            b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+
+            def tex(inp):
+                # a texture feeds this input (directly or through mix, separate, normal map nodes)
+                todo = [l.from_node for l in inp.links] if inp else []
+                while todo:
+                    n = todo.pop()
+                    if n.type == 'TEX_IMAGE':
+                        return True
+                    if n.type != 'VERTEX_COLOR':
+                        todo += [l.from_node for i in n.inputs for l in i.links]
+                return False
+            g = lambda k: b.inputs.get(k) if b else None
+            # the glTF importer keeps occlusion in its own output group ("glTF Material Output"),
+            # which by design feeds nothing; only that group counts
+            ao = any(n.type == 'GROUP' and n.node_tree and n.node_tree.name.startswith('glTF')
+                     and 'Occlusion' in n.inputs and n.inputs['Occlusion'].is_linked
+                     for n in nt.nodes)
+            out.append({'color': tex(g('Base Color')), 'rough': tex(g('Roughness')),
+                        'metal': tex(g('Metallic')), 'normal': tex(g('Normal')), 'ao': ao,
+                        'emit': tex(g('Emission Color')), 'alpha': tex(g('Alpha')),
+                        'sizes': [tuple(n.image.size) for n in nt.nodes
+                                  if n.type == 'TEX_IMAGE' and n.image]})
+    return out
 
 
 def import_asset(path, coll):
@@ -127,7 +164,10 @@ def import_asset(path, coll):
     pts = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
     lo = [min(p[i] for p in pts) for i in range(3)]
     hi = [max(p[i] for p in pts) for i in range(3)]
-    return root, lo, hi
+    from devmaterials import check
+    meshes = [o for o in new if o.type == 'MESH']
+    report = check(material_parts(meshes), uv=all(len(o.data.uv_layers) for o in meshes))
+    return root, lo, hi, report
 
 
 def make(logic):
@@ -140,6 +180,7 @@ def make(logic):
     coll = sc.collection
     stone = mat('Pedestal', (0.82, 0.81, 0.78))
     ink = mat('NameText', (0.03, 0.03, 0.04))
+    warn = mat('MapsWarn', (0.75, 0.25, 0.05))
     wire = mat('Hitbox', (0.1, 1.0, 0.3), emit=2.0)
     floor_m = mat('Floor', (0.32, 0.33, 0.35))
     wall_m = mat('Wall', (0.62, 0.63, 0.66))
@@ -152,23 +193,36 @@ def make(logic):
         d = os.path.join(ASSETS, group)
         for f in sorted(os.listdir(d)):
             if f.endswith('.glb'):
-                root, lo, hi = import_asset(os.path.join(d, f), coll)
-                got.append((group, f[:-4], root, lo, hi))
-    p = plan([(g, n, hi[0] - lo[0], hi[1] - lo[1]) for g, n, _, lo, hi in got])
+                root, lo, hi, rep = import_asset(os.path.join(d, f), coll)
+                got.append((group, f[:-4], root, lo, hi, rep))
+    p = plan([(g, n, hi[0] - lo[0], hi[1] - lo[1]) for g, n, _, lo, hi, _r in got])
     by = {(q['group'], q['name']): q for q in p['pedestals']}
 
     # 2. pedestal, name plate, asset on top, hitbox wireframe
-    for g, n, root, lo, hi in got:
+    import json
+    from devmaterials import plate
+    report = {}
+    for g, n, root, lo, hi, rep in got:
+        report['%s/%s' % (g, n)] = rep
         q = by[(g, n)]
         x, y, w, d, h = q['x'], q['y'], q['w'], q['d'], q['h']
         ped = box('pedestal:%s/%s' % (g, n), (x - w / 2, y - d / 2, 0), (x + w / 2, y + d / 2, h), stone, coll)
         phys(ped, 'STATIC')
         text('name:%s/%s' % (g, n), q['label'], x, y - d / 2 - 0.002, h * 0.62, w * 0.92, ink, coll)
+        # back plate: the PBR maps (C colour, R rough, M metal, N normal, AO, E emit, A alpha)
+        bk = text('maps:%s/%s' % (g, n), plate(rep), x, y + d / 2 + 0.002, h * 0.55, w * 0.92,
+                  warn if rep['flags'] else ink, coll, size=0.06)
+        bk.rotation_euler = (1.5708, 0, 3.14159)
         # move the asset so its box sits centred on the pedestal top
         dx = x - (lo[0] + hi[0]) / 2; dy = y - (lo[1] + hi[1]) / 2; dz = h - lo[2]
         root.location = (dx, dy, dz)
         root['asset'] = '%s/%s' % (g, n)
         wire_box('hitbox:%s/%s' % (g, n), (lo[0] + dx, lo[1] + dy, h), (hi[0] + dx, hi[1] + dy, hi[2] + dz), wire, coll)
+
+    with open(os.path.join(HERE, 'devroom-report.json'), 'w', encoding='utf8') as f:
+        json.dump(report, f, indent=1, sort_keys=True)
+    bad = sum(1 for r in report.values() if r['flags'])
+    print('dev room: %d of %d assets flagged, see game/devroom-report.json' % (bad, len(report)), flush=True)
 
     # 3. room: floor, four walls, light
     x0, y0, x1, y1 = p['room']
@@ -179,7 +233,15 @@ def make(logic):
                          ('WallE', (x1, y0, 0), (x1 + 0.2, y1, 4))):
         phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
-    sun = bpy.context.object; sun.data.energy = 3; sun.rotation_euler = (math.radians(35), 0, math.radians(20))
+    sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = (math.radians(35), 0, math.radians(20))
+    # ceiling lights for the "interior" light preset (key 5), off at start
+    yy = y0 + 4
+    while yy < y1:
+        for xx in (x0 / 2, 0, x1 / 2):
+            bpy.ops.object.light_add(type='POINT', location=(xx, yy, 3.6))
+            c = bpy.context.object; c.name = 'Ceiling'; c.data.name = 'Ceiling'
+            c.data.energy = 0; c.data.shadow_soft_size = 0.3
+        yy += 8
     if sc.world is None:
         sc.world = bpy.data.worlds.new('Sky')
     sc.world.use_nodes = True
@@ -217,6 +279,12 @@ def preview(out):
     cam.location = (q['x'] + 0.6, q['y'] - q['d'] / 2 - 1.3, 1.65)
     cam.rotation_euler = (math.radians(58), 0, math.radians(12)); cam.data.lens = 28
     sc.render.filepath = out.replace('.png', '-eye.png')
+    bpy.ops.render.render(write_still=True)
+    print('preview', sc.render.filepath)
+    # behind the first row: the back plates with the PBR maps
+    cam.location = (q['x'] - 0.4, q['y'] + q['d'] / 2 + 1.4, 1.5)
+    cam.rotation_euler = (math.radians(65), 0, math.radians(180 - 10))
+    sc.render.filepath = out.replace('.png', '-maps.png')
     bpy.ops.render.render(write_still=True)
     print('preview', sc.render.filepath)
 
