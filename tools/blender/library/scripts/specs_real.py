@@ -271,14 +271,14 @@ def _boot(x0, yaw, leather, dark, sole_m, collar_m, lace_m):
         (0.105, 0.01, 0.09, 0.118, 0.049), (0.125, 0.035, 0.07, 0.095, 0.047), (0.15, 0.05, 0.065, 0.08, 0.046),
         (0.2, 0.058, 0.062, 0.068, 0.045), (0.245, 0.062, 0.063, 0.066, 0.047), (0.255, 0.062, 0.063, 0.066, 0.047)]
     parts = [
-        _loft([_foot_ring(*r, n=24) for r in sole], sole_m, "sole", subsurf=1),
-        _loft([_foot_ring(*r, n=24) for r in upper], leather, "upper", subsurf=1),
+        _loft([_foot_ring(*r, n=20) for r in sole], sole_m, "sole", subsurf=0),
+        _loft([_foot_ring(*r, n=20) for r in upper], leather, "upper", subsurf=0),
     ]
     # toe cap and heel counter in darker leather, a little proud of the upper
     toe = [(0.028, 0.0, 0.156, -0.06, 0.056), (0.06, 0.0, 0.152, -0.06, 0.056), (0.08, 0.0, 0.132, -0.07, 0.054)]
-    parts.append(_loft([_foot_ring(*r, n=24) for r in toe], dark, "toecap", subsurf=1))
+    parts.append(_loft([_foot_ring(*r, n=20) for r in toe], dark, "toecap", subsurf=0))
     # padded fleece collar
-    parts.append(torus(0.05, 0.014, collar_m, loc=(0, 0.062, 0.258), major=20, minor=8))
+    parts.append(torus(0.05, 0.014, collar_m, loc=(0, 0.062, 0.258), major=16, minor=6))
     for o in parts[-1:]:
         o.scale = (0.98, 1.3, 1.0)
     # laces: criss-cross up the front of the shaft, with metal hooks
@@ -289,11 +289,11 @@ def _boot(x0, yaw, leather, dark, sole_m, collar_m, lace_m):
         y = (0.035 - 0.072) + (0.062 - 0.063 - 0.035 + 0.072) * min(1, (z - 0.11) / 0.07) - 0.004
         pts += [(-0.022, y, z), (0.022, y, z + 0.013)] if k % 2 == 0 else [(0.022, y, z), (-0.022, y, z + 0.013)]
         for s in (-1, 1):
-            parts.append(sphere(0.004, C("#b7bcc2", 0.3, 0.9), loc=(s * 0.026, y + 0.002, z), segs=8, rings=5))
-    parts.append(tube(pts, 0.0028, lace_m))
+            parts.append(sphere(0.004, C("#b7bcc2", 0.3, 0.9), loc=(s * 0.026, y + 0.002, z), segs=5, rings=3))
+    parts.append(tube(pts, 0.0028, lace_m, verts=5))
     # heel block: the sole is thicker under the heel
     heel = [(0.0, 0.085, 0.07, 0.05, 0.05), (0.03, 0.085, 0.07, 0.05, 0.051)]
-    parts.append(_loft([_foot_ring(*r, n=20) for r in heel], sole_m, "heel", subsurf=1))
+    parts.append(_loft([_foot_ring(*r, n=14) for r in heel], sole_m, "heel", subsurf=0))
     M_ = Matrix.Translation((x0, 0, 0.004)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
     for o in parts:
         o.matrix_world = M_ @ o.matrix_world

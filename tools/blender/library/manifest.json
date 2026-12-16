@@ -369,9 +369,9 @@
   "group": "items",
   "file": "items/winter-boots.glb",
   "size_m": [
-   0.271,
+   0.268,
    0.298,
-   0.268
+   0.264
   ],
   "old_size_m": [
    0.271,
@@ -380,7 +380,7 @@
   ],
   "real_size_m": null,
   "real_note": "pair, size 10",
-  "tris": 8120,
+  "tris": 2424,
   "mats": 6,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2669,7 +2669,7 @@
   "size_m": [
    0.972,
    0.159,
-   0.041
+   0.063
   ],
   "old_size_m": [
    0.972,
@@ -2678,8 +2678,8 @@
   ],
   "real_size_m": null,
   "real_note": "bolt-action rifle with scope, about 1 m",
-  "tris": 628,
-  "mats": 2,
+  "tris": 1196,
+  "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },

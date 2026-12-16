@@ -266,3 +266,44 @@ def _():
     tip_y = pts[0][1]
     tube([(-L, tip_y, 0.02), (L, tip_y, 0.02)], 0.0035, C("#f1ece2", 0.5))
     box(0.11, 0.04, 0.04, C("#2f3238", 0.8), loc=(0, -B, 0.0), bevel=0.012, segs=2)
+
+
+def _slab(profile_xz, thick, m, bevel=0.006, name="slab"):
+    """Side profile (x, z) extruded across Y, centred on y=0, with soft edges."""
+    import bpy, bmesh
+    bm = bmesh.new()
+    vs = [bm.verts.new((x, -thick / 2, z)) for x, z in profile_xz]
+    f = bm.faces.new(vs)
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, verts=[e for e in r["geom"] if isinstance(e, bmesh.types.BMVert)], vec=(0, thick, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    o.data.materials.append(m)
+    md = o.modifiers.new("bev", "BEVEL"); md.width = bevel; md.segments = 2; md.limit_method = "ANGLE"
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+@spec("rifle", rot=(-90, 0, 0))
+def _():
+    # bolt-action hunting rifle on its side: shaped walnut stock, blued barrel and action, scope
+    wood, metal, pad = C("#8a5d3b", 0.55), C("#3d3f44", 0.35, 0.7), C("#2f2a26", 0.9)
+    stock = [(-0.60, -0.055), (-0.60, 0.07), (-0.42, 0.072), (-0.30, 0.075), (-0.22, 0.058), (-0.17, 0.064),
+             (0.30, 0.064), (0.33, 0.05), (0.32, 0.028), (0.0, 0.02), (-0.08, 0.018), (-0.12, -0.03),
+             (-0.165, -0.035), (-0.18, 0.0), (-0.24, 0.0), (-0.60, -0.055)][:-1]
+    _slab(stock, 0.042, wood, bevel=0.008, name="stock")
+    box(0.016, 0.044, 0.128, pad, loc=(-0.608, 0, -0.055), bevel=0.004)           # recoil pad
+    box(0.2, 0.034, 0.036, metal, loc=(-0.07, 0, 0.062), bevel=0.006)              # action
+    tube([(0.02, 0, 0.078), (0.62, 0, 0.078)], 0.01, metal, verts=10)             # barrel
+    cyl(0.005, 0.03, metal, loc=(-0.16, 0.022, 0.078), rot=(-90, 0, 0), verts=6, bevel=0)  # bolt handle
+    sphere(0.008, metal, loc=(-0.16, 0.05, 0.078), segs=8, rings=5)
+    # scope with two rings and bells
+    sc = lathe([(0, 0.0), (0.02, 0.0), (0.02, 0.04), (0.013, 0.06), (0.013, 0.2), (0.022, 0.23), (0.022, 0.28), (0, 0.28)],
+          metal, verts=14, loc=(-0.2, 0, 0.125))
+    sc.rotation_euler = (0, math.radians(90), 0)
+    for x in (-0.12, 0.0):
+        box(0.014, 0.022, 0.03, metal, loc=(x, 0, 0.085), bevel=0.002)
+    torus(0.02, 0.003, metal, loc=(-0.09, 0, 0.012), rot=(90, 0, 0), major=10, minor=4)  # trigger guard
+    box(0.004, 0.006, 0.018, metal, loc=(-0.09, 0, 0.01))                            # trigger
