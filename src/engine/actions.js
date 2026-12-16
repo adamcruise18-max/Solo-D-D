@@ -763,7 +763,7 @@ function zoneCtx(state) {
   }
   if (loc.kind === 'house') {
     const hs = state.houses[loc.id];
-    return { holder: hs, key: loc.id, catId: 'house', stock: CATEGORIES.house.stock, zones: HOUSE_ROOMS.length, counterIdx: -1, house: true };
+    return { holder: hs, key: loc.id, catId: 'house', stock: CATEGORIES.house.stock, zones: houseRooms(hs).length, counterIdx: -1, house: true, rooms: houseRooms(hs) };
   }
   return null;
 }
@@ -873,7 +873,7 @@ export function seeZone(state, zone) {
   if (!zoneLeft(ctx, zone).length) {
     markZoneDone(ctx, zone);
     state.stats.zonesSearched += 1;
-    log(state, `The ${ctx.house ? HOUSE_ROOMS[zone] : `${CATEGORIES[ctx.catId].zoneName} ${zone + 1}`} is empty. Nothing useful is left.`);
+    log(state, `The ${ctx.house ? ctx.rooms[zone] : `${CATEGORIES[ctx.catId].zoneName} ${zone + 1}`} is empty. Nothing useful is left.`);
   }
 }
 
@@ -1010,6 +1010,19 @@ export function enterNearbyHouse(state) {
   enterHouse(state, id, label, pos, { walkText: `You walk to a house ${near}`, newId: id });
 }
 
+// The rooms of a house (ENGINE.md, "House rooms from the house DNA"): its own list from the
+// house DNA, or the six HOUSE_ROOMS for houses without one (old saves, random houses).
+export function houseRooms(hs) {
+  return hs && Array.isArray(hs.rooms) && hs.rooms.length ? hs.rooms : HOUSE_ROOMS;
+}
+
+// A room list from outside (house DNA): 3 to 12 names, cut to 30 characters. Else null.
+function cleanRooms(rooms) {
+  if (!Array.isArray(rooms) || rooms.length < 3 || rooms.length > 12) return null;
+  if (!rooms.every((r) => typeof r === 'string' && r.trim())) return null;
+  return rooms.map((r) => r.trim().slice(0, 30));
+}
+
 function newHouse(state, id) {
   const r = randInt(state, 0, 999) / 1000;
   state.houses[id] = { roomsDone: 0, leftovers: {}, body: r < 0.6 };
@@ -1022,6 +1035,10 @@ function newHouse(state, id) {
 export function enterHouse(state, id, label, pos, opts = {}) {
   const first = !state.houses[id] || id === opts.newId;
   const hs = state.houses[id] || newHouse(state, id);
+  if (first && !hs.rooms) {
+    const rooms = cleanRooms(opts.rooms);
+    if (rooms) hs.rooms = rooms;
+  }
   const parent = { ...state.location, pos: { ...state.pos } };
   if (pos) {
     hs.pos = { ...pos };
@@ -1078,8 +1095,9 @@ export function searchRoom(state, index) {
   if (!ctx || !ctx.house) return false;
   const hs = ctx.holder;
   const done = doneListOf(ctx);
-  const room = index == null ? HOUSE_ROOMS.findIndex((_, i) => !done.includes(i)) : Number(index);
-  if (!(room >= 0 && room < HOUSE_ROOMS.length) || done.includes(room)) return false;
+  const rooms = ctx.rooms;
+  const room = index == null ? rooms.findIndex((_, i) => !done.includes(i)) : Number(index);
+  if (!(room >= 0 && room < rooms.length) || done.includes(room)) return false;
   const env = environment(state, 'work');
   advanceTime(state, searchMinutes(state, CATEGORIES.house.zoneMinutes, env.dark), 'work');
   if (state.dead) return true;
@@ -1094,7 +1112,7 @@ export function searchRoom(state, index) {
   state.stats.zonesSearched += 1;
   for (const [id, q] of Object.entries(found)) addItem(hs.leftovers, id, q);
   practice(state, 'scavenging', 2 * SCAV_XP);
-  reportFound(state, found, HOUSE_ROOMS[room]);
+  reportFound(state, found, rooms[room]);
   state.lastFound = found;
   return true;
 }
@@ -1191,8 +1209,9 @@ export function listActions(state) {
   }
   if (loc.kind === 'house') {
     const hs = state.houses[loc.id];
-    const nextRoom = HOUSE_ROOMS.findIndex((_, i) => !zonesDoneList(hs, 'roomsDone', 'doneList').includes(i));
-    if (nextRoom >= 0) add('room', `Search the ${HOUSE_ROOMS[nextRoom]}`, { note: `${hs.roomsDone}/${HOUSE_ROOMS.length} rooms` });
+    const rooms = houseRooms(hs);
+    const nextRoom = rooms.findIndex((_, i) => !zonesDoneList(hs, 'roomsDone', 'doneList').includes(i));
+    if (nextRoom >= 0) add('room', `Search the ${rooms[nextRoom]}`, { note: `${hs.roomsDone}/${rooms.length} rooms` });
     else add('room', 'All rooms searched', { disabled: 'Nothing left' });
     add('walk_in', 'Walk inside (first person)', { note: 'look for loot yourself' });
     add('leave_house', 'Leave the house');

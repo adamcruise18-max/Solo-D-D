@@ -5574,7 +5574,7 @@
   var activity = createActivity({ limit: 100 });
 
   // src/engine/state.js
-  var SAVE_VERSION = 1;
+  var SAVE_VERSION = 2;
   var START_MINUTE = 9 * 60 + 5;
   var HOME = { lat: HOME_LAT, lon: HOME_LON };
   var MAP_RADIUS_MILES = 15;
@@ -7503,7 +7503,7 @@
     }
     if (loc.kind === "house") {
       const hs = state3.houses[loc.id];
-      return { holder: hs, key: loc.id, catId: "house", stock: CATEGORIES.house.stock, zones: HOUSE_ROOMS.length, counterIdx: -1, house: true };
+      return { holder: hs, key: loc.id, catId: "house", stock: CATEGORIES.house.stock, zones: houseRooms(hs).length, counterIdx: -1, house: true, rooms: houseRooms(hs) };
     }
     return null;
   }
@@ -7600,7 +7600,7 @@
     if (!zoneLeft(ctx, zone).length) {
       markZoneDone(ctx, zone);
       state3.stats.zonesSearched += 1;
-      log(state3, `The ${ctx.house ? HOUSE_ROOMS[zone] : `${CATEGORIES[ctx.catId].zoneName} ${zone + 1}`} is empty. Nothing useful is left.`);
+      log(state3, `The ${ctx.house ? ctx.rooms[zone] : `${CATEGORIES[ctx.catId].zoneName} ${zone + 1}`} is empty. Nothing useful is left.`);
     }
   }
   var CONTAINER_MINUTES = 1;
@@ -7721,6 +7721,14 @@
     };
     enterHouse(state3, id, label, pos, { walkText: `You walk to a house ${near}`, newId: id });
   }
+  function houseRooms(hs) {
+    return hs && Array.isArray(hs.rooms) && hs.rooms.length ? hs.rooms : HOUSE_ROOMS;
+  }
+  function cleanRooms(rooms) {
+    if (!Array.isArray(rooms) || rooms.length < 3 || rooms.length > 12) return null;
+    if (!rooms.every((r) => typeof r === "string" && r.trim())) return null;
+    return rooms.map((r) => r.trim().slice(0, 30));
+  }
   function newHouse(state3, id) {
     const r = randInt(state3, 0, 999) / 1e3;
     state3.houses[id] = { roomsDone: 0, leftovers: {}, body: r < 0.6 };
@@ -7729,6 +7737,10 @@
   function enterHouse(state3, id, label, pos, opts = {}) {
     const first = !state3.houses[id] || id === opts.newId;
     const hs = state3.houses[id] || newHouse(state3, id);
+    if (first && !hs.rooms) {
+      const rooms = cleanRooms(opts.rooms);
+      if (rooms) hs.rooms = rooms;
+    }
     const parent = { ...state3.location, pos: { ...state3.pos } };
     if (pos) {
       hs.pos = { ...pos };
@@ -7782,8 +7794,9 @@
     if (!ctx || !ctx.house) return false;
     const hs = ctx.holder;
     const done = doneListOf(ctx);
-    const room = index == null ? HOUSE_ROOMS.findIndex((_2, i) => !done.includes(i)) : Number(index);
-    if (!(room >= 0 && room < HOUSE_ROOMS.length) || done.includes(room)) return false;
+    const rooms = ctx.rooms;
+    const room = index == null ? rooms.findIndex((_2, i) => !done.includes(i)) : Number(index);
+    if (!(room >= 0 && room < rooms.length) || done.includes(room)) return false;
     const env = environment(state3, "work");
     advanceTime(state3, searchMinutes(state3, CATEGORIES.house.zoneMinutes, env.dark), "work");
     if (state3.dead) return true;
@@ -7798,7 +7811,7 @@
     state3.stats.zonesSearched += 1;
     for (const [id, q2] of Object.entries(found)) addItem(hs.leftovers, id, q2);
     practice(state3, "scavenging", 2 * SCAV_XP);
-    reportFound(state3, found, HOUSE_ROOMS[room]);
+    reportFound(state3, found, rooms[room]);
     state3.lastFound = found;
     return true;
   }
@@ -7888,8 +7901,9 @@
     }
     if (loc.kind === "house") {
       const hs = state3.houses[loc.id];
-      const nextRoom = HOUSE_ROOMS.findIndex((_2, i) => !zonesDoneList(hs, "roomsDone", "doneList").includes(i));
-      if (nextRoom >= 0) add("room", `Search the ${HOUSE_ROOMS[nextRoom]}`, { note: `${hs.roomsDone}/${HOUSE_ROOMS.length} rooms` });
+      const rooms = houseRooms(hs);
+      const nextRoom = rooms.findIndex((_2, i) => !zonesDoneList(hs, "roomsDone", "doneList").includes(i));
+      if (nextRoom >= 0) add("room", `Search the ${rooms[nextRoom]}`, { note: `${hs.roomsDone}/${rooms.length} rooms` });
       else add("room", "All rooms searched", { disabled: "Nothing left" });
       add("walk_in", "Walk inside (first person)", { note: "look for loot yourself" });
       add("leave_house", "Leave the house");
@@ -8179,7 +8193,7 @@
     const plan = { kind: "rooms", size: { w: W, d: D3, h: house ? 2.6 : 3 }, walls: outerWalls(W, D3), fixtures: [], spots: [], bodies: [], debris: [] };
     const hx = HALLW / 2;
     const DOOR = 1.1;
-    const names = house ? HOUSE_ROOMS : null;
+    const names = house ? Array.isArray(opts.rooms) && opts.rooms.length === zones ? opts.rooms : HOUSE_ROOMS : null;
     for (let i = 0; i < zones; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const row = Math.floor(i / 2);
@@ -8208,6 +8222,19 @@
     plan.windows = "rooms";
     return plan;
   }
+  var ROOM_WORDS = [
+    [/bed/, "bedroom"],
+    [/bath|toilet|wash/, "bathroom"],
+    [/kitchen/, "kitchen"],
+    [/living|family|lounge|den/, "living room"],
+    [/garage|shop|utility|laundry|storage/, "garage"]
+  ];
+  function houseFurniture(name) {
+    const n = String(name).toLowerCase();
+    const base2 = n.replace(/\s*\d+$/, "");
+    const word = ROOM_WORDS.find(([re2]) => re2.test(n));
+    return HOUSE_FURNITURE[n] || HOUSE_FURNITURE[base2] || word && HOUSE_FURNITURE[word[1]] || ["cabinet"];
+  }
   function furnishRoom(plan, cat, name, zone, room, r, opts) {
     const { cx, cz, side, RW, RD, xout } = room;
     const wallX = xout - side * 0.55;
@@ -8225,7 +8252,7 @@
       plan.fixtures.push({ type, x: x2, z: zz, w: w2, d: d2, h: h3, zone, solid: true, ...extra });
     };
     let items;
-    if (cat === "house") items = HOUSE_FURNITURE[name] || ["cabinet"];
+    if (cat === "house") items = houseFurniture(name);
     else if (cat === "hospital") items = ["bed", "bed", "cart"];
     else if (cat === "clinic") items = ["bed", "cabinet"];
     else items = zone === 0 ? ["locker", "locker", "bench"] : ["bed", "locker"];
@@ -8920,12 +8947,14 @@
       return null;
     }
   }
+  var GAME_MIGRATIONS = { 2: (s) => s };
   function parseSave(raw) {
     const st = JSON.parse(raw);
-    if (!st || st.version !== SAVE_VERSION || !st.player || !st.home) throw new Error("Not a Last Light save file");
+    if (!st || !st.player || !st.home || !Number.isInteger(st.version) || st.version < 1) throw new Error("Not a Last Light save file");
+    if (st.version > SAVE_VERSION) throw new Error(`This save is from a newer game (v${st.version}). Update the game first.`);
     for (const k of ["wild", "cars"]) if (!st[k] || typeof st[k] !== "object") st[k] = {};
     if (!st.streetWalk || typeof st.streetWalk !== "object") st.streetWalk = { m: 0, eventMiles: 0 };
-    return migrate(st, { systems: gameSystems() });
+    return migrate(st, { version: SAVE_VERSION, gameMigrations: GAME_MIGRATIONS, systems: gameSystems() });
   }
   function clearGame() {
     const s = store();
@@ -12108,7 +12137,8 @@
     } else if (loc.kind === "house") {
       const hs = state.houses[loc.id];
       cat = CATEGORIES.house;
-      plan = buildInterior("house", loc.id, 6, { body: hs.body });
+      const rooms = houseRooms(hs);
+      plan = buildInterior("house", loc.id, rooms.length, { body: hs.body, rooms });
       zoneList = () => zonesDoneList(hs, "roomsDone", "doneList");
       stock = cat.stock;
       title = loc.label;

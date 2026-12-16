@@ -4,7 +4,7 @@
 import { newGame as makeGame, formatClock, formatDate } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
-import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse } from '../engine/actions.js';
+import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms } from '../engine/actions.js';
 import { buildInterior, buildHome } from '../engine/interior.js';
 import { built } from '../engine/base.js';
 import { tilesFor, layoutGrid, gridBag, packSize, packUse, fitsAt } from '../engine/packgrid.js';
@@ -75,7 +75,11 @@ const isInside = () => state.location.kind === 'house' || state.location.kind ==
 // Plan of the place the player is in: the home, or the house.
 function roomPlan() {
   const loc = state.location;
-  if (loc.kind === 'house') return buildInterior('house', loc.id, 6, { body: !!state.houses[loc.id]?.body });
+  if (loc.kind === 'house') {
+    const hs = state.houses[loc.id];
+    const rooms = houseRooms(hs);
+    return buildInterior('house', loc.id, rooms.length, { body: !!hs?.body, rooms });
+  }
   return buildHome((id) => built(state, id));
 }
 
@@ -117,7 +121,7 @@ const LL = {
     } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name) {
       const id = `b:${d.id}`;
       visited = !!state.houses[id];
-      enterHouse(state, id, d.street ? `House on ${d.street}` : 'House', null, { walkMinutes: 1 });
+      enterHouse(state, id, d.street ? `House on ${d.street}` : 'House', null, { walkMinutes: 1, rooms: d.rooms });
     } else {
       return out({ inside: false, visited: false, text: ['The door is locked.'] });
     }

@@ -29,7 +29,7 @@ test('search, actions and the empty line use the house rooms', () => {
   assert.equal(a.note, '0/3 rooms');
   for (let i = 0; i < 3; i++) assert.equal(searchRoom(s), true, `room ${i}`);
   assert.equal(searchRoom(s), false, 'no fourth room');
-  assert.ok(!listActions(s).some((e) => e.id === 'room'), 'all rooms searched');
+  assert.equal(listActions(s).find((e) => e.id === 'room').label, 'All rooms searched');
   assert.ok(s.log.some((e) => /office/.test(e.text)), 'the office is named in the log');
 });
 
