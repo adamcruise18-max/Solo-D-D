@@ -49,7 +49,7 @@ CAT = {
     'gas_station': ('store', 'gas'), 'supermarket': ('store', 'supermarket'), 'grocery_store': ('store', 'supermarket'),
     'convenience_store': ('store', 'convenience'), 'pharmacy': ('store', 'pharmacy'), 'drugstore': ('store', 'pharmacy'),
     'hardware_store': ('store', 'hardware'), 'home_improvement_store': ('store', 'hardware'),
-    'hardware_home_and_garden_store': ('store', 'hardware'), 'sporting_goods_store': ('store', 'outdoor'),
+    'hardware_home_and_garden_store': ('store', None), 'sporting_goods_store': ('store', 'outdoor'),
     'outdoor_gear_store': ('store', 'outdoor'), 'hospital': ('hospital', 'hospital'),
     'primary_care_or_general_clinic': ('clinic', 'clinic'), 'urgent_care_clinic': ('clinic', 'clinic'),
     'urgent_care': ('clinic', 'clinic'), 'medical_center': ('clinic', 'clinic'), 'outpatient_care_facility': ('clinic', 'clinic'),
@@ -106,18 +106,25 @@ def place_type(p):
     return None
 
 
-def _out(t, use, src, sure, name=None):
-    return {'type': t, 'use': use, 'kind': KIND[t], 'src': src, 'sure': sure, 'name': name}
+# When one building holds more than one game place (a supermarket with a pharmacy), the first wins.
+USE_RANK = ['hospital', 'supermarket', 'hardware', 'outdoor', 'gas', 'pharmacy', 'convenience', 'clinic', 'fire']
 
 
-def label(b, poi=None, places=(), land=None):
+def _out(t, use, src, sure, name=None, also=None):
+    return {'type': t, 'use': use, 'kind': KIND[t], 'src': src, 'sure': sure, 'name': name, 'also': also}
+
+
+def label(b, poi=None, places=(), land=None, land_name=None):
     """Label one building.
-    b: {class, subtype, area (m2), name}; poi: (use, name) from the game place list or None;
-    places: place dicts inside the footprint; land: (subtype, class) of the land use around it, or None."""
+    b: {class, subtype, area (m2), name}; poi: (use, name) or a list of them, from the game place list;
+    places: place dicts inside the footprint; land: (subtype, class) of the land use around it, or None;
+    land_name: name of that land use area (a school or church name), used for buildings of that type."""
     area = b.get('area') or 0
     if poi:
-        use, name = poi
-        return _out(USE_TYPE[use], use, 'poi', 'high', name)
+        pois = sorted([poi] if isinstance(poi, tuple) else poi, key=lambda q: USE_RANK.index(q[0]))
+        use, name = pois[0]
+        also = sorted({q[0] for q in pois[1:]} - {use}) or None
+        return _out(USE_TYPE[use], use, 'poi', 'high', name, also)
     cls, sub = b.get('class'), b.get('subtype')
     # Best place inside, by rank.
     best = None
@@ -132,11 +139,13 @@ def label(b, poi=None, places=(), land=None):
             best = (r, tu, p)
     if cls in CLASS_TYPE:
         t = CLASS_TYPE[cls]
-        if cls in GENERIC and best and KIND[best[1][0]] in ('commercial', 'civic', 'industrial', 'school'):
+        big_mixed = area > 3000 and best and best[1][0] in ('restaurant', 'office', 'gym', 'bank', 'auto')  # a cafe in a factory
+        if cls in GENERIC and best and not big_mixed and KIND[best[1][0]] in ('commercial', 'civic', 'industrial', 'school'):
             return _out(best[1][0], best[1][1], 'class+place', 'high', best[2].get('name') or b.get('name'))
         if cls in ('retail', 'supermarket') and best and best[1][0] == 'store':
             return _out('store', best[1][1], 'class+place', 'high', best[2].get('name') or b.get('name'))
-        return _out(t, None, 'class', 'high', b.get('name'))
+        name = b.get('name') or (best[2].get('name') if best and best[1][0] == t else None) or (land_name if land and LAND.get(land) == t else None)
+        return _out(t, None, 'class', 'high', name)
     residential_land = land == ('residential', 'residential')
     if best:
         t, use = best[1]
@@ -155,7 +164,7 @@ def label(b, poi=None, places=(), land=None):
                 return _out('shed', None, 'landuse', 'medium')
             return _out('apartments' if area >= 600 else 'house', None, 'landuse', 'medium' if area < 600 else 'low')
         if area >= LAND_MIN.get(t, 0):
-            return _out(t, None, 'landuse', 'medium')
+            return _out(t, None, 'landuse', 'medium', land_name if t not in ('store', 'industrial', 'farm') else None)
         if t == 'farm' and area >= 60:
             return _out('house', None, 'landuse', 'low')  # farm house
         return _out('shed', None, 'landuse', 'low')

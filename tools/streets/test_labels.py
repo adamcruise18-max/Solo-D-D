@@ -15,6 +15,10 @@ class Labels(unittest.TestCase):
         r = label({'class': 'house', 'area': 200}, poi=('gas', 'Shell'))
         self.assertEqual((r['type'], r['use'], r['src'], r['sure']), ('store', 'gas', 'poi', 'high'))
 
+    def test_supermarket_with_pharmacy_inside(self):
+        r = label({'class': 'retail', 'area': 5000}, poi=[('pharmacy', 'Safeway Pharmacy'), ('supermarket', 'Safeway')])
+        self.assertEqual((r['use'], r['name'], r['also']), ('supermarket', 'Safeway', ['pharmacy']))
+
     def test_tagged_house_stays_house_with_home_business(self):
         r = label({'class': 'detached', 'area': 180}, places=[place('real_estate_service', ['services_and_business', 'real_estate_service'])], land=RES)
         self.assertEqual(r['type'], 'house')
@@ -50,6 +54,22 @@ class Labels(unittest.TestCase):
     def test_school_ground(self):
         self.assertEqual(label({'area': 5000}, land=('education', 'school'))['type'], 'school')
         self.assertEqual(label({'area': 30}, land=('education', 'school'))['type'], 'shed')
+
+    def test_mattress_store_is_not_hardware(self):
+        r = label({'area': 400}, places=[place('mattress_store', ['shopping', 'hardware_home_and_garden_store', 'home_goods_store', 'mattress_store'])], land=('developed', 'retail'))
+        self.assertEqual((r['type'], r['use']), ('store', None))
+
+    def test_cafe_in_a_factory(self):
+        r = label({'class': 'commercial', 'area': 11000}, places=[place('cafe', ['food_and_drink', 'cafe'])])
+        self.assertEqual(r['type'], 'store')
+
+    def test_school_name_from_grounds(self):
+        r = label({'area': 6000}, land=('education', 'school'), land_name='Aloha High School')
+        self.assertEqual((r['type'], r['name']), ('school', 'Aloha High School'))
+
+    def test_tagged_school_gets_its_name(self):
+        r = label({'class': 'school', 'area': 20000}, places=[place('high_school', ['education', 'school', 'high_school'], name='Aloha High School')])
+        self.assertEqual((r['type'], r['name']), ('school', 'Aloha High School'))
 
     def test_untagged_sizes(self):
         self.assertEqual(label({'area': 30})['type'], 'shed')
