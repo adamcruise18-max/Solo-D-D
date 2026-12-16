@@ -10,13 +10,14 @@ from . import hudmodel
 _shader = gpu.shader.from_builtin('UNIFORM_COLOR')
 _view = None
 _hidden = False
+_show_fps = False  # F3
 
 
 def _draw():
     if _hidden or not _view:
         return
     W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
-    lay = hudmodel.layout(_view, W, H)
+    lay = hudmodel.layout(_view, W, H, fps=bge.logic.getAverageFrameRate() if _show_fps else None)
     gpu.state.blend_set('ALPHA')
     for x, y, w, h, col in lay['rects']:
         y0 = H - y - h
@@ -36,7 +37,9 @@ def _draw():
 
 def frame(view, hidden=False):
     """Once per logic tick: keep the latest view. hidden=True while a full screen is open."""
-    global _view, _hidden
+    global _view, _hidden, _show_fps
+    if bge.logic.keyboard.inputs[bge.events.F3KEY].activated:
+        _show_fps = not _show_fps
     if view is not None:
         _view = view
     _hidden = hidden

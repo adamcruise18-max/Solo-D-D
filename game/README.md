@@ -75,20 +75,15 @@ Always on screen (also under the inventory screen):
 Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.py`) and
 `game/ui/hud.py` (draws with `gpu` + `blf`). Bridge: `view().stages` and `view().risks`.
 
-## Dev room (Adam 2026-12-16)
+## Small fixes before doors (2026-12-16)
 
-A room to walk round and look at every item, prop and fixture in 3D, to comment on them.
-
-- Each asset stands on its own pedestal, 2 ft (0.6096 m) tall. The front of the pedestal shows
-  the asset name and its group (the file is `<group>/<name>.glb`). Rows: items, then props,
-  then fixtures, in name order. Real size (no scaling).
-- A green wireframe shows the hitbox (the box round the asset). H hides or shows them.
-- Walk and look like the game: W A S D, Shift, Space, mouse. Esc quits.
-- **Assets by reference:** the .glb files are read from their owner's folder each time the room
-  is built, never copied. Folder: `LL_ASSETS`, else the first line of `game/devroom-assets.txt`
-  (not in git), else `/mnt/project-files/blender` (cloud). It holds `items/`, `props/`, `fixtures/`.
-- **Run (Windows):** `game\devroom.bat "C:\path\to\UPBGE" "C:\path\to\assets"`. It builds
-  `game/devroom.blend` from the newest files, then plays it, so a changed model shows at once.
-- Code: `game/devlayout.py` (layout, no Blender; test `game/test_devroom.py`),
-  `game/make_devroom.py` (builds the room; with `-b` it renders a check picture with CPU Cycles),
-  `game/devroom.py` (logic). Pictures: `production/qa/evidence/devroom/`.
+- **Spawn on the ground:** `spawn.json` `z` is the ground height under the spawn point.
+  `make_blend.py` puts the capsule bottom 0.02 m above it, so the camera does not drop
+  after the start. Before, `z` was the ground + 1 m and the player fell about 0.7 m.
+- **Item names fit their tile:** `invmodel.fit_label()` picks the text for a tile. It tries the
+  full name, then the name without the part in brackets, at sizes from the normal size down to
+  12 px. If a word is still too wide, it breaks the word with a hyphen. If the lines are still
+  too many, the last line ends with "...". No text goes outside its tile. The tooltip shows the
+  full name.
+- **Frame rate:** F3 shows or hides the frame rate ("60 fps") at the top left, on a dark panel.
+  It is off at the start.
