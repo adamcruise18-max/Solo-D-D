@@ -127,7 +127,10 @@ def material_parts(objs):
                         todo += [l.from_node for i in n.inputs for l in i.links]
                 return False
             g = lambda k: b.inputs.get(k) if b else None
-            ao = any(n.type == 'GROUP' and 'Occlusion' in n.inputs and n.inputs['Occlusion'].is_linked
+            # the glTF importer keeps occlusion in its own output group ("glTF Material Output"),
+            # which by design feeds nothing; only that group counts
+            ao = any(n.type == 'GROUP' and n.node_tree and n.node_tree.name.startswith('glTF')
+                     and 'Occlusion' in n.inputs and n.inputs['Occlusion'].is_linked
                      for n in nt.nodes)
             out.append({'color': tex(g('Base Color')), 'rough': tex(g('Roughness')),
                         'metal': tex(g('Metallic')), 'normal': tex(g('Normal')), 'ao': ao,
