@@ -120,7 +120,7 @@ def build(here, stage=None, coll_name='Interior home', lights=True, origin=None,
             ob = _box(p['name'], p['loc'], p['dims'], p['rot'], p['color'], coll)
             if p['solid']:
                 solid.append(ob)
-    if lights:  # one ceiling light per room and one in the hall (the inside is under ground)
+    if lights:  # one ceiling light per room and three in the hall (the inside is under ground)
         pts = [((r['area']['x1'] + r['area']['x2']) / 2, (r['area']['z1'] + r['area']['z2']) / 2) for r in lay['rooms']]
         D = lay['size']['d']
         pts += [(0, -1.2), (0, -D / 2), (0, -D + 1.2)]  # the hall: entry, middle, back

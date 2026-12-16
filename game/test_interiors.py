@@ -31,6 +31,9 @@ assert fl == {r['label'] for r in lay['rooms']} | {'hall'}, fl
 assert all(p['color'] != I.GREY['wall'] for p in det if p['kind'] == 'wall')
 assert [p['model'] for p in det] == [p['model'] for p in basic]
 assert not any(p['solid'] for p in det if p['group'] == 'finish')
+# a finish with no colour in the layout falls back to the floor grey, not the default
+bare = dict(lay, parts=[dict(p, color=None) for p in lay['parts'] if p['group'] == 'finish'][:1])
+assert I.parts(bare, o, 'detail')[0]['color'] == I.GREY['finish']
 
 # 3. every model is linked by name and found in the library (not copied into git)
 root = I.asset_root(HERE)
@@ -67,7 +70,7 @@ for p in stand:
 for p in furn + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == 0 and q['kind'] not in ('rug',)]:
     assert not (abs(p['x']) < 0.8 and p['z'] > -2.0), ('blocks the door', p['kind'])
 
-# 5b. every room's door gap is clear (1 m round the gap in the wall to the hall)
+# 5b. every room's door gap is clear: no furniture or standing prop within 0.5 m of the gap in the wall to the hall
 for r in lay['rooms']:
     gx = r['area']['x1'] if r['door']['x'] > 0 else r['area']['x2']
     for p in furn + stand:

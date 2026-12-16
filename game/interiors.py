@@ -13,7 +13,7 @@ DEPTH = 50.0         # metres under the door
 REACH = 2.0          # E works this close to a door (metres)
 STAGES = ('whitebox', 'basic', 'detail', 'qa')
 GREY = {'floor': (0.55, 0.55, 0.55), 'ceiling': (0.8, 0.8, 0.8), 'wall': (0.7, 0.7, 0.7),
-        'fixture': (0.45, 0.45, 0.48), 'prop': (0.62, 0.6, 0.56), 'proj': (0.42, 0.75, 0.8)}
+        'finish': (0.55, 0.55, 0.55), 'fixture': (0.45, 0.45, 0.48), 'prop': (0.62, 0.6, 0.56), 'proj': (0.42, 0.75, 0.8)}
 FINISH_TOP = 0.005  # top of the floor finish (detail stage)
 GHOST_H = 0.02       # an unbuilt home project shows as a thin mark on the floor (or ceiling)
 
