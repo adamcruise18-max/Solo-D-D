@@ -1,0 +1,101 @@
+// House DNA and floor plans (design/house-generation.md, schema design/house-dna-schema.md).
+// Real footprints from the street cells: test/fixtures/houses-ring1.json (home + ring 1).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { footprintOf, toWorld, generateArea, similarity, validate, pointInPoly } from '../src/engine/housedna.js';
+import { STYLES, MATERIALS, ROOFS } from '../src/data/housegen.js';
+
+const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/houses-ring1.json', import.meta.url), 'utf8'));
+const houses = FIX.houses.filter((h) => h.door.ring === 1);
+const all = generateArea(houses);
+const byId = Object.fromEntries(all.map((d) => [d.id, d]));
+
+test('same input, same houses (deterministic seeds)', () => {
+  const again = generateArea(houses);
+  assert.equal(JSON.stringify(again), JSON.stringify(all));
+});
+
+test('every ring 1 house has DNA in the house-dna/1 shape', () => {
+  assert.equal(all.length, 44);
+  for (const d of all) {
+    assert.equal(d.schema, 'house-dna/1');
+    assert.ok(STYLES[d.arch.style], d.arch.style);
+    assert.ok(ROOFS[d.arch.roof.type], d.arch.roof.type);
+    assert.ok(MATERIALS[d.arch.materials.primary], d.arch.materials.primary);
+    for (const k of ['style', 'era', 'garage', 'roof', 'materials', 'stories', 'size']) assert.ok(d.arch.reasons[k], `${d.id} no reason for ${k}`);
+    assert.ok(d.search_rooms.length >= 3 && d.search_rooms.length <= 12, `${d.id} ${d.search_rooms.length} rooms`);
+    assert.equal(new Set(d.search_rooms).size, d.search_rooms.length, `${d.id} room names repeat`);
+    assert.ok(d.place && d.exterior && d.plan && d.scores && d.validation);
+  }
+});
+
+test('the footprint is the real building, placed back on the map', () => {
+  for (const h of houses) {
+    const d = byId[h.door.id];
+    const fp = footprintOf(h.building, h.door, FIX);
+    // footprint corners in the local frame go back to the real polygon corners
+    const real = fp.world;
+    d.exterior.footprint.forEach(([x, z], i) => {
+      const [wx, wz] = toWorld(d.place, x, z);
+      assert.ok(Math.hypot(wx - real[i][0], wz - real[i][1]) < 0.02, `${d.id} corner ${i}`);
+    });
+    // counter-clockwise seen from above (y up): signed area in (x, z) is negative
+    let s = 0;
+    const p = d.exterior.footprint;
+    for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; }
+    assert.ok(s < 0, `${d.id} winding`);
+  }
+});
+
+test('every plan passes validation: rooms inside, reachable, windows on outside walls', () => {
+  for (const d of all) {
+    const v = validate(d);
+    assert.deepEqual(v.errors, [], d.id);
+    assert.ok(d.validation.ok);
+    const poly = d.exterior.footprint;
+    for (const f of d.plan.floors) {
+      for (const r of f.rooms) {
+        const [x1, z1, x2, z2] = r.rect;
+        assert.ok(x2 - x1 >= 0.9 && z2 - z1 >= 0.9, `${d.id} ${r.name} too small`);
+        for (const [x, z] of [[x1 + 0.05, z1 + 0.05], [x2 - 0.05, z1 + 0.05], [x1 + 0.05, z2 - 0.05], [x2 - 0.05, z2 - 0.05]]) {
+          assert.ok(pointInPoly(poly, x, z), `${d.id} ${r.name} outside the footprint`);
+        }
+      }
+      for (const r of f.rooms.filter((q) => q.kind === 'bedroom')) {
+        assert.ok(f.windows.some((w) => w.room === r.id), `${d.id} ${r.name} has no window`);
+      }
+    }
+    // exterior openings sit on a real edge, inside its length
+    for (const o of [...d.exterior.windows, ...d.exterior.doors]) {
+      const a = poly[o.wall], b = poly[(o.wall + 1) % poly.length];
+      assert.ok(a && o.at - o.w / 2 >= -0.01 && o.at + o.w / 2 <= Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.01, `${d.id} opening off its wall`);
+    }
+    assert.ok(d.exterior.doors.some((o) => o.kind === 'front'), `${d.id} no front door`);
+  }
+});
+
+test('houses differ: plans, styles and the variation score', () => {
+  const sig = new Set(all.map((d) => d.plan.floors.map((f) => f.rooms.map((r) => `${r.kind}:${r.rect.map((v) => Math.round(v)).join(',')}`).join('|')).join('/')));
+  assert.ok(sig.size >= 42, `only ${sig.size} different plans`);
+  assert.ok(new Set(all.map((d) => d.arch.style)).size >= 3, 'fewer than 3 styles');
+  assert.ok(new Set(all.map((d) => d.search_rooms.length)).size >= 3, 'room counts do not vary');
+  for (const d of all) {
+    assert.ok(d.scores.nearest.length >= 10, `${d.id} compared with ${d.scores.nearest.length}`);
+    assert.ok(d.scores.max_similarity <= 0.85 || d.validation.similarity_exception, `${d.id} ${d.scores.max_similarity}`);
+  }
+  const a = all[0];
+  assert.equal(similarity(a, a).score, 1);
+  const w = similarity(a, all[1]).by_part;
+  for (const k of ['silhouette', 'roof', 'openings', 'details', 'materials', 'proportions', 'colours']) assert.ok(w[k] >= 0 && w[k] <= 1, k);
+});
+
+test('the bigger the house, the more bedrooms (size drives the program)', () => {
+  const beds = (d) => d.plan.floors.flatMap((f) => f.rooms).filter((r) => r.kind === 'bedroom').length;
+  const small = all.filter((d) => d.arch.floor_area_m2 < 90);
+  const big = all.filter((d) => d.arch.floor_area_m2 > 230);
+  assert.ok(small.length && big.length);
+  const avg = (l) => l.reduce((s, d) => s + beds(d), 0) / l.length;
+  assert.ok(avg(big) > avg(small), `${avg(big)} vs ${avg(small)}`);
+  for (const d of small) assert.ok(beds(d) <= 2, `${d.id} small house with ${beds(d)} bedrooms`);
+});
