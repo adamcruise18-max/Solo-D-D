@@ -21,7 +21,16 @@ assert all(p['model'] is None for p in wb)
 basic = I.parts(lay, o, 'basic')
 assert {p['group'] for p in basic if p['model']} >= {'fixture', 'prop'}
 assert all(p['model'] is None for p in basic if p['group'] == 'shell' or p['ghost'])
-assert len(wb) == len(basic) == len(lay['parts'])
+assert len(basic) == len(lay['parts'])
+assert len(wb) == len([p for p in lay['parts'] if p['group'] != 'finish'])  # no finishes in white box
+
+# 2b. detail: a floor finish in every room and the hall, painted walls; same models as basic
+det = I.parts(lay, o, 'detail')
+fl = {p['room'] for p in det if p['group'] == 'finish'}
+assert fl == {r['label'] for r in lay['rooms']} | {'hall'}, fl
+assert all(p['color'] != I.GREY['wall'] for p in det if p['kind'] == 'wall')
+assert [p['model'] for p in det] == [p['model'] for p in basic]
+assert not any(p['solid'] for p in det if p['group'] == 'finish')
 
 # 3. every model is linked by name and found in the library (not copied into git)
 root = I.asset_root(HERE)
@@ -57,6 +66,14 @@ for p in stand:
 # 5. the door is clear: nothing solid within 1 m of the inside door or the start point
 for p in furn + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == 0 and q['kind'] not in ('rug',)]:
     assert not (abs(p['x']) < 0.8 and p['z'] > -2.0), ('blocks the door', p['kind'])
+
+# 5b. every room's door gap is clear (1 m round the gap in the wall to the hall)
+for r in lay['rooms']:
+    gx = r['area']['x1'] if r['door']['x'] > 0 else r['area']['x2']
+    for p in furn + stand:
+        b = foot(p)
+        dx = max(b[0] - gx, 0, gx - b[1]); dz = max(b[2] - r['door']['z'], 0, r['door']['z'] - b[3])
+        assert (dx * dx + dz * dz) ** 0.5 > 0.5, ('blocks a room door', r['label'], p['kind'])
 
 # 6. doors: E at the street door goes in, E at the inside door goes out
 street = (door['x'], -door['z'], spawn['z'])

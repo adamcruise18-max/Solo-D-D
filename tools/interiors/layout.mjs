@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHome, solidBoxes } from '../../src/engine/interior.js';
+import { buildHome } from '../../src/engine/interior.js';
 import { hashString, mulberry32 } from '../../src/rng.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -26,12 +26,23 @@ export function dress(plan, key) {
 
   // shell
   add({ group: 'shell', model: null, kind: 'floor', x: 0, y: -0.1, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4 });
-  add({ group: 'shell', model: null, kind: 'ceiling', x: 0, y: H, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4 });
+  add({ group: 'shell', model: null, kind: 'ceiling', x: 0, y: H, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4, color: SETS.finish.ceiling });
   // QA fix: the plan has room walls that lie inside the outer walls (same plane). Two faces in
   // one place flicker in UPBGE and render black in Cycles: keep only the outer one.
   const inside = (a, b) => a !== b && Math.abs(a.x - b.x) + a.w / 2 <= b.w / 2 + 0.001 && Math.abs(a.z - b.z) + a.d / 2 <= b.d / 2 + 0.001;
   const walls = plan.walls.filter((a, i) => !plan.walls.some((b, j) => inside(a, b) && (!inside(b, a) || j < i)));
-  for (const b of walls) add({ group: 'shell', model: null, kind: 'wall', x: b.x, y: 0, z: b.z, w: b.w, h: H, d: b.d });
+  for (const b of walls) add({ group: 'shell', model: null, kind: 'wall', x: b.x, y: 0, z: b.z, w: b.w, h: H, d: b.d, color: SETS.finish.wall });
+  // detail stage: a floor finish per room (tile, wood, carpet, concrete), 5 mm on the floor
+  const F = SETS.finish.floor;
+  for (const s of plan.spots) {
+    if (!s.area || !F[s.label]) continue;
+    const a = s.area;
+    add({ group: 'finish', model: null, kind: 'floor', x: (a.x1 + a.x2) / 2, y: 0.001, z: (a.z1 + a.z2) / 2, w: a.x2 - a.x1, h: 0.004, d: Math.abs(a.z2 - a.z1), room: s.label, color: F[s.label] });
+  }
+  if (plan.kind === 'rooms') {
+    const hw = Math.min(...plan.spots.filter((s) => s.area).map((s) => Math.min(Math.abs(s.area.x1), Math.abs(s.area.x2)))) * 2;
+    add({ group: 'finish', model: null, kind: 'floor', x: 0, y: 0.001, z: -D / 2, w: hw, h: 0.004, d: D, room: 'hall', color: F.hall });
+  }
 
   // fixtures and home projects
   const occ = []; // [x, z, rad, y0, y1]
@@ -73,30 +84,41 @@ export function dress(plan, key) {
 
   // room props: same rules as the web game (src/ui/inside3d.js), seeded by the building key
   const rnd = mulberry32(hashString(`dress:${key}`));
-  const solid = solidBoxes(plan, { counter: true });
+  // solid = the walls and the furniture where it was put (after the QA moves above)
+  const solid = parts.filter((p) => (p.group === 'shell' && p.kind === 'wall') || p.group === 'fixture' || (p.group === 'proj' && !p.ghost && p.y < 0.5))
+    .map((p) => (Math.abs(Math.abs(p.rot) - Math.PI / 2) < 0.3 ? { ...p, w: p.d, d: p.w } : p));
   const taken = [];
-  const free = (x, z, rad) => !solid.some((b) => Math.abs(x - b.x) < b.w / 2 + rad && Math.abs(z - b.z) < b.d / 2 + rad)
-    && !(Math.abs(x) < 1.6 && z > -3) && !taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + rad) && !occupied(x, z, rad)
-    && x > -W / 2 + rad && x < W / 2 - rad && z < -rad && z > -D + rad;
+  // QA fix: keep standing props out of each room's door gap (the gap is in the wall to the
+  // hall, 1 m from the room's spot). A box stack stood in the garage door.
+  const gaps = plan.spots.filter((s) => s.area).map((s) => ({ x: s.x > 0 ? s.area.x1 : s.area.x2, z: s.z }));
+  // free(x, z, hx, hz): a box of half sizes hx (across) and hz (along z) fits here. Wall pieces
+  // use their real box (turned to the wall), other pieces a square of their largest size.
+  const boxHit = (x, z, hx, hz, b) => Math.abs(x - b.x) < b.w / 2 + hx && Math.abs(z - b.z) < b.d / 2 + hz;
+  const free = (x, z, hx, hz) => !solid.some((b) => boxHit(x, z, hx, hz, b))
+    && !(Math.abs(x) < 1.6 && z > -3) && !gaps.some((g) => Math.abs(g.x - x) < 0.9 + hx && Math.abs(g.z - z) < 0.7 + hz)
+    && !taken.some((t) => boxHit(x, z, hx, hz, t)) && !occupied(x, z, Math.min(hx, hz))
+    && x > -W / 2 + hx && x < W / 2 - hx && z < -hz && z > -D + hz;
   const place = (kind, nearWall, A, room) => {
     const [sw, sh, sd] = sizeOf('props', kind);
     const rad = Math.min(1.2, Math.max(sw, sd) / 2 + 0.1);
+    const hx = nearWall ? sd / 2 + 0.05 : rad; // turned to the wall: depth goes across
+    const hz = nearWall ? sw / 2 + 0.05 : rad;
     const flat = SETS.flat.includes(kind);
-    for (let i = 0; i < 30; i++) {
-      let x = A.x1 + rad + rnd() * Math.max(0, A.x2 - A.x1 - 2 * rad);
-      if (nearWall) x = rnd() < 0.5 ? A.x1 + rad + 0.05 : A.x2 - rad - 0.05;
-      const z = A.z1 + rad + rnd() * Math.max(0, A.z2 - A.z1 - 2 * rad);
+    for (let i = 0; i < 80; i++) {
+      let x = A.x1 + hx + rnd() * Math.max(0, A.x2 - A.x1 - 2 * hx);
+      if (nearWall) x = rnd() < 0.5 ? A.x1 + hx + 0.1 : A.x2 - hx - 0.1; // 0.1 = half a wall (the web value put every piece in the wall)
+      const z = A.z1 + hz + 0.1 + rnd() * Math.max(0, A.z2 - A.z1 - 2 * hz - 0.2);
       if (flat) {
         // flat things lie on the floor under furniture: keep them off walls and the door only
         if (!(x > -W / 2 + rad && x < W / 2 - rad && z < -rad && z > -D + rad) || (Math.abs(x) < 1.6 && z > -3)) continue;
         add({ group: 'prop', model: `props/${kind}`, kind, x, y: 0, z, rot: rnd() * Math.PI, w: sw, h: sh, d: sd, room });
         return true;
       }
-      if (!free(x, z, rad)) continue;
+      if (!free(x, z, hx, hz)) continue;
       const rot = nearWall ? (x > (A.x1 + A.x2) / 2 ? -Math.PI / 2 : Math.PI / 2) + (rnd() - 0.5) * 0.3 : rnd() * Math.PI * 2;
       add({ group: 'prop', model: `props/${kind}`, kind, x, y: 0, z, rot, w: sw, h: sh, d: sd, room });
-      taken.push([x, z, rad]);
-      occ.push([x, z, rad, 0, sh]);
+      taken.push({ x, z, w: 2 * hx, d: 2 * hz });
+      occ.push([x, z, Math.min(hx, hz), 0, sh]);
       return true;
     }
     return false;
@@ -156,7 +178,7 @@ export function order(doors, homeId) {
     .filter((d) => d.kind !== 'car' && ['-1', '0', '1'].includes(d.cell.split(',')[0]) && ['-1', '0', '1'].includes(d.cell.split(',')[1]))
     .map((d) => ({ id: d.id, cell: d.cell, kind: d.kind, placeId: d.placeId, name: d.name, street: d.street,
       x: r3(d.x), z: r3(d.z), nx: r3(d.nx), nz: r3(d.nz), dist: r3(Math.hypot(d.x - home.x, d.z - home.z)),
-      ring: d.id === homeId ? 0 : d.cell === '0,0' ? 1 : 2, stage: d.id === homeId ? 'basic' : 'none' }))
+      ring: d.id === homeId ? 0 : d.cell === '0,0' ? 1 : 2, stage: d.id === homeId ? 'detail' : 'none' }))
     .sort((a, b) => a.ring - b.ring || a.dist - b.dist);
 }
 

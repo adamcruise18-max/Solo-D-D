@@ -1,4 +1,4 @@
-[{"id":"8b81858d76bc","cell":"0,0","kind":0,"placeId":null,"name":null,"street":"Southwest 191st Court","x":17.15,"z":1.338,"nx":-1,"nz":-0.013,"dist":0,"ring":0,"stage":"basic"},
+[{"id":"8b81858d76bc","cell":"0,0","kind":0,"placeId":null,"name":null,"street":"Southwest 191st Court","x":17.15,"z":1.338,"nx":-1,"nz":-0.013,"dist":0,"ring":0,"stage":"detail"},
 {"id":"fd70adaf2e25","cell":"0,0","kind":0,"placeId":null,"name":null,"street":"Southwest 191st Court","x":24.15,"z":37.041,"nx":-1,"nz":-0.01,"dist":36.383,"ring":1,"stage":"none"},
 {"id":"d575823cf9ed","cell":"0,0","kind":0,"placeId":null,"name":null,"street":"Southwest 191st Court","x":30.151,"z":46.106,"nx":-0.999,"nz":-0.049,"dist":46.617,"ring":1,"stage":"none"},
 {"id":"4aaf55585a60","cell":"0,0","kind":0,"placeId":null,"name":null,"street":"Southwest 190th Court","x":66.499,"z":16.494,"nx":0.999,"nz":0.049,"dist":51.624,"ring":1,"stage":"none"},

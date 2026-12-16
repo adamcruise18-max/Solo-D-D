@@ -122,7 +122,8 @@ def build(here, stage=None, coll_name='Interior home', lights=True, origin=None,
                 solid.append(ob)
     if lights:  # one ceiling light per room and one in the hall (the inside is under ground)
         pts = [((r['area']['x1'] + r['area']['x2']) / 2, (r['area']['z1'] + r['area']['z2']) / 2) for r in lay['rooms']]
-        pts.append((0, -lay['size']['d'] / 2))
+        D = lay['size']['d']
+        pts += [(0, -1.2), (0, -D / 2), (0, -D + 1.2)]  # the hall: entry, middle, back
         for i, (x, z) in enumerate(pts):
             ld = bpy.data.lights.new(f'{coll_name}_light{i}', 'POINT')
             ld.energy = 60; ld.shadow_soft_size = 0.5; ld.color = (1.0, 0.93, 0.82)
