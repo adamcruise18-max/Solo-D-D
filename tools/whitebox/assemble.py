@@ -63,15 +63,16 @@ if PREV:
 
     # Whole 15-mile map from above (the hole in the middle is the built 6 km square).
     shot('whitebox-map.png', (0, 0, 20000), (0, 0, 0), ortho=50000)
-    # Street view in Beaverton (outside the built square), 2 m above the ground (found by a ray down).
-    def ground_z(x, y):
-        z = 3000
-        while True:  # look through roofs down to the ground or a road
-            hit = scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x, y, z), (0, 0, -1))
-            if not hit[0]: return 0
-            if not hit[4].name.startswith('bld_'): return hit[1].z
-            z = hit[1].z - 0.05
-    shot('whitebox-ground.png', (5300, 450, ground_z(5300, 450) + 2), (math.radians(88), 0, math.radians(-60)), lens=24, w=1600, h=900)
+    # Street view in Beaverton (outside the built square), 1.7 m above a road found by rays down.
+    def road_at(x, y):
+        for k in range(400):
+            hit = scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x + k * 3, y, 3000), (0, 0, -1))
+            if hit[0] and hit[4].name.startswith('road_'):
+                return hit[1]
+        return None
+    p = road_at(5300, 450)
+    if p:
+        shot('whitebox-ground.png', (p.x, p.y, p.z + 1.7), (math.radians(88), 0, math.radians(-60)), lens=24, w=1600, h=900)
     # The hills: from far south-west, looking north-east across the whole ring.
     shot('whitebox-hills.png', (-16000, -16000, 2500), (math.radians(82), 0, math.radians(-45)), lens=30, w=1600, h=900)
     # Labelled buildings and roads: downtown Portland from the south-west, and Beaverton from above.

@@ -86,7 +86,13 @@ class Labels(unittest.TestCase):
 
     def test_tall_hospital_and_game_store_stay(self):
         self.assertEqual(label({'area': 9000, 'height': 40}, places=[place('hospital', ['health_care', 'hospital'])])['type'], 'hospital')
-        self.assertEqual(label({'area': 900, 'height': 40}, poi=('pharmacy', 'Walgreens'))['use'], 'pharmacy')
+        self.assertEqual(label({'class': 'retail', 'area': 900, 'height': 40}, poi=('pharmacy', 'Walgreens'))['use'], 'pharmacy')
+
+    def test_kiosk_in_a_tower_keeps_the_tower_an_office(self):
+        r = label({'class': 'office', 'area': 2500, 'height': 160}, poi=('convenience', 'Tower Sundries'))
+        self.assertEqual((r['type'], r['use'], r['also']), ('office', None, ['convenience']))
+        r = label({'class': 'office', 'area': 2500, 'height': 110}, places=[place('specialty_school', ['education', 'school'])])
+        self.assertEqual(r['type'], 'office')
 
     def test_untagged_sizes(self):
         self.assertEqual(label({'area': 30})['type'], 'shed')

@@ -124,8 +124,12 @@ def label(b, poi=None, places=(), land=None, land_name=None):
     if (b.get('height') or 0) > 15 or (b.get('floors') or 0) >= 5:
         if r['type'] == 'house':
             r = {**r, 'type': 'apartments', 'kind': KIND['apartments']}
-        elif r['type'] in MIXED and not r['use'] and b.get('class') not in ('retail', 'supermarket'):
-            r = {**r, 'type': 'office', 'kind': KIND['office'], 'sure': 'medium' if r['sure'] == 'high' else r['sure']}
+        elif b.get('class') not in ('retail', 'supermarket') and (
+                r['type'] in MIXED or (r['type'] in ('school', 'college', 'preschool') and r['src'] in ('place', 'class+place'))):
+            # The game place (a kiosk in the lobby) stays in `also`, so the game can still put it there.
+            also = sorted(set(([r['use']] if r['use'] else []) + (r['also'] or []))) or None
+            r = {**r, 'type': 'office', 'kind': KIND['office'], 'use': None, 'also': also, 'name': b.get('name'),
+                 'sure': 'medium' if r['sure'] == 'high' else r['sure']}
     return r
 
 

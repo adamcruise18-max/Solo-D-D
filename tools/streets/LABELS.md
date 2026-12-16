@@ -38,8 +38,10 @@ parking (parking garage), utility (tank, pump house, substation).
 
 6. **tall buildings** (over 15 m or 5 floors or more), after the rules above: a house becomes
    apartments; a store, restaurant, clinic, gym, bank, car shop or office from a business inside
-   becomes an office block (a tower with a cafe on the ground floor), unless it is a game place or
-   tagged `retail`. A tall building tagged `commercial` with no shop in it is an office block.
+   becomes an office block (a tower with a cafe on the ground floor), unless it is tagged `retail`.
+   A game place in a tower (a kiosk in the lobby) moves to `also`, so the tower stays an office
+   block and the game can still put the kiosk in it. A school from a business inside a tower
+   (a test centre) is an office block too. A tall building tagged `commercial` with no shop in it is an office block.
 
 The rules are in `tools/streets/labels.py`, with tests in `tools/streets/test_labels.py`.
 The check report (`labels-report.json`) gives counts by type and source, and checks that every
