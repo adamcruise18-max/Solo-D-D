@@ -21,7 +21,7 @@ def build():
 def make():
     import json, math, sys
     sys.path.insert(0, HERE)
-    from blendutil import vc_material
+    from blendutil import vc_material, add_player, add_logic, player_view_and_save
     sc = bpy.context.scene
     for o in list(sc.objects):
         bpy.data.objects.remove(o)
@@ -53,36 +53,9 @@ def make():
 
     # player: a capsule with character physics, the camera at eye height
     sp = json.load(open(os.path.join(world, 'spawn.json')))
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=1.8, location=(sp['x'], sp['y'], sp['z'] + 0.9))
-    player = bpy.context.object; player.name = 'Player'
-    player.rotation_euler = (0, 0, math.radians(sp['yaw_deg']))
-    player.game.physics_type = 'CHARACTER'
-    player.game.use_collision_bounds = True
-    player.game.collision_bounds_type = 'CAPSULE'
-    player.game.radius = 0.4
-    cam = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye')); sc.collection.objects.link(cam)
-    cam.parent = player; cam.location = (0, 0, 0.75)  # 0.9 + 0.75 = 1.65 m eye height
-    cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.clip_end = 3000; cam.data.lens = 24
-    sc.camera = cam
-
-    game = bpy.data.objects.new('Game', None); sc.collection.objects.link(game)
-    bpy.context.view_layer.objects.active = game
-    bpy.ops.logic.sensor_add(type='ALWAYS', object='Game')
-    bpy.ops.logic.controller_add(type='PYTHON', object='Game')
-    s = game.game.sensors[-1]; c = game.game.controllers[-1]
-    s.use_pulse_true_level = True  # every tick
-    c.mode = 'MODULE'; c.module = 'main.frame'
-    s.link(c)
-
-    # blenderplayer crashes on a .blend saved with a Logic Editor as the main area
-    for a in bpy.context.window.screen.areas:
-        if a.type == 'LOGIC_EDITOR':
-            a.type = 'VIEW_3D'
-            # blenderplayer renders through the saved 3D View: it must look through the camera
-            a.spaces[0].region_3d.view_perspective = 'CAMERA'
-    out = os.path.join(HERE, 'last-light.blend')
-    bpy.ops.wm.save_as_mainfile(filepath=out)
-    print('saved', out)
+    add_player(sc, sp['x'], sp['y'], sp['z'], math.radians(sp['yaw_deg']))
+    add_logic(sc, 'main.frame')
+    player_view_and_save(os.path.join(HERE, 'last-light.blend'))
 
 
 bpy.app.timers.register(build, first_interval=1.0)
