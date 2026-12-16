@@ -3,12 +3,13 @@
     python -I tools/textures/procedural.py OUT_ROOT [--size 1024] [--seed 3]
 
 Writes OUT_ROOT/<key>/<Id>/<Id>_Color.jpg, _NormalGL.jpg, _Roughness.jpg. One tile = 1 m x 1 m.
-- roof_comp/CompShingle_LL: asphalt 3-tab shingles (12.7 cm rows, 33 cm tabs), gray.
+- roof_comp/CompShingle_LL: asphalt 3-tab shingles (12.5 cm rows, 33 cm tabs), gray.
 - siding_lap_vinyl/VinylLap_LL: lap siding, 11.1 cm rows, near white, so the shader can
   multiply a paint color.
 - garage_door/GarageDoor_LL: 4 raised-panel rows, near white (tint in the shader). 1 tile = 1 door.
 - door_wood/DoorPanel_LL: 6-panel door face, painted (tint). 1 tile = 1 door.
-Flat colors and soft steps keep the warm cartoon look (art/art-direction-brief.md).
+Default look is realistic PBR (Adam, 2026-12-16): granules, grain and small colour changes.
+The same files go to photo/ and toon/ (toon is the same set, smoothed by toonify.py).
 """
 import os, sys, random
 import numpy as np
@@ -38,47 +39,80 @@ def save(root, key, aid, color, height, rough, strength=4.0):
     print('wrote', key, aid)
 
 
+def blur_wrap(a, sigma):
+    """Gaussian blur done in the frequency domain, so it wraps and the tile stays seamless."""
+    a = np.asarray(a, np.float32)
+    if not sigma:
+        return a
+    fy = np.fft.fftfreq(a.shape[0])[:, None]
+    fx = np.fft.fftfreq(a.shape[1])[None, :]
+    g = np.exp(-2 * (np.pi * sigma) ** 2 * (fx ** 2 + fy ** 2))
+    return np.real(np.fft.ifft2(np.fft.fft2(a) * g)).astype(np.float32)
+
+
 def soft_noise(n, rnd, scale):
-    a = np.array([[rnd.random() for _ in range(n // scale)] for _ in range(n // scale)], np.float32)
-    im = Image.fromarray((a * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC)
-    return np.asarray(im.filter(ImageFilter.GaussianBlur(scale / 3))).astype(np.float32) / 255
+    """Smooth noise in 0..1 with blobs about `scale` px wide. Seamless."""
+    a = np.random.RandomState(rnd.randrange(1 << 30)).rand(n, n)
+    a = blur_wrap(a, scale / 2)
+    return np.clip((a - a.mean()) / (a.std() + 1e-6) * .2 + .5, 0, 1)
+
+
+def speckle(n, seed, sigma=0.0):
+    """Pixel noise (granules, grain), seamless."""
+    a = np.random.RandomState(seed).rand(n, n).astype(np.float32)
+    if sigma:
+        a = blur_wrap(a, sigma)
+        a = (a - a.mean()) / (a.std() + 1e-6) * .29 + .5
+    return a
 
 
 def comp_shingle(n, rnd):
+    """3-tab shingles: 8 rows per metre (12.5 cm exposure), 3 tabs per metre (33 cm)."""
     rows, tabs = 8, 3
-    rh, tw = n // rows, n // tabs
     y, x = np.mgrid[0:n, 0:n]
-    row = y // rh
-    off = (row % 2) * (tw // 2)
-    tab = ((x + off) % n) // tw
+    rowf = y * rows / n
+    row = rowf.astype(int)
+    v = rowf - row  # 0 top of row, 1 bottom edge
+    colf = ((x + (row % 2) * n / (2 * tabs)) % n) * tabs / n
+    tab = colf.astype(int) % tabs
     tone = np.zeros((n, n), np.float32)
     for r in range(rows):
         for t in range(tabs):
             tone[(row == r) & (tab == t)] = rnd.uniform(-.06, .06)
-    v = (y % rh) / rh  # 0 top of row, 1 bottom edge
-    slot = ((x + off) % tw) < max(2, n // 256)  # gap between tabs
+    slot = (colf - colf.astype(int)) < max(2, n // 256) * tabs / n  # gap between tabs
     height = .3 + .7 * v
     height[slot] = .1
-    height = np.asarray(Image.fromarray((height * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))) / 255.
+    height = blur_wrap(height, 1.5)
     base = np.array([88, 90, 94], np.float32)  # weathered charcoal gray
     shade = 1 + tone + .10 * (v - .5) + .05 * (soft_noise(n, rnd, 32) - .5)
     shade[slot] *= .55
+    shade[v < .06] *= .72  # shadow under the tab edge above
+    g = speckle(n, rnd.randrange(1 << 30), .6)
+    shade = shade * (.78 + .44 * g)  # mineral granules
+    light = speckle(n, rnd.randrange(1 << 30)) > .985  # a few light granules
     color = base[None, None, :] * shade[..., None]
-    rough = .85 + .1 * tone
+    color[light] = color[light] * .5 + 90
+    height = height * .85 + .15 * g
+    rough = .82 + .1 * tone + .08 * (g - .5)
     return color, height, rough
 
 
 def vinyl_lap(n, rnd):
+    """Lap siding: 9 laps per metre (11.1 cm), spread over all n rows."""
     rows = 9
-    rh = n // rows
     y = np.mgrid[0:n, 0:n][0]
-    v = (y % rh) / rh
-    height = v ** .8  # thin at the top, thick at the bottom lip
-    height = np.asarray(Image.fromarray((height * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))) / 255.
+    rowf = y * rows / n
+    v = rowf - rowf.astype(int)
+    height = blur_wrap(v ** .8, 1.2)  # thin at the top, thick at the bottom lip
     shade = .93 + .05 * v + .02 * (soft_noise(n, rnd, 64) - .5)
-    shade[(y % rh) > rh - max(2, n // 200)] *= .78  # shadow line under each lap
+    shade[v > 1 - max(2, n // 200) * rows / n] *= .78  # shadow line under each lap
+    grain = speckle(n, rnd.randrange(1 << 30), 1.0)
+    grain = np.tile(grain.mean(axis=0, keepdims=True), (n, 1)) * .6 + grain * .4  # grain runs along the lap
+    grain = (grain - grain.mean()) / (grain.std() + 1e-6) * .29 + .5
+    shade = shade * (.97 + .06 * grain)  # embossed wood-grain look of vinyl
     color = np.array([236, 233, 226], np.float32)[None, None, :] * shade[..., None]
-    rough = np.full((n, n), .55, np.float32)
+    height = height * .92 + .08 * grain
+    rough = .5 + .1 * grain
     return color, height, rough
 
 
@@ -90,10 +124,11 @@ def panels(n, rnd, rects, base, rough_v):
         h[b:d, a:c] = .3  # recessed groove
         m = max(3, n // 60)
         h[b + m:d - m, a + m:c - m] = .65  # raised field
-    h = np.asarray(Image.fromarray((h * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.5))) / 255.
-    shade = .9 + .2 * (h - .5) + .02 * (soft_noise(n, rnd, 64) - .5)
+    h = blur_wrap(h, 2.5)
+    peel = speckle(n, rnd.randrange(1 << 30), 1.5)  # orange-peel paint
+    shade = .9 + .2 * (h - .5) + .03 * (soft_noise(n, rnd, 64) - .5) + .03 * (peel - .5)
     color = np.array(base, np.float32)[None, None, :] * shade[..., None]
-    return color, h, np.full((n, n), rough_v, np.float32)
+    return color, h * .95 + .05 * peel, rough_v + .08 * (peel - .5)
 
 
 def garage_door(n, rnd):

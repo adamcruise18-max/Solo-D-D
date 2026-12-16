@@ -26,7 +26,7 @@ PICKS = {  # key: (asset id, tile size in m, tint RGB or None)
     'mulch': ('bark_mulch/WoodChips003', 1.0, None),
     'curb': ('concrete_found/Concrete030', 1.0, None),
 }
-GROUND = {'lawn', 'mulch', 'drive', 'walk', 'road', 'curb', 'found'}
+GROUND = {'lawn', 'mulch', 'drive', 'walk', 'road', 'curb'}  # flat ground only
 PAINT = {'sage': (0.42, 0.52, 0.40), 'blue': (0.40, 0.50, 0.62), 'tan': (0.72, 0.62, 0.46),
          'white': (0.90, 0.89, 0.85)}
 

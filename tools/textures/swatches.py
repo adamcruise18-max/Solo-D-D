@@ -52,6 +52,15 @@ def material(d):
     return m
 
 
+def free(tile, m):
+    """Drop the material and its images after a tile is rendered, so memory stays flat."""
+    tile.data.materials.clear()
+    imgs = [n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
+    bpy.data.materials.remove(m)
+    for im in imgs:
+        bpy.data.images.remove(im)
+
+
 def setup(size, samples):
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
@@ -97,13 +106,17 @@ def main():
                 if not os.path.isdir(d):
                     continue
                 tile.data.materials.clear()
-                tile.data.materials.append(material(d))
+                m = material(d)
+                tile.data.materials.append(m)
                 p = os.path.join(tmp, f'{key}_{aid}_{i}.png')
                 bpy.context.scene.render.filepath = p
                 bpy.ops.render.render(write_still=True)
                 pics.append(p)
+                free(tile, m)
             if pics:
                 cells.append((f'{key} / {aid}', pics))
+    if not cells:
+        sys.exit(f'no texture sets found under {root}')
     per = max(len(p) for _, p in cells)
     cols = 4 if per > 1 else 6
     cw, ch = size * per + 8, size + 22

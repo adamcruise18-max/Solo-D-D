@@ -1,0 +1,57 @@
+"""Tests for tools/textures/procedural.py (python -I tools/textures/test_procedural.py)."""
+import os, random, sys, unittest
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import procedural as P  # noqa: E402
+
+N = 1024
+
+
+def seam(a):
+    """Largest step across the tile edge compared with the largest step inside the tile."""
+    a = a.astype(np.float32)
+    inside = max(np.abs(np.diff(a, axis=0)).mean(), np.abs(np.diff(a, axis=1)).mean())
+    edge = max(np.abs(a[0] - a[-1]).mean(), np.abs(a[:, 0] - a[:, -1]).mean())
+    return edge, inside
+
+
+class Procedural(unittest.TestCase):
+    def test_noise_tiles(self):
+        rnd = random.Random(1)
+        for a in (P.soft_noise(N, rnd, 32), P.speckle(N, 5, 1.0)):
+            edge, inside = seam(a)
+            self.assertLess(edge, inside * 2.5 + 1e-3)
+
+    def test_vinyl_laps_fill_the_tile(self):
+        _, h, _ = P.vinyl_lap(N, random.Random(3))
+        # The last rows must be the thick bottom of a lap, not the start of a new one.
+        self.assertGreater(h[-3:].mean(), .7)
+        self.assertLess(h[:3].mean(), .3)
+
+    def test_vinyl_same_at_any_size(self):
+        for n in (512, 1000, 1024):
+            _, h, _ = P.vinyl_lap(n, random.Random(3))
+            self.assertGreater(h[-2:].mean(), .7, n)
+
+    def test_shingles_tile(self):
+        c, h, r = P.comp_shingle(N, random.Random(3))
+        rh = N // 8
+        for a in (h, c.mean(axis=2)):
+            # The top/bottom seam is a row edge: it must look like an inside row edge.
+            seam_step = np.abs(a[0] - a[-1]).mean()
+            row_step = np.abs(a[rh] - a[rh - 1]).mean()
+            self.assertLess(abs(seam_step - row_step), row_step * .35 + 1e-3)
+            # Left/right seam: no bigger than the step at a tab gap inside the tile.
+            col_seam = np.abs(a[:, 0] - a[:, -1]).mean()
+            col_in = max(np.abs(a[:, i] - a[:, i - 1]).mean() for i in range(1, N))
+            self.assertLessEqual(col_seam, col_in + 1e-3)
+
+    def test_same_seed_same_texture(self):
+        a = P.comp_shingle(256, random.Random(9))[0]
+        b = P.comp_shingle(256, random.Random(9))[0]
+        self.assertTrue(np.array_equal(a, b))
+
+
+if __name__ == '__main__':
+    unittest.main()
