@@ -185,7 +185,8 @@ if GLB:
     doors = json.load(open(os.path.join(IN, 'streets', 'doors.json')))
     d = min(doors, key=lambda d: d['x'] ** 2 + d['z'] ** 2)
     sx, sy = d['x'] + d['nx'] * 5, -(d['z'] + d['nz'] * 5)
-    json.dump({'x': sx, 'y': sy, 'z': float(height(sx, sy)) + 1.0, 'yaw_deg': math.degrees(math.atan2(d['nx'], d['nz'])),  # face the door (camera looks +Y at yaw 0)
+    json.dump({'x': sx, 'y': sy, 'z': float(height(sx, sy)),  # ground; make_blend stands the capsule on it
+               'yaw_deg': math.degrees(math.atan2(d['nx'], d['nz'])),  # face the door (camera looks +Y at yaw 0)
                'door': d['id'], 'street': d.get('street'), 'zero_m': ZERO},
               open(os.path.join(GLB, 'spawn.json'), 'w'), indent=1)
     print('glb', len(cells), 'cells ->', GLB, flush=True)
