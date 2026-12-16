@@ -13,7 +13,7 @@ DEPTH = 50.0         # metres under the door
 REACH = 2.0          # E works this close to a door (metres)
 STAGES = ('whitebox', 'basic', 'detail', 'qa')
 GREY = {'floor': (0.55, 0.55, 0.55), 'ceiling': (0.8, 0.8, 0.8), 'wall': (0.7, 0.7, 0.7),
-        'fixture': (0.45, 0.45, 0.48), 'prop': (0.62, 0.6, 0.56), 'proj': (0.42, 0.75, 0.8)}
+        'finish': (0.55, 0.55, 0.55), 'fixture': (0.45, 0.45, 0.48), 'prop': (0.62, 0.6, 0.56), 'proj': (0.42, 0.75, 0.8)}
 FINISH_TOP = 0.005  # top of the floor finish (detail stage)
 GHOST_H = 0.02       # an unbuilt home project shows as a thin mark on the floor (or ceiling)
 
@@ -120,10 +120,26 @@ def models(layout):
     return sorted({p['model'] for p in layout['parts'] if p.get('model')})
 
 
-def home_files(here):
-    """(layout, door, spawn, stage) for ring 0, from game/interiors/ and game/world/spawn.json."""
+def building_files(here, door_id=None):
+    """(layout, door, spawn, stage) for one building: home when door_id is None or the home
+    door, else game/interiors/houses/<door_id>.json (ring 1 and out)."""
     spawn = load(os.path.join(here, 'world', 'spawn.json'))
-    lay = load(os.path.join(here, 'interiors', 'home.json'))
     order = load(os.path.join(here, 'interiors', 'order.json'))
-    door = next(d for d in order if d['id'] == spawn['door'])
+    door_id = door_id or spawn['door']
+    door = next(d for d in order if d['id'] == door_id)
+    if door_id == spawn['door']:
+        lay = load(os.path.join(here, 'interiors', 'home.json'))
+    else:
+        lay = load(os.path.join(here, 'interiors', 'houses', door_id + '.json'))
     return lay, door, spawn, door.get('stage', 'whitebox')
+
+
+def home_files(here):
+    """(layout, door, spawn, stage) for ring 0 (home)."""
+    return building_files(here)
+
+
+def built(here):
+    """Door ids of every building that has a layout, nearest first."""
+    order = load(os.path.join(here, 'interiors', 'order.json'))
+    return [d['id'] for d in order if d.get('stage', 'none') != 'none']

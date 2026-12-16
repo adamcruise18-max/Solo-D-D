@@ -8,20 +8,19 @@ from mathutils import Vector
 import interiors as I
 from blendutil import vc_material
 
-_mats = {}
-
-
 def _grey(color):
+    """One plain material per colour, found by name (so it survives a new scene)."""
     key = tuple(round(c, 3) for c in color)
-    if key not in _mats:
-        m = bpy.data.materials.new(f"wb_{key[0]}_{key[1]}_{key[2]}")
+    name = f"wb_{key[0]}_{key[1]}_{key[2]}"
+    m = bpy.data.materials.get(name)
+    if m is None:
+        m = bpy.data.materials.new(name)
         m.use_nodes = True
         bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
         bsdf.inputs['Base Color'].default_value = (*key, 1)
         bsdf.inputs['Roughness'].default_value = 0.9
         m.diffuse_color = (*key, 1)
-        _mats[key] = m
-    return _mats[key]
+    return m
 
 
 def _box(name, loc, dims, rot, color, coll):
@@ -98,12 +97,13 @@ def _bbox(me):
     return [(x, y, z) for x in (mn[0], mx[0]) for y in (mn[1], mx[1]) for z in (mn[2], mx[2])]
 
 
-def build(here, stage=None, coll_name='Interior home', lights=True, origin=None, library=None):
-    """Build the home inside. Returns (collection, solid objects, info with the door points).
+def build(here, stage=None, coll_name=None, lights=True, origin=None, library=None, door_id=None):
+    """Build one building inside (home by default; door_id for another). Returns (collection, solid objects, info with the door points).
     origin: Blender point of the plan's door (default: DEPTH under the street door).
     library: from load_library(); without it the models are imported here (bpy.ops, so not
     at UPBGE runtime). No file writes."""
-    lay, door, spawn, st = I.home_files(here)
+    lay, door, spawn, st = I.building_files(here, door_id)
+    coll_name = coll_name or f"Interior {lay['key']}"
     stage = stage or st
     o = tuple(origin) if origin is not None else I.origin(door, spawn)
     if library is None and stage != 'whitebox':
@@ -120,7 +120,7 @@ def build(here, stage=None, coll_name='Interior home', lights=True, origin=None,
             ob = _box(p['name'], p['loc'], p['dims'], p['rot'], p['color'], coll)
             if p['solid']:
                 solid.append(ob)
-    if lights:  # one ceiling light per room and one in the hall (the inside is under ground)
+    if lights:  # one ceiling light per room and three in the hall (the inside is under ground)
         pts = [((r['area']['x1'] + r['area']['x2']) / 2, (r['area']['z1'] + r['area']['z2']) / 2) for r in lay['rooms']]
         D = lay['size']['d']
         pts += [(0, -1.2), (0, -D / 2), (0, -D + 1.2)]  # the hall: entry, middle, back

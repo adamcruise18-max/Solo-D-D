@@ -5,6 +5,7 @@ Plan: `design/interiors-pass-plan.md`. Stages per building: white box, basic mod
     node tools/interiors/layout.mjs                 # game/interiors/home.json + order.json
     python game/test_interiors.py                   # layout checks (no bpy)
     python tools/interiors/render.py OUT --stage whitebox|basic|detail   # QA pictures (bpy 5.3, CPU Cycles)
+    python tools/interiors/render.py OUT --ring 1                    # a top picture of every ring 1 house
     python tools/interiors/sync_assets.py LIBRARY   # fill git-ignored game/assets/ on a PC
 
 - `game/interiors/home.json`: ring 0. The part list from `buildHome()` (the rules' own plan),
@@ -38,3 +39,11 @@ bedroom, bathroom, second bedroom, garage, hall. Detail: `home-detail.png`. Open
 room has no free wall length for the TV and bookshelf (sofa, cabinet and table fill it), the
 garage has no room for the box stack, unbuilt home projects show only as thin floor marks, no
 windows yet.
+
+## Ring 1 (2026-12-16)
+The 44 house doors in the home cell: `game/interiors/houses/<door id>.json`, key `b:<door id>`,
+the same key and seed the rules use when you enter that house (`buildInterior('house', key, 6)`).
+Stage `detail`, with the web game's lived-in mess. Bodies are rolled by the rules on the first
+visit, so the engine adds them. QA: `production/qa/evidence/interiors/ring1-top.png` (all 44 from
+above, ceiling off). Every house passes `game/test_interiors.py`.
+Finding: the rules give every house the same six-room plan, so only the props differ.

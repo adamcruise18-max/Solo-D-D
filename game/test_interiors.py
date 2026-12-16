@@ -1,7 +1,7 @@
 # Building insides (design/interiors-pass-plan.md). python game/test_interiors.py
 # Checks the home layout from tools/interiors/layout.mjs and the part list for each stage:
 # no part in a wall or in another part, the door is clear, every model file is there.
-import os, sys
+import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import interiors as I
@@ -31,49 +31,91 @@ assert fl == {r['label'] for r in lay['rooms']} | {'hall'}, fl
 assert all(p['color'] != I.GREY['wall'] for p in det if p['kind'] == 'wall')
 assert [p['model'] for p in det] == [p['model'] for p in basic]
 assert not any(p['solid'] for p in det if p['group'] == 'finish')
+# a finish with no colour in the layout falls back to the floor grey, not the default
+bare = dict(lay, parts=[dict(p, color=None) for p in lay['parts'] if p['group'] == 'finish'][:1])
+assert I.parts(bare, o, 'detail')[0]['color'] == I.GREY['finish']
 
-# 3. every model is linked by name and found in the library (not copied into git)
-root = I.asset_root(HERE)
-missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
-assert not missing, (root, missing)
+ROOMS = ['kitchen', 'living room', 'bedroom', 'bathroom', 'second bedroom', 'garage']
+assert [r['label'] for r in lay['rooms']] == ROOMS
 
-# 4. the six home rooms, the rooms are inside the house, solid parts do not overlap
-assert [r['label'] for r in lay['rooms']] == ['kitchen', 'living room', 'bedroom', 'bathroom', 'second bedroom', 'garage']
-W, D = lay['size']['w'], lay['size']['d']
-def foot(p):  # plan footprint (x1, x2, z1, z2), turned by quarter turns only
-    w, d = (p['d'], p['w']) if abs(abs(p['rot']) - 1.5708) < 0.3 else (p['w'], p['d'])
-    return (p['x'] - w / 2, p['x'] + w / 2, p['z'] - d / 2, p['z'] + d / 2)
-def overlap(a, b, m=0.02):
-    return a[0] < b[1] - m and b[0] < a[1] - m and a[2] < b[3] - m and b[2] < a[3] - m
-furn = [p for p in lay['parts'] if p['group'] == 'fixture' or (p['group'] == 'proj' and not p.get('ghost') and p['y'] < 0.5)]
-walls = [p for p in lay['parts'] if p.get('kind') == 'wall']
-for p in furn:
-    f = foot(p)
-    assert -W / 2 <= f[0] and f[1] <= W / 2 and -D <= f[2] and f[3] <= 0, ('outside', p['kind'])
-    for w in walls:
-        assert not overlap(f, foot(w)), ('in a wall', p['kind'], p['x'], p['z'])
-for i, a in enumerate(furn):
-    for b in furn[i + 1:]:
-        assert not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
-# standing props (not flat ones, not on tables or walls) keep clear of furniture too
-stand = [p for p in lay['parts'] if p['group'] == 'prop' and p['y'] == 0 and p['kind'] not in ('rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter')]
-for p in stand:
-    r = max(p['w'], p['d']) / 2
-    for f in furn + walls:
-        b = foot(f)
-        assert not (b[0] - r + 0.05 < p['x'] < b[1] + r - 0.05 and b[2] - r + 0.05 < p['z'] < b[3] + r - 0.05), ('prop in', p['kind'], f['kind'])
 
-# 5. the door is clear: nothing solid within 1 m of the inside door or the start point
-for p in furn + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == 0 and q['kind'] not in ('rug',)]:
-    assert not (abs(p['x']) < 0.8 and p['z'] > -2.0), ('blocks the door', p['kind'])
+def check(lay):
+    """Checks 3 to 5b for one building layout (home and every ring 1 house)."""
+    tag = lay['key']
+    # 3. every model is linked by name and found in the library (not copied into git)
+    root = I.asset_root(HERE)
+    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
+    assert not missing, (root, missing)
 
-# 5b. every room's door gap is clear (1 m round the gap in the wall to the hall)
-for r in lay['rooms']:
-    gx = r['area']['x1'] if r['door']['x'] > 0 else r['area']['x2']
-    for p in furn + stand:
-        b = foot(p)
-        dx = max(b[0] - gx, 0, gx - b[1]); dz = max(b[2] - r['door']['z'], 0, r['door']['z'] - b[3])
-        assert (dx * dx + dz * dz) ** 0.5 > 0.5, ('blocks a room door', r['label'], p['kind'])
+    # 4. the six home rooms, the rooms are inside the house, solid parts do not overlap
+    W, D = lay['size']['w'], lay['size']['d']
+    def foot(p):  # plan footprint (x1, x2, z1, z2): the box round the piece at its real turn
+        c, s = abs(math.cos(p['rot'])), abs(math.sin(p['rot']))
+        hw = p['w'] / 2 * c + p['d'] / 2 * s
+        hd = p['w'] / 2 * s + p['d'] / 2 * c
+        return (p['x'] - hw, p['x'] + hw, p['z'] - hd, p['z'] + hd)
+    def overlap(a, b, m=0.02):
+        return a[0] < b[1] - m and b[0] < a[1] - m and a[2] < b[3] - m and b[2] < a[3] - m
+    furn = [p for p in lay['parts'] if p['group'] == 'fixture' or (p['group'] == 'proj' and not p.get('ghost') and p['y'] < 0.5)]
+    walls = [p for p in lay['parts'] if p.get('kind') == 'wall']
+    for p in furn:
+        f = foot(p)
+        assert -W / 2 <= f[0] and f[1] <= W / 2 and -D <= f[2] and f[3] <= 0, ('outside', p['kind'])
+        for w in walls:
+            assert not overlap(f, foot(w)), ('in a wall', p['kind'], p['x'], p['z'])
+    for i, a in enumerate(furn):
+        for b in furn[i + 1:]:
+            assert not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
+    # standing props (not flat ones, not on tables or walls) keep clear of furniture too
+    stand = [p for p in lay['parts'] if p['group'] == 'prop' and p['y'] == 0 and p['kind'] not in ('rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter')]
+    for p in stand:
+        r = max(p['w'], p['d']) / 2
+        turned = abs(abs(math.sin(p['rot'])) - 1) < 0.05  # a wall piece, turned to its wall: check its box
+        for f in furn + walls:
+            b = foot(f)
+            if turned:
+                assert not overlap(foot(p), b, 0.03), ('prop in', p['kind'], f['kind'])
+                continue
+            assert not (b[0] - r + 0.05 < p['x'] < b[1] + r - 0.05 and b[2] - r + 0.05 < p['z'] < b[3] + r - 0.05), ('prop in', p['kind'], f['kind'])
+
+    # 5. the front door is clear: no part of any furniture or standing prop in the 1.6 m wide,
+    # 2 m deep space inside the front door (the start point is in it)
+    entry = (-0.8, 0.8, -2.0, 0.0)
+    for p in furn + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == 0 and q['kind'] not in ('rug',)]:
+        assert not overlap(foot(p), entry, 0.0), ('blocks the door', p['kind'])
+
+    # 5b. every room's door gap is clear: no furniture or standing prop within 0.5 m of the gap in the wall to the hall
+    for r in lay['rooms']:
+        gx = r['area']['x1'] if r['door']['x'] > 0 else r['area']['x2']
+        for p in furn + stand:
+            b = foot(p)
+            dx = max(b[0] - gx, 0, gx - b[1]); dz = max(b[2] - r['door']['z'], 0, r['door']['z'] - b[3])
+            assert (dx * dx + dz * dz) ** 0.5 > 0.5, ('blocks a room door', r['label'], p['kind'])
+
+
+
+check(lay)
+# the checks see a piece's whole box at its real turn, not only its centre (review on PR 79):
+# a 2 m sofa with its centre 1.2 m from the door still blocks it, and so does a turned TV
+for bad in ({'group': 'fixture', 'kind': 'sofa', 'x': 1.2, 'y': 0, 'z': -1.0, 'rot': 0.0, 'w': 2.0, 'h': 0.8, 'd': 0.9},
+            {'group': 'fixture', 'kind': 'tv', 'x': 0.95, 'y': 0, 'z': -1.0, 'rot': 4.712, 'w': 0.3, 'h': 0.8, 'd': 0.6}):
+    try:
+        check(dict(lay, parts=lay['parts'] + [bad]))
+    except AssertionError as e:
+        assert 'door' in str(e) or 'in' in str(e), e
+    else:
+        raise AssertionError(('not caught', bad['kind']))
+ids = I.built(HERE)
+assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses)
+for did in ids[1:]:
+    hl, hd, _, hst = I.building_files(HERE, did)
+    assert hl['key'] == 'b:' + did and hl['door'] == did and hst in I.STAGES
+    assert [r['label'] for r in hl['rooms']] == ROOMS
+    try:
+        check(hl)
+    except AssertionError as e:
+        raise AssertionError((did, e.args))
+    assert len(I.parts(hl, I.origin(hd, spawn), 'detail')) == len(hl['parts'])
 
 # 6. doors: E at the street door goes in, E at the inside door goes out
 street = (door['x'], -door['z'], spawn['z'])
@@ -84,4 +126,4 @@ assert I.door_action((street[0] - 1.5, street[1], street[2]), False, street, ex)
 assert I.door_action(pos, True, street, ex) == 'leave'  # the start point is next to the inside door
 assert I.door_action((pos[0], pos[1] + 6, pos[2]), True, street, ex) is None
 assert yaw == 0.0
-print('interiors ok:', len(lay['parts']), 'parts, stage', stage)
+print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', len(ids) - 1, 'ring 1 houses')
