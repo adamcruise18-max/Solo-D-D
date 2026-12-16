@@ -9,6 +9,7 @@ import { tilesFor, layoutGrid, gridBag, packSize, packUse, fitsAt } from '../eng
 import { parseSave } from '../engine/save.js';
 import { setPlaces } from '../engine/placesdb.js';
 import { ITEMS, itemName } from '../data/items.js';
+import { statStage, risks } from '../engine/status.js';
 import { sizeOf, GRID_COLS } from '../data/gridsize.js';
 
 let state = null;
@@ -52,6 +53,8 @@ function view() {
     time: state.time, clock: formatClock(state.time), date: formatDate(state.time),
     dead: state.dead || null,
     needs: { food: p.food, water: p.water, warmth: p.warmth, energy: p.energy, health: p.health, morale: p.morale },
+    stages: Object.fromEntries(['food', 'water', 'warmth', 'energy', 'health', 'morale'].map((k) => [k, statStage(k, p[k])])),
+    risks: risks(state),
     location: { ...state.location, label: locationLabel(state) },
     weather: state.weather || null,
     pack: { ...grid(gridBag(state), cols, rows, gridPos.pack), ...packUse(state) },

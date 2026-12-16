@@ -1,0 +1,27 @@
+# HUD model test (game/README.md). python game/test_hud.py (needs: pip install quickjs; game/rules.js)
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'game'))
+from ll_rules import Rules
+from ui.hudmodel import layout, NEEDS, STAGE_COL
+
+r = Rules(os.path.join(ROOT, 'game/rules.js'), os.path.join(ROOT, 'docs/data/places.js'))
+v = r.new_game(42)
+assert set(v['stages']) == {k for k, _ in NEEDS} and isinstance(v['risks'], list), v.keys()
+for W, H in ((1280, 720), (1920, 1080), (3840, 2160)):
+    L = layout(v, W, H)
+    assert len(L['rects']) == 2 * len(NEEDS)
+    for x, y, w, h, c in L['rects']:
+        assert 0 <= x and x + w <= W and 0 <= y and y + h <= H, (W, H, x, y, w, h)
+    for x, y, t, s, c in L['texts']:
+        assert 0 <= x < W and 0 <= y < H, (W, H, x, y, t)
+    assert any(t == v['clock'] for _, _, t, _, _ in L['texts'])
+# a low need shows its stage word and a red or orange bar
+v2 = dict(v); v2['needs'] = dict(v['needs'], water=10); v2['stages'] = dict(v['stages'], water={'stage': 3, 'word': 'Parched'})
+L = layout(v2, 1920, 1080)
+assert any(t == 'Parched' for _, _, t, _, _ in L['texts'])
+assert any(c == STAGE_COL[3] for *_, c in L['rects'])
+# time passes: the clock changes
+v3 = r.advance(90)
+assert v3['clock'] != v['clock']
+print('hud model ok:', v['clock'], v['date'], '| stages', {k: s['stage'] for k, s in v['stages'].items()})

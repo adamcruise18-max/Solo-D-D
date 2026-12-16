@@ -1705,6 +1705,26 @@
     const p = state2.player;
     return Object.keys(STAGES).map((key) => ({ key, ...statStage(key, p[key]) })).filter((s) => s.stage > 0 && s.word).sort((a, b) => b.stage - a.stage);
   }
+  function risks(state2) {
+    const p = state2.player;
+    const out2 = [];
+    if (!p.illness.infection) {
+      const open = p.injuries.filter((i) => !i.bandaged && i.infectRisk);
+      if (open.length) {
+        const pct = Math.round((1 - open.reduce((q, i) => q * (1 - i.infectRisk), 1)) * 100);
+        out2.push({ id: "infection", text: `Infection risk ${pct}% a day: bandage the open wound${open.length > 1 ? "s" : ""}` });
+      }
+    }
+    const rate = warmthRate(feltTemp(state2, "rest"));
+    if (p.warmth >= 25 && p.warmth < 60 && rate < 0) {
+      const h2 = (p.warmth - 25) / -rate;
+      out2.push({ id: "hypothermia", text: `Hypothermia in about ${h2 < 1 ? `${Math.max(5, Math.round(h2 * 60 / 5) * 5)} min` : `${Math.round(h2)} h`} here: get warm` });
+    }
+    if (p.wetness >= 50 && feltTemp(state2, "rest") < 60) out2.push({ id: "wet", text: `Wet clothes (${Math.round(p.wetness)}%): you lose heat fast. Dry them inside, best by a fire` });
+    if (p.water >= 25 && p.water < 40) out2.push({ id: "dehydration", text: "Water is low: drink soon" });
+    if (p.food >= 25 && p.food < 35) out2.push({ id: "hunger", text: "Food is low: eat soon" });
+    return out2;
+  }
   var RAW_WATER_SICK = 0.3;
 
   // src/engine/pacer.js
@@ -5493,6 +5513,8 @@
       date: formatDate(state.time),
       dead: state.dead || null,
       needs: { food: p.food, water: p.water, warmth: p.warmth, energy: p.energy, health: p.health, morale: p.morale },
+      stages: Object.fromEntries(["food", "water", "warmth", "energy", "health", "morale"].map((k) => [k, statStage(k, p[k])])),
+      risks: risks(state),
       location: { ...state.location, label: locationLabel(state) },
       weather: state.weather || null,
       pack: { ...grid(gridBag(state), cols, rows, gridPos.pack), ...packUse(state) },
