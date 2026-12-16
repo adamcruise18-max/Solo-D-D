@@ -1,13 +1,17 @@
 """Room scenes in UPBGE (game/README.md, "Doors and rooms"). Builds the room of the current
 place from LL.room() boxes as two meshes with bpy at runtime (solid, and see-through fixtures),
-1000 m below the home ground, and moves the RoomLamp into it. build() / clear()."""
+1000 m below the home ground, and moves the RoomLamp into it. build() / clear().
+Rooms are never deleted while the game runs: removing bpy data then crashes UPBGE 0.50
+(idtype.cc:359). clear() hides the room and suspends its physics; build() shows it again
+for the same place."""
 import bpy
 import bge
 
 ORIGIN = (0.0, 0.0, -1000.0)   # the front door, inside; the room goes toward +Y (game -z)
 MATS = {'floor': 'RoomFloor', 'wall': 'RoomWall', 'ceiling': 'RoomCeiling',
         'fixture': 'RoomFixture', 'door': 'RoomDoor', 'frame': 'RoomFrame'}
-_made = []   # (kx game object, bpy object, bpy mesh)
+_rooms = {}   # place key -> [kx game objects]
+_shown = None  # place key of the room on show
 
 
 def to_blender(x, z, y0=0.0):
@@ -17,6 +21,7 @@ def to_blender(x, z, y0=0.0):
 
 
 def _mesh(name, boxes, solid):
+    """One mesh object from boxes, converted to a game object. Returns the game object."""
     verts, faces, mat_of = [], [], []
     names = list(MATS.values())
     for b in boxes:
@@ -42,19 +47,29 @@ def _mesh(name, boxes, solid):
     ob = bpy.data.objects.new(name, me)
     ob.game.physics_type = 'STATIC' if solid else 'NO_COLLISION'
     bpy.context.scene.collection.objects.link(ob)
-    kx = bge.logic.getCurrentScene().convertBlenderObject(ob)
-    _made.append((kx, ob, me))
+    sc = bge.logic.getCurrentScene()
+    kx = sc.convertBlenderObject(ob)
+    return kx if kx is not None else sc.objects.get(ob.name)
 
 
-def build(room):
-    """Build the room (LL.room() result). Returns the inside door {x, y, nx, ny} in Blender axes."""
+def build(room, key):
+    """Show the room of place key (LL.room() result; built on the first visit).
+    Returns the inside door {x, y, nx, ny} in Blender axes."""
+    global _shown
     clear()
-    boxes = room['boxes']
-    solid = [b for b in boxes if b.get('solid', True)]
-    loose = [b for b in boxes if not b.get('solid', True)]
-    _mesh('RoomSolid', solid, True)
-    if loose:
-        _mesh('RoomLoose', loose, False)
+    if key in _rooms:
+        for kx in _rooms[key]:
+            kx.visible = True
+            kx.restorePhysics() if hasattr(kx, 'restorePhysics') else kx.resumePhysics()
+    else:
+        boxes = room['boxes']
+        solid = [b for b in boxes if b.get('solid', True)]
+        loose = [b for b in boxes if not b.get('solid', True)]
+        made = [_mesh('RoomSolid', solid, True)]
+        if loose:
+            made.append(_mesh('RoomLoose', loose, False))
+        _rooms[key] = [kx for kx in made if kx is not None]
+    _shown = key
     sz = room['size']
     lamp = bge.logic.getCurrentScene().objects.get('RoomLamp')
     if lamp:
@@ -64,18 +79,15 @@ def build(room):
 
 
 def clear():
-    """Remove the room meshes."""
-    while _made:
-        kx, ob, me = _made.pop()
+    """Hide the room on show and suspend its physics (nothing is deleted)."""
+    global _shown
+    for kx in _rooms.get(_shown, []):
         try:
-            kx.endObject()
-        except Exception as e:  # already gone
-            print('rooms: endObject', e)
-        try:
-            bpy.data.objects.remove(ob, do_unlink=True)
-            bpy.data.meshes.remove(me)
+            kx.visible = False
+            kx.suspendPhysics()
         except Exception as e:
-            print('rooms: remove', e)
+            print('rooms: hide', e)
+    _shown = None
     lamp = bge.logic.getCurrentScene().objects.get('RoomLamp')
     if lamp:
         lamp.worldPosition = (0, 0, -2000)

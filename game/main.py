@@ -73,10 +73,15 @@ def _visited_door(d):
     return _visited[d['id']]
 
 
+def _view_key():
+    loc = _rules.view()['location']
+    return loc.get('id') or loc.get('kind', 'home')
+
+
 def _go_in(sc, d, z_out):
     """Build the room of the current place and put the player 1 m inside, looking in."""
     global _inside
-    inner = rooms.build(_rules.room())
+    inner = rooms.build(_rules.room(), _view_key())
     player.set_pose(sc, inner['x'], inner['y'] + 1.0, capsule_centre(rooms.ORIGIN[2]), 0.0)
     _inside = {'door': d, 'inner': inner, 'z': z_out}
 
