@@ -10,9 +10,9 @@ WEATHER = {'clear': 'Clear', 'cloudy': 'Cloudy', 'rain': 'Rain', 'heavy_rain': '
            'snow': 'Snow', 'fog': 'Fog', 'storm': 'Storm', 'drizzle': 'Drizzle'}
 
 
-def layout(view, width, height):
+def layout(view, width, height, fps=None):
     """Everything to draw: {'texts': [(x, y, text, size, colour)], 'rects': [(x, y, w, h, colour)]}.
-    Rects draw in list order: the two dark panels come first."""
+    Rects draw in list order: the dark panels come first. fps: frame rate to show (F3), or None."""
     u = max(10, int(height / 54))          # one unit: about 20 px at 1080 p
     fs = lambda k: max(MIN_TEXT, int(u * k))
     texts, rects = [], []
@@ -60,7 +60,12 @@ def layout(view, width, height):
         y -= int(rs * 1.3)
     ptop = max(half, min(top, y + int(rs * 1.3)) - half)
     panel_l = (half, ptop, min(width - pad, right + half) - half, height - half - ptop)
-    rects = [panel_r + (PANEL,), panel_l + (PANEL,)] + bars
+    rects = [panel_r + (PANEL,), panel_l + (PANEL,)]
+    if fps is not None:  # top left, F3
+        t, size = '%d fps' % round(fps), fs(1)
+        texts.append((pad, pad, t, size, (0.95, 0.93, 0.88, 1)))
+        rects.append((half, half, est_width(t, size) + pad, int(size * 1.3) + half, PANEL))
+    rects += bars
     return {'texts': texts, 'rects': rects, 'unit': u}
 
 

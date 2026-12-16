@@ -4,6 +4,13 @@ import math
 
 WALK, RUN = 1.4, 3.5          # metres per second
 PITCH_MAX = math.radians(85)  # look up / down limit
+CAPSULE_HALF = 0.9            # the player capsule is 1.8 m high
+SPAWN_CLEAR = 0.05            # start this far above the ground (the mesh can be a few cm above the DEM)
+
+
+def capsule_centre(ground_z):
+    """Height of the capsule centre for a player who stands on ground_z."""
+    return ground_z + CAPSULE_HALF + SPAWN_CLEAR
 SENS = 0.0025                 # radians per pixel of mouse move
 
 

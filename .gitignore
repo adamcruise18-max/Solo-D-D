@@ -16,3 +16,6 @@ production/session-state/*
 docs/consistency-failures.md
 game/last-light.blend
 game/assets/
+game/devroom.blend
+game/devroom-assets.txt
+game/devroom-preview.png

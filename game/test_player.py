@@ -21,3 +21,11 @@ for w, h in ((1296, 759), (1281, 721), (1919, 1079)):
     assert mouse_delta((w // 2) / w, (h // 2) / h, w, h) == (0, 0), (w, h)
     assert mouse_delta((w // 2 + 3) / w, (h // 2 - 2) / h, w, h) == (3, -2), (w, h)
 print('player move maths ok')
+
+# spawn: the capsule stands on the ground (game/README.md, "Small fixes before doors")
+import json
+from movemath import capsule_centre, CAPSULE_HALF
+sp = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'world', 'spawn.json')))
+assert abs(sp['z'] - 0.41) < 0.1, 'spawn z is the ground height under the spawn point (0.39-0.42 m)'
+assert 0 < capsule_centre(sp['z']) - CAPSULE_HALF - sp['z'] <= 0.05
+print('spawn on the ground')
