@@ -9,3 +9,13 @@
 
 Codes and palettes shared with the 3D view are in `src/data/streets.js`. The view is
 `src/render/streets/` (built into `docs/inside3d.js`). Data license: `docs/data/streets/LICENSE.md` (ODbL).
+
+## 15-mile area (Adam approved the download, 2026-12-16)
+
+    python tools/streets/overture_dl.py /tmp/ov15 45.2563 -123.1958 45.7089 -122.5518 theme=buildings/type=building ...
+    python tools/streets/process15.py /tmp/ov15 OUT_DIR
+
+Raw Overture files (release 2026-11-18.0, the 15-mile square plus 1 km) are kept in project files
+`map-data/overture-15mi/`. `process15.py` labels every building (rules: `LABELS.md`) and writes
+one small JSON file per 2048 m chunk (buildings with labels, roads) for the white box
+(`tools/whitebox/`) and for later street building. Heights of the ground: `tools/topo/` (10 m DEM).
