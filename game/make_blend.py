@@ -22,6 +22,7 @@ def make():
     import json, math, sys
     sys.path.insert(0, HERE)
     from blendutil import vc_material
+    from movemath import capsule_centre
     sc = bpy.context.scene
     for o in list(sc.objects):
         bpy.data.objects.remove(o)
@@ -53,7 +54,7 @@ def make():
 
     # player: a capsule with character physics, the camera at eye height
     sp = json.load(open(os.path.join(world, 'spawn.json')))
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=1.8, location=(sp['x'], sp['y'], sp['z'] + 0.9))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=1.8, location=(sp['x'], sp['y'], capsule_centre(sp['z'])))
     player = bpy.context.object; player.name = 'Player'
     player.rotation_euler = (0, 0, math.radians(sp['yaw_deg']))
     player.game.physics_type = 'CHARACTER'

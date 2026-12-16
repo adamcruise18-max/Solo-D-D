@@ -29,3 +29,11 @@ assert any(c == STAGE_COL[3] for *_, c in L['rects'])
 v3 = r.advance(90)
 assert v3['clock'] != v['clock']
 print('hud model ok:', v['clock'], v['date'], '| stages', {k: s['stage'] for k, s in v['stages'].items()})
+
+# frame rate (F3): top left, on a panel; none when off
+L = layout(v, 1280, 720, fps=59.6)
+t = [e for e in L['texts'] if e[2] == '60 fps']
+assert t and t[0][0] < 640 and t[0][1] < 100, t
+assert len([r for r in L['rects'] if r[4] == PANEL]) == 3
+assert not any('fps' in e[2] for e in layout(v, 1280, 720)['texts'])
+print('fps ok')
