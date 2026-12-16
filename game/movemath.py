@@ -33,8 +33,10 @@ FAR = 0.2  # a cursor further than this from the centre (part of the window) is 
 
 
 def mouse_delta(px, py, width, height):
-    """Pixels moved since the cursor was put in the centre, or None when the cursor is far
-    from the centre (window not focused, or the re-centre has not taken effect yet)."""
+    """Whole pixels moved since the cursor was put at pixel (width // 2, height // 2), or None
+    when the cursor is far from the centre (window not focused, or the re-centre has not taken
+    effect yet). UPBGE reads the position as pixel / size, so in an odd-sized window the centre
+    is not 0.5: subtract the real centre pixel, or the view drifts (half a pixel each frame)."""
     if abs(px - 0.5) > FAR or abs(py - 0.5) > FAR:
         return None
-    return (px - 0.5) * width, (py - 0.5) * height
+    return round(px * width - width // 2), round(py * height - height // 2)

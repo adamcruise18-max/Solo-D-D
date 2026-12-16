@@ -59,3 +59,18 @@ and keys). Tests: `test/bridge.test.js` (move, transfer) and `game/test_invmodel
   jump, mouse look (pitch limited to ±85°). No walk or look while the inventory is open.
 - **Test:** `game/test_player.py` checks the move maths (direction from yaw and keys, speeds,
   pitch limit) with no UPBGE. On Adam's PC: walk round the block, screenshot.
+
+## Clock and needs display (HUD)
+
+Always on screen (also under the inventory screen):
+- **Top right:** the clock and date (`view().clock`, `view().date`) and the weather.
+- **Bottom left:** six bars, one per need (food, water, warmth, energy, health, morale), 0 to 100.
+  Bar colour by stage from `statStage` in `src/engine/status.js`: fine, then yellow, orange, red.
+  The stage word ("Hungry", "Thirsty"...) shows next to a bar past its first limit.
+- **Above the bars:** the yellow risk warnings (`risks()`, for example "Water is low: drink soon").
+- **Readable on a light sky:** a dark panel (alpha 0.45) sits behind the clock and behind the bars
+  and warnings. Text has a black shadow. No HUD text is smaller than 14 px.
+- The HUD reads the view that `LL.advance` returns (once a game minute) or that an action returns.
+
+Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.py`) and
+`game/ui/hud.py` (draws with `gpu` + `blf`). Bridge: `view().stages` and `view().risks`.

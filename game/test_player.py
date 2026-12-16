@@ -14,6 +14,10 @@ assert move_vector(0, True, True, True, True) == (0.0, 0.0)
 yaw, pitch = look(0, 0, 100, 0); assert yaw < 0 and pitch == 0               # mouse right turns right
 yaw, pitch = look(0, 0, 0, 1e6); assert pitch == -PITCH_MAX                  # pitch is limited
 assert mouse_delta(0.5, 0.5, 1280, 720) == (0, 0)
-assert mouse_delta(0.6, 0.5, 1000, 720) == (100.00000000000001, 0) or abs(mouse_delta(0.6, 0.5, 1000, 720)[0] - 100) < 1e-6
+assert mouse_delta(0.6, 0.5, 1000, 720) == (100, 0)
 assert mouse_delta(0.95, 0.5, 1280, 720) is None   # cursor far away: window not focused, no spin
+# odd window sizes: the cursor rests at pixel W//2, H//2, read as (W//2)/W. No drift.
+for w, h in ((1296, 759), (1281, 721), (1919, 1079)):
+    assert mouse_delta((w // 2) / w, (h // 2) / h, w, h) == (0, 0), (w, h)
+    assert mouse_delta((w // 2 + 3) / w, (h // 2 - 2) / h, w, h) == (3, -2), (w, h)
 print('player move maths ok')
