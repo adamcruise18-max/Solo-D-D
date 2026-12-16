@@ -103,3 +103,19 @@ Bare trees use recursive limbs. Leafed versions come with the seasons work.
   `dna-materials.json`; every set in `dna-materials.json` exists in `art/textures/manifest.json`.
 - Render: a street of 4 test houses with 4 different DNAs and yards, in
   `production/qa/evidence/yards/`.
+
+## Status (2026-12-16, evening)
+
+Adam chose realistic photo PBR as the default look (decision card, 14:47 UTC); toon copies stay as
+a switch (`LL_TEXTURE_LOOK=toon`).
+
+- Done: `art/textures/dna-materials.json` (36 material keys, 6 paint families, era rules),
+  `game/texture_dna.py` + test, `game/build_exterior.py` (tint keeps photo detail, colour and
+  roughness variation, dirt band, rain streaks, moss on the shaded roof side, box UVs that follow
+  roof slopes), `game/landscape.py` + test, `tools/outdoor/plants.py` (12 species, `.glb` in
+  `/mnt/project-files/blender/outdoor/plants/`), `tools/outdoor/street_test.py`.
+- QA: `production/qa/evidence/yards/` street under overcast, sun, dusk, moonlight (no power after
+  the collapse, so no porch or street lights), close shots, plant sheet, the DNA with reasons.
+- Gaps: no stone veneer, cedar shake or pine-needle ground set yet (stand-ins in the contract);
+  test shells are boxes (real shells: White-box thread); window places must come from the floor
+  plan (Fill buildings thread); hedges use a scaled shrub model.

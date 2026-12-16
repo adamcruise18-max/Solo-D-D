@@ -82,7 +82,7 @@ def weather_rgb(rgb, w):
 
 
 def surface(key, rnd, weathering, dirt, moss, exposure, tint=None, rough_var=.08):
-    """One surface's Texture DNA (the texture spec's section 8 fields)."""
+    """One surface's Texture DNA (the texture spec's section 8 fields). tint is sRGB 0..1."""
     m = contract()['materials'][key]
     sets = [m['set']] + list(m.get('alts', []))
     return {

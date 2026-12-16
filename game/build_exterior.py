@@ -31,6 +31,11 @@ DIRT_RGB = (0.16, 0.12, 0.08)
 _lum = None
 
 
+def lin(rgb):
+    """DNA colours are sRGB 0..1 (as in the hex palettes); shader inputs are linear."""
+    return tuple(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb)
+
+
 def tex_root():
     for p in (os.environ.get('LL_TEXTURES'), '/mnt/project-files/blender/textures',
               os.path.join(HERE, '..', '..', 'textures')):
@@ -83,8 +88,9 @@ def material(s, name=None, root=None):
         k = 1.0 / s['tile_m']
         mp.inputs['Scale'].default_value = (k, k, 1)
     mp.inputs['Rotation'].default_value = (0, 0, math.radians(s.get('rotation', 0)))
-    u, v = s.get('uv_offset', (0, 0))
-    mp.inputs['Location'].default_value = (u, v, 0)
+    if s.get('tile_m'):  # one-piece faces (doors) keep their 0..1 UVs
+        u, v = s.get('uv_offset', (0, 0))
+        mp.inputs['Location'].default_value = (u, v, 0)
     L.new(tc.outputs['UV'], mp.inputs['Vector'])
 
     def tex(tag, color):
@@ -105,7 +111,7 @@ def material(s, name=None, root=None):
     col = tex('_color', True)
     if col is None:
         base = N.new('ShaderNodeRGB')
-        base.outputs[0].default_value = (*(s.get('tint') or (.5, .5, .5)), 1)
+        base.outputs[0].default_value = (*lin(s.get('tint') or (.5, .5, .5)), 1)
         color_out = base.outputs[0]
     elif s.get('tint'):
         bw = N.new('ShaderNodeRGBToBW')
@@ -116,7 +122,7 @@ def material(s, name=None, root=None):
         mix.data_type = 'RGBA'
         mix.blend_type = 'MULTIPLY'
         mix.inputs['Factor'].default_value = 1
-        mix.inputs['A'].default_value = (*s['tint'], 1)
+        mix.inputs['A'].default_value = (*lin(s['tint']), 1)
         gray = N.new('ShaderNodeCombineColor')
         for i in range(3):
             L.new(det, gray.inputs[i])
