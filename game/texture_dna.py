@@ -1,0 +1,164 @@
+"""Texture DNA for house exteriors (design/yards-and-exteriors.md). Pure Python, no bpy or bge.
+Tested by game/test_texture_dna.py; used by game/build_exterior.py (Blender materials).
+
+Input is a small part of the house's Architectural DNA (the "Fill buildings" thread writes the
+full file, game/interiors/dna/<id>.json). Any field it leaves out is picked here from the era
+rules in art/textures/dna-materials.json, with the reason written down. Same input, same output.
+
+    house = {'id': 'b:01d9d57fc1db', 'year': 1976, 'condition': 0.4,
+             'walls': {'primary': 'siding_t111', 'accent': 'brick_veneer'},  # optional
+             'roof': {'material': 'roof_comp'},                               # optional
+             'renovations': [{'year': 1998, 'what': 'reside', 'material': 'siding_lap_vinyl'}],
+             'north_faces': ['back'],   # optional: walls/roof sides in shade (moss)
+             'avoid_colors': ['#97a585']}  # optional: body colours of the nearest neighbours
+    texture_dna(house, months=0) -> {'seed', 'palette', 'colors', 'surfaces': {...}, 'why': {...}}
+"""
+import hashlib
+import json
+import os
+import random
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CONTRACT = os.path.join(HERE, '..', 'art', 'textures', 'dna-materials.json')
+GAME_YEAR = 2026
+SURFACES = ('wall_primary', 'wall_accent', 'roof', 'trim', 'door', 'garage_door', 'foundation')
+
+_contract = None
+
+
+def contract():
+    global _contract
+    if _contract is None:
+        with open(CONTRACT, encoding='utf8') as f:
+            _contract = json.load(f)
+    return _contract
+
+
+def seed_of(*parts):
+    """Stable 32-bit seed from text parts (same on every machine and every run)."""
+    h = hashlib.sha256('|'.join(str(p) for p in parts).encode('utf8')).hexdigest()
+    return int(h[:8], 16)
+
+
+def weighted(rnd, weights):
+    """Pick a key from {key: weight}; sorted, so the pick does not depend on dict order."""
+    items = sorted((k, w) for k, w in weights.items() if w > 0)
+    t = rnd.uniform(0, sum(w for _, w in items))
+    for k, w in items:
+        t -= w
+        if t <= 0:
+            return k
+    return items[-1][0]
+
+
+def era_rule(year):
+    for r in contract()['era_rules']:
+        if r['from'] <= year <= r['to']:
+            return r
+    return contract()['era_rules'][0 if year < 1900 else -1]
+
+
+def palette_for(year, wall_key):
+    """Paint family: stained woods use 'stain' half the time; else the era's family."""
+    pals = contract()['palettes']
+    fams = [k for k, p in sorted(pals.items()) if p['era'][0] <= year <= p['era'][1] and 'for' not in p]
+    return fams, ('stain' if wall_key in pals['stain']['for'] else None)
+
+
+def hex_rgb(h):
+    h = h.lstrip('#')
+    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def weather_rgb(rgb, w):
+    """Paint weathering: darker and greyer with w (0 new .. 1 bad). Contract 'weathering'."""
+    wc = contract()['weathering']
+    r, g, b = rgb
+    grey = (r + g + b) / 3
+    k = 1 - wc['paint_desat'] * w
+    r, g, b = (grey + (c - grey) * k for c in (r, g, b))
+    d = 1 - wc['paint_dark'] * w
+    return (round(r * d, 4), round(g * d, 4), round(b * d, 4))
+
+
+def surface(key, rnd, weathering, dirt, moss, exposure, tint=None, rough_var=.08):
+    """One surface's Texture DNA (the texture spec's section 8 fields)."""
+    m = contract()['materials'][key]
+    sets = [m['set']] + list(m.get('alts', []))
+    return {
+        'material': key, 'category': m['cat'],
+        'set': m['set'] if rnd.random() < .7 or len(sets) == 1 else rnd.choice(sets[1:]),
+        'tint': tint if m.get('tint') else None,
+        'color_var': round(rnd.uniform(.02, .06), 3),
+        'rough_var': round(rough_var, 3),
+        'normal_strength': round(rnd.uniform(.8, 1.0) * (1 - .2 * weathering), 3),
+        'tile_m': m['tile_m'],
+        'rotation': m.get('rotate', 0),
+        'uv_offset': [round(rnd.random(), 3), round(rnd.random(), 3)],
+        'metal': m.get('metal', 0), 'rough_min': m.get('rough_min', 0),
+        'weathering': round(weathering, 3), 'dirt': round(dirt, 3), 'moss': round(moss, 3),
+        'exposure': exposure,
+    }
+
+
+def texture_dna(house, months=0):
+    """Texture DNA for one house. months = months survived after the collapse (adds moss, dirt)."""
+    hid = house['id']
+    rnd = random.Random(seed_of('texture', hid))
+    year = int(house.get('year', 1978))
+    rule = era_rule(year)
+    why = {}
+    walls = dict(house.get('walls') or {})
+    if not walls.get('primary'):
+        walls['primary'] = weighted(rnd, rule['walls'])
+        why['wall_primary'] = f"{rule['from']}-{rule['to']} era weights"
+    else:
+        why['wall_primary'] = 'from house DNA'
+    for rv in sorted(house.get('renovations', []), key=lambda r: r['year']):
+        if rv.get('what') == 'reside' and rv.get('material'):
+            walls['primary'] = rv['material']
+            why['wall_primary'] = f"re-sided in {rv['year']}"
+    roof_key = (house.get('roof') or {}).get('material') or weighted(rnd, rule['roof'])
+    why.setdefault('roof', 'from house DNA' if (house.get('roof') or {}).get('material') else 'era weights')
+    # Last new roof: from renovations, else every 18-28 years since it was built.
+    reroofs = [r['year'] for r in house.get('renovations', []) if r.get('what') == 'reroof']
+    lo, hi = contract()['renovation']['reroof_every_years']
+    last_roof = max(reroofs) if reroofs else year
+    while not reroofs and last_roof + hi < GAME_YEAR:
+        last_roof += rnd.randint(lo, hi)
+    roof_age = max(0, GAME_YEAR - last_roof)
+
+    cond = float(house.get('condition', .3))  # 0 kept up .. 1 run down (before the collapse)
+    collapse = min(1.0, months / 24.0)          # two years with no care = fully weathered
+    paint_w = min(1.0, cond * .8 + collapse * .5)
+    roof_w = min(1.0, roof_age / 30.0 + collapse * .3)
+
+    fams, stain = palette_for(year, walls['primary'])
+    fam = stain or (rnd.choice(fams) if fams else 'natural90')
+    pal = contract()['palettes'][fam]
+    avoid = set(c.lower() for c in house.get('avoid_colors', []))
+    body_choices = [c for c in pal['body'] if c.lower() not in avoid] or pal['body']
+    body = rnd.choice(body_choices)
+    trim = rnd.choice(pal['trim'])
+    door = rnd.choice(pal['door'])
+    roof_col = rnd.choice(contract()['roof_colors'].get(roof_key, ['#4c4e52']))
+    why['colors'] = f"family {fam} ({year})" + (', avoids neighbour colours' if avoid else '')
+
+    shade_sides = house.get('north_faces', [])
+    moss = min(1.0, (.15 if roof_age > 12 else 0) + contract()['weathering']['moss_per_month'] * months)
+    dirt = min(1.0, .1 + .5 * cond + .3 * collapse)
+    surf = {}
+    surf['wall_primary'] = surface(walls['primary'], rnd, paint_w, dirt, 0, 'walls',
+                                   weather_rgb(hex_rgb(body), paint_w))
+    if walls.get('accent') or walls.get('secondary'):
+        k = walls.get('accent') or walls.get('secondary')
+        surf['wall_accent'] = surface(k, rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(body), paint_w))
+    surf['roof'] = surface(roof_key, rnd, roof_w, 0, moss, 'roof', weather_rgb(hex_rgb(roof_col), roof_w * .6))
+    surf['roof']['moss_sides'] = shade_sides or ['north']
+    surf['trim'] = surface('trim_paint', rnd, paint_w, dirt * .5, 0, 'walls', weather_rgb(hex_rgb(trim), paint_w))
+    surf['door'] = surface('door_wood', rnd, paint_w * .7, dirt * .3, 0, 'covered', weather_rgb(hex_rgb(door), paint_w * .7))
+    surf['garage_door'] = surface('garage_door', rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(trim), paint_w))
+    surf['foundation'] = surface('concrete_found', rnd, min(1, cond + collapse * .3), min(1, dirt + .2), moss * .5, 'ground')
+    return {'id': hid, 'seed': seed_of('texture', hid), 'year': year, 'palette': fam,
+            'colors': {'body': body, 'trim': trim, 'door': door, 'roof': roof_col},
+            'roof_age': roof_age, 'months': months, 'surfaces': surf, 'why': why}

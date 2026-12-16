@@ -6,8 +6,7 @@
   "siding_lap_vinyl": {
    "set": "siding_lap_vinyl/VinylLap_LL",
    "alts": [
-    "siding_lap_vinyl/WoodSiding009",
-    "siding_lap_vinyl/WoodSiding005"
+    "siding_lap_vinyl/WoodSiding009"
    ],
    "tile_m": 1.0,
    "tint": true,
@@ -167,9 +166,7 @@
   },
   "trim_paint": {
    "set": "trim_paint/PaintedWood009C",
-   "alts": [
-    "trim_paint/PaintedWood005"
-   ],
+   "alts": [],
    "tile_m": 1.0,
    "tint": true,
    "cat": "painted_wood",
@@ -643,5 +640,6 @@
   ],
   "moss_per_month": 0.04,
   "moss_side": "north and shade"
- }
+ },
+ "tint_rule": "tinted colour = paint * (1 + detail * (luminance(texture) / lum_linear - 1)); lum_linear per set is in art/textures/manifest.json; detail 0.6"
 }
