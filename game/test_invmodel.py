@@ -40,3 +40,17 @@ for which in ('pack', 'here'):
     gx, gy, gw, gh = m.grid_rect(which)
     assert gy + gh <= m.h and gx + gw <= m.w, (which, gy + gh, m.h)
 print('grids fit on the screen')
+
+# item names fit their tile (game/README.md, "Small fixes before doors")
+from ui.invmodel import fit_label
+est = lambda text, size: len(text) * size * 0.55
+for name in ('Antibiotics (amoxicillin)', 'Canned beans', 'Flashlight', 'Snacks (crackers)',
+             'Supercalifragilisticexpialidocious powder'):
+    for w, h in ((66, 66), (52, 52), (66, 140)):
+        size, lines = fit_label(name, w, h, est, 14)
+        assert 12 <= size <= 14 and lines, (name, w, h)
+        assert all(est(l, size) <= w for l in lines), (name, w, h, size, lines)
+        assert len(lines) * size * 1.25 <= h, (name, w, h, size, lines)
+assert fit_label('Flashlight', 200, 60, est, 14) == (14, ['Flashlight'])
+assert fit_label('Snacks (crackers)', 70, 70, est, 14)[1][0].startswith('Snacks')
+print('names fit their tiles')

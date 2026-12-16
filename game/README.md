@@ -74,3 +74,16 @@ Always on screen (also under the inventory screen):
 
 Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.py`) and
 `game/ui/hud.py` (draws with `gpu` + `blf`). Bridge: `view().stages` and `view().risks`.
+
+## Small fixes before doors (2026-12-16)
+
+- **Spawn on the ground:** `spawn.json` `z` is the ground height under the spawn point.
+  `make_blend.py` puts the capsule bottom 0.02 m above it, so the camera does not drop
+  after the start. Before, `z` was the ground + 1 m and the player fell about 0.7 m.
+- **Item names fit their tile:** `invmodel.fit_label()` picks the text for a tile. It tries the
+  full name, then the name without the part in brackets, at sizes from the normal size down to
+  12 px. If a word is still too wide, it breaks the word with a hyphen. If the lines are still
+  too many, the last line ends with "...". No text goes outside its tile. The tooltip shows the
+  full name.
+- **Frame rate:** F3 shows or hides the frame rate ("60 fps") at the top left, on a dark panel.
+  It is off at the start.
