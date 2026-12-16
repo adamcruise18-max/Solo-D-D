@@ -96,7 +96,7 @@ soften the normal map by half. The photo set stays as the source. Pick the versi
 - Library: `/mnt/project-files/blender/textures/photo/` (source) and `toon/` (stylized, use this).
   Zips stay on Adam's PC in `Claude Blender/textures/ambientcg/`. List: `art/textures/manifest.json`
   (it also names the default pick per house part).
-- QA: `production/qa/evidence/textures/swatches_photo_vs_toon.png` (left photo, right toon) and
+- QA: `production/qa/evidence/textures/swatches_photo_vs_toon.jpg` (left photo, right toon) and
   `house_test_toon.png` (ranch house, yard, street, Douglas fir). Make again with
   `python tools/textures/house_test.py <toon root> OUT.png`.
 - Stand-ins: wood lap siding for vinyl (photo set), flat roof tiles for comp shingles (photo set),
