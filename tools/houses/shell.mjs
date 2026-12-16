@@ -327,6 +327,12 @@ function steps(sh, A, a, n, at, from, fh, count) {
   for (let q = 1; q < k; q++) sh.obox('porch', A, a, n, at - 0.6, at + 0.6, -0.3, fh - q * rise, from + (q - 1) * run, from + q * run);
 }
 
+/** Plan frame -> world (x east, z south), from the DNA `world` block (design/house-dna-schema.md). */
+export function planToWorld(world, x, z) {
+  const [dx, dz] = world.door, [nx, nz] = world.normal;
+  return [dx + x * nz + z * nx, dz - x * nx + z * nz];
+}
+
 /** One house file -> glb buffer and its manifest entry. */
 export function houseGlb(dna) {
   const sh = buildShell(dna.exterior);
@@ -343,7 +349,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const id = dna.id ?? f.replace(/\.json$/, '');
     const { glb, parts } = houseGlb(dna);
     fs.writeFileSync(path.join(out, `${id}.glb`), glb);
-    manifest.houses.push({ id, file: `${id}.glb`, place: dna.place ?? null, parts });
+    manifest.houses.push({ id, file: `${id}.glb`, place: dna.place ?? null, world: dna.world ?? null, parts });
   }
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
   console.log(`House shells: ${manifest.houses.length} written to ${out}`);

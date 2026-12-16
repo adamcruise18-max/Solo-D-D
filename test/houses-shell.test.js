@@ -90,3 +90,11 @@ test('house shell: every roof type builds, and the glb has the named parts', () 
   const names = readGlb(glb).json.meshes.map((m) => m.name);
   for (const n of ['foundation', 'walls', 'roof', 'trim', 'glass', 'door', 'garage_door', 'porch', 'chimney']) assert.ok(names.includes(n) && parts.includes(n), n);
 });
+
+test('house shell: plan frame to world follows the DNA schema formula', async () => {
+  const { planToWorld } = await import('../tools/houses/shell.mjs');
+  const w = { door: [17.15, 1.338], normal: [-1, 0] }; // door faces west
+  assert.deepEqual(planToWorld(w, 0, 0), [17.15, 1.338]);
+  const [x, z] = planToWorld(w, 0, -5); // 5 m into the house = 5 m east
+  assert.ok(Math.abs(x - 22.15) < 1e-9 && Math.abs(z - 1.338) < 1e-9);
+});

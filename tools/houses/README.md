@@ -10,7 +10,9 @@ textures here (other threads).
     node tools/houses/shell.mjs DNA_DIR OUT_DIR
 
 One `.glb` per house, `OUT_DIR/<door id>.glb`, in the house's local frame, plus `manifest.json`
-with each house's `place` (game x, z, turn, ground height) so the game or Blender puts it on the map.
+with each house's `world` block (door point, outward normal, ground height; formula in
+`design/house-dna-schema.md`, `planToWorld()` here) or `place`, so the game or Blender puts it on
+the map.
 
 ## Frame
 Metres, glTF Y-up. Local frame of the house = the interiors frame: front door at x 0, z 0, the
