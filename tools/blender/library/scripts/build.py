@@ -13,6 +13,7 @@ except ImportError as e:
     print("IMPORT", e)
     from specs_built import SPECS as BS
 import render
+import surfaces
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 do_render = "--no-render" not in args
@@ -52,7 +53,9 @@ for aid in ids:
         o = finalize(aid, fit=fit, rot=rot)
         if GROUP.get(aid) == "items":
             budget(o)
+        used = surfaces.apply(o, aid) if "--no-tex" not in args else {}
         rec = export(o, aid)
+        rec["surfaces"] = used
         rec["source"] = src
         rec["licence"] = "CC0 1.0 (Kenney, www.kenney.nl)" if src.startswith("Kenney") else "project-owned (built in Blender, Kenney style)"
         man[aid] = rec

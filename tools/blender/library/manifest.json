@@ -22,6 +22,10 @@
   "real_note": "amber pharmacy vial with white cap",
   "tris": 1080,
   "mats": 3,
+  "surfaces": {
+   "amber": "plastic",
+   "c#ece8de": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -44,6 +48,12 @@
   "real_note": "set of 6, 0.75 m",
   "tris": 2436,
   "mats": 5,
+  "surfaces": {
+   "c#3d3f44": "plastic",
+   "c#9a9ea3": "metal",
+   "c#c8524a": "plastic",
+   "c#e8c255": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -66,6 +76,11 @@
   "real_note": "day pack, 50 cm tall",
   "tris": 1552,
   "mats": 3,
+  "surfaces": {
+   "c#6d7a3e": "fabric",
+   "c#56612f": "fabric",
+   "c#2f3238": "nylon"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -92,6 +107,10 @@
   "real_note": "box of adhesive bandages and gauze",
   "tris": 1432,
   "mats": 3,
+  "surfaces": {
+   "c#e9e4da": "paper",
+   "c#4fa3a0": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -113,7 +132,34 @@
   "real_size_m": null,
   "real_note": "hand basket",
   "tris": 296,
-  "mats": 1,
+  "mats": 25,
+  "surfaces": {
+   "k#c4c4da": "metal",
+   "k#c8c8dc": "metal",
+   "k#d3d3e3": "metal",
+   "k#dcdce9": "metal",
+   "k#eaeaf2": "metal",
+   "k#eeeef5": "metal",
+   "k#f4f4f8": "metal",
+   "k#f6f6f9": "metal",
+   "k#f8f8fb": "metal",
+   "k#e6e6ef": "metal",
+   "k#cdcde0": "metal",
+   "k#dadae7": "metal",
+   "k#c1c1d8": "metal",
+   "k#d1d1e2": "metal",
+   "k#3aa378": "plastic",
+   "k#40a97b": "plastic",
+   "k#20896b": "plastic",
+   "k#27906e": "plastic",
+   "k#2d9671": "plastic",
+   "k#339c75": "plastic",
+   "k#38a177": "plastic",
+   "k#42ab7c": "plastic",
+   "k#2e9872": "plastic",
+   "k#4bb580": "plastic",
+   "k#6d7391": "metal"
+  },
   "source": "Kenney mini-shop_2.1: shopping-basket",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -136,6 +182,11 @@
   "real_note": "4-pack on a card",
   "tris": 2284,
   "mats": 3,
+  "surfaces": {
+   "c#e8c255": "paper",
+   "c#2f3238": "paint_metal",
+   "c#d9893a": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -158,6 +209,10 @@
   "real_note": "wall battery, 50 x 17 x 70 cm",
   "tris": 1556,
   "mats": 6,
+  "surfaces": {
+   "c#4a4f57": "paint_metal",
+   "c#3a3e45": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -180,6 +235,11 @@
   "real_note": "",
   "tris": 264,
   "mats": 4,
+  "surfaces": {
+   "carpetWhite": "fabric",
+   "wood": "wood",
+   "carpet": "fabric"
+  },
   "source": "Kenney furniture-kit: bedDouble",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -202,6 +262,9 @@
   "real_note": "",
   "tris": 170,
   "mats": 1,
+  "surfaces": {
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: bench",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -224,6 +287,10 @@
   "real_note": "folded blanket",
   "tris": 376,
   "mats": 2,
+  "surfaces": {
+   "c#8a5d3b": "knit",
+   "c#cfae7e": "knit"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -246,6 +313,10 @@
   "real_note": "121 oz jug, 16 x 10 x 30 cm",
   "tris": 1964,
   "mats": 3,
+  "surfaces": {
+   "c#ece8de": "plastic",
+   "c#4f86c6": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -268,6 +339,10 @@
   "real_note": "paperback, 15 x 23 cm",
   "tris": 1628,
   "mats": 3,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#c8524a": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -290,6 +365,10 @@
   "real_note": "paperback, 15 x 23 cm",
   "tris": 1284,
   "mats": 3,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#4f86c6": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -312,6 +391,10 @@
   "real_note": "paperback, 15 x 23 cm",
   "tris": 564,
   "mats": 3,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#e08a3c": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -334,6 +417,10 @@
   "real_note": "paperback, 15 x 23 cm",
   "tris": 728,
   "mats": 3,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#6d7a3e": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -360,6 +447,9 @@
   "real_note": "tall shelf, 30 cm deep",
   "tris": 320,
   "mats": 1,
+  "surfaces": {
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: bookcaseOpen",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -382,6 +472,14 @@
   "real_note": "pair, size 10",
   "tris": 2424,
   "mats": 6,
+  "surfaces": {
+   "c#2f2a26": "rubber",
+   "c#8a5a36": "leather",
+   "c#6b4428": "leather",
+   "c#e3d3b4": "plush",
+   "c#b7bcc2": "metal",
+   "c#c8a35a": "rope"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -404,6 +502,11 @@
   "real_note": "compound bow, about 0.9 m",
   "tris": 328,
   "mats": 3,
+  "surfaces": {
+   "c#8a5d3b": "wood",
+   "c#f1ece2": "rope",
+   "c#2f3238": "leather"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -426,6 +529,11 @@
   "real_note": "",
   "tris": 180,
   "mats": 6,
+  "surfaces": {
+   "wood": "cardboard",
+   "wood.001": "cardboard",
+   "wood.002": "cardboard"
+  },
   "source": "Kenney furniture-kit: cardboard boxes",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -448,6 +556,12 @@
   "real_note": "adult bike lying down, 27 in wheels",
   "tris": 1612,
   "mats": 4,
+  "surfaces": {
+   "c#2f3238": "rubber",
+   "c#b7bcc2": "metal",
+   "c#c8524a": "paint_metal",
+   "c#9a9ea3": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -474,6 +588,11 @@
   "real_note": "bedside clock radio, front display",
   "tris": 1512,
   "mats": 7,
+  "surfaces": {
+   "c#3d3f44": "plastic",
+   "c#1f2124": "plastic",
+   "c#55595f": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -496,6 +615,10 @@
   "real_note": "",
   "tris": 114,
   "mats": 3,
+  "surfaces": {
+   "metal": "plastic",
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: kitchenCabinet",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -518,6 +641,10 @@
   "real_note": "hand can opener",
   "tris": 1172,
   "mats": 2,
+  "surfaces": {
+   "c#c8524a": "plastic",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -544,6 +671,11 @@
   "real_note": "box of 3 pillar candles",
   "tris": 2360,
   "mats": 5,
+  "surfaces": {
+   "c#efe2c8": "paper",
+   "c#c8524a": "paper",
+   "c#f4efe2": "wax"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -565,7 +697,18 @@
   "real_size_m": null,
   "real_note": "15 oz can, 7.6 cm x 11.1 cm",
   "tris": 156,
-  "mats": 1,
+  "mats": 9,
+  "surfaces": {
+   "k#8187a2": "metal",
+   "k#7c8299": "metal",
+   "k#bbc3ea": "metal",
+   "k#b7c0e6": "metal",
+   "k#7f849c": "metal",
+   "k#bfc8f0": "metal",
+   "k#8e94b2": "metal",
+   "k#e96147": "paper",
+   "k#e45e48": "paper"
+  },
   "source": "Kenney food-kit: can",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -587,7 +730,18 @@
   "real_size_m": null,
   "real_note": "15 oz can, 7.6 cm x 11.1 cm",
   "tris": 156,
-  "mats": 1,
+  "mats": 9,
+  "surfaces": {
+   "k#8187a2": "metal",
+   "k#7c8299": "metal",
+   "k#bbc3ea": "metal",
+   "k#b7c0e6": "metal",
+   "k#7f849c": "metal",
+   "k#bfc8f0": "metal",
+   "k#8e94b2": "metal",
+   "k#e96147": "paper",
+   "k#e45e48": "paper"
+  },
   "source": "Kenney food-kit: can",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -610,6 +764,9 @@
   "real_note": "moving box",
   "tris": 60,
   "mats": 2,
+  "surfaces": {
+   "wood": "cardboard"
+  },
   "source": "Kenney furniture-kit: cardboardBoxClosed",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -632,6 +789,9 @@
   "real_note": "2 x 2 ft tiles",
   "tris": 972,
   "mats": 1,
+  "surfaces": {
+   "c#e3ddd0": "tile"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -654,6 +814,10 @@
   "real_note": "chair knocked over on its back",
   "tris": 198,
   "mats": 2,
+  "surfaces": {
+   "wood": "wood",
+   "carpet": "fabric"
+  },
   "source": "Kenney furniture-kit: chairCushion (tipped over)",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -675,7 +839,77 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 416,
-  "mats": 4,
+  "mats": 83,
+  "surfaces": {
+   "wood": "wood",
+   "metal": "plastic",
+   "k#444459": "metal",
+   "k#4c4c64": "metal",
+   "k#46465b": "metal",
+   "k#47475c": "metal",
+   "k#49495f": "metal",
+   "k#4a4a61": "metal",
+   "k#4b4b63": "metal",
+   "k#444458": "metal",
+   "k#39394a": "metal",
+   "k#3a3a4b": "metal",
+   "k#3e3e51": "metal",
+   "k#3f3f52": "metal",
+   "k#373747": "metal",
+   "k#383848": "metal",
+   "k#3c3c4e": "metal",
+   "k#3d3d4f": "metal",
+   "k#3b3b4d": "metal",
+   "k#393949": "metal",
+   "k#3a3a4c": "metal",
+   "k#404053": "metal",
+   "k#434358": "metal",
+   "k#48485f": "metal",
+   "k#7e85a4": "metal",
+   "k#858dad": "metal",
+   "k#8c94b5": "metal",
+   "k#6d7391": "metal",
+   "k#747a99": "metal",
+   "k#707694": "metal",
+   "k#7a81a0": "metal",
+   "k#bcc4ec": "metal",
+   "k#8e95b7": "metal",
+   "k#9ba3c6": "metal",
+   "k#afb7dd": "metal",
+   "k#b5bde4": "metal",
+   "k#a2aace": "metal",
+   "k#878eaf": "metal",
+   "k#787e9d": "metal",
+   "k#8d94b6": "metal",
+   "k#98a0c3": "metal",
+   "k#838aaa": "metal",
+   "k#aab2d8": "metal",
+   "k#9aa2c5": "metal",
+   "k#858cac": "metal",
+   "k#b7c0e7": "metal",
+   "k#b2bbe2": "metal",
+   "k#6f7085": "metal",
+   "k#797c91": "metal",
+   "k#6e6f84": "metal",
+   "k#696a7f": "metal",
+   "k#73768b": "metal",
+   "k#777a90": "metal",
+   "k#72758a": "metal",
+   "k#7d8196": "metal",
+   "k#82879d": "metal",
+   "k#66677c": "metal",
+   "k#66667b": "metal",
+   "k#7d8197": "metal",
+   "k#7f8399": "metal",
+   "k#787b90": "metal",
+   "k#76798e": "metal",
+   "k#6f7186": "metal",
+   "k#717388": "metal",
+   "k#68697e": "metal",
+   "k#6a6b80": "metal",
+   "k#81869c": "metal",
+   "k#81859b": "metal"
+  },
   "source": "Kenney furniture-kit kitchenBar + mini-shop cash-register",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -698,6 +932,10 @@
   "real_note": "8 oz chip bag",
   "tris": 1664,
   "mats": 3,
+  "surfaces": {
+   "c#e8c255": "film",
+   "c#c8524a": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -708,8 +946,8 @@
   "file": "props/pile-of-clothes.glb",
   "size_m": [
    0.882,
-   0.787,
-   0.19
+   0.817,
+   0.198
   ],
   "old_size_m": [
    0.882,
@@ -720,6 +958,12 @@
   "real_note": "",
   "tris": 432,
   "mats": 4,
+  "surfaces": {
+   "c#3c5379": "fabric",
+   "c#c8524a": "fabric",
+   "c#e8c255": "fabric",
+   "c#7d8a4a": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -742,6 +986,11 @@
   "real_note": "paperback book and a deck of cards",
   "tris": 1156,
   "mats": 4,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#8a6bb0": "paper",
+   "c#c8524a": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -763,7 +1012,20 @@
   "real_size_m": null,
   "real_note": "4 qt pot",
   "tris": 228,
-  "mats": 1,
+  "mats": 11,
+  "surfaces": {
+   "k#696e86": "metal",
+   "k#737990": "metal",
+   "k#5d627a": "metal",
+   "k#595f77": "plastic",
+   "k#626880": "metal",
+   "k#777c94": "metal",
+   "k#7f849c": "metal",
+   "k#ebebf2": "metal",
+   "k#cfcfe1": "metal",
+   "k#fafafc": "metal",
+   "k#c1c1d8": "metal"
+  },
   "source": "Kenney food-kit: pot",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -785,7 +1047,60 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 588,
-  "mats": 3,
+  "mats": 51,
+  "surfaces": {
+   "k#82879d": "metal",
+   "k#797c92": "metal",
+   "k#717489": "metal",
+   "k#696a7f": "metal",
+   "k#ccd8ec": "metal",
+   "k#38383d": "metal",
+   "k#81859b": "metal",
+   "k#82869c": "metal",
+   "k#707287": "metal",
+   "k#6d6e83": "metal",
+   "k#65667b": "metal",
+   "k#65667a": "metal",
+   "k#717388": "metal",
+   "k#7b7e94": "metal",
+   "k#6c6e83": "metal",
+   "k#76798e": "metal",
+   "k#373747": "metal",
+   "k#393949": "metal",
+   "k#383848": "metal",
+   "k#8c94b5": "metal",
+   "k#9ca4c8": "metal",
+   "k#bac3ea": "metal",
+   "k#bbc4eb": "metal",
+   "k#6e7491": "metal",
+   "k#6e7592": "metal",
+   "k#888fb0": "metal",
+   "k#a1a9cd": "metal",
+   "k#6d7391": "metal",
+   "k#bcc4ec": "metal",
+   "k#9299bb": "metal",
+   "k#979fc1": "metal",
+   "k#a5add2": "metal",
+   "k#adb5db": "metal",
+   "k#8990b1": "metal",
+   "k#9fa7cb": "metal",
+   "k#b5bee5": "metal",
+   "k#737a98": "metal",
+   "k#7b82a1": "metal",
+   "k#848bab": "metal",
+   "k#717795": "metal",
+   "k#717896": "metal",
+   "k#929abc": "metal",
+   "k#b7c0e7": "metal",
+   "k#afb7dd": "metal",
+   "k#b8c0e8": "metal",
+   "k#d5d5e4": "metal",
+   "k#dbdbe8": "metal",
+   "k#d1d1e2": "metal",
+   "k#e4e4ee": "metal",
+   "k#e8e8f0": "metal",
+   "k#eeeef4": "metal"
+  },
   "source": "Kenney mini-shop: freezers-standing x3",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -808,6 +1123,10 @@
   "real_note": "",
   "tris": 76,
   "mats": 3,
+  "surfaces": {
+   "wood": "wood",
+   "metal": "ceramic"
+  },
   "source": "Kenney furniture-kit: kitchenBar",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -830,6 +1149,9 @@
   "real_note": "sheet over a body, nothing shows",
   "tris": 1296,
   "mats": 1,
+  "surfaces": {
+   "c#e9e4da": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -852,6 +1174,11 @@
   "real_note": "",
   "tris": 2220,
   "mats": 3,
+  "surfaces": {
+   "c#8a5d3b": "metal",
+   "c#b8924a": "fabric",
+   "c#c8a35a": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -874,6 +1201,9 @@
   "real_note": "",
   "tris": 198,
   "mats": 2,
+  "surfaces": {
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: desk",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -896,6 +1226,11 @@
   "real_note": "small table lamp",
   "tris": 2450,
   "mats": 3,
+  "surfaces": {
+   "c#2f4f6e": "paint_metal",
+   "c#b7bcc2": "metal",
+   "bulb": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -917,7 +1252,17 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 700,
-  "mats": 5,
+  "mats": 8,
+  "surfaces": {
+   "k#c1c1d8": "ceramic",
+   "k#dfdfeb": "ceramic",
+   "k#fafafc": "ceramic",
+   "k#f1f1f6": "ceramic",
+   "k#ebebf2": "ceramic",
+   "k#cacade": "ceramic",
+   "k#c5c5da": "ceramic",
+   "k#d5d5e4": "ceramic"
+  },
   "source": "Kenney food-kit: plate x5",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -940,6 +1285,10 @@
   "real_note": "15 lb kibble bag",
   "tris": 2352,
   "mats": 4,
+  "surfaces": {
+   "c#c8524a": "paper",
+   "c#e8c255": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -962,6 +1311,9 @@
   "real_note": "",
   "tris": 140,
   "mats": 3,
+  "surfaces": {
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: cabinetBedDrawerTable",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -988,6 +1340,10 @@
   "real_note": "2 lb rice bag, flat bottom, folded top",
   "tris": 2450,
   "mats": 3,
+  "surfaces": {
+   "c#efe2c8": "fabric",
+   "c#6da35a": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1010,6 +1366,10 @@
   "real_note": "roll, 13 cm x 5 cm",
   "tris": 320,
   "mats": 2,
+  "surfaces": {
+   "c#9a9ea3": "fabric",
+   "c#cfae7e": "cardboard"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1036,6 +1396,11 @@
   "real_note": "single bar in a crimped wrapper, 13 x 4 x 1.6 cm",
   "tris": 912,
   "mats": 4,
+  "surfaces": {
+   "c#d9893a": "film",
+   "c#c27630": "film",
+   "c#6a3f22": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1058,6 +1423,10 @@
   "real_note": "coiled orange cord",
   "tris": 2276,
   "mats": 3,
+  "surfaces": {
+   "c#e08a3c": "rubber",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1084,6 +1453,12 @@
   "real_note": "10 lb extinguisher, 13 cm body",
   "tris": 568,
   "mats": 4,
+  "surfaces": {
+   "c#c8524a": "paint_metal",
+   "c#2f3238": "rubber",
+   "c#b7bcc2": "metal",
+   "c#e9e4da": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1106,6 +1481,10 @@
   "real_note": "store bundle of split logs",
   "tris": 184,
   "mats": 2,
+  "surfaces": {
+   "woodBark": "wood",
+   "woodInner": "wood"
+  },
   "source": "Kenney nature-kit: log_stack",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -1128,6 +1507,12 @@
   "real_note": "hard case kit lying flat",
   "tris": 1900,
   "mats": 4,
+  "surfaces": {
+   "c#4f9a6a": "plastic",
+   "c#3c7d54": "plastic",
+   "c#e9e4da": "plastic",
+   "c#2f3238": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1150,6 +1535,11 @@
   "real_note": "line spool and hooks",
   "tris": 500,
   "mats": 3,
+  "surfaces": {
+   "c#4fa3a0": "plastic",
+   "c#e9e4da": "plastic",
+   "c#2f3238": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1172,6 +1562,13 @@
   "real_note": "2-piece rod, broken down",
   "tris": 1440,
   "mats": 5,
+  "surfaces": {
+   "c#c49a62": "foam",
+   "c#3c5379": "plastic",
+   "c#b7bcc2": "metal",
+   "c#2f3238": "paint_metal",
+   "c#e9e4da": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1194,6 +1591,11 @@
   "real_note": "LED flashlight, 20 cm",
   "tris": 1052,
   "mats": 4,
+  "surfaces": {
+   "c#3c5379": "paint_metal",
+   "c#2f3238": "rubber",
+   "lens": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1216,6 +1618,11 @@
   "real_note": "aerosol can, 6.5 cm x 20 cm",
   "tris": 1404,
   "mats": 4,
+  "surfaces": {
+   "c#6da35a": "paint_metal",
+   "c#e8c255": "paper",
+   "spraycap": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1242,6 +1649,11 @@
   "real_note": "1 L feeding pouch with spout cap",
   "tris": 1732,
   "mats": 4,
+  "surfaces": {
+   "c#e9e4da": "plastic",
+   "c#4f86c6": "plastic",
+   "c#7fb0d8": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1264,6 +1676,9 @@
   "real_note": "",
   "tris": 436,
   "mats": 2,
+  "surfaces": {
+   "metalLight": "paint_metal"
+  },
   "source": "Kenney furniture-kit: kitchenFridgeLarge",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -1286,6 +1701,10 @@
   "real_note": "coiled 50 ft hose",
   "tris": 1948,
   "mats": 2,
+  "surfaces": {
+   "c#4f9a4a": "rubber",
+   "c#c98a4e": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1308,6 +1727,12 @@
   "real_note": "1 gal plastic can",
   "tris": 1104,
   "mats": 4,
+  "surfaces": {
+   "c#c8524a": "plastic",
+   "c#a8432f": "plastic",
+   "c#2f3238": "plastic",
+   "c#e8c255": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1330,6 +1755,10 @@
   "real_note": "2000 W inverter generator, 50 x 29 x 43 cm",
   "tris": 688,
   "mats": 2,
+  "surfaces": {
+   "c#e8a23c": "paint_metal",
+   "c#2f3238": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1352,6 +1781,9 @@
   "real_note": "",
   "tris": 336,
   "mats": 1,
+  "surfaces": {
+   "glass": "ceramic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1374,6 +1806,11 @@
   "real_note": "pair laid flat",
   "tris": 1984,
   "mats": 3,
+  "surfaces": {
+   "c#5c4a3a": "leather",
+   "c#3d3f44": "fabric",
+   "c#2f3238": "knit"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1396,6 +1833,11 @@
   "real_note": "",
   "tris": 1068,
   "mats": 4,
+  "surfaces": {
+   "c#4fa3a0": "plastic",
+   "c#e9e4da": "fabric",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1418,6 +1860,10 @@
   "real_note": "pair of packets",
   "tris": 432,
   "mats": 2,
+  "surfaces": {
+   "c#e08a3c": "paper",
+   "c#e8c255": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1440,6 +1886,12 @@
   "real_note": "parts tray",
   "tris": 2450,
   "mats": 4,
+  "surfaces": {
+   "c#4f86c6": "plastic",
+   "c#3c5379": "plastic",
+   "c#9a9ea3": "metal",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1462,6 +1914,13 @@
   "real_note": "",
   "tris": 3440,
   "mats": 6,
+  "surfaces": {
+   "c#8a5d3b": "wood",
+   "c#9a9ea3": "metal",
+   "c#e8c255": "fabric",
+   "c#3c5379": "fabric",
+   "c#c8524a": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1484,6 +1943,12 @@
   "real_note": "",
   "tris": 1884,
   "mats": 4,
+  "surfaces": {
+   "c#c8524a": "paint_metal",
+   "c#a8432f": "paint_metal",
+   "c#e9e4da": "fabric",
+   "c#c98a4e": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1510,6 +1975,10 @@
   "real_note": "200-count bottle",
   "tris": 1408,
   "mats": 3,
+  "surfaces": {
+   "c#ece8de": "plastic",
+   "c#e08a3c": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1536,6 +2005,10 @@
   "real_note": "cup noodles, 9.5 cm top, 11 cm tall",
   "tris": 1476,
   "mats": 3,
+  "surfaces": {
+   "c#efe2c8": "paper",
+   "c#c8524a": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1558,6 +2031,10 @@
   "real_note": "pack of rigid foam boards",
   "tris": 1416,
   "mats": 3,
+  "surfaces": {
+   "c#e39aa8": "foam",
+   "c#e9e4da": "foam"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1580,6 +2057,12 @@
   "real_note": "",
   "tris": 1000,
   "mats": 4,
+  "surfaces": {
+   "c#b7bcc2": "metal",
+   "c#2f3238": "rubber",
+   "ivbag": "film",
+   "ivline": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1602,6 +2085,11 @@
   "real_note": "resealable pouch lying flat",
   "tris": 976,
   "mats": 3,
+  "surfaces": {
+   "c#7f5638": "film",
+   "c#6a4630": "film",
+   "c#e8c255": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1624,6 +2112,10 @@
   "real_note": "",
   "tris": 8112,
   "mats": 3,
+  "surfaces": {
+   "c#b9875a": "plush",
+   "c#e0bd8a": "plush"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1646,6 +2138,15 @@
   "real_note": "coffee maker, toaster, blender",
   "tris": 632,
   "mats": 8,
+  "surfaces": {
+   "metalMedium": "metal",
+   "metal": "plastic",
+   "carpetWhite": "plastic",
+   "metalMedium.001": "metal",
+   "metal.001": "plastic",
+   "metalMedium.002": "metal",
+   "glass": "plastic"
+  },
   "source": "Kenney furniture-kit: coffee machine, toaster, blender",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -1672,6 +2173,11 @@
   "real_note": "pocket knife, blade open, 20 cm",
   "tris": 892,
   "mats": 3,
+  "surfaces": {
+   "c#7f5638": "wood",
+   "c#c9ced4": "metal",
+   "c#e9eef2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1694,6 +2200,10 @@
   "real_note": "",
   "tris": 76,
   "mats": 2,
+  "surfaces": {
+   "metal": "ceramic",
+   "lamp": "fabric"
+  },
   "source": "Kenney furniture-kit: lampRoundTable",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -1716,6 +2226,11 @@
   "real_note": "disposable lighter",
   "tris": 436,
   "mats": 3,
+  "surfaces": {
+   "c#e08a3c": "plastic",
+   "c#b7bcc2": "metal",
+   "c#4a4f57": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1738,6 +2253,11 @@
   "real_note": "",
   "tris": 2592,
   "mats": 4,
+  "surfaces": {
+   "c#4f86c6": "paint_metal",
+   "c#b7bcc2": "metal",
+   "c#4a78b0": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1760,6 +2280,11 @@
   "real_note": "",
   "tris": 2052,
   "mats": 4,
+  "surfaces": {
+   "c#4f86c6": "paint_metal",
+   "c#b7bcc2": "metal",
+   "c#4a78b0": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1782,6 +2307,11 @@
   "real_note": "",
   "tris": 324,
   "mats": 3,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#4fa3a0": "paper",
+   "c#e08a3c": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1792,8 +2322,8 @@
   "file": "props/pile-of-mail.glb",
   "size_m": [
    0.488,
-   0.435,
-   0.028
+   0.423,
+   0.031
   ],
   "old_size_m": [
    0.488,
@@ -1804,6 +2334,12 @@
   "real_note": "",
   "tris": 108,
   "mats": 4,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#e9d9b8": "paper",
+   "c#f4efe2": "paper",
+   "c#d9b98a": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1826,6 +2362,11 @@
   "real_note": "kitchen match box",
   "tris": 2450,
   "mats": 5,
+  "surfaces": {
+   "c#c8524a": "paper",
+   "c#cfae7e": "wood",
+   "c#6a3f22": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1848,6 +2389,15 @@
   "real_note": "",
   "tris": 1700,
   "mats": 8,
+  "surfaces": {
+   "c#e9e4da": "plastic",
+   "c#4f86c6": "plastic",
+   "c#b7bcc2": "metal",
+   "c#e8c255": "plastic",
+   "c#6da35a": "plastic",
+   "c#c8524a": "plastic",
+   "c#9a9ea3": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1874,6 +2424,10 @@
   "real_note": "20 gal galvanized can with lid and handles",
   "tris": 2148,
   "mats": 2,
+  "surfaces": {
+   "c#a9b0b7": "metal",
+   "c#b7bec5": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1896,6 +2450,12 @@
   "real_note": "wheeled bucket with mop",
   "tris": 1436,
   "mats": 5,
+  "surfaces": {
+   "c#e8c255": "plastic",
+   "c#d4ac43": "plastic",
+   "c#4f86c6": "plastic",
+   "c#e9e4da": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1918,6 +2478,10 @@
   "real_note": "folded multitool",
   "tris": 324,
   "mats": 2,
+  "surfaces": {
+   "c#c8524a": "plastic",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1944,6 +2508,11 @@
   "real_note": "42 oz round cardboard canister",
   "tris": 1488,
   "mats": 4,
+  "surfaces": {
+   "c#cfae7e": "paper",
+   "c#c8524a": "paper",
+   "c#e9e4da": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1966,6 +2535,10 @@
   "real_note": "",
   "tris": 588,
   "mats": 2,
+  "surfaces": {
+   "metalMedium": "plastic",
+   "carpet": "fabric"
+  },
   "source": "Kenney furniture-kit: chairDesk",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -1988,6 +2561,10 @@
   "real_note": "",
   "tris": 248,
   "mats": 3,
+  "surfaces": {
+   "c#2f3238": "plastic",
+   "screen": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2010,6 +2587,10 @@
   "real_note": "2-slot toaster",
   "tris": 220,
   "mats": 2,
+  "surfaces": {
+   "metalMedium": "plastic",
+   "metal": "metal"
+  },
   "source": "Kenney furniture-kit: toaster",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2036,6 +2617,10 @@
   "real_note": "box of sachets",
   "tris": 1460,
   "mats": 3,
+  "surfaces": {
+   "c#e9e4da": "paper",
+   "c#4f86c6": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2062,6 +2647,10 @@
   "real_note": "100-count bottle",
   "tris": 976,
   "mats": 3,
+  "surfaces": {
+   "c#ece8de": "plastic",
+   "c#c8524a": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2088,6 +2677,9 @@
   "real_note": "US 48 x 40 in pallet",
   "tris": 1296,
   "mats": 1,
+  "surfaces": {
+   "c#c49a62": "wood"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2110,6 +2702,12 @@
   "real_note": "folded road map",
   "tris": 572,
   "mats": 5,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#e3dbc6": "paper",
+   "c#6da35a": "paper",
+   "c#7fb0d8": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2132,6 +2730,12 @@
   "real_note": "",
   "tris": 264,
   "mats": 4,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#e3dbc6": "paper",
+   "c#f4efe2": "paper",
+   "c#d9e4e8": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2157,7 +2761,19 @@
   ],
   "real_note": "16 oz plastic jar, wide lid",
   "tris": 172,
-  "mats": 1,
+  "mats": 11,
+  "surfaces": {
+   "k#a75e41": "plastic",
+   "k#a95e41": "plastic",
+   "k#ab5e41": "plastic",
+   "k#e5ac85": "plastic",
+   "k#e8b08a": "plastic",
+   "k#cd8860": "plastic",
+   "k#d08d66": "plastic",
+   "k#d4926b": "plastic",
+   "k#39a378": "plastic",
+   "k#43ad7d": "plastic"
+  },
   "source": "Kenney food-kit: peanut-butter",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2180,6 +2796,10 @@
   "real_note": "copper pipe and elbows",
   "tris": 812,
   "mats": 2,
+  "surfaces": {
+   "c#c98a4e": "metal",
+   "c#9a9ea3": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2206,6 +2826,11 @@
   "real_note": "folded poly sheeting on a roll",
   "tris": 1248,
   "mats": 4,
+  "surfaces": {
+   "film": "film",
+   "c#c49a62": "cardboard",
+   "c#2f3238": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2228,6 +2853,11 @@
   "real_note": "",
   "tris": 60,
   "mats": 3,
+  "surfaces": {
+   "wood": "ceramic",
+   "woodDark": "ceramic",
+   "plant_re": "concrete"
+  },
   "source": "Kenney furniture-kit: pottedPlant (leaves recoloured dead brown)",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2250,6 +2880,10 @@
   "real_note": "",
   "tris": 648,
   "mats": 2,
+  "surfaces": {
+   "c#e9e4da": "plastic",
+   "c#e8c255": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2272,6 +2906,12 @@
   "real_note": "",
   "tris": 1012,
   "mats": 4,
+  "surfaces": {
+   "c#b9875a": "wood",
+   "c#e9e4da": "plastic",
+   "c#4f86c6": "plastic",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2294,6 +2934,10 @@
   "real_note": "",
   "tris": 776,
   "mats": 4,
+  "surfaces": {
+   "c#e9e4da": "paint_metal",
+   "led": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2316,6 +2960,11 @@
   "real_note": "",
   "tris": 1620,
   "mats": 3,
+  "surfaces": {
+   "c#c9ced4": "metal",
+   "c#b7bcc2": "foam",
+   "c#e8e2d4": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2338,6 +2987,11 @@
   "real_note": "",
   "tris": 344,
   "mats": 3,
+  "surfaces": {
+   "c#b7bcc2": "metal",
+   "led": "plastic",
+   "c#2f3238": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2360,6 +3014,11 @@
   "real_note": "",
   "tris": 64,
   "mats": 3,
+  "surfaces": {
+   "wood": "wood",
+   "woodDark": "wood",
+   "metal": "metal"
+  },
   "source": "Kenney furniture-kit: bathroomCabinet",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2382,6 +3041,11 @@
   "real_note": "",
   "tris": 948,
   "mats": 5,
+  "surfaces": {
+   "c#3d6fa8": "plastic",
+   "c#c98a4e": "metal",
+   "c#9a9ea3": "concrete"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2404,6 +3068,11 @@
   "real_note": "",
   "tris": 1220,
   "mats": 3,
+  "surfaces": {
+   "c#9aa1a8": "metal",
+   "c#3d3f44": "metal",
+   "c#9a7a58": "concrete"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2426,6 +3095,10 @@
   "real_note": "",
   "tris": 2280,
   "mats": 3,
+  "surfaces": {
+   "c#9aa1a8": "metal",
+   "c#7f878f": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2448,6 +3121,10 @@
   "real_note": "",
   "tris": 1148,
   "mats": 4,
+  "surfaces": {
+   "c#e9e4da": "paint_metal",
+   "led": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2470,6 +3147,10 @@
   "real_note": "",
   "tris": 808,
   "mats": 2,
+  "surfaces": {
+   "c#e9e4da": "fabric",
+   "c#6d7a3e": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2492,6 +3173,12 @@
   "real_note": "",
   "tris": 1052,
   "mats": 4,
+  "surfaces": {
+   "c#9a6a44": "wood",
+   "c#3d3f44": "paint_metal",
+   "fireglass": "paint_metal",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2518,6 +3205,11 @@
   "real_note": "camping cylinder, 10.5 cm x 22 cm",
   "tris": 2108,
   "mats": 4,
+  "surfaces": {
+   "c#4f86c6": "paint_metal",
+   "c#b7bcc2": "metal",
+   "c#e9e4da": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2540,6 +3232,9 @@
   "real_note": "24-30 in bar",
   "tris": 172,
   "mats": 1,
+  "surfaces": {
+   "c#3c5379": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2561,7 +3256,68 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 724,
-  "mats": 1,
+  "mats": 63,
+  "surfaces": {
+   "k#82869c": "paint_metal",
+   "k#81859b": "paint_metal",
+   "k#777a8f": "paint_metal",
+   "k#6e7085": "paint_metal",
+   "k#82879d": "paint_metal",
+   "k#858dad": "paint_metal",
+   "k#9ea6ca": "paint_metal",
+   "k#b8c0e8": "paint_metal",
+   "k#bac3ea": "paint_metal",
+   "k#6d7391": "paint_metal",
+   "k#a5aed2": "paint_metal",
+   "k#b1b9e0": "paint_metal",
+   "k#7c83a2": "paint_metal",
+   "k#8b93b4": "paint_metal",
+   "k#767d9b": "paint_metal",
+   "k#717896": "paint_metal",
+   "k#969ec1": "paint_metal",
+   "k#9ba3c6": "paint_metal",
+   "k#8188a8": "paint_metal",
+   "k#9098b9": "paint_metal",
+   "k#878eaf": "paint_metal",
+   "k#8e95b7": "paint_metal",
+   "k#a2aace": "paint_metal",
+   "k#959cbf": "paint_metal",
+   "k#98a0c3": "paint_metal",
+   "k#a8b0d5": "paint_metal",
+   "k#a2aacf": "paint_metal",
+   "k#868dae": "paint_metal",
+   "k#838aaa": "paint_metal",
+   "k#d1d1e2": "paint_metal",
+   "k#d3d3e3": "paint_metal",
+   "k#dadae7": "paint_metal",
+   "k#e0e0eb": "paint_metal",
+   "k#e6e6ef": "paint_metal",
+   "k#e9e9f1": "paint_metal",
+   "k#ececf3": "paint_metal",
+   "k#e8e8f0": "paint_metal",
+   "k#c1c1d8": "paint_metal",
+   "k#efeff5": "paint_metal",
+   "k#ebebf2": "paint_metal",
+   "k#85ace4": "paint_metal",
+   "k#97bbeb": "paint_metal",
+   "k#f4f4f8": "paint_metal",
+   "k#f5f5f9": "paint_metal",
+   "k#f6f6f9": "paint_metal",
+   "k#c7c7db": "paint_metal",
+   "k#c6c6db": "paint_metal",
+   "k#c4c4d9": "paint_metal",
+   "k#c3c3d9": "paint_metal",
+   "k#cbcbde": "paint_metal",
+   "k#ededf4": "paint_metal",
+   "k#f3f3f8": "paint_metal",
+   "k#f6f6fa": "paint_metal",
+   "k#eeeef5": "paint_metal",
+   "k#f8f8fb": "paint_metal",
+   "k#f2f2f7": "paint_metal",
+   "k#ccccdf": "paint_metal",
+   "k#ffc054": "paint_metal",
+   "k#ffc85a": "paint_metal"
+  },
   "source": "Kenney mini-shop_2.1: shelf-boxes",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2588,6 +3344,13 @@
   "real_note": "emergency radio with crank and antenna",
   "tris": 1440,
   "mats": 6,
+  "surfaces": {
+   "c#e08a3c": "plastic",
+   "c#3d3f44": "plastic",
+   "c#2f3238": "plastic",
+   "solar": "plastic",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2614,6 +3377,12 @@
   "real_note": "55 gal plastic drum",
   "tris": 1192,
   "mats": 4,
+  "surfaces": {
+   "c#3d6fa8": "plastic",
+   "c#345f91": "plastic",
+   "c#2f3238": "plastic",
+   "c#c98a4e": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2636,6 +3405,11 @@
   "real_note": "jacket laid flat",
   "tris": 2264,
   "mats": 4,
+  "surfaces": {
+   "c#e8c255": "nylon",
+   "c#d4ac43": "nylon",
+   "c#d9c7a5": "nylon"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2657,7 +3431,75 @@
   "real_size_m": null,
   "real_note": "store checkout register",
   "tris": 340,
-  "mats": 1,
+  "mats": 80,
+  "surfaces": {
+   "k#444459": "plastic",
+   "k#4c4c64": "plastic",
+   "k#46465b": "plastic",
+   "k#47475c": "plastic",
+   "k#49495f": "plastic",
+   "k#4a4a61": "plastic",
+   "k#4b4b63": "plastic",
+   "k#444458": "plastic",
+   "k#39394a": "plastic",
+   "k#3a3a4b": "plastic",
+   "k#3e3e51": "plastic",
+   "k#3f3f52": "plastic",
+   "k#373747": "plastic",
+   "k#383848": "plastic",
+   "k#3c3c4e": "plastic",
+   "k#3d3d4f": "plastic",
+   "k#3b3b4d": "plastic",
+   "k#393949": "plastic",
+   "k#3a3a4c": "plastic",
+   "k#404053": "plastic",
+   "k#434358": "plastic",
+   "k#48485f": "plastic",
+   "k#7e85a4": "plastic",
+   "k#858dad": "plastic",
+   "k#8c94b5": "plastic",
+   "k#6d7391": "plastic",
+   "k#747a99": "plastic",
+   "k#707694": "plastic",
+   "k#7a81a0": "plastic",
+   "k#bcc4ec": "plastic",
+   "k#8e95b7": "plastic",
+   "k#9ba3c6": "plastic",
+   "k#afb7dd": "plastic",
+   "k#b5bde4": "plastic",
+   "k#a2aace": "plastic",
+   "k#878eaf": "plastic",
+   "k#787e9d": "plastic",
+   "k#8d94b6": "plastic",
+   "k#98a0c3": "plastic",
+   "k#838aaa": "plastic",
+   "k#aab2d8": "plastic",
+   "k#9aa2c5": "plastic",
+   "k#858cac": "plastic",
+   "k#b7c0e7": "plastic",
+   "k#b2bbe2": "plastic",
+   "k#6f7085": "plastic",
+   "k#797c91": "plastic",
+   "k#6e6f84": "plastic",
+   "k#696a7f": "plastic",
+   "k#73768b": "plastic",
+   "k#777a90": "plastic",
+   "k#72758a": "plastic",
+   "k#7d8196": "plastic",
+   "k#82879d": "plastic",
+   "k#66677c": "plastic",
+   "k#66667b": "plastic",
+   "k#7d8197": "plastic",
+   "k#7f8399": "plastic",
+   "k#787b90": "plastic",
+   "k#76798e": "plastic",
+   "k#6f7186": "plastic",
+   "k#717388": "plastic",
+   "k#68697e": "plastic",
+   "k#6a6b80": "plastic",
+   "k#81869c": "plastic",
+   "k#81859b": "plastic"
+  },
   "source": "Kenney mini-shop_2.1: cash-register",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2680,6 +3522,11 @@
   "real_note": "bolt-action rifle with scope, about 1 m",
   "tris": 1196,
   "mats": 3,
+  "surfaces": {
+   "c#8a5d3b": "wood",
+   "c#2f2a26": "rubber",
+   "c#3d3f44": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2706,6 +3553,11 @@
   "real_note": "box of 20 rounds",
   "tris": 1316,
   "mats": 3,
+  "surfaces": {
+   "c#d9893a": "paper",
+   "c#2f3238": "paper",
+   "c#d9a54a": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2728,6 +3580,10 @@
   "real_note": "coil of rope",
   "tris": 2450,
   "mats": 2,
+  "surfaces": {
+   "c#cfae7e": "rope",
+   "c#2f3238": "rope"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2750,6 +3606,10 @@
   "real_note": "",
   "tris": 28,
   "mats": 2,
+  "surfaces": {
+   "carpet": "carpet",
+   "carpetDarker": "carpet"
+  },
   "source": "Kenney furniture-kit: rugRectangle",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2772,6 +3632,10 @@
   "real_note": "",
   "tris": 1856,
   "mats": 3,
+  "surfaces": {
+   "c#e9e4da": "plastic",
+   "c#4fa3a0": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2794,6 +3658,11 @@
   "real_note": "1 L IV bag, 15 x 28 cm",
   "tris": 1264,
   "mats": 5,
+  "surfaces": {
+   "saline": "film",
+   "c#c9d6db": "film",
+   "c#4f86c6": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2820,6 +3689,10 @@
   "real_note": "2x4 boards and a plywood offcut",
   "tris": 432,
   "mats": 2,
+  "surfaces": {
+   "c#c9a46c": "wood",
+   "c#d8b27e": "wood"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2846,6 +3719,10 @@
   "real_note": "one paper seed packet, 8.5 x 13 cm",
   "tris": 1324,
   "mats": 4,
+  "surfaces": {
+   "c#efe8d6": "paper",
+   "c#c8524a": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2868,6 +3745,10 @@
   "real_note": "",
   "tris": 432,
   "mats": 2,
+  "surfaces": {
+   "c#e9e4da": "rubber",
+   "c#4f86c6": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2889,7 +3770,56 @@
   "real_size_m": null,
   "real_note": "standard store cart",
   "tris": 480,
-  "mats": 1,
+  "mats": 51,
+  "surfaces": {
+   "k#414155": "metal",
+   "k#3e3e50": "metal",
+   "k#444459": "metal",
+   "k#3f3f52": "metal",
+   "k#45455a": "metal",
+   "k#3c3c4e": "metal",
+   "k#383848": "metal",
+   "k#39394a": "metal",
+   "k#46465c": "metal",
+   "k#4b4b62": "metal",
+   "k#4a4a61": "metal",
+   "k#494960": "metal",
+   "k#47475d": "metal",
+   "k#49495f": "metal",
+   "k#48485e": "metal",
+   "k#3b3b4c": "metal",
+   "k#3a3a4b": "metal",
+   "k#3e3e51": "metal",
+   "k#4b4b63": "metal",
+   "k#3a3a4a": "metal",
+   "k#959cbf": "metal",
+   "k#9ba3c6": "metal",
+   "k#8f97b9": "metal",
+   "k#99a1c4": "metal",
+   "k#8e95b7": "metal",
+   "k#6d7391": "metal",
+   "k#a6aed3": "metal",
+   "k#b1b9e0": "metal",
+   "k#9ca4c8": "metal",
+   "k#bcc4ec": "metal",
+   "k#8289a9": "metal",
+   "k#787e9d": "metal",
+   "k#8c94b5": "metal",
+   "k#acb4da": "metal",
+   "k#67687d": "metal",
+   "k#68697e": "metal",
+   "k#6b6d82": "metal",
+   "k#6e7085": "metal",
+   "k#717388": "metal",
+   "k#66677c": "metal",
+   "k#696a7f": "metal",
+   "k#65657a": "metal",
+   "k#66667b": "metal",
+   "k#67677c": "metal",
+   "k#6a6b80": "metal",
+   "k#6b6c81": "metal",
+   "k#6d6e83": "metal"
+  },
   "source": "Kenney mini-shop_2.1: shopping-cart",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -2912,6 +3842,11 @@
   "real_note": "winter bag in a stuff sack",
   "tris": 568,
   "mats": 3,
+  "surfaces": {
+   "c#e08a3c": "nylon",
+   "c#2f3238": "nylon",
+   "c#c26f2a": "nylon"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2938,6 +3873,12 @@
   "real_note": "cracker box, about 20 x 6 x 24 cm",
   "tris": 2450,
   "mats": 5,
+  "surfaces": {
+   "c#d9893a": "paper",
+   "c#e8c255": "paper",
+   "c#c27630": "paper",
+   "c#e8b45a": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2960,6 +3901,9 @@
   "real_note": "small wire coil",
   "tris": 2450,
   "mats": 2,
+  "surfaces": {
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2986,6 +3930,10 @@
   "real_note": "one bar, 9 x 6 x 3 cm",
   "tris": 1324,
   "mats": 2,
+  "surfaces": {
+   "c#e39aa8": "wax",
+   "c#c9768a": "wax"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3012,6 +3960,10 @@
   "real_note": "2 L PET bottle, 11 cm x 33 cm",
   "tris": 1168,
   "mats": 3,
+  "surfaces": {
+   "pet#8fc79a": "plastic",
+   "c#c8524a": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3034,6 +3986,10 @@
   "real_note": "",
   "tris": 128,
   "mats": 2,
+  "surfaces": {
+   "carpet": "fabric",
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: loungeSofa",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3056,6 +4012,11 @@
   "real_note": "28 oz bottle, 7.5 cm x 24 cm",
   "tris": 1968,
   "mats": 4,
+  "surfaces": {
+   "sportliquid": "plastic",
+   "c#e08a3c": "plastic",
+   "c#e9e4da": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3076,8 +4037,15 @@
   ],
   "real_size_m": null,
   "real_note": "small wood stove and two pipe sections",
-  "tris": 2456,
+  "tris": 2450,
   "mats": 7,
+  "surfaces": {
+   "c#3d3f44": "paint_metal",
+   "stoveglass": "cardboard",
+   "c#b7bcc2": "metal",
+   "c#8d949c": "metal",
+   "c#5a5f66": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3100,6 +4068,9 @@
   "real_note": "",
   "tris": 120,
   "mats": 1,
+  "surfaces": {
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: table",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3122,6 +4093,10 @@
   "real_note": "folded blue tarp",
   "tris": 428,
   "mats": 2,
+  "surfaces": {
+   "c#3d6fa8": "nylon",
+   "c#b7bcc2": "metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3148,6 +4123,10 @@
   "real_note": "one roll, 11 cm x 10 cm",
   "tris": 524,
   "mats": 2,
+  "surfaces": {
+   "c#f1ece2": "paper",
+   "c#c49a62": "cardboard"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3170,6 +4149,12 @@
   "real_note": "plastic tool box, 46 cm",
   "tris": 584,
   "mats": 4,
+  "surfaces": {
+   "c#c8524a": "paint_metal",
+   "c#a8432f": "paint_metal",
+   "c#b7bcc2": "metal",
+   "c#2f3238": "paint_metal"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3196,6 +4181,10 @@
   "real_note": "tube lying flat, cap at one end",
   "tris": 780,
   "mats": 2,
+  "surfaces": {
+   "c#e9e4da": "plastic",
+   "c#4f86c6": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3221,7 +4210,15 @@
   ],
   "real_note": "28 in cone, 36 cm base",
   "tris": 66,
-  "mats": 1,
+  "mats": 6,
+  "surfaces": {
+   "k#e9e9f1": "rubber",
+   "k#f1f1f6": "rubber",
+   "k#ff8444": "rubber",
+   "k#ff8a44": "rubber",
+   "k#ff9044": "rubber",
+   "k#ff7e44": "rubber"
+  },
   "source": "Kenney city-kit-roads: construction-cone",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3244,6 +4241,9 @@
   "real_note": "full black bag",
   "tris": 1068,
   "mats": 1,
+  "surfaces": {
+   "c#2f3238": "film"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3266,6 +4266,11 @@
   "real_note": "box of 13 gal bags",
   "tris": 1872,
   "mats": 3,
+  "surfaces": {
+   "c#e8c255": "paper",
+   "c#2f3238": "film",
+   "c#f6f1e6": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3276,8 +4281,8 @@
   "file": "props/trash-pile.glb",
   "size_m": [
    1.873,
-   1.597,
-   0.655
+   1.638,
+   0.645
   ],
   "old_size_m": [
    1.873,
@@ -3288,6 +4293,12 @@
   "real_note": "bags, a box and cans",
   "tris": 2284,
   "mats": 7,
+  "surfaces": {
+   "c#2f3238": "film",
+   "c#3c5379": "film",
+   "c#6d7a3e": "film",
+   "c#c49a62": "cardboard"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3310,6 +4321,10 @@
   "real_note": "",
   "tris": 602,
   "mats": 3,
+  "surfaces": {
+   "carpetWhite": "ceramic",
+   "metalLight": "ceramic"
+  },
   "source": "Kenney furniture-kit: bathtub",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3332,6 +4347,10 @@
   "real_note": "55 in TV",
   "tris": 72,
   "mats": 2,
+  "surfaces": {
+   "metalDark": "plastic",
+   "metal": "plastic"
+  },
   "source": "Kenney furniture-kit: televisionModern",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3358,6 +4377,11 @@
   "real_note": "wide vitamin bottle",
   "tris": 724,
   "mats": 4,
+  "surfaces": {
+   "c#e8a23c": "plastic",
+   "c#ece8de": "plastic",
+   "c#6da35a": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3380,6 +4404,10 @@
   "real_note": "",
   "tris": 2080,
   "mats": 3,
+  "surfaces": {
+   "c#8a5d3b": "wood",
+   "c#efe8d6": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3402,6 +4430,13 @@
   "real_note": "",
   "tris": 456,
   "mats": 5,
+  "surfaces": {
+   "c#8a5d3b": "wood",
+   "c#efe8d6": "paper",
+   "c#7fb0d8": "paper",
+   "c#6da35a": "paper",
+   "c#7f8c99": "paper"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3428,6 +4463,10 @@
   "real_note": "1 gal square jug with top handle",
   "tris": 2450,
   "mats": 3,
+  "surfaces": {
+   "pet#d6ecf2": "plastic",
+   "c#4f86c6": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3450,6 +4489,10 @@
   "real_note": "filter and pouch",
   "tris": 612,
   "mats": 3,
+  "surfaces": {
+   "pouch": "plastic",
+   "c#4f86c6": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3476,6 +4519,10 @@
   "real_note": "small tablet bottle",
   "tris": 660,
   "mats": 2,
+  "surfaces": {
+   "c#ece8de": "plastic",
+   "c#4f86c6": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3498,6 +4545,10 @@
   "real_note": "small wax-coated wheel, 14 cm x 7 cm",
   "tris": 1136,
   "mats": 2,
+  "surfaces": {
+   "c#b8322b": "wax",
+   "c#e9e4da": "wax"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3520,6 +4571,10 @@
   "real_note": "A-frame sign",
   "tris": 552,
   "mats": 2,
+  "surfaces": {
+   "c#e8c255": "plastic",
+   "c#2f3238": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3542,6 +4597,11 @@
   "real_note": "",
   "tris": 1636,
   "mats": 3,
+  "surfaces": {
+   "c#2f3238": "rubber",
+   "c#b7bcc2": "metal",
+   "c#3c5379": "fabric"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3564,6 +4624,12 @@
   "real_note": "down coat laid flat",
   "tris": 2450,
   "mats": 4,
+  "surfaces": {
+   "c#3c5379": "nylon",
+   "c#2f4366": "nylon",
+   "c#b7bcc2": "metal",
+   "c#d9c7a5": "plush"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3586,6 +4652,10 @@
   "real_note": "knit hat with pom-pom",
   "tris": 1020,
   "mats": 2,
+  "surfaces": {
+   "c#c8524a": "knit",
+   "c#e9e4da": "knit"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3608,6 +4678,10 @@
   "real_note": "coils of wire",
   "tris": 2450,
   "mats": 5,
+  "surfaces": {
+   "c#e8c255": "plastic",
+   "bagclear": "plastic"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3630,6 +4704,9 @@
   "real_note": "kitchen chair, seat 45 cm",
   "tris": 170,
   "mats": 1,
+  "surfaces": {
+   "wood": "wood"
+  },
   "source": "Kenney furniture-kit: chair",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3652,6 +4729,11 @@
   "real_note": "pair",
   "tris": 2450,
   "mats": 3,
+  "surfaces": {
+   "c#8a6bb0": "knit",
+   "c#e9e4da": "knit",
+   "c#7d8a4a": "knit"
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  }

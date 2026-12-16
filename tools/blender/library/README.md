@@ -41,3 +41,18 @@ Adam: compare each asset to its real-life object, run a quality pass, and use no
 `lib.ROOT` is `C:\Users\adamc\OneDrive\Documents\Claude Blender\asset_library` (input `kenney/`,
 `ref/shots.json`; output `out/<group>/<id>.glb`, `out/pictures/`, `out/manifest.json`).
 The `.glb` files are in the project files (`blender/library/`), not in git.
+
+## Texture pass
+
+Each material has the surface of its real-world counterpart (wood, metal, painted metal,
+plastic, rubber, cardboard, paper, fabric, nylon, knit, leather, plush, wax, ceramic, foam,
+carpet, rope, film, ceiling tile, concrete).
+
+- `texgen.py` makes the tiling maps in `textures/`: a light detail map (multiplied with the flat
+  color, so the cartoon colors stay) and a normal map. Contrast is low on purpose (no photo-like
+  textures). Run it once before `build.py`.
+- `surfaces.py` has the surface table for each asset (`SURF`), the real roughness and metalness of
+  each surface (`PROPS`), and color fixes (`RECOLOR`). It turns Kenney palette colors into flat
+  colors, gives each material its maps, and makes box UVs at real size.
+- `build.py ... --no-tex` builds without textures.
+- The GLBs keep the maps as JPEG (quality 85).
