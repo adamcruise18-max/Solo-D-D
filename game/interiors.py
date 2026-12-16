@@ -88,6 +88,27 @@ def door_action(pos, inside, street_door, exit_pt):
     return 'enter' if near(pos, street_door) else None
 
 
+LIBRARY = '/mnt/project-files/blender'  # the model library in cloud sessions
+
+
+def asset_root(here):
+    """Where the .glb models are read from. Models are linked by name to the one library
+    (owned by the asset library thread), never copied into git, so a model update shows up at
+    the next build. Order: LL_ASSETS (env), the cloud library, then game/assets/ (filled from
+    the library by tools/interiors/sync_assets.py, for Adam's PC; git-ignored)."""
+    env = os.environ.get('LL_ASSETS')
+    if env:
+        return env
+    if os.path.isdir(os.path.join(LIBRARY, 'fixtures')):
+        return LIBRARY
+    return os.path.join(here, 'assets')
+
+
+def models(layout):
+    """Every model name a layout can use (built or not), e.g. 'fixtures/sofa'."""
+    return sorted({p['model'] for p in layout['parts'] if p.get('model')})
+
+
 def home_files(here):
     """(layout, door, spawn, stage) for ring 0, from game/interiors/ and game/world/spawn.json."""
     spawn = load(os.path.join(here, 'world', 'spawn.json'))

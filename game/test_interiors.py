@@ -23,9 +23,10 @@ assert {p['group'] for p in basic if p['model']} >= {'fixture', 'prop'}
 assert all(p['model'] is None for p in basic if p['group'] == 'shell' or p['ghost'])
 assert len(wb) == len(basic) == len(lay['parts'])
 
-# 3. every model file is in game/assets/
-missing = sorted({p['model'] for p in basic if p['model'] and not os.path.exists(os.path.join(HERE, 'assets', p['model'] + '.glb'))})
-assert not missing, missing
+# 3. every model is linked by name and found in the library (not copied into git)
+root = I.asset_root(HERE)
+missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
+assert not missing, (root, missing)
 
 # 4. the six home rooms, the rooms are inside the house, solid parts do not overlap
 assert [r['label'] for r in lay['rooms']] == ['kitchen', 'living room', 'bedroom', 'bathroom', 'second bedroom', 'garage']

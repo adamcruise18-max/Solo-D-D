@@ -27,7 +27,11 @@ export function dress(plan, key) {
   // shell
   add({ group: 'shell', model: null, kind: 'floor', x: 0, y: -0.1, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4 });
   add({ group: 'shell', model: null, kind: 'ceiling', x: 0, y: H, z: -D / 2, w: W + 0.4, h: 0.1, d: D + 0.4 });
-  for (const b of plan.walls) add({ group: 'shell', model: null, kind: 'wall', x: b.x, y: 0, z: b.z, w: b.w, h: H, d: b.d });
+  // QA fix: the plan has room walls that lie inside the outer walls (same plane). Two faces in
+  // one place flicker in UPBGE and render black in Cycles: keep only the outer one.
+  const inside = (a, b) => a !== b && Math.abs(a.x - b.x) + a.w / 2 <= b.w / 2 + 0.001 && Math.abs(a.z - b.z) + a.d / 2 <= b.d / 2 + 0.001;
+  const walls = plan.walls.filter((a, i) => !plan.walls.some((b, j) => inside(a, b) && (!inside(b, a) || j < i)));
+  for (const b of walls) add({ group: 'shell', model: null, kind: 'wall', x: b.x, y: 0, z: b.z, w: b.w, h: H, d: b.d });
 
   // fixtures and home projects
   const occ = []; // [x, z, rad, y0, y1]

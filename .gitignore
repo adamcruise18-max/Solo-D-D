@@ -15,3 +15,4 @@ production/session-state/*
 .scratch/
 docs/consistency-failures.md
 game/last-light.blend
+game/assets/
