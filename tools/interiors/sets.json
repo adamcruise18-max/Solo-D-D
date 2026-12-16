@@ -1,0 +1,542 @@
+{
+ "_note": "Room prop sets for interiors (from src/ui/inside3d.js ROOM_SETS/WALL_SETS). [kind, count, nearWall]. Home leaves out mess.",
+ "mess": [
+  "trash_bag",
+  "paper_scatter",
+  "glass_shards",
+  "trash_pile",
+  "kids_toy",
+  "cardboard_box"
+ ],
+ "flat": [
+  "rug",
+  "paper_scatter",
+  "clothes_pile",
+  "magazine",
+  "old_phone"
+ ],
+ "room": {
+  "kitchen": [
+   [
+    "trash_bag",
+    1
+   ],
+   [
+    "paper_scatter",
+    1
+   ],
+   [
+    "chair",
+    1
+   ]
+  ],
+  "living room": [
+   [
+    "rug",
+    1
+   ],
+   [
+    "magazine",
+    1
+   ],
+   [
+    "old_phone",
+    1
+   ],
+   [
+    "tv",
+    1,
+    true
+   ],
+   [
+    "lamp",
+    1,
+    true
+   ],
+   [
+    "potted_plant_dead",
+    1,
+    true
+   ],
+   [
+    "bookshelf",
+    1,
+    true
+   ],
+   [
+    "kids_toy",
+    1
+   ],
+   [
+    "clothes_pile",
+    1
+   ],
+   [
+    "paper_scatter",
+    1
+   ],
+   [
+    "shoes",
+    1
+   ]
+  ],
+  "bedroom": [
+   [
+    "rug",
+    1
+   ],
+   [
+    "old_phone",
+    1
+   ],
+   [
+    "magazine",
+    1
+   ],
+   [
+    "lamp",
+    1,
+    true
+   ],
+   [
+    "clothes_pile",
+    2
+   ],
+   [
+    "shoes",
+    1
+   ],
+   [
+    "cardboard_box",
+    1
+   ]
+  ],
+  "bathroom": [
+   [
+    "clothes_pile",
+    1
+   ],
+   [
+    "trash_bag",
+    1
+   ]
+  ],
+  "second bedroom": [
+   [
+    "rug",
+    1
+   ],
+   [
+    "kids_toy",
+    2
+   ],
+   [
+    "clothes_pile",
+    1
+   ],
+   [
+    "shoes",
+    1
+   ]
+  ],
+  "garage": [
+   [
+    "box_stack",
+    1,
+    true
+   ],
+   [
+    "cardboard_box",
+    2
+   ],
+   [
+    "trash_bag",
+    1
+   ],
+   [
+    "traffic_cone",
+    1
+   ]
+  ]
+ },
+ "wall": {
+  "kitchen": [
+   "wall_clock"
+  ],
+  "living room": [
+   "wall_frame",
+   "wall_frame"
+  ],
+  "bedroom": [
+   "wall_frame"
+  ],
+  "second bedroom": [
+   "wall_frame"
+  ]
+ },
+ "table_top": [
+  [
+   "mail_pile",
+   -0.3
+  ],
+  [
+   "dish_stack",
+   0.3
+  ],
+  [
+   "magazine",
+   0
+  ],
+  [
+   "old_phone",
+   0.12
+  ]
+ ],
+ "counter_top": "kitchen_counter_items",
+ "sizes": {
+  "props": {
+   "shopping_cart": [
+    0.616,
+    1.067,
+    0.997
+   ],
+   "basket": [
+    0.468,
+    0.395,
+    0.351
+   ],
+   "cardboard_box": [
+    0.42,
+    0.34,
+    0.44
+   ],
+   "box_stack": [
+    1.592,
+    1.347,
+    0.813
+   ],
+   "pallet": [
+    1.2,
+    0.142,
+    1.0
+   ],
+   "trash_bag": [
+    0.703,
+    0.506,
+    0.641
+   ],
+   "trash_pile": [
+    1.873,
+    0.506,
+    1.643
+   ],
+   "register": [
+    0.736,
+    0.581,
+    0.43
+   ],
+   "price_strip": [
+    0.02,
+    0.044,
+    1.024
+   ],
+   "chair": [
+    0.977,
+    0.46,
+    0.469
+   ],
+   "office_chair": [
+    0.757,
+    1.106,
+    0.643
+   ],
+   "ceiling_tile": [
+    0.962,
+    0.081,
+    0.895
+   ],
+   "paper_scatter": [
+    1.964,
+    0.023,
+    1.591
+   ],
+   "glass_shards": [
+    1.573,
+    0.023,
+    1.383
+   ],
+   "traffic_cone": [
+    0.36,
+    0.695,
+    0.36
+   ],
+   "mop_bucket": [
+    0.573,
+    1.58,
+    0.381
+   ],
+   "wet_floor_sign": [
+    0.3,
+    0.686,
+    0.279
+   ],
+   "fire_extinguisher": [
+    0.187,
+    0.518,
+    0.172
+   ],
+   "iv_stand": [
+    0.533,
+    1.975,
+    0.558
+   ],
+   "wheelchair": [
+    0.725,
+    1.171,
+    0.955
+   ],
+   "gurney": [
+    0.809,
+    0.963,
+    2.019
+   ],
+   "medical_cart": [
+    0.91,
+    1.228,
+    0.56
+   ],
+   "locker_row": [
+    1.24,
+    1.91,
+    0.677
+   ],
+   "helmet_rack": [
+    2.039,
+    1.9,
+    0.572
+   ],
+   "hose_reel": [
+    0.82,
+    0.968,
+    1.25
+   ],
+   "kitchen_counter_items": [
+    0.947,
+    0.29,
+    0.54
+   ],
+   "bookshelf": [
+    0.92,
+    2.115,
+    0.32
+   ],
+   "tv": [
+    1.23,
+    0.81,
+    0.243
+   ],
+   "lamp": [
+    0.35,
+    0.599,
+    0.456
+   ],
+   "rug": [
+    2.117,
+    0.084,
+    1.42
+   ],
+   "potted_plant_dead": [
+    0.759,
+    0.773,
+    0.792
+   ],
+   "kids_toy": [
+    0.282,
+    0.349,
+    0.242
+   ],
+   "wall_frame": [
+    0.787,
+    0.605,
+    0.027
+   ],
+   "wall_clock": [
+    0.305,
+    0.305,
+    0.051
+   ],
+   "curtain": [
+    1.78,
+    1.626,
+    0.19
+   ],
+   "mail_pile": [
+    0.488,
+    0.033,
+    0.4
+   ],
+   "shoes": [
+    0.214,
+    0.115,
+    0.274
+   ],
+   "clothes_pile": [
+    0.882,
+    0.171,
+    0.676
+   ],
+   "dish_stack": [
+    0.504,
+    0.095,
+    0.513
+   ],
+   "magazine": [
+    0.332,
+    0.005,
+    0.299
+   ],
+   "old_phone": [
+    0.152,
+    0.01,
+    0.082
+   ],
+   "covered_body": [
+    0.65,
+    0.387,
+    1.929
+   ],
+   "proj_wood_stove": [
+    0.92,
+    1.64,
+    0.92
+   ],
+   "proj_insulate_living": [
+    3.0,
+    2.17,
+    0.1
+   ],
+   "proj_led_lights": [
+    1.47,
+    0.039,
+    1.245
+   ],
+   "proj_filter_station": [
+    0.6,
+    1.38,
+    0.503
+   ],
+   "proj_sealed_store": [
+    0.99,
+    0.568,
+    0.32
+   ],
+   "proj_rocket_stove": [
+    0.691,
+    0.64,
+    0.645
+   ],
+   "proj_rain_barrels": [
+    1.42,
+    1.572,
+    0.695
+   ],
+   "proj_second_battery": [
+    0.567,
+    0.77,
+    0.18
+   ],
+   "proj_home_battery": [
+    0.512,
+    0.7,
+    0.18
+   ],
+   "proj_sick_room": [
+    0.95,
+    1.925,
+    0.857
+   ],
+   "proj_med_cabinet": [
+    0.6,
+    0.8,
+    0.315
+   ]
+  },
+  "fixtures": {
+   "sofa": [
+    0.9,
+    0.8,
+    2.0
+   ],
+   "table": [
+    1.2,
+    0.75,
+    1.2
+   ],
+   "bed": [
+    2.0,
+    0.6,
+    1.0
+   ],
+   "dresser": [
+    0.5,
+    1.0,
+    1.2
+   ],
+   "fridge": [
+    0.8,
+    1.8,
+    0.8
+   ],
+   "counter": [
+    0.7,
+    0.95,
+    2.0
+   ],
+   "tub": [
+    0.8,
+    0.6,
+    1.7
+   ],
+   "cabinet": [
+    0.6,
+    1.4,
+    1.0
+   ],
+   "checkout": [
+    0.9,
+    0.997,
+    2.2
+   ],
+   "coolers": [
+    6.0,
+    2.1,
+    1.0
+   ],
+   "rx_counter": [
+    4.0,
+    1.1,
+    0.9
+   ],
+   "desk": [
+    2.4,
+    1.1,
+    0.8
+   ],
+   "bench": [
+    0.592,
+    0.88,
+    2.0
+   ],
+   "locker": [
+    0.5,
+    1.9,
+    1.6
+   ],
+   "rack": [
+    0.6,
+    1.9,
+    2.2
+   ]
+  }
+ }
+}

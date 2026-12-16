@@ -1,0 +1,69 @@
+# Building insides (design/interiors-pass-plan.md). python game/test_interiors.py
+# Checks the home layout from tools/interiors/layout.mjs and the part list for each stage:
+# no part in a wall or in another part, the door is clear, every model file is there.
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import interiors as I
+
+lay, door, spawn, stage = I.home_files(HERE)
+o = I.origin(door, spawn)
+assert stage in I.STAGES, stage
+assert lay['key'] == 'home' and lay['door'] == spawn['door']
+
+# 1. the frame: plan 0,0 is under the street door; into the building (-z) is +Y in Blender
+assert I.to_world(o, 0, 0, 0) == (door['x'], -door['z'], spawn['z'] - I.DEPTH)
+assert I.to_world(o, 0, 0, -1)[1] == o[1] + 1
+
+# 2. white box: every part is a grey box; basic: models for furniture, props, built projects
+wb = I.parts(lay, o, 'whitebox')
+assert all(p['model'] is None for p in wb)
+basic = I.parts(lay, o, 'basic')
+assert {p['group'] for p in basic if p['model']} >= {'fixture', 'prop'}
+assert all(p['model'] is None for p in basic if p['group'] == 'shell' or p['ghost'])
+assert len(wb) == len(basic) == len(lay['parts'])
+
+# 3. every model file is in game/assets/
+missing = sorted({p['model'] for p in basic if p['model'] and not os.path.exists(os.path.join(HERE, 'assets', p['model'] + '.glb'))})
+assert not missing, missing
+
+# 4. the six home rooms, the rooms are inside the house, solid parts do not overlap
+assert [r['label'] for r in lay['rooms']] == ['kitchen', 'living room', 'bedroom', 'bathroom', 'second bedroom', 'garage']
+W, D = lay['size']['w'], lay['size']['d']
+def foot(p):  # plan footprint (x1, x2, z1, z2), turned by quarter turns only
+    w, d = (p['d'], p['w']) if abs(abs(p['rot']) - 1.5708) < 0.3 else (p['w'], p['d'])
+    return (p['x'] - w / 2, p['x'] + w / 2, p['z'] - d / 2, p['z'] + d / 2)
+def overlap(a, b, m=0.02):
+    return a[0] < b[1] - m and b[0] < a[1] - m and a[2] < b[3] - m and b[2] < a[3] - m
+furn = [p for p in lay['parts'] if p['group'] == 'fixture' or (p['group'] == 'proj' and not p.get('ghost') and p['y'] < 0.5)]
+walls = [p for p in lay['parts'] if p.get('kind') == 'wall']
+for p in furn:
+    f = foot(p)
+    assert -W / 2 <= f[0] and f[1] <= W / 2 and -D <= f[2] and f[3] <= 0, ('outside', p['kind'])
+    for w in walls:
+        assert not overlap(f, foot(w)), ('in a wall', p['kind'], p['x'], p['z'])
+for i, a in enumerate(furn):
+    for b in furn[i + 1:]:
+        assert not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
+# standing props (not flat ones, not on tables or walls) keep clear of furniture too
+stand = [p for p in lay['parts'] if p['group'] == 'prop' and p['y'] == 0 and p['kind'] not in ('rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter')]
+for p in stand:
+    r = max(p['w'], p['d']) / 2
+    for f in furn + walls:
+        b = foot(f)
+        assert not (b[0] - r + 0.05 < p['x'] < b[1] + r - 0.05 and b[2] - r + 0.05 < p['z'] < b[3] + r - 0.05), ('prop in', p['kind'], f['kind'])
+
+# 5. the door is clear: nothing solid within 1 m of the inside door or the start point
+for p in furn + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == 0 and q['kind'] not in ('rug',)]:
+    assert not (abs(p['x']) < 0.8 and p['z'] > -2.0), ('blocks the door', p['kind'])
+
+# 6. doors: E at the street door goes in, E at the inside door goes out
+street = (door['x'], -door['z'], spawn['z'])
+pos, yaw = I.inside_start(lay, o)
+ex = I.inside_exit(lay, o)
+assert I.door_action((spawn['x'], spawn['y'], spawn['z']), False, street, ex) is None  # 5 m out: too far
+assert I.door_action((street[0] - 1.5, street[1], street[2]), False, street, ex) == 'enter'
+assert I.door_action(pos, True, street, ex) == 'leave'  # the start point is next to the inside door
+assert I.door_action((pos[0], pos[1] + 6, pos[2]), True, street, ex) is None
+assert yaw == 0.0
+print('interiors ok:', len(lay['parts']), 'parts, stage', stage)
