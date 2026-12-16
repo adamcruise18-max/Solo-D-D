@@ -69,9 +69,11 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
         texts.append((pad, pad, t, size, (0.95, 0.93, 0.88, 1)))
         rects.append((half, half, est_width(t, size) + pad, int(size * 1.3) + half, PANEL))
     centre = []
-    lines = [(t, (0.95, 0.93, 0.88, 1)) for t in (message or [])] + ([(prompt, PROMPT_COL)] if prompt else [])
+    size = fs(1.2)
+    room = width - 6 * pad
+    lines = [(t, (0.95, 0.93, 0.88, 1)) for m in (message or []) for t in _wrap(m, size, room)]
+    lines += [(prompt, PROMPT_COL)] if prompt else []
     if lines:
-        size = fs(1.2)
         y = int(height * 0.72) - len(lines) * int(size * 1.4)
         top = y
         widest = max(est_width(t, size) for t, _ in lines)
@@ -81,6 +83,18 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
         rects.append((max(0, (width - widest) // 2 - pad), top - half, min(width, widest + 2 * pad), y - top + half, PANEL))
     rects += bars
     return {'texts': texts, 'rects': rects, 'unit': u, 'centre': centre}
+
+
+def _wrap(text, size, room):
+    """Split text into lines no wider than room pixels (by est_width)."""
+    out, cur = [], ''
+    for w in str(text).split():
+        t = (cur + ' ' + w).strip()
+        if cur and est_width(t, size) > room:
+            out.append(cur); cur = w
+        else:
+            cur = t
+    return out + ([cur] if cur else [])
 
 
 def est_width(text, size):

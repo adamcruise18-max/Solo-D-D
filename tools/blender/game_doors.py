@@ -18,6 +18,7 @@ for d in src:
                 'nx': round(d['nx'], 4), 'ny': round(-d['nz'], 4), 'kind': d['kind'],
                 'street': d.get('street'), 'place': d.get('placeId'), 'name': d.get('name')})
 path = os.path.join(ROOT, 'game', 'world', 'doors.json')
+os.makedirs(os.path.dirname(path), exist_ok=True)
 with open(path, 'w') as f:
     json.dump(out, f, separators=(',', ':'))
 print(len(out), 'doors ->', path)

@@ -4,6 +4,7 @@ place from LL.room() boxes as two meshes with bpy at runtime (solid, and see-thr
 Rooms are never deleted while the game runs: removing bpy data then crashes UPBGE 0.50
 (idtype.cc:359). clear() hides the room and suspends its physics; build() shows it again
 for the same place."""
+import json
 import bpy
 import bge
 
@@ -52,11 +53,13 @@ def _mesh(name, boxes, solid):
     return kx if kx is not None else sc.objects.get(ob.name)
 
 
-def build(room, key):
-    """Show the room of place key (LL.room() result; built on the first visit).
-    Returns the inside door {x, y, nx, ny} in Blender axes."""
+def build(room, place):
+    """Show the room of a place (LL.room() result; built on the first visit, and again when
+    the boxes change, for example a home project was built). Returns the inside door
+    {x, y, nx, ny} in Blender axes."""
     global _shown
     clear()
+    key = '%s:%x' % (place, hash(json.dumps(room, sort_keys=True)) & 0xffffffff)
     if key in _rooms:
         for kx in _rooms[key]:
             kx.visible = True

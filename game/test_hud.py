@@ -46,3 +46,10 @@ assert all(360 < y < 720 - 100 for y, _, _, _ in c) and all(s >= 14 for _, _, s,
 assert len([r for r in L['rects'] if r[4] == PANEL]) == 3
 assert layout(v, 1280, 720)['centre'] == []
 print('prompt ok')
+
+# a long message line wraps inside the window
+from ui.hudmodel import est_width
+long = 'Kick open the locked door: d20 13 - 2 (tired) = 11 vs DC 12, FAIL. ' * 3
+L = layout(v, 1280, 720, message=[long])
+assert len(L['centre']) > 1 and all(est_width(t, s) <= 1280 - 40 for _, t, s, _ in L['centre']), L['centre']
+print('wrap ok')

@@ -18,7 +18,7 @@ _rules = None
 _last = None
 _carry = 0.0
 _view = None
-_doors, _home_id = [], None
+_doors, _home_id, _spawn_z = [], None, 0.0
 _inside = None          # {'door': street door, 'inner': inside door, 'z': capsule z outside}
 _msg, _msg_until = [], 0.0
 _visited = {}
@@ -27,7 +27,7 @@ DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors threa
 
 
 def frame(cont):
-    global _rules, _last, _carry, _view, _doors, _home_id
+    global _rules, _last, _carry, _view, _doors, _home_id, _spawn_z
     if _rules is None:
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
         save = os.path.join(HERE, 'save.json')
@@ -40,8 +40,11 @@ def frame(cont):
         v = _view = _rules.view()
         print('Last Light: rules ready', v['clock'], 'pack', v['pack']['cols'], 'x', v['pack']['rows'], flush=True)
         world = os.path.join(HERE, 'world')
-        _doors = json.load(open(os.path.join(world, 'doors.json'), encoding='utf8'))
-        _home_id = json.load(open(os.path.join(world, 'spawn.json'), encoding='utf8'))['door']
+        with open(os.path.join(world, 'doors.json'), encoding='utf8') as f:
+            _doors = json.load(f)
+        with open(os.path.join(world, 'spawn.json'), encoding='utf8') as f:
+            sp = json.load(f)
+        _home_id, _spawn_z = sp['door'], sp['z']
         _resume_inside(v)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
@@ -88,10 +91,17 @@ def _go_in(sc, d, z_out):
 
 
 def _ground_z(sc, x, y, top=500.0):
-    """Height of the first surface below (x, y, top), or None. top: just above the street
-    (the capsule height when the player went in), so trees and roofs are not hit."""
-    hit, pos, _ = sc.objects['Player'].rayCast((x, y, top - 600.0), (x, y, top), 0)
-    return pos.z if hit else None
+    """Height of the street ground (objects named ground_*) below (x, y, top), or None.
+    Roofs, trees and props on the way down are passed (the ray goes on below them)."""
+    p = sc.objects['Player']
+    for _ in range(8):
+        hit, pos, _n = p.rayCast((x, y, top - 600.0), (x, y, top), 0)
+        if not hit:
+            return None
+        if hit.name.startswith('ground'):
+            return pos.z
+        top = pos.z - 0.01
+    return None
 
 
 def _resume_inside(v):
@@ -121,7 +131,13 @@ def _doors_frame(sc):
             rooms.clear()
             ox, oy, oyaw = outside_spot(_inside['door'])
             gz = _ground_z(sc, ox, oy, _inside['z'] + 1.5 if _inside['z'] is not None else 500.0)
-            player.set_pose(sc, ox, oy, capsule_centre(gz) if gz is not None else (_inside['z'] or 0) + 0.1, oyaw)
+            if gz is not None:
+                z_out = capsule_centre(gz)
+            elif _inside['z'] is not None:
+                z_out = _inside['z'] + 0.1
+            else:
+                z_out = capsule_centre(_spawn_z)  # no ground found after a reload: home ground height
+            player.set_pose(sc, ox, oy, z_out, oyaw)
             _inside = None
             _say(res.get('text', []))
             _view = _rules.view()

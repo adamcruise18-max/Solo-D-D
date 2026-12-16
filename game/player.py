@@ -59,4 +59,5 @@ def set_pose(scene, x, y, z, yaw):
 def pose(scene):
     """(x, y, z, yaw) of the player now."""
     p = scene.objects['Player']
-    return p.worldPosition.x, p.worldPosition.y, p.worldPosition.z, _state['yaw'] or 0.0
+    yaw = _state['yaw'] if _state['yaw'] is not None else p.worldOrientation.to_euler().z
+    return p.worldPosition.x, p.worldPosition.y, p.worldPosition.z, yaw
