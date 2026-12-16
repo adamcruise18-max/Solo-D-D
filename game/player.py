@@ -50,6 +50,7 @@ def set_pose(scene, x, y, z, yaw):
         return
     char = bge.constraints.getCharacter(player)
     char.walkDirection = (0, 0, 0)
+    player.visible = False  # the eye is inside the capsule (also when this runs before frame())
     player.worldPosition = (x, y, z)
     _state['yaw'], _state['pitch'], _state['skip'] = yaw, 0.0, 2
     player.worldOrientation = Euler((0, 0, yaw)).to_matrix()

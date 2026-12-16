@@ -72,7 +72,7 @@ def make():
                       ('RoomDoor', (0.40, 0.25, 0.15)), ('RoomFrame', (0.88, 0.86, 0.80))):
         m = bpy.data.materials.new(name); m.use_fake_user = True
         m.diffuse_color = col + (1,)
-        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
         if b:
             b.inputs['Base Color'].default_value = col + (1,)
             b.inputs['Roughness'].default_value = 0.9

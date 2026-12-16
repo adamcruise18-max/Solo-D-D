@@ -44,7 +44,8 @@ assert res['text'], 'log lines of the entry'
 assert v['location']['label'] == 'House on Southwest 191st Court', v['location']
 room = r.room()
 assert room['boxes'] and room['size']['d'] > 2, room['size']
-assert all(b['z'] - b['d'] / 2 <= 0.2 for b in room['boxes']), 'room goes toward -z from the door'
+floor = next(b for b in room['boxes'] if b['kind'] == 'floor')
+assert floor['z'] < -1 and floor['z'] + floor['d'] / 2 < 0.5, 'room goes toward -z from the door'
 assert r.room() == room, 'the same house gives the same room'
 res = r.leave()
 assert r.view()['location']['kind'] == 'home' and not res['inside'], r.view()['location']

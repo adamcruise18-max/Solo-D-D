@@ -9,7 +9,9 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/blender/streets/
 CELLS = {'%d,%d' % (cx, cz) for cx in (-1, 0, 1) for cz in (-1, 0, 1)}
 
 out = []
-for d in json.load(open(SRC)):
+with open(SRC) as f:
+    src = json.load(f)
+for d in src:
     if d.get('cell') not in CELLS or d.get('kind') == 'car':
         continue
     out.append({'id': d['id'], 'x': round(d['x'], 3), 'y': round(-d['z'], 3),

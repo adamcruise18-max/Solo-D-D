@@ -111,9 +111,10 @@ const LL = {
     const d = JSON.parse(json);
     const n0 = state.log.length;
     let visited = false;
+    if (state.dead) return out({ inside: false, visited: false, text: [] });
     if (d.home) {
       state.location = { kind: 'home' };
-    } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name && !state.dead) {
+    } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name) {
       const id = `b:${d.id}`;
       visited = !!state.houses[id];
       enterHouse(state, id, d.street ? `House on ${d.street}` : 'House', null, { walkMinutes: 1 });
