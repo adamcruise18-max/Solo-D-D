@@ -53,8 +53,8 @@
   "group": "items",
   "file": "items/backpack.glb",
   "size_m": [
-   0.311,
-   0.302,
+   0.374,
+   0.313,
    0.508
   ],
   "old_size_m": [
@@ -64,7 +64,7 @@
   ],
   "real_size_m": null,
   "real_note": "day pack, 50 cm tall",
-  "tris": 692,
+  "tris": 1552,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -393,7 +393,7 @@
   "size_m": [
    0.938,
    0.228,
-   0.035
+   0.04
   ],
   "old_size_m": [
    0.938,
@@ -402,7 +402,7 @@
   ],
   "real_size_m": null,
   "real_note": "compound bow, about 0.9 m",
-  "tris": 280,
+  "tris": 328,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -506,8 +506,8 @@
   "file": "items/can-opener.glb",
   "size_m": [
    0.206,
-   0.068,
-   0.021
+   0.054,
+   0.041
   ],
   "old_size_m": [
    0.206,
@@ -516,7 +516,7 @@
   ],
   "real_size_m": null,
   "real_note": "hand can opener",
-  "tris": 560,
+  "tris": 1172,
   "mats": 2,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -527,21 +527,25 @@
   "group": "items",
   "file": "items/box-of-candles.glb",
   "size_m": [
-   0.312,
-   0.326,
-   0.245
+   0.2,
+   0.084,
+   0.142
   ],
   "old_size_m": [
    0.326,
    0.184,
    0.193
   ],
-  "real_size_m": null,
-  "real_note": "pillar candles",
-  "tris": 162,
-  "mats": 1,
-  "source": "Kenney graveyard-kit_5.0: candle-multiple",
-  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+  "real_size_m": [
+   0.2,
+   0.08,
+   0.17
+  ],
+  "real_note": "box of 3 pillar candles",
+  "tris": 2360,
+  "mats": 5,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
  },
  "canned_food": {
   "id": "canned_food",
@@ -879,8 +883,8 @@
   "group": "items",
   "file": "items/desk-lamp.glb",
   "size_m": [
-   0.123,
-   0.123,
+   0.288,
+   0.204,
    0.297
   ],
   "old_size_m": [
@@ -890,10 +894,10 @@
   ],
   "real_size_m": null,
   "real_note": "small table lamp",
-  "tris": 60,
-  "mats": 2,
-  "source": "Kenney furniture-kit: lampSquareTable",
-  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+  "tris": 2692,
+  "mats": 3,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
  },
  "dish_stack": {
   "id": "dish_stack",
@@ -1041,9 +1045,9 @@
   "group": "items",
   "file": "items/extension-cord.glb",
   "size_m": [
+   0.28,
    0.295,
-   0.281,
-   0.023
+   0.05
   ],
   "old_size_m": [
    0.295,
@@ -1052,8 +1056,8 @@
   ],
   "real_size_m": null,
   "real_note": "coiled orange cord",
-  "tris": 1172,
-  "mats": 2,
+  "tris": 2276,
+  "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1156,8 +1160,8 @@
   "file": "items/fishing-rod-and-reel.glb",
   "size_m": [
    0.932,
-   0.06,
-   0.039
+   0.081,
+   0.113
   ],
   "old_size_m": [
    0.932,
@@ -1166,8 +1170,8 @@
   ],
   "real_size_m": null,
   "real_note": "2-piece rod, broken down",
-  "tris": 516,
-  "mats": 4,
+  "tris": 1440,
+  "mats": 5,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1199,8 +1203,8 @@
   "group": "items",
   "file": "items/flea-spray-can.glb",
   "size_m": [
-   0.064,
-   0.064,
+   0.073,
+   0.075,
    0.228
   ],
   "old_size_m": [
@@ -1210,8 +1214,8 @@
   ],
   "real_size_m": null,
   "real_note": "aerosol can, 6.5 cm x 20 cm",
-  "tris": 720,
-  "mats": 3,
+  "tris": 1404,
+  "mats": 4,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1270,8 +1274,8 @@
   "file": "items/garden-hose.glb",
   "size_m": [
    0.427,
-   0.406,
-   0.032
+   0.382,
+   0.077
   ],
   "old_size_m": [
    0.403,
@@ -1280,7 +1284,7 @@
   ],
   "real_size_m": null,
   "real_note": "coiled 50 ft hose",
-  "tris": 868,
+  "tris": 1948,
   "mats": 2,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1358,8 +1362,8 @@
   "file": "items/winter-gloves.glb",
   "size_m": [
    0.263,
-   0.184,
-   0.026
+   0.21,
+   0.03
   ],
   "old_size_m": [
    0.242,
@@ -1368,8 +1372,8 @@
   ],
   "real_size_m": null,
   "real_note": "pair laid flat",
-  "tris": 648,
-  "mats": 2,
+  "tris": 1984,
+  "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2619,9 +2623,9 @@
   "group": "items",
   "file": "items/rain-jacket.glb",
   "size_m": [
+   0.931,
    0.954,
-   0.756,
-   0.062
+   0.148
   ],
   "old_size_m": [
    0.954,
@@ -2630,8 +2634,8 @@
   ],
   "real_size_m": null,
   "real_note": "jacket laid flat",
-  "tris": 1056,
-  "mats": 3,
+  "tris": 2264,
+  "mats": 4,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2711,9 +2715,9 @@
   "group": "items",
   "file": "items/rope-50-ft.glb",
   "size_m": [
+   0.365,
    0.398,
-   0.376,
-   0.026
+   0.08
   ],
   "old_size_m": [
    0.398,
@@ -2722,8 +2726,8 @@
   ],
   "real_size_m": null,
   "real_note": "coil of rope",
-  "tris": 640,
-  "mats": 1,
+  "tris": 2588,
+  "mats": 2,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2944,8 +2948,8 @@
   "file": "items/snare-wire.glb",
   "size_m": [
    0.173,
-   0.166,
-   0.005
+   0.171,
+   0.018
   ],
   "old_size_m": [
    0.173,
@@ -2954,8 +2958,8 @@
   ],
   "real_size_m": null,
   "real_note": "small wire coil",
-  "tris": 1016,
-  "mats": 1,
+  "tris": 3464,
+  "mats": 2,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3039,8 +3043,8 @@
   "group": "items",
   "file": "items/sports-drink-bottle.glb",
   "size_m": [
-   0.076,
-   0.066,
+   0.072,
+   0.074,
    0.246
   ],
   "old_size_m": [
@@ -3050,10 +3054,10 @@
   ],
   "real_size_m": null,
   "real_note": "28 oz bottle, 7.5 cm x 24 cm",
-  "tris": 100,
-  "mats": 1,
-  "source": "Kenney food-kit: soda-bottle",
-  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+  "tris": 1968,
+  "mats": 4,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
  },
  "stove_kit": {
   "id": "stove_kit",
@@ -3483,7 +3487,7 @@
   "size_m": [
    0.145,
    0.145,
-   0.047
+   0.068
   ],
   "old_size_m": [
    0.145,
@@ -3492,10 +3496,10 @@
   ],
   "real_size_m": null,
   "real_note": "small wax-coated wheel, 14 cm x 7 cm",
-  "tris": 576,
-  "mats": 1,
-  "source": "Kenney food-kit: cheese",
-  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+  "tris": 1136,
+  "mats": 2,
+  "source": "built in Blender (Kenney style)",
+  "licence": "project-owned (built in Blender, Kenney style)"
  },
  "wet_floor_sign": {
   "id": "wet_floor_sign",
@@ -3547,9 +3551,9 @@
   "group": "items",
   "file": "items/winter-coat.glb",
   "size_m": [
+   0.977,
    0.982,
-   0.847,
-   0.079
+   0.165
   ],
   "old_size_m": [
    0.982,
@@ -3558,7 +3562,7 @@
   ],
   "real_size_m": null,
   "real_note": "down coat laid flat",
-  "tris": 1248,
+  "tris": 2696,
   "mats": 4,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3592,8 +3596,8 @@
   "file": "items/electrical-wire.glb",
   "size_m": [
    0.449,
-   0.364,
-   0.014
+   0.336,
+   0.071
   ],
   "old_size_m": [
    0.449,
@@ -3602,8 +3606,8 @@
   ],
   "real_size_m": null,
   "real_note": "coils of wire",
-  "tris": 1192,
-  "mats": 2,
+  "tris": 4552,
+  "mats": 5,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3635,9 +3639,9 @@
   "group": "items",
   "file": "items/wool-socks.glb",
   "size_m": [
-   0.258,
    0.378,
-   0.03
+   0.199,
+   0.052
   ],
   "old_size_m": [
    0.26,
@@ -3646,7 +3650,7 @@
   ],
   "real_size_m": null,
   "real_note": "pair",
-  "tris": 648,
+  "tris": 4384,
   "mats": 3,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"

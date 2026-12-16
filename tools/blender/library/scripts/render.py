@@ -23,7 +23,7 @@ def setup_scene(size=512):
         pass
 
 
-def shoot(o, path, front=(0, -1, 0)):
+def shoot(o, path, front=(0, -1, 0), az=35, el=28):
     sc = bpy.context.scene
     mn, mx = bbox([o]); c = (mn + mx) / 2; d = mx - mn; r = max(d.length / 2, 0.02)
     # floor
@@ -36,8 +36,8 @@ def shoot(o, path, front=(0, -1, 0)):
     # camera: front direction rotated 35 deg toward the left, 28 deg up
     f = Vector(front).normalized()
     side = Vector((-f.y, f.x, 0))
-    dirv = (f * math.cos(math.radians(35)) - side * math.sin(math.radians(35)))
-    dirv = Vector((dirv.x * math.cos(math.radians(28)), dirv.y * math.cos(math.radians(28)), math.sin(math.radians(28))))
+    dirv = (f * math.cos(math.radians(az)) - side * math.sin(math.radians(az)))
+    dirv = Vector((dirv.x * math.cos(math.radians(el)), dirv.y * math.cos(math.radians(el)), math.sin(math.radians(el))))
     cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 50
     cam = bpy.data.objects.new("cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam
     dist = r / math.tan(math.radians(36) / 2) * 1.12
@@ -50,9 +50,26 @@ def shoot(o, path, front=(0, -1, 0)):
     so.rotation_euler = (math.radians(40), 0, math.radians(-30) + math.atan2(f.x, -f.y))
     fill = bpy.data.lights.new("fill", "AREA"); fill.energy = 40 * r * r * 4 + 2; fill.size = r * 4
     fo = bpy.data.objects.new("fill", fill); sc.collection.objects.link(fo)
-    fo.location = c + Vector((-dirv.y, dirv.x, 0.6)) * dist
+    fo.location = c + Vector((-dirv.y, dirv.x, 0.6)).normalized() * dist
     fo.rotation_euler = (c - fo.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     for x in (fl, cam, so, fo):
         bpy.data.objects.remove(x, do_unlink=True)
+
+
+# Game-style views (survival-game conventions): inspect = 3/4 front, label toward you;
+# icon = high top-down view like an inventory slot; side = low profile view of the silhouette.
+VIEWS = {"inspect": (35, 28), "icon": (20, 70), "side": (90, 6)}
+
+
+def shoot_views(o, base, front):
+    mn, mx = bbox([o]); d = mx - mn
+    f = Vector(front).normalized()
+    # width seen from the front vs from the side; long items (rifle, rod, knife) show their profile from the front
+    w_front = abs(d.x * f.y) + abs(d.y * f.x)
+    w_side = abs(d.x * f.x) + abs(d.y * f.y)
+    for k, (az, el) in VIEWS.items():
+        if k == "side" and w_front > w_side * 1.3:
+            az = 0
+        shoot(o, base + "_" + k + ".png", front, az, el)

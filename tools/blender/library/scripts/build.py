@@ -8,7 +8,7 @@ from lib import reset, finalize, export, OUT, GROUP
 from specs_kenney import SPECS as KS
 try:
     from specs_built import SPECS as BS
-    import specs_built2, specs_built3, specs_real  # noqa: F401  (they add to BS / replace KS entries)
+    import specs_built2, specs_built3, specs_real, specs_real2  # noqa: F401  (they add to BS / replace KS entries)
 except ImportError as e:
     print("IMPORT", e)
     from specs_built import SPECS as BS
@@ -44,6 +44,8 @@ for aid in ids:
             render.setup_scene()
             front = (1, 0, 0) if GROUP.get(aid) == "fixtures" else (0, -1, 0)
             render.shoot(o, os.path.join(OUT, "pictures", rec["file"][:-4] + ".png"), front)
+            if "--views" in args:
+                render.shoot_views(o, os.path.join(OUT, "views", rec["file"][:-4]), front)
         print("OK", aid, rec["size_m"], "old", rec["old_size_m"], "tris", rec["tris"])
     except Exception:
         traceback.print_exc(); fails.append(aid)

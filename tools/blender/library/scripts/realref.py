@@ -75,7 +75,7 @@ REF = {
     "rain_barrel": ("Rain barrel (55 gallon)", (0.58, 0.58, 0.9), "55 gal plastic drum"),
     "stove_kit": ("Wood stove and pipe kit", None, "small wood stove and two pipe sections"),
     "battery_module": ("Home battery module", None, "wall battery, 50 x 17 x 70 cm"),
-    "candles": ("Box of candles", None, "pillar candles"),
+    "candles": ("Box of candles", (0.2, 0.08, 0.17), "box of 3 pillar candles"),
     "matches": ("Box of matches", None, "kitchen match box"),
     "duct_tape": ("Duct tape", None, "roll, 13 cm x 5 cm"),
     "rope": ("Rope (50 ft)", None, "coil of rope"),

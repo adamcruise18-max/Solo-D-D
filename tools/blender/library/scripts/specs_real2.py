@@ -1,0 +1,268 @@
+# Item visuals pass 2 (Adam 2026-12-16): each item posed and shaped like its real-world counterpart,
+# the way survival games show it in an inspect view (whole object, label to the front, natural rest pose).
+# Loaded after specs_real, so these replace earlier specs.
+import math, random
+from lib import box, cyl, sphere, torus, text, text_wrap, lathe, tube, bend_curve, mat, kenney
+from specs_built import spec, C, SPECS, pill_bottle, carton
+import specs_kenney
+from specs_real import _loft
+
+KS = specs_kenney.SPECS
+for k in ("sports_drink", "desk_lamp", "candles", "waxed_cheese"):
+    KS.pop(k, None)
+R = random.Random(23)
+
+
+def STEEL():
+    return C("#b7bcc2", 0.3, 0.9)
+
+
+# ---------- coils: a real hank of rope/hose/wire is a bundle of loops, not a flat spiral ----------
+def hank(R0, r, loops, m, height=None, wobble=0.12, ties=None, tail=None, n=28):
+    """Loops stacked in a loose bundle lying on the floor, with optional tie wraps and a loose tail."""
+    height = height if height is not None else r * 2.2 * min(loops, 4)
+    pts = []
+    for i in range(int(loops * n) + 1):
+        a = i / n * math.tau
+        k = i / (loops * n)
+        rr = R0 * (1 + wobble * math.sin(a * 2.3 + k * 9) * 0.5) + r * 1.1 * (i // n % 2)
+        z = r + height * (0.5 + 0.5 * math.sin(k * math.pi * 3.1)) * 0.9 * (k < 1)
+        pts.append((rr * math.cos(a), rr * math.sin(a), z))
+    if tail:
+        pts += tail
+    tube(pts, r, m, verts=8)
+    for a in (ties or []):
+        torus(r * 3.2, r * 0.7, C("#2f3238", 0.6), loc=(R0 * math.cos(a), R0 * math.sin(a), r + height * 0.45),
+              rot=(90, 0, math.degrees(a) + 90), major=12, minor=4)
+
+
+@spec("rope")
+def _():
+    hank(0.15, 0.011, 7, C("#cfae7e", 0.95), height=0.07, ties=[0.3, math.pi + 0.3],
+         tail=[(0.16, -0.1, 0.012), (0.21, -0.17, 0.012), (0.17, -0.24, 0.012)])
+
+
+@spec("garden_hose")
+def _():
+    hank(0.17, 0.014, 5, C("#4f9a4a", 0.5), height=0.06,
+         tail=[(0.2, -0.08, 0.014), (0.24, -0.16, 0.014)])
+    cyl(0.02, 0.05, C("#c98a4e", 0.35, 0.8), loc=(0.25, -0.19, 0.014), rot=(90, 0, 25), verts=20, base=False)
+
+
+@spec("extension_cord")
+def _():
+    hank(0.12, 0.007, 6, C("#e08a3c", 0.5), height=0.04, ties=[1.2],
+         tail=[(0.13, -0.06, 0.007), (0.15, -0.12, 0.007)])
+    box(0.045, 0.03, 0.028, C("#e08a3c", 0.5), loc=(0.15, -0.15, 0), bevel=0.008)
+    for s in (-1, 1):
+        box(0.003, 0.018, 0.012, STEEL(), loc=(0.15 + s * 0.008, -0.172, 0.009), bevel=0)
+
+
+@spec("wiring")
+def _():
+    # a boxed coil of house wire with the end pulled out, plus a bag of wire nuts
+    hank(0.11, 0.0045, 9, C("#e8c255", 0.5), height=0.05, ties=[0.5, 2.6, 4.7],
+         tail=[(0.12, -0.05, 0.005), (0.2, -0.08, 0.005)])
+    box(0.08, 0.06, 0.012, mat("bagclear", "#d9e4e8", 0.15), loc=(0.18, 0.1, 0), bevel=0.005)
+    for k in range(5):
+        cyl(0.006, 0.012, C(("#e8c255", "#c8524a", "#e08a3c")[k % 3], 0.5), loc=(0.16 + k * 0.01, 0.1, 0.012), verts=8, r2=0.004)
+
+
+@spec("snare_wire")
+def _():
+    hank(0.06, 0.0015, 10, STEEL(), height=0.012, ties=[0.0])
+
+
+# ---------- clothing: laid out the way you would see it on a floor or a shop table ----------
+def garment(w, l, sleeve, hood_col, body, trim, zip_col):
+    """Jacket laid flat, front up: rounded body, shoulders, sleeves angled down, collar or hood, zip."""
+    # body as a lofted outline (shoulders wider than hem a little), thin and soft
+    def ring(z, s):
+        pts = []
+        for i in range(24):
+            a = i / 24 * math.tau
+            x = math.cos(a); y = math.sin(a)
+            xx = math.copysign(abs(x) ** 0.55, x) * w / 2 * (1 + 0.08 * max(0, y))
+            yy = math.copysign(abs(y) ** 0.6, y) * l / 2
+            pts.append((xx * s, yy * s, z))
+        return pts
+    _loft([ring(0.0, 1.0), ring(0.035, 0.99), ring(0.05, 0.94)], body, "body", subsurf=1)
+    for sd in (-1, 1):
+        x0 = sd * w * 0.46
+        tube(bend_curve([(x0, l * 0.36, 0.03), (x0 + sd * w * 0.22, l * 0.18, 0.028), (x0 + sd * w * 0.3, -l * 0.25, 0.026)], 5),
+             sleeve, body, verts=12)
+        torus(sleeve * 0.95, sleeve * 0.25, trim, loc=(x0 + sd * w * 0.3, -l * 0.27, 0.026), rot=(80, 0, sd * -15), major=12, minor=4)
+    box(0.012, l * 0.92, 0.008, zip_col, loc=(0, -l * 0.02, 0.048), bevel=0.002)
+    for sd in (-1, 1):
+        box(w * 0.22, 0.012, 0.006, trim, loc=(sd * w * 0.2, -l * 0.18, 0.05), bevel=0.002)
+    if hood_col:
+        sphere(0.13, hood_col, loc=(0, l * 0.5 + 0.03, 0.035), scale=(1.15, 0.75, 0.35))
+        torus(0.11, 0.02, C("#d9c7a5", 0.95), loc=(0, l * 0.5 + 0.03, 0.05), major=16, minor=6)
+    else:
+        box(w * 0.45, 0.06, 0.03, trim, loc=(0, l * 0.5, 0.03), bevel=0.012)
+    box(w * 0.98, 0.05, 0.02, trim, loc=(0, -l * 0.5 + 0.02, 0.0), bevel=0.008)
+
+
+@spec("winter_coat")
+def _():
+    garment(0.5, 0.75, 0.065, C("#2f4366", 0.8), C("#3c5379", 0.8), C("#2f4366", 0.8), C("#b7bcc2", 0.3, 0.9))
+    for z in range(4):  # quilted down baffles
+        box(0.48, 0.006, 0.004, C("#2f4366", 0.8), loc=(0, -0.25 + z * 0.15, 0.049))
+
+
+@spec("rain_jacket")
+def _():
+    garment(0.48, 0.72, 0.058, C("#d4ac43", 0.45), C("#e8c255", 0.45), C("#d4ac43", 0.45), C("#2f3238", 0.5))
+
+
+@spec("gloves")
+def _():
+    # pair of insulated gloves lying palm down: palm, four fingers, thumb out to the side, cuff
+    for s in (-1, 1):
+        g, cuff = C("#5c4a3a", 0.85), C("#3d3f44", 0.85)
+        x0 = s * 0.065
+        box(0.085, 0.1, 0.028, g, loc=(x0, 0.0, 0), bevel=0.012, segs=3)
+        for k in range(4):
+            fx = x0 + (k - 1.5) * 0.021
+            length = (0.065, 0.075, 0.072, 0.058)[k if s > 0 else 3 - k]
+            tube([(fx, -0.045, 0.013), (fx, -0.045 - length, 0.012)], 0.0105, g, verts=10)
+        tube(bend_curve([(x0 + s * 0.04, 0.0, 0.012), (x0 + s * 0.065, -0.03, 0.012), (x0 + s * 0.07, -0.07, 0.012)], 4), 0.012, g, verts=10)
+        box(0.095, 0.07, 0.032, cuff, loc=(x0, 0.08, 0), bevel=0.012, segs=3)
+        for k in range(4):
+            box(0.096, 0.004, 0.033, C("#2f3238", 0.85), loc=(x0, 0.055 + k * 0.016, 0))
+
+
+@spec("wool_socks")
+def _():
+    # pair of wool socks lying flat, each an L: ribbed cuff, leg, heel, foot, rounded toe
+    for s, colr in ((-1, "#8a6bb0"), (1, "#7d8a4a")):
+        w = C(colr, 0.95)
+        x0 = s * 0.07
+        t = tube(bend_curve([(x0, 0.17, 0.0), (x0, 0.02, 0.0), (x0 + s * 0.02, -0.03, 0.0), (x0 + s * 0.09, -0.07, 0.0),
+                             (x0 + s * 0.16, -0.08, 0.0)], 6), 0.034, w, verts=16)
+        t.scale = (1, 1, 0.5); t.location.z = 0.017
+        sphere(0.034, w, loc=(x0 + s * 0.16, -0.08, 0.017), scale=(1.2, 1, 0.5))
+        for k in range(4):
+            torus(0.034, 0.004, C("#e9e4da", 0.95), loc=(x0, 0.13 + k * 0.012, 0.017), rot=(90, 0, 0), major=14, minor=4, )
+        sphere(0.034, C("#e9e4da", 0.95), loc=(x0 + s * 0.006, -0.028, 0.017), scale=(1.05, 1.05, 0.52))
+
+
+@spec("backpack")
+def _():
+    # day pack standing upright: rounded main bag, front pocket, top lid, side bottle pocket, straps
+    c, d = C("#6d7a3e", 0.8), C("#56612f", 0.8)
+    box(0.32, 0.2, 0.46, c, bevel=0.07, segs=4)
+    box(0.24, 0.07, 0.2, d, loc=(0, -0.12, 0.05), bevel=0.03, segs=3)
+    box(0.18, 0.004, 0.01, C("#2f3238"), loc=(0, -0.157, 0.21))
+    box(0.31, 0.2, 0.08, d, loc=(0, 0.0, 0.42), bevel=0.04, segs=3)
+    for s in (-1, 1):
+        tube(bend_curve([(s * 0.09, 0.1, 0.44), (s * 0.12, 0.16, 0.28), (s * 0.1, 0.12, 0.06)], 5), 0.016, C("#2f3238", 0.7), verts=10)
+        box(0.05, 0.1, 0.12, C("#56612f", 0.8), loc=(s * 0.175, 0, 0.04), bevel=0.02)
+        box(0.02, 0.006, 0.04, C("#2f3238"), loc=(s * 0.06, -0.1, 0.38))
+    tube(bend_curve([(-0.05, 0.02, 0.5), (0, 0.02, 0.535), (0.05, 0.02, 0.5)], 3), 0.01, C("#2f3238"))
+
+
+# ---------- food and drink ----------
+@spec("sports_drink")
+def _():
+    # 28 oz sports bottle: grip waist, wide label, sport cap
+    b = mat("sportliquid", "#7fc8e8", 0.12)
+    lathe([(0, 0.004), (0.03, 0), (0.037, 0.01), (0.037, 0.08), (0.031, 0.11), (0.035, 0.14), (0.037, 0.19),
+           (0.025, 0.215), (0.016, 0.225), (0, 0.225)], b, verts=32)
+    cyl(0.0375, 0.07, C("#e08a3c", 0.5), loc=(0, 0, 0.02), verts=32, bevel=0)
+    cyl(0.019, 0.022, C("#e9e4da", 0.5), loc=(0, 0, 0.222), verts=24)
+    cyl(0.01, 0.012, C("#e9e4da", 0.5), loc=(0, 0, 0.243), verts=16)
+    text_wrap("BOLT", 0.022, C("#f6f1e6"), 0.0375, 0.055)
+
+
+@spec("waxed_cheese")
+def _():
+    # small cheese wheel in red wax with one wedge cut out to show the cheese
+    wax, cheese = C("#b8322b", 0.35), C("#e8c255", 0.7)
+    lathe([(0, 0), (0.066, 0), (0.072, 0.012), (0.072, 0.053), (0.066, 0.065), (0, 0.065)], wax, verts=40)
+    box(0.07, 0.05, 0.002, C("#e9e4da", 0.6), loc=(0, -0.01, 0.065))
+    text("AGED", 0.014, C("#b8322b"), loc=(0, -0.01, 0.067), rot=(0, 0, 0), depth=0.0006)
+
+
+@spec("candles")
+def _():
+    # open box of three pillar candles
+    carton(0.2, 0.08, 0.06, C("#efe2c8"), C("#c8524a"), word=None)
+    for k in range(3):
+        x = (k - 1) * 0.062
+        cyl(0.026, 0.11, C("#f4efe2", 0.7), loc=(x, 0, 0.02), verts=24, bevel=0.004)
+        tube([(x, 0, 0.13), (x + 0.002, 0, 0.142)], 0.0015, C("#2f3238"))
+    text("CANDLES", 0.016, C("#f6f1e6"), loc=(0, -0.043, 0.03))
+
+
+# ---------- tools ----------
+@spec("can_opener")
+def _():
+    # butterfly can opener: two long handles, round turning key, cutting wheel head
+    st, grip = STEEL(), C("#c8524a", 0.5)
+    for s in (-1, 1):
+        box(0.13, 0.018, 0.014, grip, loc=(-0.035, s * 0.013, 0), rot=(0, 0, s * 3), bevel=0.006, segs=3)
+        box(0.05, 0.014, 0.008, st, loc=(0.05, s * 0.01, 0.003), rot=(0, 0, s * 6), bevel=0.002)
+    cyl(0.018, 0.01, st, loc=(0.075, 0, 0.0), verts=24)
+    box(0.012, 0.05, 0.016, grip, loc=(0.075, 0, 0.022), bevel=0.005)
+    cyl(0.006, 0.014, st, loc=(0.075, 0, 0.01), verts=16)
+
+
+@spec("fishing_rod")
+def _():
+    # 2-piece rod broken down side by side, cork grip, spinning reel on the butt section
+    cork, blank = C("#c49a62", 0.8), C("#3c5379", 0.35)
+    tube([(-0.46, -0.012, 0.016), (-0.26, -0.012, 0.014)], 0.014, cork)
+    tube([(-0.26, -0.012, 0.012), (0.46, -0.012, 0.007)], 0.006, blank)
+    tube([(-0.44, 0.02, 0.006), (0.46, 0.02, 0.004)], 0.004, blank)
+    for x in (-0.05, 0.15, 0.33):
+        torus(0.007, 0.0013, STEEL(), loc=(x, -0.012, 0.02), rot=(0, 90, 0), major=10, minor=4)
+    reel = C("#2f3238", 0.4, 0.5)
+    box(0.012, 0.01, 0.03, reel, loc=(-0.22, -0.012, 0.016), bevel=0.003)
+    cyl(0.04, 0.035, reel, loc=(-0.22, -0.012, 0.072), rot=(0, 90, 0), base=False, verts=24)
+    cyl(0.033, 0.037, C("#e9e4da", 0.4), loc=(-0.205, -0.012, 0.072), rot=(0, 90, 0), base=False, verts=24, bevel=0)
+    tube([(-0.235, -0.012, 0.072), (-0.235, -0.04, 0.072), (-0.235, -0.04, 0.09)], 0.002, STEEL())
+    sphere(0.006, C("#e9e4da"), loc=(-0.235, -0.04, 0.094))
+
+
+@spec("desk_lamp")
+def _():
+    # articulated desk lamp: round base, two arm sections with a spring, cone shade
+    body = C("#2f4f6e", 0.45, 0.3)
+    cyl(0.08, 0.025, body, verts=32, bevel=0.008)
+    sphere(0.016, body, loc=(0.0, 0.03, 0.03))
+    tube([(0, 0.03, 0.03), (0.02, -0.02, 0.2)], 0.008, body)
+    sphere(0.014, body, loc=(0.02, -0.02, 0.2))
+    tube([(0.02, -0.02, 0.2), (0.13, -0.05, 0.27)], 0.008, body)
+    tube([(0.01, 0.0, 0.07), (0.02, -0.015, 0.16)], 0.003, STEEL())
+    shade = cyl(0.06, 0.09, body, loc=(0.15, -0.06, 0.2), r2=0.025, verts=32, rot=(0, -28, 0))
+    sphere(0.02, mat("bulb", "#fff3d0", 0.2, emit=0.6), loc=(0.135, -0.06, 0.205))
+
+
+# ---------- pass 2b fixes after the view review ----------
+@spec("flea_spray")
+def _():
+    # aerosol can: steel body, domed shoulder, clear cap over a nozzle
+    body = C("#6da35a", 0.35, 0.3)
+    lathe([(0, 0), (0.026, 0), (0.0325, 0.006), (0.0325, 0.15), (0.03, 0.165), (0.016, 0.178), (0.011, 0.182), (0, 0.182)],
+          body, verts=32)
+    cyl(0.033, 0.06, C("#e8c255"), loc=(0, 0, 0.05), verts=32, bevel=0)
+    cyl(0.031, 0.045, mat("spraycap", "#e9e4da", 0.3), loc=(0, 0, 0.162), verts=28, bevel=0.006)
+    text_wrap("NO FLEA", 0.014, C("#2f3238"), 0.033, 0.072)
+
+
+@spec("bow")
+def _():
+    # recurve-style hunting bow lying flat: curved limbs, grip, taut string
+    wood = C("#8a5d3b", 0.6)
+    L, B = 0.46, 0.17
+    pts = []
+    for i in range(17):
+        x = -L + 2 * L * i / 16
+        t = abs(x) / L
+        y = -B * (1 - t * t) + (0.03 * max(0, t - 0.85) / 0.15)  # tips flick back (recurve)
+        pts.append((x, y, 0.02))
+    tube(pts, 0.012, wood, verts=10)
+    tip_y = pts[0][1]
+    tube([(-L, tip_y, 0.02), (L, tip_y, 0.02)], 0.0035, C("#f1ece2", 0.5))
+    box(0.11, 0.04, 0.04, C("#2f3238", 0.8), loc=(0, -B, 0.0), bevel=0.012, segs=2)
