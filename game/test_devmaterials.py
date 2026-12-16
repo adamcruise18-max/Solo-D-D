@@ -19,7 +19,8 @@ assert 'no normal map' in r['flags']
 r = check([dict(full, sizes=[(4096, 4096)])], uv=True)
 assert 'texture over 2048 px' in r['flags']
 assert plate(check([full], uv=True)) == 'C R M N AO\n1024 px\nok'
-assert plate(check([flat], uv=True)).startswith('flat\n')
+assert plate(check([flat], uv=True)) == 'flat\nno textures\nflat'
+assert plate(check([dict(full, normal=False), flat], uv=False)) == 'C R M AO\n1024 px\nflat 1/2, no N, no UV'
 # light presets for checks under different light (keys 1 to 5)
 assert set(LIGHTS) == {'sun', 'overcast', 'sunset', 'night', 'interior'} and len(LIGHT_KEYS) == 5
 assert all(0 <= c <= 1 for p in LIGHTS.values() for c in p['sun_color'] + p['sky'])

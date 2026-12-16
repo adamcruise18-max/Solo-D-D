@@ -40,7 +40,15 @@ def check(parts, uv):
 
 
 def plate(r):
-    """Back plate text: maps, biggest texture, then 'ok' or the first flag."""
+    """Back plate text: maps, biggest texture, then 'ok' or the flags in short form."""
     head = ' '.join(r['channels']) or 'flat'
     px = '%d px' % r['max_px'] if r['max_px'] else 'no textures'
-    return '%s\n%s\n%s' % (head, px, r['flags'][0] if r['flags'] else 'ok')
+    return '%s\n%s\n%s' % (head, px, ', '.join(short(f) for f in r['flags']) or 'ok')
+
+
+def short(flag):
+    """Short form of a flag for the plate: 'flat 2/6', 'flat', 'no N', 'no UV', 'big tex'."""
+    if flag.startswith('flat colour on'):
+        w = flag.split()
+        return 'flat %s/%s' % (w[3], w[5])
+    return {'flat colour (no textures)': 'flat', 'no normal map': 'no N', 'no UVs': 'no UV'}.get(flag, 'big tex')
