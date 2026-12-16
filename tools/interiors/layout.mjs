@@ -101,8 +101,11 @@ export function dress(plan, key) {
   const place = (kind, nearWall, A, room) => {
     const [sw, sh, sd] = sizeOf('props', kind);
     const rad = Math.min(1.2, Math.max(sw, sd) / 2 + 0.1);
-    const hx = nearWall ? sd / 2 + 0.05 : rad; // turned to the wall: depth goes across
-    const hz = nearWall ? sw / 2 + 0.05 : rad;
+    // turned to the wall: depth goes across. The turn has up to JIT of play, so take the box
+    // round the piece at that turn (review: a TV at 0.15 rad reached 4 cm into the wall).
+    const JIT = 0.15;
+    const hx = nearWall ? (sd / 2) * Math.cos(JIT) + (sw / 2) * Math.sin(JIT) + 0.03 : rad;
+    const hz = nearWall ? (sw / 2) * Math.cos(JIT) + (sd / 2) * Math.sin(JIT) + 0.03 : rad;
     const flat = SETS.flat.includes(kind);
     for (let i = 0; i < 80; i++) {
       let x = A.x1 + hx + rnd() * Math.max(0, A.x2 - A.x1 - 2 * hx);
@@ -115,7 +118,7 @@ export function dress(plan, key) {
         return true;
       }
       if (!free(x, z, hx, hz)) continue;
-      const rot = nearWall ? (x > (A.x1 + A.x2) / 2 ? -Math.PI / 2 : Math.PI / 2) + (rnd() - 0.5) * 0.3 : rnd() * Math.PI * 2;
+      const rot = nearWall ? (x > (A.x1 + A.x2) / 2 ? -Math.PI / 2 : Math.PI / 2) + (rnd() - 0.5) * 2 * JIT : rnd() * Math.PI * 2;
       add({ group: 'prop', model: `props/${kind}`, kind, x, y: 0, z, rot, w: sw, h: sh, d: sd, room });
       taken.push({ x, z, w: 2 * hx, d: 2 * hz });
       occ.push([x, z, Math.min(hx, hz), 0, sh]);
@@ -198,18 +201,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // src/ui/app.js enterHouse; src/engine/interior.js buildInterior). Bodies are rolled by the
     // rules on the first visit, so the engine adds them at runtime.
     fs.mkdirSync(path.join(out, 'houses'), { recursive: true });
-    let n = 0;
+    // Make every layout first, then write: a failure part way leaves the old files as they were.
+    const houses = [];
     for (const d of list) {
       if (d.ring !== 1 || d.placeId) continue;
       const key = `b:${d.id}`;
       const lay = dress(buildInterior('house', key, 6, {}), key);
       lay.door = d.id;
-      fs.writeFileSync(path.join(out, 'houses', `${d.id}.json`), JSON.stringify(lay));
+      houses.push(lay);
       d.stage = 'detail';
-      n++;
     }
-    console.log(`ring 1: ${n} houses`);
+    for (const lay of houses) fs.writeFileSync(path.join(out, 'houses', `${lay.door}.json`), JSON.stringify(lay));
     fs.writeFileSync(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
-    console.log(`order: ${list.length} doors (ring 1: ${list.filter((d) => d.ring === 1).length})`);
+    console.log(`ring 1: ${houses.length} houses (${list.filter((d) => d.ring === 1 && d.placeId).length} ring 1 places not built yet)`);
+    console.log(`order: ${list.length} doors in the 3 x 3 cells`);
   }
 }
