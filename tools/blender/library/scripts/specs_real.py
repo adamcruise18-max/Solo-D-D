@@ -221,3 +221,88 @@ def refit(aid, fit):
 
 for _aid in ("oatmeal", "canned_food", "ors", "shopping_cart", "register"):
     refit(_aid, "exact")
+
+
+# ---------- boots, second pass (Adam 2026-12-16: "more realistic and not so square") ----------
+def _loft(rings, m, name="loft", subsurf=2, cap_top=True):
+    """Skin a list of rings (each: N (x,y,z) points, same N) into one smooth closed mesh."""
+    import bpy, bmesh
+    bm = bmesh.new()
+    vs = [[bm.verts.new(p) for p in r] for r in rings]
+    n = len(rings[0])
+    for a, b in zip(vs, vs[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(list(reversed(vs[0])))
+    if cap_top:
+        bm.faces.new(vs[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    o.data.materials.append(m)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    if subsurf:
+        md = o.modifiers.new("sub", "SUBSURF"); md.levels = subsurf; md.render_levels = subsurf
+    return o
+
+
+def _foot_ring(z, cy, lf, lb, w, n=32, p=2.6, heel_narrow=0.82):
+    """Boot footprint: blunt rounded toe toward -Y, narrower heel toward +Y."""
+    pts = []
+    for i in range(n):
+        a = i / n * math.tau
+        c, s = math.cos(a), math.sin(a)
+        xx = math.copysign(abs(c) ** (2 / p), c)
+        yy = math.copysign(abs(s) ** (2 / p), s)
+        y = cy + (lb * yy if yy > 0 else lf * yy)
+        t = max(0.0, yy)  # 0 at the ball and toe, 1 at the heel
+        x = w * xx * (1 - (1 - heel_narrow) * t)
+        pts.append((x, y, z))
+    return pts
+
+
+def _boot(x0, yaw, leather, dark, sole_m, collar_m, lace_m):
+    from mathutils import Matrix
+    import bpy
+    sole = [(0.0, 0.0, 0.156, 0.13, 0.056), (0.014, 0.0, 0.16, 0.134, 0.058), (0.038, 0.0, 0.158, 0.133, 0.057)]
+    upper = [  # z, centre y, front, back, half width
+        (0.03, 0.0, 0.152, 0.127, 0.053), (0.06, 0.0, 0.148, 0.127, 0.053), (0.085, 0.0, 0.125, 0.125, 0.051),
+        (0.105, 0.01, 0.09, 0.118, 0.049), (0.125, 0.035, 0.07, 0.095, 0.047), (0.15, 0.05, 0.065, 0.08, 0.046),
+        (0.2, 0.058, 0.062, 0.068, 0.045), (0.245, 0.062, 0.063, 0.066, 0.047), (0.255, 0.062, 0.063, 0.066, 0.047)]
+    parts = [
+        _loft([_foot_ring(*r, n=24) for r in sole], sole_m, "sole", subsurf=1),
+        _loft([_foot_ring(*r, n=24) for r in upper], leather, "upper", subsurf=1),
+    ]
+    # toe cap and heel counter in darker leather, a little proud of the upper
+    toe = [(0.028, 0.0, 0.156, -0.06, 0.056), (0.06, 0.0, 0.152, -0.06, 0.056), (0.08, 0.0, 0.132, -0.07, 0.054)]
+    parts.append(_loft([_foot_ring(*r, n=24) for r in toe], dark, "toecap", subsurf=1))
+    # padded fleece collar
+    parts.append(torus(0.05, 0.014, collar_m, loc=(0, 0.062, 0.258), major=20, minor=8))
+    for o in parts[-1:]:
+        o.scale = (0.98, 1.3, 1.0)
+    # laces: criss-cross up the front of the shaft, with metal hooks
+    ys = lambda z: 0.058 - 0.064 - 0.004 if z > 0.15 else 0.035 - 0.07 - 0.004
+    pts = []
+    for k in range(6):
+        z = 0.11 + k * 0.026
+        y = (0.035 - 0.072) + (0.062 - 0.063 - 0.035 + 0.072) * min(1, (z - 0.11) / 0.07) - 0.004
+        pts += [(-0.022, y, z), (0.022, y, z + 0.013)] if k % 2 == 0 else [(0.022, y, z), (-0.022, y, z + 0.013)]
+        for s in (-1, 1):
+            parts.append(sphere(0.004, C("#b7bcc2", 0.3, 0.9), loc=(s * 0.026, y + 0.002, z), segs=8, rings=5))
+    parts.append(tube(pts, 0.0028, lace_m))
+    # heel block: the sole is thicker under the heel
+    heel = [(0.0, 0.085, 0.07, 0.05, 0.05), (0.03, 0.085, 0.07, 0.05, 0.051)]
+    parts.append(_loft([_foot_ring(*r, n=20) for r in heel], sole_m, "heel", subsurf=1))
+    M_ = Matrix.Translation((x0, 0, 0.004)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    for o in parts:
+        o.matrix_world = M_ @ o.matrix_world
+    return parts
+
+
+@spec("boots")
+def _():
+    leather, dark = C("#8a5a36", 0.65), C("#6b4428", 0.6)
+    sole_m, collar_m, lace_m = C("#2f2a26", 0.85), C("#e3d3b4", 0.95), C("#c8a35a", 0.8)
+    _boot(-0.065, 4, leather, dark, sole_m, collar_m, lace_m)
+    _boot(0.07, -9, leather, dark, sole_m, collar_m, lace_m)

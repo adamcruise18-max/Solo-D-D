@@ -369,9 +369,9 @@
   "group": "items",
   "file": "items/winter-boots.glb",
   "size_m": [
-   0.255,
+   0.271,
    0.298,
-   0.266
+   0.268
   ],
   "old_size_m": [
    0.271,
@@ -380,8 +380,8 @@
   ],
   "real_size_m": null,
   "real_note": "pair, size 10",
-  "tris": 864,
-  "mats": 3,
+  "tris": 8120,
+  "mats": 6,
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
