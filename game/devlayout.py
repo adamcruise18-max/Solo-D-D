@@ -1,0 +1,58 @@
+"""Dev room layout (game/README.md "Dev room"). Pure Python, no Blender.
+
+plan(assets) puts each asset on its own pedestal, 2 ft (0.6096 m) tall, in rows by group.
+assets: (group, name, w, d) with w, d the asset footprint in metres (x and y).
+Rows run along +x and step along +y. The player starts at the south wall and looks +y (yaw 0).
+"""
+PEDESTAL_H = 0.6096   # 2 feet
+MARGIN = 0.08         # pedestal top edge round the asset
+MIN_TOP = 0.45        # smallest pedestal top
+GAP = 1.2             # walk space between pedestals in a row
+AISLE = 2.0           # walk space between rows
+ROW_LEN = 16.0        # longest row
+WALL = 2.5            # walk space between the pedestals and the walls
+GROUPS = ('items', 'props', 'fixtures')
+
+
+def label(group, name):
+    """Text on the pedestal front: the asset name, then its group (the .glb is <group>/<name>.glb)."""
+    return '%s\n%s' % (name, group)
+
+
+def plan(assets):
+    """Return {'pedestals': [...], 'room': (x0, y0, x1, y1), 'spawn': (x, y, yaw)}."""
+    order = {g: i for i, g in enumerate(GROUPS)}
+    items = sorted(assets, key=lambda a: (order.get(a[0], len(GROUPS)), a[0], a[1]))
+    ped, row, x, y, depth, cur = [], 0, 0.0, 0.0, 0.0, None
+    for group, name, w, d in items:
+        pw = max(MIN_TOP, w + 2 * MARGIN)
+        pd = max(MIN_TOP, d + 2 * MARGIN)
+        if cur is not None and (group != cur or x + pw > ROW_LEN):
+            # next row: the new row starts AISLE past the deepest pedestal of this row
+            for q in ped:
+                if q['row'] == row:
+                    q['y'] = y + depth / 2
+            y += depth + AISLE
+            row, x, depth = row + 1, 0.0, 0.0
+        cur = group
+        ped.append({'group': group, 'name': name, 'row': row, 'x': x + pw / 2, 'y': 0.0,
+                    'w': pw, 'd': pd, 'h': PEDESTAL_H, 'asset_w': w, 'asset_d': d,
+                    'label': label(group, name)})
+        x += pw + GAP
+        depth = max(depth, pd)
+    for q in ped:
+        if q['row'] == row:
+            q['y'] = y + depth / 2
+    if not ped:
+        return {'pedestals': [], 'room': (-WALL, -WALL, WALL, WALL), 'spawn': (0.0, 0.0, 0)}
+    # centre the rows on x = 0
+    width = max(q['x'] + q['w'] / 2 for q in ped)
+    for q in ped:
+        q['x'] = round(q['x'] - width / 2, 4)
+        q['y'] = round(q['y'], 4)
+    x0 = min(q['x'] - q['w'] / 2 for q in ped) - WALL
+    x1 = max(q['x'] + q['w'] / 2 for q in ped) + WALL
+    y0 = -WALL
+    y1 = max(q['y'] + q['d'] / 2 for q in ped) + WALL
+    room = tuple(round(v, 4) for v in (x0, y0, x1, y1))
+    return {'pedestals': ped, 'room': room, 'spawn': (0.0, round(y0 + 1.2, 4), 0)}
