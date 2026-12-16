@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHome } from '../../src/engine/interior.js';
+import { buildHome, buildInterior } from '../../src/engine/interior.js';
 import { hashString, mulberry32 } from '../../src/rng.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -194,6 +194,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const doorsFile = i > 0 ? process.argv[i + 1] : '/mnt/project-files/blender/streets/doors.json';
   if (fs.existsSync(doorsFile)) {
     const list = order(JSON.parse(fs.readFileSync(doorsFile, 'utf8')), spawn.door);
+    // ring 1: every house door in the home cell. Same key and seed as the rules ('b:<door id>',
+    // src/ui/app.js enterHouse; src/engine/interior.js buildInterior). Bodies are rolled by the
+    // rules on the first visit, so the engine adds them at runtime.
+    fs.mkdirSync(path.join(out, 'houses'), { recursive: true });
+    let n = 0;
+    for (const d of list) {
+      if (d.ring !== 1 || d.placeId) continue;
+      const key = `b:${d.id}`;
+      const lay = dress(buildInterior('house', key, 6, {}), key);
+      lay.door = d.id;
+      fs.writeFileSync(path.join(out, 'houses', `${d.id}.json`), JSON.stringify(lay));
+      d.stage = 'detail';
+      n++;
+    }
+    console.log(`ring 1: ${n} houses`);
     fs.writeFileSync(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
     console.log(`order: ${list.length} doors (ring 1: ${list.filter((d) => d.ring === 1).length})`);
   }
