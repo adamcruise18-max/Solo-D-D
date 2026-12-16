@@ -4,7 +4,7 @@ Plan: `design/interiors-pass-plan.md`. Stages per building: white box, basic mod
 
     node tools/interiors/layout.mjs                 # game/interiors/home.json + order.json
     python game/test_interiors.py                   # layout checks (no bpy)
-    python tools/interiors/render.py OUT --stage whitebox|basic   # QA pictures (bpy 5.3, CPU Cycles)
+    python tools/interiors/render.py OUT --stage whitebox|basic|detail   # QA pictures (bpy 5.3, CPU Cycles)
     python tools/interiors/sync_assets.py LIBRARY   # fill git-ignored game/assets/ on a PC
 
 - `game/interiors/home.json`: ring 0. The part list from `buildHome()` (the rules' own plan),
@@ -24,9 +24,17 @@ Plan: `design/interiors-pass-plan.md`. Stages per building: white box, basic mod
 - Room walls that lie inside an outer wall are left out (black in Cycles, flicker in UPBGE).
 - Models that reach into a room's front or back wall move inside (living room sofa, home battery).
 - The garage bench is 1.75 m long so it does not overlap the rack (2.2 + 2.0 m on a 4.0 m wall).
+- Wall pieces (lamp, plant, TV) stand 0.1 m from the wall line (half a wall). The web value put
+  every one of them inside the wall, so none was ever placed. Wall pieces use their real box.
+- Standing props keep out of each room's door gap (a box stack stood in the garage door).
+
+## Detail stage (home, 2026-12-16)
+Floor finish per room (`sets.json` finish: tile, wood, carpet, concrete), warm wall paint,
+three hall lights. Props stand on the finish.
 
 ## Last QA run (2026-12-16)
 `production/qa/evidence/interiors/home-whitebox.png` and `home-basic.png`: kitchen, living room,
-bedroom, bathroom, second bedroom, garage, hall. Open points: the hall is dark (one light), the
-living room tv, plant and bookshelf found no free place by a wall, unbuilt home projects show
-only as thin floor marks.
+bedroom, bathroom, second bedroom, garage, hall. Detail: `home-detail.png`. Open points: the living
+room has no free wall length for the TV and bookshelf (sofa, cabinet and table fill it), the
+garage has no room for the box stack, unbuilt home projects show only as thin floor marks, no
+windows yet.

@@ -14,6 +14,7 @@ REACH = 2.0          # E works this close to a door (metres)
 STAGES = ('whitebox', 'basic', 'detail', 'qa')
 GREY = {'floor': (0.55, 0.55, 0.55), 'ceiling': (0.8, 0.8, 0.8), 'wall': (0.7, 0.7, 0.7),
         'fixture': (0.45, 0.45, 0.48), 'prop': (0.62, 0.6, 0.56), 'proj': (0.42, 0.75, 0.8)}
+FINISH_TOP = 0.005  # top of the floor finish (detail stage)
 GHOST_H = 0.02       # an unbuilt home project shows as a thin mark on the floor (or ceiling)
 
 
@@ -35,7 +36,8 @@ def parts(layout, o, stage):
     """Blender parts to build: dicts with name, model (None = grey box), loc (base centre),
     rot (Z radians), dims (x, y, z size), color, solid, ghost.
     whitebox: every part a grey box. basic and up: fixtures, props and built home projects use
-    their .glb model; shell parts stay boxes (room shells have no model yet)."""
+    their .glb model; shell parts stay boxes (room shells have no model yet). detail and qa:
+    floor finishes per room and wall paint (the layout's colours)."""
     if stage not in STAGES:
         raise ValueError(stage)
     out = []
@@ -48,8 +50,17 @@ def parts(layout, o, stage):
             y = y if y < 2 else y - GHOST_H
             h = GHOST_H
         model = None
+        if stage == 'whitebox' and g == 'finish':
+            continue  # floor finishes and paint come with the detail stage
         if stage != 'whitebox' and p.get('model') and not ghost:
             model = p['model']
+        color = GREY.get(p.get('kind') if g == 'shell' else g, (0.6, 0.6, 0.6))
+        if stage in ('detail', 'qa'):
+            if p.get('color'):
+                color = tuple(p['color'])
+            if g != 'finish' and y == 0 and g != 'shell':
+                y = FINISH_TOP  # stand on the floor finish, not in it
+
         out.append({
             'name': f"{layout['key']}_{i:03d}_{p.get('kind', g)}",
             'group': g, 'kind': p.get('kind'), 'room': p.get('room'),
@@ -57,7 +68,7 @@ def parts(layout, o, stage):
             'loc': to_world(o, p['x'], y, p['z']),
             'rot': p.get('rot', 0.0),
             'dims': (p['w'], p['d'], h),
-            'color': GREY.get(p.get('kind') if g == 'shell' else g, (0.6, 0.6, 0.6)),
+            'color': color,
             'solid': g in ('shell', 'fixture') or (g == 'proj' and not ghost and y < 0.5),
             'ghost': ghost,
         })
