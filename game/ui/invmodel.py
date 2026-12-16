@@ -156,6 +156,21 @@ def _wrap_words(words, width, size, measure):
     return lines
 
 
+VOWELS = set('aeiouyAEIOUY')
+DIGRAPHS = {'sh', 'ch', 'th', 'ck', 'ph', 'wh', 'gh', 'qu', 'ng'}
+
+
+def _good_break(word, n):
+    """True if a hyphen between word[n-1] and word[n] reads well: vowel then consonant, or two
+    consonants that are not one sound ('sh', 'ck'), and at least 2 letters each side."""
+    if n < 2 or len(word) - n < 2:
+        return False
+    a, b = word[n - 1], word[n]
+    if not (a.isalpha() and b.isalpha()) or (a + b).lower() in DIGRAPHS:
+        return False
+    return b not in VOWELS
+
+
 def _hyphenate(word, width, size, measure):
     """Break one word that is wider than width into parts that end with a hyphen."""
     parts = []
@@ -163,12 +178,24 @@ def _hyphenate(word, width, size, measure):
         n = len(word) - 1
         while n > 1 and measure(word[:n] + '-', size) > width:
             n -= 1
+        good = next((k for k in range(n, 1, -1) if _good_break(word, k)), None)
+        if good and good >= n - 3:  # a good point near the longest fit
+            n = good
         parts.append(word[:n] + '-'); word = word[n:]
     if parts and len(word) < 3:  # no part of one or two letters at the end
         k = 3 - len(word); head = parts[-1][:-1]
         if len(head) > k + 2:
             parts[-1] = head[:-k] + '-'; word = head[-k:] + word
     return parts + [word]
+
+
+def tooltip_rect(mx, my, text_w, size, width, height):
+    """Tooltip box above and right of the cursor, inside the screen: (x, y, w, h, text_x, text_y)."""
+    pad = max(6, size // 2)
+    w, h = text_w + 2 * pad, size + 2 * pad
+    x = min(max(0, mx + 12), width - w)
+    y = my - h - 12 if my - h - 12 >= 0 else min(my + 20, height - h)
+    return x, y, w, h, x + pad, y + pad
 
 
 def fit_label(name, width, height, measure, max_size, min_size=12, line_h=1.25):
