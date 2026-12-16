@@ -1,6 +1,9 @@
 """Street doors (game/README.md, "Doors and rooms"). Pure Python, no UPBGE: which door the
 player looks at, the prompt text, and where to stand after leaving."""
+import json
 import math
+import os
+import re
 
 REACH = 3.0                     # metres from the door point (you see the whole door from here)
 FACING = math.radians(60)       # the door must be this close to the view direction
@@ -46,3 +49,16 @@ def prompt(d, home, visited):
     if visited:
         return 'E  Go back into the house'
     return 'E  Go into the house (most doors are locked)'
+
+
+def dna_rooms(folder, door_id):
+    """search_rooms of game/interiors/dna/<door id>.json, or None (no file, bad file).
+    The rules check the list again (3 to 12 names)."""
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', str(door_id)):
+        return None
+    try:
+        with open(os.path.join(folder, door_id + '.json'), encoding='utf8') as f:
+            rooms = json.load(f).get('search_rooms')
+    except (OSError, ValueError, AttributeError):
+        return None
+    return rooms if isinstance(rooms, list) else None

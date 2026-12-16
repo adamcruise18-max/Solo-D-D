@@ -26,4 +26,15 @@ sp = json.load(open(os.path.join(HERE, 'world', 'spawn.json')))
 assert any(d['id'] == sp['door'] for d in dd), 'home door in doors.json'
 assert 300 < len(dd) < 1000 and all(abs(d['x']) < 520 and abs(d['y']) < 520 for d in dd)
 assert door_ahead(dd, sp['x'], sp['y'], math.radians(sp['yaw_deg']), reach=6)['id'] == sp['door'], 'spawn looks at the home door'
+# house DNA rooms (ENGINE.md, "House rooms from the house DNA")
+import tempfile
+from doors import dna_rooms
+with tempfile.TemporaryDirectory() as tmp:
+    with open(os.path.join(tmp, 'd1.json'), 'w') as f:
+        json.dump({'id': 'd1', 'search_rooms': ['kitchen', 'bedroom', 'bathroom']}, f)
+    with open(os.path.join(tmp, 'bad.json'), 'w') as f:
+        f.write('{not json')
+    assert dna_rooms(tmp, 'd1') == ['kitchen', 'bedroom', 'bathroom']
+    assert dna_rooms(tmp, 'none') is None and dna_rooms(tmp, 'bad') is None
+    assert dna_rooms(tmp, '../d1') is None, 'door ids are plain names'
 print('doors ok:', len(dd), 'doors')

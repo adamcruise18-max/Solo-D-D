@@ -10,7 +10,7 @@ from ll_rules import Rules
 from ui import inventory, hud
 import player
 import rooms
-from doors import door_ahead, outside_spot, prompt as door_prompt, opens
+from doors import door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
 from movemath import capsule_centre
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
@@ -23,6 +23,7 @@ _inside = None          # {'door': street door, 'inner': inside door, 'z': capsu
 _msg, _msg_until = [], 0.0
 _visited = {}
 MSG_SECONDS = 5.0
+DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
 
 
 def frame(cont):
@@ -135,7 +136,8 @@ def _doors_frame(sc):
             _say(['The door is locked.'])
         else:
             res = _rules.door({'id': d['id'], 'kind': d['kind'], 'street': d.get('street'),
-                               'place': d.get('place'), 'name': d.get('name'), 'home': home})
+                               'place': d.get('place'), 'name': d.get('name'), 'home': home,
+                               'rooms': None if home else dna_rooms(DNA, d['id'])})
             _visited[d['id']] = True
             _say(res.get('text', []))
             if res.get('inside'):
