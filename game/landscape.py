@@ -8,6 +8,9 @@ z = 0, the house goes to z = -d, the street is toward +z. Blender: (x, z) -> (x,
           'door_x': -1.0, 'upkeep': 0.3}, months=0)
     -> {'seed', 'dna': {field: {'value', 'why'}}, 'lot': {...}, 'parts': [...]}
 
+House DNA "yard" block (game/interiors/dna/<id>.json, design/house-dna-schema.md) also gives
+x1, x2 (real footprint extent; door at x = 0) and z_front (a wing in front of the door wall).
+
 Parts: {'kind': 'ground'|'plant'|'hedge'|'fence'|'prop', 'material' or 'species', 'x', 'z',
 'w', 'd', 'h', 'rot'} (box centre on the ground), fences {'kind': 'fence', 'x0','z0','x1','z1','h'}.
 """
@@ -44,11 +47,18 @@ def lot_of(h, rnd):
     """Lot box around the house. No parcel data yet: setbacks typical of Aloha subdivisions."""
     if h.get('lot'):
         return dict(h['lot'])
-    w, d = h['w'], h['d']
-    front = rnd.uniform(6, 8)
+    x1, x2 = _xs(h)
+    front = rnd.uniform(6, 8) + max(0.0, float(h.get('z_front', 0) or 0))
     side = rnd.uniform(1.5, 3)
     back = rnd.uniform(6, 10)
-    return {'x0': -w / 2 - side, 'x1': w / 2 + side, 'z0': -d - back, 'z1': front}
+    return {'x0': x1 - side, 'x1': x2 + side, 'z0': -h['d'] - back, 'z1': front}
+
+
+def _xs(h):
+    """House x extent: x1/x2 from the house DNA (real footprint), else centred on w."""
+    if h.get('x1') is not None and h.get('x2') is not None:
+        return float(h['x1']), float(h['x2'])
+    return -h['w'] / 2, h['w'] / 2
 
 
 def _inside(lot, x, z, r=0.0):
@@ -68,31 +78,34 @@ def yard(h, months=0):
     age = max(1, GAME_YEAR - year)
     upkeep = float(h.get('upkeep', .3))      # 0 kept .. 1 run down (before the collapse)
     w, d = h['w'], h['d']
+    hx1, hx2 = _xs(h)
+    zf = max(0.0, float(h.get('z_front', 0) or 0))  # a wing (garage) in front of the door wall
     lot = lot_of(h, rnd)
-    house_box = (-w / 2, -d, w / 2, 0.0)
+    house_box = (hx1, -d, hx2, zf)
     dna, parts = {}, []
 
     # Driveway: to the garage door, else a strip beside the house.
     g = h.get('garage')
     gw = float(h.get('garage_w', 5.5 if g else 3.0))
     if g in ('left', 'right'):
-        gx = (w / 2 - gw / 2 - .5) * (1 if g == 'right' else -1)
+        gx = hx2 - gw / 2 - .5 if g == 'right' else hx1 + gw / 2 + .5
         dna['driveway'] = _why(f'{gw:.1f} m to the garage', 'garage door on the front')
     else:
-        gx = (w / 2 + 1.6) * (1 if rnd.random() < .5 else -1)
+        gx = hx2 + 1.6 if rnd.random() < .5 else hx1 - 1.6
         gw = 3.0
         lot['x0'] = min(lot['x0'], gx - 2.0)
         lot['x1'] = max(lot['x1'], gx + 2.0)
         dna['driveway'] = _why('3 m beside the house', 'no garage: parking strip')
-    drive = (gx - gw / 2, 0.0, gx + gw / 2, lot['z1'])
-    parts.append({'kind': 'ground', 'material': 'concrete_drive', 'x': gx, 'z': lot['z1'] / 2,
-                  'w': gw, 'd': lot['z1'], 'h': .02, 'rot': 0})
+    dz0 = zf if g in ('left', 'right') else 0.0
+    drive = (gx - gw / 2, dz0, gx + gw / 2, lot['z1'])
+    parts.append({'kind': 'ground', 'material': 'concrete_drive', 'x': gx, 'z': (dz0 + lot['z1']) / 2,
+                  'w': gw, 'd': lot['z1'] - dz0, 'h': .02, 'rot': 0})
     # Sidewalk along the front edge of the lot (public strip, outside the lot).
     parts.append({'kind': 'ground', 'material': 'concrete_sidewalk', 'x': (lot['x0'] + lot['x1']) / 2,
                   'z': lot['z1'] + SIDEWALK / 2, 'w': lot['x1'] - lot['x0'], 'd': SIDEWALK, 'h': .03, 'rot': 0})
     # Walkway: front door straight to the sidewalk, or to the driveway when it is close.
     dx = float(h.get('door_x', 0.0))
-    to_drive = abs(dx - gx) < w / 2 and rnd.random() < .5
+    to_drive = abs(dx - gx) < w / 2 and rnd.random() < .5 and zf < .5
     if to_drive:
         x0, x1 = sorted((dx, gx - gw / 2 * (1 if gx > dx else -1)))
         parts.append({'kind': 'ground', 'material': 'concrete_sidewalk', 'x': (x0 + x1) / 2, 'z': 1.6,
@@ -123,14 +136,14 @@ def yard(h, months=0):
 
     # Front beds with bark mulch and shrubs; keep doors and the driveway clear.
     if rnd.random() < .8:
-        bx0, bx1 = -w / 2, w / 2
+        bx0, bx1 = hx1, hx2
         if g == 'right':
             bx1 = gx - gw / 2 - .2
         elif g == 'left':
             bx0 = gx + gw / 2 + .2
         depth = rnd.uniform(1.0, 1.6)
         parts.append({'kind': 'ground', 'material': 'bark_mulch', 'x': (bx0 + bx1) / 2, 'z': depth / 2,
-                      'w': bx1 - bx0, 'd': depth, 'h': .015, 'rot': 0})
+                      'w': max(0.0, bx1 - bx0), 'd': depth, 'h': .015, 'rot': 0})
         dna['beds'] = _why(f'front bed {bx1 - bx0:.1f} x {depth:.1f} m, bark mulch', 'common PNW front bed')
         x = bx0 + .6
         grow = 1 + min(months, 24) * .02
@@ -204,12 +217,12 @@ def yard(h, months=0):
     # Extras in the back: patio at the back door, shed.
     if rnd.random() < .6:
         parts.append({'kind': 'ground', 'material': 'pavers' if year > 1985 else 'concrete_drive',
-                      'x': rnd.uniform(-w / 4, w / 4), 'z': -d - 1.6, 'w': rnd.uniform(3, 5), 'd': 3.0, 'h': .03, 'rot': 0})
+                      'x': rnd.uniform(hx1 + w / 4, hx2 - w / 4), 'z': -d - 1.6, 'w': rnd.uniform(3, 5), 'd': 3.0, 'h': .03, 'rot': 0})
     if rnd.random() < .3:
         sx = lot['x0'] + 1.6 if rnd.random() < .5 else lot['x1'] - 1.6
         parts.append({'kind': 'prop', 'model': 'shed', 'material': 'siding_t111', 'x': sx, 'z': lot['z0'] + 1.6,
                       'w': 2.4, 'd': 2.4, 'h': 2.3, 'rot': 0})
-    parts.append({'kind': 'prop', 'model': 'garbage_cans', 'x': gx + (gw / 2 + .5) * (1 if gx > 0 else -1),
+    parts.append({'kind': 'prop', 'model': 'garbage_cans', 'x': gx + (gw / 2 + .5) * (1 if gx > (hx1 + hx2) / 2 else -1),
                   'z': -.6 if g else -1.0, 'w': 1.5, 'd': .7, 'h': 1.1, 'rot': 0})
 
     return {'id': h['id'], 'seed': seed_of('yard', h['id']), 'lot': lot, 'house_box': house_box,
