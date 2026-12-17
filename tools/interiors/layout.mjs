@@ -14,6 +14,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/interiors/sets.json'), 'utf8'));
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
+// Write to a temp file, then rename: a failed write never leaves a half file in place.
+function writeAtomic(file, text) {
+  fs.writeFileSync(`${file}.tmp`, text);
+  fs.renameSync(`${file}.tmp`, file);
+}
 const sizeOf = (group, kind) => SETS.sizes[group]?.[kind] || [0.4, 0.4, 0.4];
 
 // One plan -> a list of parts. Each part: { group, model, x, y, z, rot, w, h, d, room, ghost }.
@@ -191,7 +196,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const spawn = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/world/spawn.json'), 'utf8'));
   const home = dress(buildHome(() => false), 'home');
   home.door = spawn.door;
-  fs.writeFileSync(path.join(out, 'home.json'), JSON.stringify(home, null, 1));
+  writeAtomic(path.join(out, 'home.json'), JSON.stringify(home, null, 1));
   console.log(`home: ${home.parts.length} parts`);
   const i = process.argv.indexOf('--doors');
   const doorsFile = i > 0 ? process.argv[i + 1] : '/mnt/project-files/blender/streets/doors.json';
@@ -211,8 +216,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       houses.push(lay);
       d.stage = 'detail';
     }
-    for (const lay of houses) fs.writeFileSync(path.join(out, 'houses', `${lay.door}.json`), JSON.stringify(lay));
-    fs.writeFileSync(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
+    for (const lay of houses) writeAtomic(path.join(out, 'houses', `${lay.door}.json`), JSON.stringify(lay));
+    writeAtomic(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
     console.log(`ring 1: ${houses.length} houses (${list.filter((d) => d.ring === 1 && d.placeId).length} ring 1 places not built yet)`);
     console.log(`order: ${list.length} doors in the 3 x 3 cells`);
   }

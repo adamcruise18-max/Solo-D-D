@@ -44,11 +44,11 @@ def top(sc, coll, info, path):
     W, D = lay['size']['w'], lay['size']['d']
     cam = bpy.data.objects.new('Top', bpy.data.cameras.new('Top'))
     cam.data.type = 'ORTHO'
-    cam.data.ortho_scale = max(D + 1, (W + 1) * 4 / 3)
+    cam.data.ortho_scale = max(W + 1, (D + 1) * 4 / 3)   # ortho scale is the frame width (4:3)
     sc.collection.objects.link(cam)
     sc.camera = cam
     cam.location = I.to_world(o, 0, 20, -D / 2)
-    cam.rotation_euler = (0, 0, math.pi / 2)  # the house runs left to right, door on the left
+    cam.rotation_euler = (0, 0, 0)  # plan x runs left to right, the front door at the bottom
     sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))
     sun.data.energy = 2.5
     sc.collection.objects.link(sun)
@@ -67,7 +67,7 @@ def main():
         order = I.load(os.path.join(GAME, 'interiors', 'order.json'))
         ring = int(arg('--ring', 1))
         for d in order:
-            if d['ring'] != ring or d.get('stage', 'none') == 'none':
+            if d['ring'] != ring or I.stage_of(d) == 'none':
                 continue
             sc = setup(size, samples)
             coll, solid, info = B.build(GAME, stage, door_id=d['id'])

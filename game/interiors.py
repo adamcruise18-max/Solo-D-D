@@ -131,7 +131,10 @@ def building_files(here, door_id=None):
         lay = load(os.path.join(here, 'interiors', 'home.json'))
     else:
         lay = load(os.path.join(here, 'interiors', 'houses', door_id + '.json'))
-    return lay, door, spawn, door.get('stage', 'whitebox')
+    stage = stage_of(door)
+    if stage == 'none':
+        raise ValueError('door %s has no layout yet (stage none in order.json)' % door_id)
+    return lay, door, spawn, stage
 
 
 def home_files(here):
@@ -139,7 +142,13 @@ def home_files(here):
     return building_files(here)
 
 
+def stage_of(door):
+    """A door's stage in order.json. No stage key means no layout yet ('none'). built() and
+    building_files() both use this, so they agree on every door."""
+    return door.get('stage', 'none')
+
+
 def built(here):
     """Door ids of every building that has a layout, nearest first."""
     order = load(os.path.join(here, 'interiors', 'order.json'))
-    return [d['id'] for d in order if d.get('stage', 'none') != 'none']
+    return [d['id'] for d in order if stage_of(d) != 'none']
