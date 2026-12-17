@@ -9,7 +9,7 @@ rules in art/textures/dna-materials.json, with the reason written down. Same inp
              'walls': {'primary': 'siding_t111', 'accent': 'brick_veneer'},  # optional
              'roof': {'material': 'roof_comp'},                               # optional
              'renovations': [{'year': 1998, 'what': 'reside', 'material': 'siding_lap_vinyl'}],
-             'north_faces': ['back'],   # optional: walls/roof sides in shade (moss)
+             'north_faces': [1, 3],     # optional: footprint edges facing north (moss side)
              'avoid_colors': ['#97a585']}  # optional: body colours of the nearest neighbours
     texture_dna(house, months=0) -> {'seed', 'palette', 'colors', 'surfaces': {...}, 'why': {...}}
 """
@@ -141,10 +141,12 @@ def texture_dna(house, months=0):
     body = rnd.choice(body_choices)
     trim = rnd.choice(pal['trim'])
     door = rnd.choice(pal['door'])
-    roof_col = rnd.choice(contract()['roof_colors'].get(roof_key, ['#4c4e52']))
+    roof_col = (house.get('roof') or {}).get('colour') or rnd.choice(contract()['roof_colors'].get(roof_key, ['#4c4e52']))
     why['colors'] = f"family {fam} ({year})" + (', avoids neighbour colours' if avoid else '')
 
-    shade_sides = house.get('north_faces', [])
+    # north_faces may be footprint edge numbers (house DNA) or side names; the shader finds
+    # north-facing roof slopes from the normal, so edge numbers mean 'north'.
+    shade_sides = [f for f in house.get('north_faces', []) if isinstance(f, str)]
     moss = min(1.0, (.15 if roof_age > 12 else 0) + contract()['weathering']['moss_per_month'] * months)
     dirt = min(1.0, .1 + .5 * cond + .3 * collapse)
     surf = {}
