@@ -56,3 +56,21 @@ carpet, rope, film, ceiling tile, concrete).
   colors, gives each material its maps, and makes box UVs at real size.
 - `build.py ... --no-tex` builds without textures.
 - The GLBs keep the maps as JPEG (quality 85).
+
+## PBR bake (Adam's texture spec)
+
+`build.py ... --bake` adds a second stage after the surfaces (`bake.py`):
+
+- Each asset gets one clean UV set (smart project, packed) and its own maps, baked in Cycles:
+  base color (sRGB), normal (tangent space, OpenGL +Y), and ORM (linear: R = ambient occlusion,
+  G = roughness, B = metalness, the glTF packing). The asset then has one material (one draw call).
+- Resolution follows texel size: items about 1 mm per pixel (256 to 1024 px), props and fixtures
+  about 3 mm per pixel (up to 2048 px). The tiling maps are blurred to the baked pixel size first,
+  so fine weaves do not make moire.
+- Texture DNA (`CONDITION`, `OUTDOOR` in `bake.py`): condition (new, lightly used, maintained,
+  weathered, heavily worn, damaged, abandoned), exposure, dust, dirt, edge wear, rust, rain
+  streaks, sun fade, seed, color and roughness variation, UV offset and rotation. Dust settles on
+  faces that point up, dirt in creases, edges wear; rust, rain streaks and sun fade only outdoors.
+  The same seed gives the same result. The DNA is in `manifest.json` and in the GLB node extras.
+- `texture-report.json`: per asset file, material, maps, resolution, UV, DNA and checks.
+- `lighting.py`: renders a row of GLBs under noon sun, overcast, sunset, night and room light.

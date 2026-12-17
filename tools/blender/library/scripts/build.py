@@ -14,6 +14,7 @@ except ImportError as e:
     from specs_built import SPECS as BS
 import render
 import surfaces
+import bake
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 do_render = "--no-render" not in args
@@ -54,8 +55,13 @@ for aid in ids:
         if GROUP.get(aid) == "items":
             budget(o)
         used = surfaces.apply(o, aid) if "--no-tex" not in args else {}
+        dna = None
+        if "--bake" in args and used:
+            mn_, mx_ = lib.bbox([o]); dna, _ = bake.bake_asset(o, aid, GROUP.get(aid, "items"), used, max(mx_ - mn_))
         rec = export(o, aid)
         rec["surfaces"] = used
+        if dna:
+            rec["texture_dna"] = dna
         rec["source"] = src
         rec["licence"] = "CC0 1.0 (Kenney, www.kenney.nl)" if src.startswith("Kenney") else "project-owned (built in Blender, Kenney style)"
         man[aid] = rec

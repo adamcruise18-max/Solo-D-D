@@ -21,10 +21,35 @@
   ],
   "real_note": "amber pharmacy vial with white cap",
   "tris": 1080,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "amber": "plastic",
    "c#ece8de": "plastic"
+  },
+  "texture_dna": {
+   "seed": 2618,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.004,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.283,
+    0.792
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "amber": "plastic",
+    "c#ece8de": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 0.61
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -47,12 +72,39 @@
   "real_size_m": null,
   "real_note": "set of 6, 0.75 m",
   "tris": 2436,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#3d3f44": "plastic",
    "c#9a9ea3": "metal",
    "c#c8524a": "plastic",
    "c#e8c255": "plastic"
+  },
+  "texture_dna": {
+   "seed": 4878,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.589,
+    0.243
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#3d3f44": "plastic",
+    "c#9a9ea3": "metal",
+    "c#c8524a": "plastic",
+    "c#e9e4da": "plain",
+    "c#e8c255": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 0.84
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -75,11 +127,36 @@
   "real_size_m": null,
   "real_note": "day pack, 50 cm tall",
   "tris": 1552,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#6d7a3e": "fabric",
    "c#56612f": "fabric",
    "c#2f3238": "nylon"
+  },
+  "texture_dna": {
+   "seed": 4153,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.32,
+    0.021
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#6d7a3e": "fabric",
+    "c#56612f": "fabric",
+    "c#2f3238": "nylon"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.13
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -106,10 +183,35 @@
   ],
   "real_note": "box of adhesive bandages and gauze",
   "tris": 1432,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "paper",
    "c#4fa3a0": "paper"
+  },
+  "texture_dna": {
+   "seed": 5662,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.024,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.163,
+    0.632
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e9e4da": "paper",
+    "c#4fa3a0": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.37
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -132,7 +234,7 @@
   "real_size_m": null,
   "real_note": "hand basket",
   "tris": 296,
-  "mats": 25,
+  "mats": 1,
   "surfaces": {
    "k#c4c4da": "metal",
    "k#c8c8dc": "metal",
@@ -160,6 +262,53 @@
    "k#4bb580": "plastic",
    "k#6d7391": "metal"
   },
+  "texture_dna": {
+   "seed": 3467,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.051,
+    0.063
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#c4c4da": "metal",
+    "k#c8c8dc": "metal",
+    "k#d3d3e3": "metal",
+    "k#dcdce9": "metal",
+    "k#eaeaf2": "metal",
+    "k#eeeef5": "metal",
+    "k#f4f4f8": "metal",
+    "k#f6f6f9": "metal",
+    "k#f8f8fb": "metal",
+    "k#e6e6ef": "metal",
+    "k#cdcde0": "metal",
+    "k#dadae7": "metal",
+    "k#c1c1d8": "metal",
+    "k#d1d1e2": "metal",
+    "k#3aa378": "plastic",
+    "k#40a97b": "plastic",
+    "k#20896b": "plastic",
+    "k#27906e": "plastic",
+    "k#2d9671": "plastic",
+    "k#339c75": "plastic",
+    "k#38a177": "plastic",
+    "k#42ab7c": "plastic",
+    "k#2e9872": "plastic",
+    "k#4bb580": "plastic",
+    "k#6d7391": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 2.59
+  },
   "source": "Kenney mini-shop_2.1: shopping-basket",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -181,11 +330,36 @@
   "real_size_m": null,
   "real_note": "4-pack on a card",
   "tris": 2284,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "paper",
    "c#2f3238": "paint_metal",
    "c#d9893a": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 3559,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.003,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.85,
+    0.121
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#e8c255": "paper",
+    "c#2f3238": "paint_metal",
+    "c#d9893a": "paint_metal"
+   },
+   "resolution": 256,
+   "texel_mm": 1.21
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -208,10 +382,38 @@
   "real_size_m": null,
   "real_note": "wall battery, 50 x 17 x 70 cm",
   "tris": 1556,
-  "mats": 6,
+  "mats": 1,
   "surfaces": {
    "c#4a4f57": "paint_metal",
    "c#3a3e45": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 6827,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.025,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.061,
+    0.773
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#4a4f57": "paint_metal",
+    "c#3a3e45": "paint_metal",
+    "c#2f3238": "plain",
+    "c#c8524a": "plain",
+    "led": "plain",
+    "c#e9e4da": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.52
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -234,11 +436,37 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 264,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "carpetWhite": "fabric",
    "wood": "wood",
    "carpet": "fabric"
+  },
+  "texture_dna": {
+   "seed": 7503,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.0,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.846,
+    0.401
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "carpetWhite": "fabric",
+    "wood": "wood",
+    "metal": "plain",
+    "carpet": "fabric"
+   },
+   "resolution": 1024,
+   "texel_mm": 4.09
   },
   "source": "Kenney furniture-kit: bedDouble",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -265,6 +493,29 @@
   "surfaces": {
    "wood": "wood"
   },
+  "texture_dna": {
+   "seed": 9957,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.006,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.216,
+    0.609
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "wood": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.95
+  },
   "source": "Kenney furniture-kit: bench",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -286,10 +537,34 @@
   "real_size_m": null,
   "real_note": "folded blanket",
   "tris": 376,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "knit",
    "c#cfae7e": "knit"
+  },
+  "texture_dna": {
+   "seed": 4712,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.022,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.618,
+    0.675
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#8a5d3b": "knit",
+    "c#cfae7e": "knit"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.92
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -312,10 +587,35 @@
   "real_size_m": null,
   "real_note": "121 oz jug, 16 x 10 x 30 cm",
   "tris": 1964,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#ece8de": "plastic",
    "c#4f86c6": "plastic"
+  },
+  "texture_dna": {
+   "seed": 134,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.504,
+    0.544
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#ece8de": "plastic",
+    "c#4f86c6": "plastic",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.16
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -338,10 +638,35 @@
   "real_size_m": null,
   "real_note": "paperback, 15 x 23 cm",
   "tris": 1628,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#c8524a": "paper"
+  },
+  "texture_dna": {
+   "seed": 3772,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.026,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.803,
+    0.407
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#c8524a": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.17
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -364,10 +689,35 @@
   "real_size_m": null,
   "real_note": "paperback, 15 x 23 cm",
   "tris": 1284,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#4f86c6": "paper"
+  },
+  "texture_dna": {
+   "seed": 6648,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.011,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.888,
+    0.986
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#4f86c6": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.31
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -390,10 +740,35 @@
   "real_size_m": null,
   "real_note": "paperback, 15 x 23 cm",
   "tris": 564,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#e08a3c": "paper"
+  },
+  "texture_dna": {
+   "seed": 3708,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.006,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.026,
+    0.745
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#e08a3c": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.18
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -416,10 +791,35 @@
   "real_size_m": null,
   "real_note": "paperback, 15 x 23 cm",
   "tris": 728,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#6d7a3e": "paper"
+  },
+  "texture_dna": {
+   "seed": 5220,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.027,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.457,
+    0.607
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#6d7a3e": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.17
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -450,6 +850,29 @@
   "surfaces": {
    "wood": "wood"
   },
+  "texture_dna": {
+   "seed": 96,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.734,
+    0.548
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "wood": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.55
+  },
   "source": "Kenney furniture-kit: bookcaseOpen",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -471,7 +894,7 @@
   "real_size_m": null,
   "real_note": "pair, size 10",
   "tris": 2424,
-  "mats": 6,
+  "mats": 1,
   "surfaces": {
    "c#2f2a26": "rubber",
    "c#8a5a36": "leather",
@@ -479,6 +902,34 @@
    "c#e3d3b4": "plush",
    "c#b7bcc2": "metal",
    "c#c8a35a": "rope"
+  },
+  "texture_dna": {
+   "seed": 3228,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.203,
+    0.222
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#2f2a26": "rubber",
+    "c#8a5a36": "leather",
+    "c#6b4428": "leather",
+    "c#e3d3b4": "plush",
+    "c#b7bcc2": "metal",
+    "c#c8a35a": "rope"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.98
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -501,11 +952,36 @@
   "real_size_m": null,
   "real_note": "compound bow, about 0.9 m",
   "tris": 328,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "wood",
    "c#f1ece2": "rope",
    "c#2f3238": "leather"
+  },
+  "texture_dna": {
+   "seed": 555,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.017,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.012,
+    0.026
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#8a5d3b": "wood",
+    "c#f1ece2": "rope",
+    "c#2f3238": "leather"
+   },
+   "resolution": 512,
+   "texel_mm": 0.81
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -528,11 +1004,39 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 180,
-  "mats": 6,
+  "mats": 1,
   "surfaces": {
    "wood": "cardboard",
    "wood.001": "cardboard",
    "wood.002": "cardboard"
+  },
+  "texture_dna": {
+   "seed": 6658,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.025,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.804,
+    0.084
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "wood": "cardboard",
+    "woodDark": "plain",
+    "wood.001": "cardboard",
+    "woodDark.001": "plain",
+    "wood.002": "cardboard",
+    "woodDark.002": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 4.02
   },
   "source": "Kenney furniture-kit: cardboard boxes",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -555,12 +1059,38 @@
   "real_size_m": null,
   "real_note": "adult bike lying down, 27 in wheels",
   "tris": 1612,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#2f3238": "rubber",
    "c#b7bcc2": "metal",
    "c#c8524a": "paint_metal",
    "c#9a9ea3": "metal"
+  },
+  "texture_dna": {
+   "seed": 5382,
+   "condition": "damaged",
+   "exposure": "outdoor",
+   "dust": 0.27,
+   "dirt": 0.5,
+   "edge_wear": 0.7,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.008,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.663,
+    0.293
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#2f3238": "rubber",
+    "c#b7bcc2": "metal",
+    "c#c8524a": "paint_metal",
+    "c#9a9ea3": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.36
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -587,11 +1117,40 @@
   ],
   "real_note": "bedside clock radio, front display",
   "tris": 1512,
-  "mats": 7,
+  "mats": 1,
   "surfaces": {
    "c#3d3f44": "plastic",
    "c#1f2124": "plastic",
    "c#55595f": "plastic"
+  },
+  "texture_dna": {
+   "seed": 8729,
+   "condition": "damaged",
+   "exposure": "indoor",
+   "dust": 0.45,
+   "dirt": 0.5,
+   "edge_wear": 0.7,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.008,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.441,
+    0.489
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#3d3f44": "plastic",
+    "c#1f2124": "plastic",
+    "clockled": "plain",
+    "c#d9e4e8": "plain",
+    "c#2a2c30": "plain",
+    "c#55595f": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.23
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -614,10 +1173,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 114,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "metal": "plastic",
    "wood": "wood"
+  },
+  "texture_dna": {
+   "seed": 1904,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.244,
+    0.002
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "metal": "plastic",
+    "wood": "wood",
+    "woodDark": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.9
   },
   "source": "Kenney furniture-kit: kitchenCabinet",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -640,10 +1224,34 @@
   "real_size_m": null,
   "real_note": "hand can opener",
   "tris": 1172,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "plastic",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 4236,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.024,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.41,
+    0.219
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#c8524a": "plastic",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 256,
+   "texel_mm": 0.83
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -670,11 +1278,38 @@
   ],
   "real_note": "box of 3 pillar candles",
   "tris": 2360,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#efe2c8": "paper",
    "c#c8524a": "paper",
    "c#f4efe2": "wax"
+  },
+  "texture_dna": {
+   "seed": 4705,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.022,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.539,
+    0.811
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#efe2c8": "paper",
+    "c#c8524a": "paper",
+    "c#f4efe2": "wax",
+    "c#2f3238": "plain",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.91
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -697,7 +1332,7 @@
   "real_size_m": null,
   "real_note": "15 oz can, 7.6 cm x 11.1 cm",
   "tris": 156,
-  "mats": 9,
+  "mats": 1,
   "surfaces": {
    "k#8187a2": "metal",
    "k#7c8299": "metal",
@@ -708,6 +1343,37 @@
    "k#8e94b2": "metal",
    "k#e96147": "paper",
    "k#e45e48": "paper"
+  },
+  "texture_dna": {
+   "seed": 9947,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.026,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.818,
+    0.158
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "k#8187a2": "metal",
+    "k#7c8299": "metal",
+    "k#bbc3ea": "metal",
+    "k#b7c0e6": "metal",
+    "k#7f849c": "metal",
+    "k#bfc8f0": "metal",
+    "k#8e94b2": "metal",
+    "k#e96147": "paper",
+    "k#e45e48": "paper"
+   },
+   "resolution": 256,
+   "texel_mm": 0.94
   },
   "source": "Kenney food-kit: can",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -730,7 +1396,7 @@
   "real_size_m": null,
   "real_note": "15 oz can, 7.6 cm x 11.1 cm",
   "tris": 156,
-  "mats": 9,
+  "mats": 1,
   "surfaces": {
    "k#8187a2": "metal",
    "k#7c8299": "metal",
@@ -741,6 +1407,37 @@
    "k#8e94b2": "metal",
    "k#e96147": "paper",
    "k#e45e48": "paper"
+  },
+  "texture_dna": {
+   "seed": 1051,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.016,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.199,
+    0.195
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#8187a2": "metal",
+    "k#7c8299": "metal",
+    "k#bbc3ea": "metal",
+    "k#b7c0e6": "metal",
+    "k#7f849c": "metal",
+    "k#bfc8f0": "metal",
+    "k#8e94b2": "metal",
+    "k#e96147": "paper",
+    "k#e45e48": "paper"
+   },
+   "resolution": 256,
+   "texel_mm": 0.93
   },
   "source": "Kenney food-kit: can",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -763,9 +1460,33 @@
   "real_size_m": null,
   "real_note": "moving box",
   "tris": 60,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "wood": "cardboard"
+  },
+  "texture_dna": {
+   "seed": 4306,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.027,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.48,
+    0.656
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "wood": "cardboard",
+    "woodDark": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 2.87
   },
   "source": "Kenney furniture-kit: cardboardBoxClosed",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -792,6 +1513,29 @@
   "surfaces": {
    "c#e3ddd0": "tile"
   },
+  "texture_dna": {
+   "seed": 4895,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.953,
+    0.173
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e3ddd0": "tile"
+   },
+   "resolution": 512,
+   "texel_mm": 2.68
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -813,10 +1557,34 @@
   "real_size_m": null,
   "real_note": "chair knocked over on its back",
   "tris": 198,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "wood": "wood",
    "carpet": "fabric"
+  },
+  "texture_dna": {
+   "seed": 4789,
+   "condition": "damaged",
+   "exposure": "indoor",
+   "dust": 0.45,
+   "dirt": 0.5,
+   "edge_wear": 0.7,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.004,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.219,
+    0.137
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "wood": "wood",
+    "carpet": "fabric"
+   },
+   "resolution": 512,
+   "texel_mm": 3.15
   },
   "source": "Kenney furniture-kit: chairCushion (tipped over)",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -839,7 +1607,7 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 416,
-  "mats": 83,
+  "mats": 1,
   "surfaces": {
    "wood": "wood",
    "metal": "plastic",
@@ -910,6 +1678,111 @@
    "k#81869c": "metal",
    "k#81859b": "metal"
   },
+  "texture_dna": {
+   "seed": 4414,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.011,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.623,
+    0.384
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "wood": "wood",
+    "metal": "plastic",
+    "woodDark": "plain",
+    "k#444459": "metal",
+    "k#4c4c64": "metal",
+    "k#46465b": "metal",
+    "k#47475c": "metal",
+    "k#49495f": "metal",
+    "k#4a4a61": "metal",
+    "k#4b4b63": "metal",
+    "k#444458": "metal",
+    "k#39394a": "metal",
+    "k#3a3a4b": "metal",
+    "k#3e3e51": "metal",
+    "k#3f3f52": "metal",
+    "k#373747": "metal",
+    "k#383848": "metal",
+    "k#3c3c4e": "metal",
+    "k#3d3d4f": "metal",
+    "k#3b3b4d": "metal",
+    "k#393949": "metal",
+    "k#3a3a4c": "metal",
+    "k#404053": "metal",
+    "k#434358": "metal",
+    "k#48485f": "metal",
+    "k#7e85a4": "metal",
+    "k#858dad": "metal",
+    "k#8c94b5": "metal",
+    "k#6d7391": "metal",
+    "k#747a99": "metal",
+    "k#707694": "metal",
+    "k#7a81a0": "metal",
+    "k#bcc4ec": "metal",
+    "k#8e95b7": "metal",
+    "k#9ba3c6": "metal",
+    "k#afb7dd": "metal",
+    "k#b5bde4": "metal",
+    "k#a2aace": "metal",
+    "k#878eaf": "metal",
+    "k#787e9d": "metal",
+    "k#8d94b6": "metal",
+    "k#98a0c3": "metal",
+    "k#838aaa": "metal",
+    "k#aab2d8": "metal",
+    "k#9aa2c5": "metal",
+    "k#858cac": "metal",
+    "k#b7c0e7": "metal",
+    "k#b2bbe2": "metal",
+    "k#6f7085": "metal",
+    "k#797c91": "metal",
+    "k#6e6f84": "metal",
+    "k#696a7f": "metal",
+    "k#73768b": "metal",
+    "k#777a90": "metal",
+    "k#72758a": "metal",
+    "k#7d8196": "metal",
+    "k#82879d": "metal",
+    "k#66677c": "metal",
+    "k#66667b": "metal",
+    "k#7d8197": "metal",
+    "k#7f8399": "metal",
+    "k#787b90": "metal",
+    "k#76798e": "metal",
+    "k#6f7186": "metal",
+    "k#717388": "metal",
+    "k#68697e": "metal",
+    "k#6a6b80": "metal",
+    "k#81869c": "metal",
+    "k#81859b": "metal",
+    "k#ffab42": "plain",
+    "k#ffb046": "plain",
+    "k#ffb54a": "plain",
+    "k#ffb64b": "plain",
+    "k#ffbf53": "plain",
+    "k#ffbd51": "plain",
+    "k#ffae44": "plain",
+    "k#ffb247": "plain",
+    "k#ffbb4f": "plain",
+    "k#ffb94e": "plain",
+    "k#ffbb50": "plain",
+    "k#ffb74c": "plain",
+    "k#ffa73f": "plain",
+    "k#ffa940": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.91
+  },
   "source": "Kenney furniture-kit kitchenBar + mini-shop cash-register",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -931,10 +1804,35 @@
   "real_size_m": null,
   "real_note": "8 oz chip bag",
   "tris": 1664,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "film",
    "c#c8524a": "film"
+  },
+  "texture_dna": {
+   "seed": 5683,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.005,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.496,
+    0.616
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e8c255": "film",
+    "c#c8524a": "film",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.11
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -957,12 +1855,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 432,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#3c5379": "fabric",
    "c#c8524a": "fabric",
    "c#e8c255": "fabric",
    "c#7d8a4a": "fabric"
+  },
+  "texture_dna": {
+   "seed": 3674,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.029,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.405,
+    0.415
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#3c5379": "fabric",
+    "c#c8524a": "fabric",
+    "c#e8c255": "fabric",
+    "c#7d8a4a": "fabric"
+   },
+   "resolution": 512,
+   "texel_mm": 2.94
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -985,11 +1909,37 @@
   "real_size_m": null,
   "real_note": "paperback book and a deck of cards",
   "tris": 1156,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#8a6bb0": "paper",
    "c#c8524a": "paper"
+  },
+  "texture_dna": {
+   "seed": 710,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.016,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.09,
+    0.741
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#8a6bb0": "paper",
+    "c#f6f1e6": "plain",
+    "c#c8524a": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 1.08
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1012,7 +1962,7 @@
   "real_size_m": null,
   "real_note": "4 qt pot",
   "tris": 228,
-  "mats": 11,
+  "mats": 1,
   "surfaces": {
    "k#696e86": "metal",
    "k#737990": "metal",
@@ -1025,6 +1975,39 @@
    "k#cfcfe1": "metal",
    "k#fafafc": "metal",
    "k#c1c1d8": "metal"
+  },
+  "texture_dna": {
+   "seed": 1048,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.118,
+    0.942
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "k#696e86": "metal",
+    "k#737990": "metal",
+    "k#5d627a": "metal",
+    "k#595f77": "plastic",
+    "k#626880": "metal",
+    "k#777c94": "metal",
+    "k#7f849c": "metal",
+    "k#ebebf2": "metal",
+    "k#cfcfe1": "metal",
+    "k#fafafc": "metal",
+    "k#c1c1d8": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 1.15
   },
   "source": "Kenney food-kit: pot",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1047,7 +2030,7 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 588,
-  "mats": 51,
+  "mats": 1,
   "surfaces": {
    "k#82879d": "metal",
    "k#797c92": "metal",
@@ -1101,6 +2084,79 @@
    "k#e8e8f0": "metal",
    "k#eeeef4": "metal"
   },
+  "texture_dna": {
+   "seed": 6103,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.003,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.224,
+    0.132
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "k#82879d": "metal",
+    "k#797c92": "metal",
+    "k#717489": "metal",
+    "k#696a7f": "metal",
+    "k#ccd8ec": "metal",
+    "k#38383d": "metal",
+    "k#81859b": "metal",
+    "k#82869c": "metal",
+    "k#707287": "metal",
+    "k#6d6e83": "metal",
+    "k#65667b": "metal",
+    "k#65667a": "metal",
+    "k#717388": "metal",
+    "k#7b7e94": "metal",
+    "k#6c6e83": "metal",
+    "k#76798e": "metal",
+    "k#373747": "metal",
+    "k#393949": "metal",
+    "k#383848": "metal",
+    "k#8c94b5": "metal",
+    "k#9ca4c8": "metal",
+    "k#bac3ea": "metal",
+    "k#bbc4eb": "metal",
+    "k#6e7491": "metal",
+    "k#6e7592": "metal",
+    "k#888fb0": "metal",
+    "k#a1a9cd": "metal",
+    "k#6d7391": "metal",
+    "k#bcc4ec": "metal",
+    "k#9299bb": "metal",
+    "k#979fc1": "metal",
+    "k#a5add2": "metal",
+    "k#adb5db": "metal",
+    "k#8990b1": "metal",
+    "k#9fa7cb": "metal",
+    "k#b5bee5": "metal",
+    "k#737a98": "metal",
+    "k#7b82a1": "metal",
+    "k#848bab": "metal",
+    "k#717795": "metal",
+    "k#717896": "metal",
+    "k#929abc": "metal",
+    "k#b7c0e7": "metal",
+    "k#afb7dd": "metal",
+    "k#b8c0e8": "metal",
+    "k#d5d5e4": "metal",
+    "k#dbdbe8": "metal",
+    "k#d1d1e2": "metal",
+    "k#e4e4ee": "metal",
+    "k#e8e8f0": "metal",
+    "k#eeeef4": "metal"
+   },
+   "resolution": 2048,
+   "texel_mm": 5.03
+  },
   "source": "Kenney mini-shop: freezers-standing x3",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -1122,10 +2178,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 76,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "wood": "wood",
    "metal": "ceramic"
+  },
+  "texture_dna": {
+   "seed": 8920,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.022,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.883,
+    0.784
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "wood": "wood",
+    "metal": "ceramic",
+    "woodDark": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.27
   },
   "source": "Kenney furniture-kit: kitchenBar",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1152,6 +2233,29 @@
   "surfaces": {
    "c#e9e4da": "fabric"
   },
+  "texture_dna": {
+   "seed": 9866,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.489,
+    0.911
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e9e4da": "fabric"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.72
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1173,11 +2277,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 2220,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "metal",
    "c#b8924a": "fabric",
    "c#c8a35a": "fabric"
+  },
+  "texture_dna": {
+   "seed": 8038,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.017,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.63,
+    0.666
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#8a5d3b": "metal",
+    "c#b8924a": "fabric",
+    "c#c8a35a": "fabric"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.34
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1200,9 +2329,33 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 198,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "wood": "wood"
+  },
+  "texture_dna": {
+   "seed": 4358,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.024,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.333,
+    0.512
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "wood": "wood",
+    "metal": "plain"
+   },
+   "resolution": 2048,
+   "texel_mm": 2.4
   },
   "source": "Kenney furniture-kit: desk",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1225,11 +2378,36 @@
   "real_size_m": null,
   "real_note": "small table lamp",
   "tris": 2450,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#2f4f6e": "paint_metal",
    "c#b7bcc2": "metal",
    "bulb": "plastic"
+  },
+  "texture_dna": {
+   "seed": 5798,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.004,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.829,
+    0.129
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#2f4f6e": "paint_metal",
+    "c#b7bcc2": "metal",
+    "bulb": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 0.85
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1252,7 +2430,7 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 700,
-  "mats": 8,
+  "mats": 1,
   "surfaces": {
    "k#c1c1d8": "ceramic",
    "k#dfdfeb": "ceramic",
@@ -1262,6 +2440,36 @@
    "k#cacade": "ceramic",
    "k#c5c5da": "ceramic",
    "k#d5d5e4": "ceramic"
+  },
+  "texture_dna": {
+   "seed": 1367,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.907,
+    0.89
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#c1c1d8": "ceramic",
+    "k#dfdfeb": "ceramic",
+    "k#fafafc": "ceramic",
+    "k#f1f1f6": "ceramic",
+    "k#ebebf2": "ceramic",
+    "k#cacade": "ceramic",
+    "k#c5c5da": "ceramic",
+    "k#d5d5e4": "ceramic"
+   },
+   "resolution": 512,
+   "texel_mm": 3.56
   },
   "source": "Kenney food-kit: plate x5",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1284,10 +2492,36 @@
   "real_size_m": null,
   "real_note": "15 lb kibble bag",
   "tris": 2352,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "paper",
    "c#e8c255": "paper"
+  },
+  "texture_dna": {
+   "seed": 6071,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.024,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.37,
+    0.391
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#c8524a": "paper",
+    "c#e8c255": "paper",
+    "c#7f5638": "plain",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.17
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1310,9 +2544,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 140,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "wood": "wood"
+  },
+  "texture_dna": {
+   "seed": 5478,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.056,
+    0.994
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "wood": "wood",
+    "_defaultMat": "plain",
+    "metal": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.94
   },
   "source": "Kenney furniture-kit: cabinetBedDrawerTable",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1339,10 +2598,35 @@
   ],
   "real_note": "2 lb rice bag, flat bottom, folded top",
   "tris": 2450,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe2c8": "fabric",
    "c#6da35a": "fabric"
+  },
+  "texture_dna": {
+   "seed": 7634,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.407,
+    0.055
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#efe2c8": "fabric",
+    "c#6da35a": "fabric",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.9
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1365,10 +2649,34 @@
   "real_size_m": null,
   "real_note": "roll, 13 cm x 5 cm",
   "tris": 320,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#9a9ea3": "fabric",
    "c#cfae7e": "cardboard"
+  },
+  "texture_dna": {
+   "seed": 6746,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.089,
+    0.642
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#9a9ea3": "fabric",
+    "c#cfae7e": "cardboard"
+   },
+   "resolution": 256,
+   "texel_mm": 1.38
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1395,11 +2703,37 @@
   ],
   "real_note": "single bar in a crimped wrapper, 13 x 4 x 1.6 cm",
   "tris": 912,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#d9893a": "film",
    "c#c27630": "film",
    "c#6a3f22": "film"
+  },
+  "texture_dna": {
+   "seed": 5049,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.024,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.129,
+    0.507
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#d9893a": "film",
+    "c#c27630": "film",
+    "c#6a3f22": "film",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 0.64
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1422,10 +2756,35 @@
   "real_size_m": null,
   "real_note": "coiled orange cord",
   "tris": 2276,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e08a3c": "rubber",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 3809,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.009,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.14,
+    0.457
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#e08a3c": "rubber",
+    "c#2f3238": "plain",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 1.03
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1452,12 +2811,38 @@
   ],
   "real_note": "10 lb extinguisher, 13 cm body",
   "tris": 568,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "paint_metal",
    "c#2f3238": "rubber",
    "c#b7bcc2": "metal",
    "c#e9e4da": "paper"
+  },
+  "texture_dna": {
+   "seed": 1112,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.005,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.539,
+    0.864
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#c8524a": "paint_metal",
+    "c#2f3238": "rubber",
+    "c#b7bcc2": "metal",
+    "c#e9e4da": "paper"
+   },
+   "resolution": 256,
+   "texel_mm": 2.87
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1480,10 +2865,34 @@
   "real_size_m": null,
   "real_note": "store bundle of split logs",
   "tris": 184,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "woodBark": "wood",
    "woodInner": "wood"
+  },
+  "texture_dna": {
+   "seed": 5333,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.022,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.212,
+    0.393
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "woodBark": "wood",
+    "woodInner": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.87
   },
   "source": "Kenney nature-kit: log_stack",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1506,12 +2915,38 @@
   "real_size_m": null,
   "real_note": "hard case kit lying flat",
   "tris": 1900,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#4f9a6a": "plastic",
    "c#3c7d54": "plastic",
    "c#e9e4da": "plastic",
    "c#2f3238": "plastic"
+  },
+  "texture_dna": {
+   "seed": 3630,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.001,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.824,
+    0.591
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#4f9a6a": "plastic",
+    "c#3c7d54": "plastic",
+    "c#e9e4da": "plastic",
+    "c#2f3238": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 1.33
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1534,11 +2969,36 @@
   "real_size_m": null,
   "real_note": "line spool and hooks",
   "tris": 500,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#4fa3a0": "plastic",
    "c#e9e4da": "plastic",
    "c#2f3238": "plastic"
+  },
+  "texture_dna": {
+   "seed": 6071,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.024,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.37,
+    0.391
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#4fa3a0": "plastic",
+    "c#e9e4da": "plastic",
+    "c#2f3238": "plastic"
+   },
+   "resolution": 256,
+   "texel_mm": 1.19
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1561,13 +3021,40 @@
   "real_size_m": null,
   "real_note": "2-piece rod, broken down",
   "tris": 1440,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#c49a62": "foam",
    "c#3c5379": "plastic",
    "c#b7bcc2": "metal",
    "c#2f3238": "paint_metal",
    "c#e9e4da": "plastic"
+  },
+  "texture_dna": {
+   "seed": 2401,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.007,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.065,
+    0.147
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#c49a62": "foam",
+    "c#3c5379": "plastic",
+    "c#b7bcc2": "metal",
+    "c#2f3238": "paint_metal",
+    "c#e9e4da": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 0.79
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1590,11 +3077,37 @@
   "real_size_m": null,
   "real_note": "LED flashlight, 20 cm",
   "tris": 1052,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#3c5379": "paint_metal",
    "c#2f3238": "rubber",
    "lens": "plastic"
+  },
+  "texture_dna": {
+   "seed": 8095,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.509,
+    0.187
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#3c5379": "paint_metal",
+    "c#2f3238": "rubber",
+    "lens": "plastic",
+    "c#e08a3c": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.07
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1617,11 +3130,37 @@
   "real_size_m": null,
   "real_note": "aerosol can, 6.5 cm x 20 cm",
   "tris": 1404,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#6da35a": "paint_metal",
    "c#e8c255": "paper",
    "spraycap": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9278,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.021,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.874,
+    0.646
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#6da35a": "paint_metal",
+    "c#e8c255": "paper",
+    "spraycap": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.73
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1648,11 +3187,37 @@
   ],
   "real_note": "1 L feeding pouch with spout cap",
   "tris": 1732,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "plastic",
    "c#4f86c6": "plastic",
    "c#7fb0d8": "plastic"
+  },
+  "texture_dna": {
+   "seed": 7169,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.314,
+    0.381
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e9e4da": "plastic",
+    "c#4f86c6": "plastic",
+    "c#7fb0d8": "plastic",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.74
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1675,9 +3240,33 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 436,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "metalLight": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 6009,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.534,
+    0.483
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "metalLight": "paint_metal",
+    "metalMedium": "plain"
+   },
+   "resolution": 2048,
+   "texel_mm": 2.21
   },
   "source": "Kenney furniture-kit: kitchenFridgeLarge",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -1700,10 +3289,34 @@
   "real_size_m": null,
   "real_note": "coiled 50 ft hose",
   "tris": 1948,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#4f9a4a": "rubber",
    "c#c98a4e": "metal"
+  },
+  "texture_dna": {
+   "seed": 3866,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.003,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.421,
+    0.648
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#4f9a4a": "rubber",
+    "c#c98a4e": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.76
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1726,12 +3339,38 @@
   "real_size_m": null,
   "real_note": "1 gal plastic can",
   "tris": 1104,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "plastic",
    "c#a8432f": "plastic",
    "c#2f3238": "plastic",
    "c#e8c255": "plastic"
+  },
+  "texture_dna": {
+   "seed": 7105,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.023,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.289,
+    0.262
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#c8524a": "plastic",
+    "c#a8432f": "plastic",
+    "c#2f3238": "plastic",
+    "c#e8c255": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 1.31
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1754,10 +3393,34 @@
   "real_size_m": null,
   "real_note": "2000 W inverter generator, 50 x 29 x 43 cm",
   "tris": 688,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e8a23c": "paint_metal",
    "c#2f3238": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 2496,
+   "condition": "heavily_worn",
+   "exposure": "indoor",
+   "dust": 0.35,
+   "dirt": 0.45,
+   "edge_wear": 0.6,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.75,
+    0.548
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#e8a23c": "paint_metal",
+    "c#2f3238": "paint_metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.32
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1784,6 +3447,29 @@
   "surfaces": {
    "glass": "ceramic"
   },
+  "texture_dna": {
+   "seed": 8826,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.303,
+    0.69
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "glass": "ceramic"
+   },
+   "resolution": 256,
+   "texel_mm": 3.02
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -1805,11 +3491,36 @@
   "real_size_m": null,
   "real_note": "pair laid flat",
   "tris": 1984,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#5c4a3a": "leather",
    "c#3d3f44": "fabric",
    "c#2f3238": "knit"
+  },
+  "texture_dna": {
+   "seed": 8078,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.027,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.926,
+    0.517
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#5c4a3a": "leather",
+    "c#3d3f44": "fabric",
+    "c#2f3238": "knit"
+   },
+   "resolution": 512,
+   "texel_mm": 0.97
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1832,11 +3543,37 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1068,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#4fa3a0": "plastic",
    "c#e9e4da": "fabric",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 1225,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.004,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.746,
+    0.237
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#4fa3a0": "plastic",
+    "c#e9e4da": "fabric",
+    "c#b7bcc2": "metal",
+    "c#2f3238": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.4
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1859,10 +3596,34 @@
   "real_size_m": null,
   "real_note": "pair of packets",
   "tris": 432,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e08a3c": "paper",
    "c#e8c255": "paper"
+  },
+  "texture_dna": {
+   "seed": 5890,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.025,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.468,
+    0.687
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e08a3c": "paper",
+    "c#e8c255": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 0.79
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1885,12 +3646,38 @@
   "real_size_m": null,
   "real_note": "parts tray",
   "tris": 2450,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#4f86c6": "plastic",
    "c#3c5379": "plastic",
    "c#9a9ea3": "metal",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 9690,
+   "condition": "weathered",
+   "exposure": "indoor",
+   "dust": 0.3,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.025,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.197,
+    0.441
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#4f86c6": "plastic",
+    "c#3c5379": "plastic",
+    "c#9a9ea3": "metal",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 1.38
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1913,13 +3700,41 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 3440,
-  "mats": 6,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "wood",
    "c#9a9ea3": "metal",
    "c#e8c255": "fabric",
    "c#3c5379": "fabric",
    "c#c8524a": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9924,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.858,
+    0.205
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#8a5d3b": "wood",
+    "c#9a9ea3": "metal",
+    "c#e8c255": "fabric",
+    "c#3c5379": "fabric",
+    "c#c8524a": "plastic",
+    "c#e9e4da": "plain"
+   },
+   "resolution": 2048,
+   "texel_mm": 2.17
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1942,12 +3757,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1884,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "paint_metal",
    "c#a8432f": "paint_metal",
    "c#e9e4da": "fabric",
    "c#c98a4e": "metal"
+  },
+  "texture_dna": {
+   "seed": 4205,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.008,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.397,
+    0.45
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#c8524a": "paint_metal",
+    "c#a8432f": "paint_metal",
+    "c#e9e4da": "fabric",
+    "c#c98a4e": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.44
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -1974,10 +3815,35 @@
   ],
   "real_note": "200-count bottle",
   "tris": 1408,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#ece8de": "plastic",
    "c#e08a3c": "plastic"
+  },
+  "texture_dna": {
+   "seed": 15,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.816,
+    0.344
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#ece8de": "plastic",
+    "c#e08a3c": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 0.99
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2004,10 +3870,35 @@
   ],
   "real_note": "cup noodles, 9.5 cm top, 11 cm tall",
   "tris": 1476,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe2c8": "paper",
    "c#c8524a": "paper"
+  },
+  "texture_dna": {
+   "seed": 4260,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.238,
+    0.241
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#efe2c8": "paper",
+    "c#c8524a": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.72
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2030,10 +3921,35 @@
   "real_size_m": null,
   "real_note": "pack of rigid foam boards",
   "tris": 1416,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e39aa8": "foam",
    "c#e9e4da": "foam"
+  },
+  "texture_dna": {
+   "seed": 4890,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.002,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.506,
+    0.874
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e39aa8": "foam",
+    "c#e9e4da": "foam",
+    "c#c8524a": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.46
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2056,12 +3972,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1000,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#b7bcc2": "metal",
    "c#2f3238": "rubber",
    "ivbag": "film",
    "ivline": "film"
+  },
+  "texture_dna": {
+   "seed": 6721,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.03,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.776,
+    0.585
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#b7bcc2": "metal",
+    "c#2f3238": "rubber",
+    "ivbag": "film",
+    "ivline": "film"
+   },
+   "resolution": 256,
+   "texel_mm": 2.93
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2084,11 +4026,36 @@
   "real_size_m": null,
   "real_note": "resealable pouch lying flat",
   "tris": 976,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#7f5638": "film",
    "c#6a4630": "film",
    "c#e8c255": "film"
+  },
+  "texture_dna": {
+   "seed": 6746,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.089,
+    0.642
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#7f5638": "film",
+    "c#6a4630": "film",
+    "c#e8c255": "film"
+   },
+   "resolution": 512,
+   "texel_mm": 0.74
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2111,10 +4078,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 8112,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#b9875a": "plush",
    "c#e0bd8a": "plush"
+  },
+  "texture_dna": {
+   "seed": 1689,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.937,
+    0.575
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#b9875a": "plush",
+    "c#2f3238": "plain",
+    "c#e0bd8a": "plush"
+   },
+   "resolution": 256,
+   "texel_mm": 2.75
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2137,7 +4129,7 @@
   "real_size_m": null,
   "real_note": "coffee maker, toaster, blender",
   "tris": 632,
-  "mats": 8,
+  "mats": 1,
   "surfaces": {
    "metalMedium": "metal",
    "metal": "plastic",
@@ -2146,6 +4138,36 @@
    "metal.001": "plastic",
    "metalMedium.002": "metal",
    "glass": "plastic"
+  },
+  "texture_dna": {
+   "seed": 729,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.009,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.906,
+    0.985
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "metalMedium": "metal",
+    "metal": "plastic",
+    "carpetWhite": "plastic",
+    "metalMedium.001": "metal",
+    "metal.001": "plastic",
+    "metalMedium.002": "metal",
+    "metal.002": "plain",
+    "glass": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 2.55
   },
   "source": "Kenney furniture-kit: coffee machine, toaster, blender",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -2172,11 +4194,36 @@
   ],
   "real_note": "pocket knife, blade open, 20 cm",
   "tris": 892,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#7f5638": "wood",
    "c#c9ced4": "metal",
    "c#e9eef2": "metal"
+  },
+  "texture_dna": {
+   "seed": 5432,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.026,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.034,
+    0.639
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#7f5638": "wood",
+    "c#c9ced4": "metal",
+    "c#e9eef2": "metal"
+   },
+   "resolution": 256,
+   "texel_mm": 0.59
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2199,10 +4246,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 76,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "metal": "ceramic",
    "lamp": "fabric"
+  },
+  "texture_dna": {
+   "seed": 2534,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.371,
+    0.011
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "metal": "ceramic",
+    "lamp": "fabric"
+   },
+   "resolution": 256,
+   "texel_mm": 4.11
   },
   "source": "Kenney furniture-kit: lampRoundTable",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -2225,11 +4296,36 @@
   "real_size_m": null,
   "real_note": "disposable lighter",
   "tris": 436,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e08a3c": "plastic",
    "c#b7bcc2": "metal",
    "c#4a4f57": "plastic"
+  },
+  "texture_dna": {
+   "seed": 6386,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.016,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.375,
+    0.748
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#e08a3c": "plastic",
+    "c#b7bcc2": "metal",
+    "c#4a4f57": "plastic"
+   },
+   "resolution": 256,
+   "texel_mm": 0.42
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2252,11 +4348,37 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 2592,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#4f86c6": "paint_metal",
    "c#b7bcc2": "metal",
    "c#4a78b0": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 1888,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.0,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.681,
+    0.157
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#4f86c6": "paint_metal",
+    "c#3c5379": "plain",
+    "c#b7bcc2": "metal",
+    "c#4a78b0": "paint_metal"
+   },
+   "resolution": 2048,
+   "texel_mm": 2.35
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2279,11 +4401,37 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 2052,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#4f86c6": "paint_metal",
    "c#b7bcc2": "metal",
    "c#4a78b0": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 1649,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.004,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.766,
+    0.652
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#4f86c6": "paint_metal",
+    "c#3c5379": "plain",
+    "c#b7bcc2": "metal",
+    "c#4a78b0": "paint_metal"
+   },
+   "resolution": 2048,
+   "texel_mm": 2.21
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2306,11 +4454,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 324,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#4fa3a0": "paper",
    "c#e08a3c": "paper"
+  },
+  "texture_dna": {
+   "seed": 4180,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.002,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.778,
+    0.349
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#4fa3a0": "paper",
+    "c#e08a3c": "paper"
+   },
+   "resolution": 256,
+   "texel_mm": 2.54
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2333,12 +4506,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 108,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#e9d9b8": "paper",
    "c#f4efe2": "paper",
    "c#d9b98a": "paper"
+  },
+  "texture_dna": {
+   "seed": 890,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.006,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.811,
+    0.32
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#e9d9b8": "paper",
+    "c#f4efe2": "paper",
+    "c#d9b98a": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 2.54
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2361,11 +4560,38 @@
   "real_size_m": null,
   "real_note": "kitchen match box",
   "tris": 2450,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "paper",
    "c#cfae7e": "wood",
    "c#6a3f22": "paper"
+  },
+  "texture_dna": {
+   "seed": 9226,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.0,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.193,
+    0.542
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#c8524a": "paper",
+    "c#cfae7e": "wood",
+    "c#e8c255": "plain",
+    "c#a8432f": "plain",
+    "c#6a3f22": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 0.87
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2388,7 +4614,7 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1700,
-  "mats": 8,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "plastic",
    "c#4f86c6": "plastic",
@@ -2397,6 +4623,36 @@
    "c#6da35a": "plastic",
    "c#c8524a": "plastic",
    "c#9a9ea3": "metal"
+  },
+  "texture_dna": {
+   "seed": 6751,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.029,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.453,
+    0.746
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e9e4da": "plastic",
+    "c#4f86c6": "plastic",
+    "c#b7bcc2": "metal",
+    "c#e8c255": "plastic",
+    "c#6da35a": "plastic",
+    "c#c8524a": "plastic",
+    "c#9a9ea3": "metal",
+    "c#2f3238": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.03
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2423,10 +4679,34 @@
   ],
   "real_note": "20 gal galvanized can with lid and handles",
   "tris": 2148,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#a9b0b7": "metal",
    "c#b7bec5": "metal"
+  },
+  "texture_dna": {
+   "seed": 7842,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.006,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.746,
+    0.489
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#a9b0b7": "metal",
+    "c#b7bec5": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.68
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2449,12 +4729,39 @@
   "real_size_m": null,
   "real_note": "wheeled bucket with mop",
   "tris": 1436,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "plastic",
    "c#d4ac43": "plastic",
    "c#4f86c6": "plastic",
    "c#e9e4da": "plastic"
+  },
+  "texture_dna": {
+   "seed": 5800,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.306,
+    0.093
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e8c255": "plastic",
+    "c#d4ac43": "plastic",
+    "c#2f3238": "plain",
+    "c#4f86c6": "plastic",
+    "c#e9e4da": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 2.92
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2477,10 +4784,34 @@
   "real_size_m": null,
   "real_note": "folded multitool",
   "tris": 324,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "plastic",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 1822,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.013,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.632,
+    0.289
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#c8524a": "plastic",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 256,
+   "texel_mm": 0.46
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2507,11 +4838,37 @@
   ],
   "real_note": "42 oz round cardboard canister",
   "tris": 1488,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#cfae7e": "paper",
    "c#c8524a": "paper",
    "c#e9e4da": "paper"
+  },
+  "texture_dna": {
+   "seed": 6194,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.007,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.269,
+    0.511
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#cfae7e": "paper",
+    "c#c8524a": "paper",
+    "c#e9e4da": "paper",
+    "c#7f5638": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.11
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2534,10 +4891,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 588,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "metalMedium": "plastic",
    "carpet": "fabric"
+  },
+  "texture_dna": {
+   "seed": 7461,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.072,
+    0.977
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "metalMedium": "plastic",
+    "carpet": "fabric"
+   },
+   "resolution": 512,
+   "texel_mm": 3.62
   },
   "source": "Kenney furniture-kit: chairDesk",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -2560,10 +4941,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 248,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#2f3238": "plastic",
    "screen": "plastic"
+  },
+  "texture_dna": {
+   "seed": 7067,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.009,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.008,
+    0.927
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#2f3238": "plastic",
+    "screen": "plastic",
+    "c#d9e4e8": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.03
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2586,10 +4992,34 @@
   "real_size_m": null,
   "real_note": "2-slot toaster",
   "tris": 220,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "metalMedium": "plastic",
    "metal": "metal"
+  },
+  "texture_dna": {
+   "seed": 5720,
+   "condition": "heavily_worn",
+   "exposure": "indoor",
+   "dust": 0.35,
+   "dirt": 0.45,
+   "edge_wear": 0.6,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.027,
+    0.491
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "metalMedium": "plastic",
+    "metal": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 1.31
   },
   "source": "Kenney furniture-kit: toaster",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -2616,10 +5046,35 @@
   ],
   "real_note": "box of sachets",
   "tris": 1460,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "paper",
    "c#4f86c6": "paper"
+  },
+  "texture_dna": {
+   "seed": 4829,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.003,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.622,
+    0.214
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e9e4da": "paper",
+    "c#4f86c6": "paper",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.26
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2646,10 +5101,35 @@
   ],
   "real_note": "100-count bottle",
   "tris": 976,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#ece8de": "plastic",
    "c#c8524a": "plastic"
+  },
+  "texture_dna": {
+   "seed": 8780,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.895,
+    0.412
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#ece8de": "plastic",
+    "c#c8524a": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 0.9
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2680,6 +5160,29 @@
   "surfaces": {
    "c#c49a62": "wood"
   },
+  "texture_dna": {
+   "seed": 5015,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.032,
+    0.236
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#c49a62": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.55
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -2701,12 +5204,39 @@
   "real_size_m": null,
   "real_note": "folded road map",
   "tris": 572,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#e3dbc6": "paper",
    "c#6da35a": "paper",
    "c#7fb0d8": "paper"
+  },
+  "texture_dna": {
+   "seed": 1406,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.027,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.602,
+    0.201
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#e3dbc6": "paper",
+    "c#6da35a": "paper",
+    "c#7fb0d8": "paper",
+    "c#c8524a": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.84
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2729,12 +5259,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 264,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#e3dbc6": "paper",
    "c#f4efe2": "paper",
    "c#d9e4e8": "paper"
+  },
+  "texture_dna": {
+   "seed": 5269,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.986,
+    0.718
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#e3dbc6": "paper",
+    "c#f4efe2": "paper",
+    "c#d9e4e8": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 4.02
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2761,7 +5317,7 @@
   ],
   "real_note": "16 oz plastic jar, wide lid",
   "tris": 172,
-  "mats": 11,
+  "mats": 1,
   "surfaces": {
    "k#a75e41": "plastic",
    "k#a95e41": "plastic",
@@ -2773,6 +5329,39 @@
    "k#d4926b": "plastic",
    "k#39a378": "plastic",
    "k#43ad7d": "plastic"
+  },
+  "texture_dna": {
+   "seed": 2816,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.021,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.528,
+    0.92
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#a75e41": "plastic",
+    "k#a95e41": "plastic",
+    "k#ab5e41": "plastic",
+    "k#e5ac85": "plastic",
+    "k#e8b08a": "plastic",
+    "k#ecb58f": "plain",
+    "k#cd8860": "plastic",
+    "k#d08d66": "plastic",
+    "k#d4926b": "plastic",
+    "k#39a378": "plastic",
+    "k#43ad7d": "plastic"
+   },
+   "resolution": 256,
+   "texel_mm": 1.03
   },
   "source": "Kenney food-kit: peanut-butter",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -2795,10 +5384,34 @@
   "real_size_m": null,
   "real_note": "copper pipe and elbows",
   "tris": 812,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#c98a4e": "metal",
    "c#9a9ea3": "metal"
+  },
+  "texture_dna": {
+   "seed": 7896,
+   "condition": "weathered",
+   "exposure": "indoor",
+   "dust": 0.3,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.02,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.42,
+    0.844
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#c98a4e": "metal",
+    "c#9a9ea3": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 0.99
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2825,11 +5438,37 @@
   ],
   "real_note": "folded poly sheeting on a roll",
   "tris": 1248,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "film": "film",
    "c#c49a62": "cardboard",
    "c#2f3238": "film"
+  },
+  "texture_dna": {
+   "seed": 2832,
+   "condition": "lightly_used",
+   "exposure": "outdoor",
+   "dust": 0.09,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.25,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.013,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.476,
+    0.057
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "film": "film",
+    "c#c49a62": "cardboard",
+    "c#2f3238": "film",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.82
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2852,11 +5491,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 60,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "wood": "ceramic",
    "woodDark": "ceramic",
    "plant_re": "concrete"
+  },
+  "texture_dna": {
+   "seed": 3930,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.002,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.423,
+    0.978
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "wood": "ceramic",
+    "woodDark": "ceramic",
+    "plant_re": "concrete"
+   },
+   "resolution": 256,
+   "texel_mm": 3.69
   },
   "source": "Kenney furniture-kit: pottedPlant (leaves recoloured dead brown)",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -2879,10 +5543,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 648,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "plastic",
    "c#e8c255": "plastic"
+  },
+  "texture_dna": {
+   "seed": 8661,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.025,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.678,
+    0.88
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e9e4da": "plastic",
+    "c#e8c255": "plastic"
+   },
+   "resolution": 256,
+   "texel_mm": 1.98
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2905,12 +5593,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1012,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#b9875a": "wood",
    "c#e9e4da": "plastic",
    "c#4f86c6": "plastic",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 4414,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.011,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.623,
+    0.384
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#b9875a": "wood",
+    "c#e9e4da": "plastic",
+    "c#4f86c6": "plastic",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.21
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2933,10 +5647,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 776,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "paint_metal",
    "led": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 2517,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.017,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.17,
+    0.625
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#e9e4da": "paint_metal",
+    "led": "paint_metal",
+    "c#3c5379": "plain",
+    "c#2f3238": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 2.34
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2959,11 +5699,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1620,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#c9ced4": "metal",
    "c#b7bcc2": "foam",
    "c#e8e2d4": "paper"
+  },
+  "texture_dna": {
+   "seed": 865,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.021,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.704,
+    0.8
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#c9ced4": "metal",
+    "c#b7bcc2": "foam",
+    "c#e8e2d4": "paper"
+   },
+   "resolution": 2048,
+   "texel_mm": 2.64
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -2986,11 +5751,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 344,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#b7bcc2": "metal",
    "led": "plastic",
    "c#2f3238": "metal"
+  },
+  "texture_dna": {
+   "seed": 1202,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.027,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.344,
+    0.062
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#b7bcc2": "metal",
+    "led": "plastic",
+    "c#2f3238": "metal"
+   },
+   "resolution": 256,
+   "texel_mm": 3.69
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3013,11 +5803,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 64,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "wood": "wood",
    "woodDark": "wood",
    "metal": "metal"
+  },
+  "texture_dna": {
+   "seed": 732,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.118,
+    0.879
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "wood": "wood",
+    "woodDark": "wood",
+    "metal": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 3.94
   },
   "source": "Kenney furniture-kit: bathroomCabinet",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -3040,11 +5855,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 948,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#3d6fa8": "plastic",
    "c#c98a4e": "metal",
    "c#9a9ea3": "concrete"
+  },
+  "texture_dna": {
+   "seed": 9492,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.349,
+    0.582
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#3d6fa8": "plastic",
+    "c#c98a4e": "metal",
+    "c#9a9ea3": "concrete",
+    "c#e9e4da": "plain",
+    "c#2f3238": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.12
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3067,11 +5909,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1220,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#9aa1a8": "metal",
    "c#3d3f44": "metal",
    "c#9a7a58": "concrete"
+  },
+  "texture_dna": {
+   "seed": 296,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.497,
+    0.276
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#9aa1a8": "metal",
+    "c#3d3f44": "metal",
+    "c#9a7a58": "concrete"
+   },
+   "resolution": 512,
+   "texel_mm": 2.9
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3094,10 +5961,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 2280,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#9aa1a8": "metal",
    "c#7f878f": "metal"
+  },
+  "texture_dna": {
+   "seed": 1309,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.021,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.847,
+    0.225
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#9aa1a8": "metal",
+    "c#7f878f": "metal",
+    "c#2f3238": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 3.94
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3120,10 +6012,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1148,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "paint_metal",
    "led": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 1065,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.03,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.203,
+    0.846
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#e9e4da": "paint_metal",
+    "led": "paint_metal",
+    "c#3c5379": "plain",
+    "c#2f3238": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 2.57
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3146,10 +6064,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 808,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "fabric",
    "c#6d7a3e": "fabric"
+  },
+  "texture_dna": {
+   "seed": 8257,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.119,
+    0.686
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#e9e4da": "fabric",
+    "c#6d7a3e": "fabric"
+   },
+   "resolution": 1024,
+   "texel_mm": 4.18
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3172,12 +6114,38 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1052,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#9a6a44": "wood",
    "c#3d3f44": "paint_metal",
    "fireglass": "paint_metal",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 1642,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.011,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.676,
+    0.655
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#9a6a44": "wood",
+    "c#3d3f44": "paint_metal",
+    "fireglass": "paint_metal",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.41
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3204,11 +6172,37 @@
   ],
   "real_note": "camping cylinder, 10.5 cm x 22 cm",
   "tris": 2108,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#4f86c6": "paint_metal",
    "c#b7bcc2": "metal",
    "c#e9e4da": "paper"
+  },
+  "texture_dna": {
+   "seed": 2581,
+   "condition": "lightly_used",
+   "exposure": "outdoor",
+   "dust": 0.09,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.25,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.026,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.95,
+    0.743
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#4f86c6": "paint_metal",
+    "c#b7bcc2": "metal",
+    "c#e9e4da": "paper",
+    "c#3c5379": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.84
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3235,6 +6229,29 @@
   "surfaces": {
    "c#3c5379": "paint_metal"
   },
+  "texture_dna": {
+   "seed": 8445,
+   "condition": "heavily_worn",
+   "exposure": "indoor",
+   "dust": 0.35,
+   "dirt": 0.45,
+   "edge_wear": 0.6,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.845,
+    0.586
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#3c5379": "paint_metal"
+   },
+   "resolution": 256,
+   "texel_mm": 1.14
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -3256,7 +6273,7 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 724,
-  "mats": 63,
+  "mats": 1,
   "surfaces": {
    "k#82869c": "paint_metal",
    "k#81859b": "paint_metal",
@@ -3318,6 +6335,91 @@
    "k#ffc054": "paint_metal",
    "k#ffc85a": "paint_metal"
   },
+  "texture_dna": {
+   "seed": 8984,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.537,
+    0.331
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "k#82869c": "paint_metal",
+    "k#81859b": "paint_metal",
+    "k#777a8f": "paint_metal",
+    "k#6e7085": "paint_metal",
+    "k#82879d": "paint_metal",
+    "k#858dad": "paint_metal",
+    "k#9ea6ca": "paint_metal",
+    "k#b8c0e8": "paint_metal",
+    "k#bac3ea": "paint_metal",
+    "k#6d7391": "paint_metal",
+    "k#a5aed2": "paint_metal",
+    "k#b1b9e0": "paint_metal",
+    "k#7c83a2": "paint_metal",
+    "k#8b93b4": "paint_metal",
+    "k#767d9b": "paint_metal",
+    "k#717896": "paint_metal",
+    "k#969ec1": "paint_metal",
+    "k#9ba3c6": "paint_metal",
+    "k#8188a8": "paint_metal",
+    "k#9098b9": "paint_metal",
+    "k#878eaf": "paint_metal",
+    "k#8e95b7": "paint_metal",
+    "k#a2aace": "paint_metal",
+    "k#959cbf": "paint_metal",
+    "k#98a0c3": "paint_metal",
+    "k#a8b0d5": "paint_metal",
+    "k#a2aacf": "paint_metal",
+    "k#868dae": "paint_metal",
+    "k#838aaa": "paint_metal",
+    "k#d1d1e2": "paint_metal",
+    "k#d3d3e3": "paint_metal",
+    "k#dadae7": "paint_metal",
+    "k#e0e0eb": "paint_metal",
+    "k#e6e6ef": "paint_metal",
+    "k#e9e9f1": "paint_metal",
+    "k#ececf3": "paint_metal",
+    "k#e8e8f0": "paint_metal",
+    "k#c1c1d8": "paint_metal",
+    "k#efeff5": "paint_metal",
+    "k#ebebf2": "paint_metal",
+    "k#85ace4": "paint_metal",
+    "k#97bbeb": "paint_metal",
+    "k#f4f4f8": "paint_metal",
+    "k#f5f5f9": "paint_metal",
+    "k#f6f6f9": "paint_metal",
+    "k#c7c7db": "paint_metal",
+    "k#c6c6db": "paint_metal",
+    "k#c4c4d9": "paint_metal",
+    "k#c3c3d9": "paint_metal",
+    "k#cbcbde": "paint_metal",
+    "k#ededf4": "paint_metal",
+    "k#f3f3f8": "paint_metal",
+    "k#f6f6fa": "paint_metal",
+    "k#eeeef5": "paint_metal",
+    "k#f8f8fb": "paint_metal",
+    "k#f2f2f7": "paint_metal",
+    "k#ccccdf": "paint_metal",
+    "k#ffc054": "paint_metal",
+    "k#ffc85a": "paint_metal",
+    "k#ffbe52": "plain",
+    "k#ffc255": "plain",
+    "k#ffca5c": "plain",
+    "k#ffc558": "plain"
+   },
+   "resolution": 2048,
+   "texel_mm": 3.07
+  },
   "source": "Kenney mini-shop_2.1: shelf-boxes",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3343,13 +6445,41 @@
   ],
   "real_note": "emergency radio with crank and antenna",
   "tris": 1440,
-  "mats": 6,
+  "mats": 1,
   "surfaces": {
    "c#e08a3c": "plastic",
    "c#3d3f44": "plastic",
    "c#2f3238": "plastic",
    "solar": "plastic",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 831,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.007,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.25,
+    0.013
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e08a3c": "plastic",
+    "c#3d3f44": "plastic",
+    "c#2f3238": "plastic",
+    "dial": "plain",
+    "solar": "plastic",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 0.74
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3376,12 +6506,38 @@
   ],
   "real_note": "55 gal plastic drum",
   "tris": 1192,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#3d6fa8": "plastic",
    "c#345f91": "plastic",
    "c#2f3238": "plastic",
    "c#c98a4e": "metal"
+  },
+  "texture_dna": {
+   "seed": 9804,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.009,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.203,
+    0.498
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#3d6fa8": "plastic",
+    "c#345f91": "plastic",
+    "c#2f3238": "plastic",
+    "c#c98a4e": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.92
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3404,11 +6560,37 @@
   "real_size_m": null,
   "real_note": "jacket laid flat",
   "tris": 2264,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "nylon",
    "c#d4ac43": "nylon",
    "c#d9c7a5": "nylon"
+  },
+  "texture_dna": {
+   "seed": 2514,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.003,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.166,
+    0.135
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e8c255": "nylon",
+    "c#d4ac43": "nylon",
+    "c#2f3238": "plain",
+    "c#d9c7a5": "nylon"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.53
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3431,7 +6613,7 @@
   "real_size_m": null,
   "real_note": "store checkout register",
   "tris": 340,
-  "mats": 80,
+  "mats": 1,
   "surfaces": {
    "k#444459": "plastic",
    "k#4c4c64": "plastic",
@@ -3500,6 +6682,108 @@
    "k#81869c": "plastic",
    "k#81859b": "plastic"
   },
+  "texture_dna": {
+   "seed": 388,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.857,
+    0.792
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#444459": "plastic",
+    "k#4c4c64": "plastic",
+    "k#46465b": "plastic",
+    "k#47475c": "plastic",
+    "k#49495f": "plastic",
+    "k#4a4a61": "plastic",
+    "k#4b4b63": "plastic",
+    "k#444458": "plastic",
+    "k#39394a": "plastic",
+    "k#3a3a4b": "plastic",
+    "k#3e3e51": "plastic",
+    "k#3f3f52": "plastic",
+    "k#373747": "plastic",
+    "k#383848": "plastic",
+    "k#3c3c4e": "plastic",
+    "k#3d3d4f": "plastic",
+    "k#3b3b4d": "plastic",
+    "k#393949": "plastic",
+    "k#3a3a4c": "plastic",
+    "k#404053": "plastic",
+    "k#434358": "plastic",
+    "k#48485f": "plastic",
+    "k#7e85a4": "plastic",
+    "k#858dad": "plastic",
+    "k#8c94b5": "plastic",
+    "k#6d7391": "plastic",
+    "k#747a99": "plastic",
+    "k#707694": "plastic",
+    "k#7a81a0": "plastic",
+    "k#bcc4ec": "plastic",
+    "k#8e95b7": "plastic",
+    "k#9ba3c6": "plastic",
+    "k#afb7dd": "plastic",
+    "k#b5bde4": "plastic",
+    "k#a2aace": "plastic",
+    "k#878eaf": "plastic",
+    "k#787e9d": "plastic",
+    "k#8d94b6": "plastic",
+    "k#98a0c3": "plastic",
+    "k#838aaa": "plastic",
+    "k#aab2d8": "plastic",
+    "k#9aa2c5": "plastic",
+    "k#858cac": "plastic",
+    "k#b7c0e7": "plastic",
+    "k#b2bbe2": "plastic",
+    "k#6f7085": "plastic",
+    "k#797c91": "plastic",
+    "k#6e6f84": "plastic",
+    "k#696a7f": "plastic",
+    "k#73768b": "plastic",
+    "k#777a90": "plastic",
+    "k#72758a": "plastic",
+    "k#7d8196": "plastic",
+    "k#82879d": "plastic",
+    "k#66677c": "plastic",
+    "k#66667b": "plastic",
+    "k#7d8197": "plastic",
+    "k#7f8399": "plastic",
+    "k#787b90": "plastic",
+    "k#76798e": "plastic",
+    "k#6f7186": "plastic",
+    "k#717388": "plastic",
+    "k#68697e": "plastic",
+    "k#6a6b80": "plastic",
+    "k#81869c": "plastic",
+    "k#81859b": "plastic",
+    "k#ffab42": "plain",
+    "k#ffb046": "plain",
+    "k#ffb54a": "plain",
+    "k#ffb64b": "plain",
+    "k#ffbf53": "plain",
+    "k#ffbd51": "plain",
+    "k#ffae44": "plain",
+    "k#ffb247": "plain",
+    "k#ffbb4f": "plain",
+    "k#ffb94e": "plain",
+    "k#ffbb50": "plain",
+    "k#ffb74c": "plain",
+    "k#ffa73f": "plain",
+    "k#ffa940": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 3.12
+  },
   "source": "Kenney mini-shop_2.1: cash-register",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3521,11 +6805,36 @@
   "real_size_m": null,
   "real_note": "bolt-action rifle with scope, about 1 m",
   "tris": 1196,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "wood",
    "c#2f2a26": "rubber",
    "c#3d3f44": "metal"
+  },
+  "texture_dna": {
+   "seed": 7237,
+   "condition": "maintained",
+   "exposure": "indoor",
+   "dust": 0.08,
+   "dirt": 0.1,
+   "edge_wear": 0.25,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.004,
+    0.565
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#8a5d3b": "wood",
+    "c#2f2a26": "rubber",
+    "c#3d3f44": "metal"
+   },
+   "resolution": 512,
+   "texel_mm": 1.08
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3552,11 +6861,36 @@
   ],
   "real_note": "box of 20 rounds",
   "tris": 1316,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#d9893a": "paper",
    "c#2f3238": "paper",
    "c#d9a54a": "metal"
+  },
+  "texture_dna": {
+   "seed": 6104,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.017,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.329,
+    0.19
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#d9893a": "paper",
+    "c#2f3238": "paper",
+    "c#d9a54a": "metal"
+   },
+   "resolution": 256,
+   "texel_mm": 0.76
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3579,10 +6913,34 @@
   "real_size_m": null,
   "real_note": "coil of rope",
   "tris": 2450,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#cfae7e": "rope",
    "c#2f3238": "rope"
+  },
+  "texture_dna": {
+   "seed": 8407,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.081,
+    0.076
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#cfae7e": "rope",
+    "c#2f3238": "rope"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.8
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3605,10 +6963,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 28,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "carpet": "carpet",
    "carpetDarker": "carpet"
+  },
+  "texture_dna": {
+   "seed": 4244,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.022,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.341,
+    0.241
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "carpet": "carpet",
+    "carpetDarker": "carpet"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.14
   },
   "source": "Kenney furniture-kit: rugRectangle",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -3631,10 +7013,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1856,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "plastic",
    "c#4fa3a0": "plastic"
+  },
+  "texture_dna": {
+   "seed": 6578,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.484,
+    0.497
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e9e4da": "plastic",
+    "c#4fa3a0": "plastic",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 2048,
+   "texel_mm": 3.32
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3657,11 +7064,38 @@
   "real_size_m": null,
   "real_note": "1 L IV bag, 15 x 28 cm",
   "tris": 1264,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "saline": "film",
    "c#c9d6db": "film",
    "c#4f86c6": "film"
+  },
+  "texture_dna": {
+   "seed": 4091,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.005,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.264,
+    0.302
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "saline": "film",
+    "c#c9d6db": "film",
+    "c#ece8de": "plain",
+    "c#4f86c6": "film",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.81
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3688,10 +7122,34 @@
   ],
   "real_note": "2x4 boards and a plywood offcut",
   "tris": 432,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#c9a46c": "wood",
    "c#d8b27e": "wood"
+  },
+  "texture_dna": {
+   "seed": 6010,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.0,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.831,
+    0.935
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#c9a46c": "wood",
+    "c#d8b27e": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.57
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3718,10 +7176,36 @@
   ],
   "real_note": "one paper seed packet, 8.5 x 13 cm",
   "tris": 1324,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#efe8d6": "paper",
    "c#c8524a": "paper"
+  },
+  "texture_dna": {
+   "seed": 4141,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.013,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.77,
+    0.341
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#efe8d6": "paper",
+    "c#c8524a": "paper",
+    "c#6da35a": "plain",
+    "c#3d6a4a": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 0.92
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3744,10 +7228,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 432,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "rubber",
    "c#4f86c6": "fabric"
+  },
+  "texture_dna": {
+   "seed": 3447,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.004,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.868,
+    0.11
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e9e4da": "rubber",
+    "c#4f86c6": "fabric"
+   },
+   "resolution": 256,
+   "texel_mm": 2.48
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3770,7 +7278,7 @@
   "real_size_m": null,
   "real_note": "standard store cart",
   "tris": 480,
-  "mats": 51,
+  "mats": 1,
   "surfaces": {
    "k#414155": "metal",
    "k#3e3e50": "metal",
@@ -3820,6 +7328,79 @@
    "k#6b6c81": "metal",
    "k#6d6e83": "metal"
   },
+  "texture_dna": {
+   "seed": 8262,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.029,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.564,
+    0.029
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#414155": "metal",
+    "k#3e3e50": "metal",
+    "k#444459": "metal",
+    "k#3f3f52": "metal",
+    "k#45455a": "metal",
+    "k#3c3c4e": "metal",
+    "k#383848": "metal",
+    "k#39394a": "metal",
+    "k#46465c": "metal",
+    "k#4b4b62": "metal",
+    "k#4a4a61": "metal",
+    "k#494960": "metal",
+    "k#47475d": "metal",
+    "k#49495f": "metal",
+    "k#48485e": "metal",
+    "k#3b3b4c": "metal",
+    "k#3a3a4b": "metal",
+    "k#3e3e51": "metal",
+    "k#4b4b63": "metal",
+    "k#3a3a4a": "metal",
+    "k#959cbf": "metal",
+    "k#9ba3c6": "metal",
+    "k#8f97b9": "metal",
+    "k#99a1c4": "metal",
+    "k#8e95b7": "metal",
+    "k#6d7391": "metal",
+    "k#a6aed3": "metal",
+    "k#b1b9e0": "metal",
+    "k#9ca4c8": "metal",
+    "k#bcc4ec": "metal",
+    "k#8289a9": "metal",
+    "k#787e9d": "metal",
+    "k#8c94b5": "metal",
+    "k#acb4da": "metal",
+    "k#5ac487": "plain",
+    "k#339c75": "plain",
+    "k#47b07e": "plain",
+    "k#20896b": "plain",
+    "k#67687d": "metal",
+    "k#68697e": "metal",
+    "k#6b6d82": "metal",
+    "k#6e7085": "metal",
+    "k#717388": "metal",
+    "k#66677c": "metal",
+    "k#696a7f": "metal",
+    "k#65657a": "metal",
+    "k#66667b": "metal",
+    "k#67677c": "metal",
+    "k#6a6b80": "metal",
+    "k#6b6c81": "metal",
+    "k#6d6e83": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.74
+  },
   "source": "Kenney mini-shop_2.1: shopping-cart",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -3841,11 +7422,36 @@
   "real_size_m": null,
   "real_note": "winter bag in a stuff sack",
   "tris": 568,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e08a3c": "nylon",
    "c#2f3238": "nylon",
    "c#c26f2a": "nylon"
+  },
+  "texture_dna": {
+   "seed": 5645,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.03,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.824,
+    0.28
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e08a3c": "nylon",
+    "c#2f3238": "nylon",
+    "c#c26f2a": "nylon"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.04
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3872,12 +7478,39 @@
   ],
   "real_note": "cracker box, about 20 x 6 x 24 cm",
   "tris": 2450,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#d9893a": "paper",
    "c#e8c255": "paper",
    "c#c27630": "paper",
    "c#e8b45a": "paper"
+  },
+  "texture_dna": {
+   "seed": 4613,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.007,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.286,
+    0.522
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#d9893a": "paper",
+    "c#e8c255": "paper",
+    "c#c27630": "paper",
+    "c#7f5638": "plain",
+    "c#e8b45a": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 1.18
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3900,9 +7533,33 @@
   "real_size_m": null,
   "real_note": "small wire coil",
   "tris": 2450,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 7942,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.375,
+    0.073
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#b7bcc2": "metal",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.17
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3929,10 +7586,34 @@
   ],
   "real_note": "one bar, 9 x 6 x 3 cm",
   "tris": 1324,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e39aa8": "wax",
    "c#c9768a": "wax"
+  },
+  "texture_dna": {
+   "seed": 6489,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.016,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.844,
+    0.353
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#e39aa8": "wax",
+    "c#c9768a": "wax"
+   },
+   "resolution": 256,
+   "texel_mm": 0.64
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3959,10 +7640,35 @@
   ],
   "real_note": "2 L PET bottle, 11 cm x 33 cm",
   "tris": 1168,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "pet#8fc79a": "plastic",
    "c#c8524a": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9662,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.403,
+    0.051
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "pet#8fc79a": "plastic",
+    "c#c8524a": "plastic",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.0
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -3985,10 +7691,34 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 128,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "carpet": "fabric",
    "wood": "wood"
+  },
+  "texture_dna": {
+   "seed": 1084,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.021,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.052,
+    0.69
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "carpet": "fabric",
+    "wood": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.4
   },
   "source": "Kenney furniture-kit: loungeSofa",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -4011,11 +7741,37 @@
   "real_size_m": null,
   "real_note": "28 oz bottle, 7.5 cm x 24 cm",
   "tris": 1968,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "sportliquid": "plastic",
    "c#e08a3c": "plastic",
    "c#e9e4da": "plastic"
+  },
+  "texture_dna": {
+   "seed": 3220,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.017,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.011,
+    0.826
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "sportliquid": "plastic",
+    "c#e08a3c": "plastic",
+    "c#e9e4da": "plastic",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.38
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4038,13 +7794,42 @@
   "real_size_m": null,
   "real_note": "small wood stove and two pipe sections",
   "tris": 2450,
-  "mats": 7,
+  "mats": 1,
   "surfaces": {
    "c#3d3f44": "paint_metal",
    "stoveglass": "cardboard",
    "c#b7bcc2": "metal",
    "c#8d949c": "metal",
    "c#5a5f66": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 7127,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.02,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.244,
+    0.186
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#3d3f44": "paint_metal",
+    "stoveglass": "cardboard",
+    "c#b7bcc2": "metal",
+    "c#e9e4da": "plain",
+    "c#c8524a": "plain",
+    "c#8d949c": "metal",
+    "c#5a5f66": "paint_metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.07
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4071,6 +7856,29 @@
   "surfaces": {
    "wood": "wood"
   },
+  "texture_dna": {
+   "seed": 8790,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.888,
+    0.357
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "wood": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.86
+  },
   "source": "Kenney furniture-kit: table",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -4092,10 +7900,34 @@
   "real_size_m": null,
   "real_note": "folded blue tarp",
   "tris": 428,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#3d6fa8": "nylon",
    "c#b7bcc2": "metal"
+  },
+  "texture_dna": {
+   "seed": 1784,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.011,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.745,
+    0.688
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#3d6fa8": "nylon",
+    "c#b7bcc2": "metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.72
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4122,10 +7954,34 @@
   ],
   "real_note": "one roll, 11 cm x 10 cm",
   "tris": 524,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#f1ece2": "paper",
    "c#c49a62": "cardboard"
+  },
+  "texture_dna": {
+   "seed": 7102,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.014,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.353,
+    0.228
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#f1ece2": "paper",
+    "c#c49a62": "cardboard"
+   },
+   "resolution": 256,
+   "texel_mm": 1.41
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4148,12 +8004,38 @@
   "real_size_m": null,
   "real_note": "plastic tool box, 46 cm",
   "tris": 584,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "paint_metal",
    "c#a8432f": "paint_metal",
    "c#b7bcc2": "metal",
    "c#2f3238": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 3236,
+   "condition": "heavily_worn",
+   "exposure": "indoor",
+   "dust": 0.35,
+   "dirt": 0.45,
+   "edge_wear": 0.6,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.958,
+    0.35
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#c8524a": "paint_metal",
+    "c#a8432f": "paint_metal",
+    "c#b7bcc2": "metal",
+    "c#2f3238": "paint_metal"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.02
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4180,10 +8062,34 @@
   ],
   "real_note": "tube lying flat, cap at one end",
   "tris": 780,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e9e4da": "plastic",
    "c#4f86c6": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9548,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.002,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.212,
+    0.414
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "c#e9e4da": "plastic",
+    "c#4f86c6": "plastic"
+   },
+   "resolution": 256,
+   "texel_mm": 0.81
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4210,7 +8116,7 @@
   ],
   "real_note": "28 in cone, 36 cm base",
   "tris": 66,
-  "mats": 6,
+  "mats": 1,
   "surfaces": {
    "k#e9e9f1": "rubber",
    "k#f1f1f6": "rubber",
@@ -4218,6 +8124,34 @@
    "k#ff8a44": "rubber",
    "k#ff9044": "rubber",
    "k#ff7e44": "rubber"
+  },
+  "texture_dna": {
+   "seed": 1708,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.007,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.725,
+    0.165
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "k#e9e9f1": "rubber",
+    "k#f1f1f6": "rubber",
+    "k#ff8444": "rubber",
+    "k#ff8a44": "rubber",
+    "k#ff9044": "rubber",
+    "k#ff7e44": "rubber"
+   },
+   "resolution": 512,
+   "texel_mm": 2.14
   },
   "source": "Kenney city-kit-roads: construction-cone",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -4244,6 +8178,29 @@
   "surfaces": {
    "c#2f3238": "film"
   },
+  "texture_dna": {
+   "seed": 8959,
+   "condition": "weathered",
+   "exposure": "outdoor",
+   "dust": 0.18,
+   "dirt": 0.3,
+   "edge_wear": 0.35,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.445,
+    0.955
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#2f3238": "film"
+   },
+   "resolution": 512,
+   "texel_mm": 2.82
+  },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
@@ -4265,11 +8222,36 @@
   "real_size_m": null,
   "real_note": "box of 13 gal bags",
   "tris": 1872,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "paper",
    "c#2f3238": "film",
    "c#f6f1e6": "paper"
+  },
+  "texture_dna": {
+   "seed": 1632,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.013,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.185,
+    0.737
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e8c255": "paper",
+    "c#2f3238": "film",
+    "c#f6f1e6": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 1.16
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4292,12 +8274,41 @@
   "real_size_m": null,
   "real_note": "bags, a box and cans",
   "tris": 2284,
-  "mats": 7,
+  "mats": 1,
   "surfaces": {
    "c#2f3238": "film",
    "c#3c5379": "film",
    "c#6d7a3e": "film",
    "c#c49a62": "cardboard"
+  },
+  "texture_dna": {
+   "seed": 7446,
+   "condition": "abandoned",
+   "exposure": "outdoor",
+   "dust": 0.3,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.759,
+    0.502
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#2f3238": "film",
+    "c#3c5379": "film",
+    "c#6d7a3e": "film",
+    "c#c49a62": "cardboard",
+    "c#c8524a": "plain",
+    "c#4f86c6": "plain",
+    "c#e9e4da": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.03
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4320,10 +8331,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 602,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "carpetWhite": "ceramic",
    "metalLight": "ceramic"
+  },
+  "texture_dna": {
+   "seed": 5337,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.01,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.641,
+    0.724
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "carpetWhite": "ceramic",
+    "metalLight": "ceramic",
+    "metalDark": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 3.06
   },
   "source": "Kenney furniture-kit: bathtub",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -4346,10 +8382,34 @@
   "real_size_m": null,
   "real_note": "55 in TV",
   "tris": 72,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "metalDark": "plastic",
    "metal": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9396,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.006,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.268,
+    0.69
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "metalDark": "plastic",
+    "metal": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 3.78
   },
   "source": "Kenney furniture-kit: televisionModern",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
@@ -4376,11 +8436,37 @@
   ],
   "real_note": "wide vitamin bottle",
   "tris": 724,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#e8a23c": "plastic",
    "c#ece8de": "plastic",
    "c#6da35a": "plastic"
+  },
+  "texture_dna": {
+   "seed": 8540,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.432,
+    0.159
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e8a23c": "plastic",
+    "c#ece8de": "plastic",
+    "c#6da35a": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 1.18
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4403,10 +8489,35 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 2080,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "wood",
    "c#efe8d6": "paper"
+  },
+  "texture_dna": {
+   "seed": 856,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.114,
+    0.424
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#8a5d3b": "wood",
+    "c#efe8d6": "paper",
+    "c#2f3238": "plain"
+   },
+   "resolution": 256,
+   "texel_mm": 2.8
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4429,13 +8540,40 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 456,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#8a5d3b": "wood",
    "c#efe8d6": "paper",
    "c#7fb0d8": "paper",
    "c#6da35a": "paper",
    "c#7f8c99": "paper"
+  },
+  "texture_dna": {
+   "seed": 1671,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.028,
+    0.2
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#8a5d3b": "wood",
+    "c#efe8d6": "paper",
+    "c#7fb0d8": "paper",
+    "c#6da35a": "paper",
+    "c#7f8c99": "paper"
+   },
+   "resolution": 512,
+   "texel_mm": 3.85
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4462,10 +8600,35 @@
   ],
   "real_note": "1 gal square jug with top handle",
   "tris": 2450,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "pet#d6ecf2": "plastic",
    "c#4f86c6": "plastic"
+  },
+  "texture_dna": {
+   "seed": 7584,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.239,
+    0.076
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "pet#d6ecf2": "plastic",
+    "c#4f86c6": "plastic",
+    "c#f6f1e6": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 1.11
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4488,10 +8651,35 @@
   "real_size_m": null,
   "real_note": "filter and pouch",
   "tris": 612,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "pouch": "plastic",
    "c#4f86c6": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9064,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.023,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.219,
+    0.779
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "pouch": "plastic",
+    "c#4f86c6": "plastic",
+    "c#2f3238": "plain"
+   },
+   "resolution": 512,
+   "texel_mm": 0.9
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4518,10 +8706,34 @@
   ],
   "real_note": "small tablet bottle",
   "tris": 660,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#ece8de": "plastic",
    "c#4f86c6": "plastic"
+  },
+  "texture_dna": {
+   "seed": 9867,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.011,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.058,
+    0.836
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#ece8de": "plastic",
+    "c#4f86c6": "plastic"
+   },
+   "resolution": 256,
+   "texel_mm": 0.56
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4544,10 +8756,34 @@
   "real_size_m": null,
   "real_note": "small wax-coated wheel, 14 cm x 7 cm",
   "tris": 1136,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#b8322b": "wax",
    "c#e9e4da": "wax"
+  },
+  "texture_dna": {
+   "seed": 5188,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.021,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.46,
+    0.246
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#b8322b": "wax",
+    "c#e9e4da": "wax"
+   },
+   "resolution": 256,
+   "texel_mm": 1.26
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4570,10 +8806,34 @@
   "real_size_m": null,
   "real_note": "A-frame sign",
   "tris": 552,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "plastic",
    "c#2f3238": "plastic"
+  },
+  "texture_dna": {
+   "seed": 3016,
+   "condition": "abandoned",
+   "exposure": "outdoor",
+   "dust": 0.3,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.5,
+   "rain_streaks": 0.5,
+   "sun_fade": 0.3,
+   "color_variation": 0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.422,
+    0.534
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#e8c255": "plastic",
+    "c#2f3238": "plastic"
+   },
+   "resolution": 512,
+   "texel_mm": 2.28
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4596,11 +8856,36 @@
   "real_size_m": null,
   "real_note": "",
   "tris": 1636,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#2f3238": "rubber",
    "c#b7bcc2": "metal",
    "c#3c5379": "fabric"
+  },
+  "texture_dna": {
+   "seed": 191,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.028,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.793,
+    0.101
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#2f3238": "rubber",
+    "c#b7bcc2": "metal",
+    "c#3c5379": "fabric"
+   },
+   "resolution": 512,
+   "texel_mm": 3.65
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4623,12 +8908,38 @@
   "real_size_m": null,
   "real_note": "down coat laid flat",
   "tris": 2450,
-  "mats": 4,
+  "mats": 1,
   "surfaces": {
    "c#3c5379": "nylon",
    "c#2f4366": "nylon",
    "c#b7bcc2": "metal",
    "c#d9c7a5": "plush"
+  },
+  "texture_dna": {
+   "seed": 6715,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.029,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.849,
+    0.848
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#3c5379": "nylon",
+    "c#2f4366": "nylon",
+    "c#b7bcc2": "metal",
+    "c#d9c7a5": "plush"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.62
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4651,10 +8962,34 @@
   "real_size_m": null,
   "real_note": "knit hat with pom-pom",
   "tris": 1020,
-  "mats": 2,
+  "mats": 1,
   "surfaces": {
    "c#c8524a": "knit",
    "c#e9e4da": "knit"
+  },
+  "texture_dna": {
+   "seed": 9680,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.018,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.129,
+    0.711
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "c#c8524a": "knit",
+    "c#e9e4da": "knit"
+   },
+   "resolution": 512,
+   "texel_mm": 1.17
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4677,10 +9012,37 @@
   "real_size_m": null,
   "real_note": "coils of wire",
   "tris": 2450,
-  "mats": 5,
+  "mats": 1,
   "surfaces": {
    "c#e8c255": "plastic",
    "bagclear": "plastic"
+  },
+  "texture_dna": {
+   "seed": 700,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.015,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.256,
+    0.928
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "c#e8c255": "plastic",
+    "c#2f3238": "plain",
+    "bagclear": "plastic",
+    "c#c8524a": "plain",
+    "c#e08a3c": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 0.71
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -4707,6 +9069,29 @@
   "surfaces": {
    "wood": "wood"
   },
+  "texture_dna": {
+   "seed": 770,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.029,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.578,
+    0.895
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "wood": "wood"
+   },
+   "resolution": 1024,
+   "texel_mm": 1.49
+  },
   "source": "Kenney furniture-kit: chair",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
@@ -4728,11 +9113,36 @@
   "real_size_m": null,
   "real_note": "pair",
   "tris": 2450,
-  "mats": 3,
+  "mats": 1,
   "surfaces": {
    "c#8a6bb0": "knit",
    "c#e9e4da": "knit",
    "c#7d8a4a": "knit"
+  },
+  "texture_dna": {
+   "seed": 5615,
+   "condition": "lightly_used",
+   "exposure": "indoor",
+   "dust": 0.15,
+   "dirt": 0.15,
+   "edge_wear": 0.15,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.638,
+    0.007
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "c#8a6bb0": "knit",
+    "c#e9e4da": "knit",
+    "c#7d8a4a": "knit"
+   },
+   "resolution": 512,
+   "texel_mm": 0.77
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"

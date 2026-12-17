@@ -308,7 +308,7 @@ def export(o, aid):
     p = os.path.join(d, fn + ".glb")
     bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", use_selection=True, export_apply=True,
                               export_yup=True, export_materials="EXPORT",
-                              export_image_format="JPEG", export_image_quality=85)
+                              export_image_format="JPEG", export_image_quality=90, export_extras=True)
     mn, mx = bbox([o])
     tris = sum(len(pl.vertices) - 2 for pl in o.data.polygons)
     return dict(id=aid, name=name, group=g, file=f"{g}/{fn}.glb", size_m=[round(v, 3) for v in (mx - mn)],
