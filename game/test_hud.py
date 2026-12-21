@@ -48,8 +48,11 @@ assert layout(v, 1280, 720)['centre'] == []
 print('prompt ok')
 
 # a long message line wraps inside the window
-from ui.hudmodel import est_width
+from ui.hudmodel import est_width, PROMPT_COL
 long = 'Kick open the locked door: d20 13 - 2 (tired) = 11 vs DC 12, FAIL. ' * 3
 L = layout(v, 1280, 720, message=[long])
 assert len(L['centre']) > 1 and all(est_width(t, s) <= 1280 - 40 for _, t, s, _ in L['centre']), L['centre']
+L = layout(v, 1280, 720, prompt='E  ' + long)
+assert len(L['centre']) > 1 and all(est_width(t, s) <= 1280 - 40 for _, t, s, _ in L['centre']), L['centre']
+assert all(col == PROMPT_COL for _, _, _, col in L['centre']), 'a wrapped prompt keeps its colour'
 print('wrap ok')
