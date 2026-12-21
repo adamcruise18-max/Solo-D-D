@@ -41,7 +41,9 @@ parking (parking garage), utility (tank, pump house, substation).
    becomes an office block (a tower with a cafe on the ground floor), unless it is tagged `retail`.
    A game place in a tower (a kiosk in the lobby) moves to `also`, so the tower stays an office
    block and the game can still put the kiosk in it. A school from a business inside a tower
-   (a test centre) is an office block too. A tall building tagged `commercial` with no shop in it is an office block.
+   (a test centre) is an office block too. A building tagged `commercial` with no shop in it is an office block at
+   over 12 m or 4 floors or more (a lower bar on purpose: it is not a home, and a shop building
+   with no shop is seldom over 3 floors).
 
 The rules are in `tools/streets/labels.py`, with tests in `tools/streets/test_labels.py`.
 The check report (`labels-report.json`) gives counts by type and source, and checks that every
