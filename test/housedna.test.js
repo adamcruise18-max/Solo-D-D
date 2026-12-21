@@ -58,7 +58,13 @@ test('every plan passes validation: rooms inside, reachable, windows on outside 
       for (const r of f.rooms) {
         const [x1, z1, x2, z2] = r.rect;
         assert.ok(x2 - x1 >= 0.9 && z2 - z1 >= 0.9, `${d.id} ${r.name} too small`);
-        for (const [x, z] of [[x1 + 0.05, z1 + 0.05], [x2 - 0.05, z1 + 0.05], [x1 + 0.05, z2 - 0.05], [x2 - 0.05, z2 - 0.05]]) {
+        // corners and points along every side: a side can cross a notch of an L or U footprint
+        const pts = [];
+        for (let i = 0; i <= 8; i++) {
+          const t = i / 8, x = x1 + 0.05 + t * (x2 - x1 - 0.1), z = z1 + 0.05 + t * (z2 - z1 - 0.1);
+          pts.push([x, z1 + 0.05], [x, z2 - 0.05], [x1 + 0.05, z], [x2 - 0.05, z]);
+        }
+        for (const [x, z] of pts) {
           assert.ok(pointInPoly(poly, x, z), `${d.id} ${r.name} outside the footprint`);
         }
       }

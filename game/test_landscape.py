@@ -58,6 +58,19 @@ class Yard(unittest.TestCase):
             for k, v in Y.yard(h)['dna'].items():
                 self.assertTrue(v['why'], k)
 
+    def test_house_dna_yard_block(self):
+        # Shape of a real "yard" block from game/interiors/dna (house 01d9d57fc1db, ring 1).
+        h = {'id': '01d9d57fc1db', 'w': 25.7, 'd': 11.21, 'x1': -17.87, 'x2': 7.83, 'year': 1975,
+             'z_front': 0.87, 'garage': 'right', 'garage_w': 4.75, 'door_x': 0, 'upkeep': 0.55}
+        y = Y.yard(h, 3)
+        self.assertEqual(y['house_box'], (-17.87, -11.21, 7.83, 0.87))
+        self.assertAlmostEqual(y['drive'][1], .87)                 # drive starts at the garage wing
+        self.assertGreater(y['drive'][0], 0)                         # garage on the right end
+        self.assertLessEqual(y['lot']['x0'], -17.87 - 1.5)
+        for p in y['parts']:
+            if p['kind'] in ('plant', 'hedge', 'prop'):
+                self.assertTrue(Y._inside(y['lot'], p['x'], p['z']), p)
+
     def test_yards_differ(self):
         sig = {tuple(sorted(p.get('species', p.get('material', '')) for p in Y.yard(h)['parts'])) for h in houses(40)}
         self.assertGreater(len(sig), 30)
