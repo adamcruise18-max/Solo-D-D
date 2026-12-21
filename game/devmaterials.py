@@ -25,6 +25,8 @@ def check(parts, uv):
     chans = [short for key, short in CHANNELS if any(p.get(key) for p in parts)]
     sizes = [max(s) for p in parts for s in p.get('sizes', [])]
     flags = []
+    if not parts:
+        flags.append('no material')
     flat = sum(1 for p in parts if not any(p.get(k) for k, _ in CHANNELS))
     if parts and flat == len(parts):
         flags.append('flat colour (no textures)')
@@ -51,4 +53,27 @@ def short(flag):
     if flag.startswith('flat colour on'):
         w = flag.split()
         return 'flat %s/%s' % (w[3], w[5])
-    return {'flat colour (no textures)': 'flat', 'no normal map': 'no N', 'no UVs': 'no UV'}.get(flag, 'big tex')
+    return {'flat colour (no textures)': 'flat', 'no normal map': 'no N', 'no UVs': 'no UV',
+            'no material': 'no mat'}.get(flag, 'big tex')
+
+
+def feeds_texture(nodes):
+    """True when an image texture feeds these shader nodes: back along the links, through mix,
+    separate and normal map nodes, and into node groups from their Group Output node. A vertex
+    colour node ends a path. Works on bpy nodes (no bpy import, so tests use plain objects)."""
+    def key(n):
+        return n.as_pointer() if hasattr(n, 'as_pointer') else id(n)
+    todo, seen = list(nodes), set()
+    while todo:
+        n = todo.pop()
+        if key(n) in seen:
+            continue
+        seen.add(key(n))
+        if n.type == 'TEX_IMAGE':
+            return True
+        if n.type == 'VERTEX_COLOR':
+            continue
+        if n.type == 'GROUP' and getattr(n, 'node_tree', None):
+            todo += [x for x in n.node_tree.nodes if x.type == 'GROUP_OUTPUT']
+        todo += [l.from_node for i in n.inputs for l in i.links]
+    return False

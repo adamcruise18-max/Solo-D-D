@@ -106,6 +106,7 @@ def text(name, body, x, y, z, width, material, coll, size=0.09):
 
 def material_parts(objs):
     """One dict per material: which PBR inputs are textures, and the texture sizes."""
+    from devmaterials import feeds_texture
     out, seen = [], set()
     for o in objs:
         for slot in getattr(o, 'material_slots', []):
@@ -117,15 +118,8 @@ def material_parts(objs):
             b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
 
             def tex(inp):
-                # a texture feeds this input (directly or through mix, separate, normal map nodes)
-                todo = [l.from_node for l in inp.links] if inp else []
-                while todo:
-                    n = todo.pop()
-                    if n.type == 'TEX_IMAGE':
-                        return True
-                    if n.type != 'VERTEX_COLOR':
-                        todo += [l.from_node for i in n.inputs for l in i.links]
-                return False
+                # a texture feeds this input (through links and node groups: devmaterials)
+                return feeds_texture([l.from_node for l in inp.links]) if inp else False
             g = lambda k: b.inputs.get(k) if b else None
             # the glTF importer keeps occlusion in its own output group ("glTF Material Output"),
             # which by design feeds nothing; only that group counts
