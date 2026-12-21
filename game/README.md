@@ -110,3 +110,28 @@ Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.p
   same room shows again on the next visit), and the player stands 1.5 m outside the street door, looking away from it.
 - **Tests:** `game/test_doors.py` (door ahead, maths only) and `game/test_bridge.py` (door, room,
   leave through QuickJS).
+
+## Dev room (Adam 2026-12-16)
+
+A room to walk round and look at every item, prop and fixture in 3D, to comment on them.
+
+- Each asset stands on its own pedestal, 2 ft (0.6096 m) tall. The front of the pedestal shows
+  the asset name and its group (the file is `<group>/<name>.glb`). Rows: items, then props,
+  then fixtures, in name order. Real size (no scaling).
+- A green wireframe shows the hitbox (the box round the asset). H hides or shows them.
+- The back of each pedestal shows the PBR maps of the asset: C colour, R roughness, M metallic,
+  N normal, AO occlusion, E emission, A alpha; then the biggest texture size; then `ok` or
+  the problems in orange (`flat 2/6` = 2 of 6 parts have no texture, `no N` = no normal map,
+  `no UV`, `big tex` = over 2048 px, `no mat` = no material). The full list goes to
+  `game/devroom-report.json` (code: `game/devmaterials.py`, test `game/test_devmaterials.py`).
+- Keys 1 to 5 change the light to check the materials: sun, overcast, sunset, night, interior
+  (ceiling lamps).
+- Walk and look like the game: W A S D, Shift, Space, mouse. Esc quits.
+- **Assets by reference:** the .glb files are read from their owner's folder each time the room
+  is built, never copied. Folder: `LL_ASSETS`, else the first line of `game/devroom-assets.txt`
+  (not in git), else `/mnt/project-files/blender` (cloud). It holds `items/`, `props/`, `fixtures/`.
+- **Run (Windows):** `game\devroom.bat "C:\path\to\UPBGE" "C:\path\to\assets"`. It builds
+  `game/devroom.blend` from the newest files, then plays it, so a changed model shows at once.
+- Code: `game/devlayout.py` (layout, no Blender; test `game/test_devroom.py`),
+  `game/make_devroom.py` (builds the room; with `-b` it renders a check picture with CPU Cycles),
+  `game/devroom.py` (logic). Pictures: `production/qa/evidence/devroom/`.
