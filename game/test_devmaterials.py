@@ -24,4 +24,42 @@ assert plate(check([dict(full, normal=False), flat], uv=False)) == 'C R M AO\n10
 # light presets for checks under different light (keys 1 to 5)
 assert set(LIGHTS) == {'sun', 'overcast', 'sunset', 'night', 'interior'} and len(LIGHT_KEYS) == 5
 assert all(0 <= c <= 1 for p in LIGHTS.values() for c in p['sun_color'] + p['sky'])
+# an asset with meshes but no usable material is a problem, not 'ok'
+r = check([], uv=True)
+assert r['flags'] == ['no material'] and plate(r) == 'flat\nno textures\nno mat'
+
+
+# texture search: through links, and inside node groups (to the group's output only)
+class N:
+    def __init__(self, type, *froms, tree=None):
+        self.type = type
+        self.inputs = [I(f) for f in froms]
+        self.node_tree = tree
+
+
+class I:
+    def __init__(self, f):
+        self.links = [L(f)] if f else []
+
+
+class L:
+    def __init__(self, f):
+        self.from_node = f
+
+
+class T:
+    def __init__(self, *nodes):
+        self.nodes = list(nodes)
+
+
+from devmaterials import feeds_texture
+img = N('TEX_IMAGE')
+assert feeds_texture([N('NORMAL_MAP', N('SEPARATE_COLOR', img))])
+assert not feeds_texture([N('VERTEX_COLOR')]) and not feeds_texture([])
+assert not feeds_texture([N('MIX', N('VERTEX_COLOR', img))])   # vertex colour stops the search
+grp = N('GROUP', tree=T(N('GROUP_OUTPUT', N('MIX', img))))
+assert feeds_texture([grp])                                     # texture inside a node group
+loose = N('GROUP', tree=T(N('GROUP_OUTPUT', N('RGB')), N('TEX_IMAGE')))
+assert not feeds_texture([loose])                               # a texture that feeds nothing
+assert feeds_texture([N('GROUP', img, tree=T(N('GROUP_OUTPUT', N('GROUP_INPUT'))))])  # passed in
 print('dev room material checks ok')
