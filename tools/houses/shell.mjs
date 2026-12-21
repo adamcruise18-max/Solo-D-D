@@ -170,7 +170,8 @@ export function roofParts(ex) {
   const o = roof.overhang_m ?? 0.45;
   const base = (type) => (type === 'cross_gable' ? 'gable' : type === 'cross_hip' ? 'hip' : type);
   const list = roof.parts?.length ? roof.parts : [{ footprint: ex.footprint, type: roof.type, pitch_deg: roof.pitch_deg, ridge_deg: roof.ridge_deg }];
-  const parts = list.map((q) => ({ ...roofBox(q.footprint, q.ridge_deg ?? roof.ridge_deg ?? 0), t: Math.tan(((q.pitch_deg ?? roof.pitch_deg ?? 30) * Math.PI) / 180), o, type: base(q.type ?? roof.type ?? 'gable') }));
+  const poly = (q) => q.footprint ?? (([x1, z1, x2, z2]) => [[x1, z1], [x2, z1], [x2, z2], [x1, z2]])(q.rect);
+  const parts = list.map((q) => ({ ...roofBox(poly(q), q.ridge_deg ?? roof.ridge_deg ?? 0), t: Math.tan(((q.pitch_deg ?? roof.pitch_deg ?? 30) * Math.PI) / 180), o, type: base(q.type ?? roof.type ?? 'gable') }));
   // A wing's ridge runs on into the bigger roof until it meets that roof's slope (cross gable).
   for (const p of parts) {
     if (p.type === 'flat' || p.type === 'shed') continue;
@@ -202,8 +203,9 @@ export function roofHeightAt(parts, e, x, z) {
 
 // ---------- the house ----------
 /** Build the shell of one house from its `exterior` block. Returns a Shell. */
-export function buildShell(ex) {
+export function buildShell(ex, { low = 0 } = {}) {
   const sh = new Shell();
+  const fbot = Math.min(0, low) - 0.3; // foundation reaches the lowest ground under the house
   const fp = ex.footprint;
   const fh = ex.foundation_h ?? DEF.foundation_h, flh = ex.floor_h ?? DEF.floor_h, st = ex.stories ?? DEF.stories;
   const top = fh + st * flh;
@@ -213,17 +215,20 @@ export function buildShell(ex) {
     const y0 = fh + (w.floor ?? 0) * flh + (w.sill ?? 0.9);
     holes[w.wall].push({ s0: w.at - w.w / 2, s1: w.at + w.w / 2, y0, y1: y0 + w.h, kind: 'window', w });
   }
-  for (const d of ex.doors ?? []) holes[d.wall].push({ s0: d.at - d.w / 2, s1: d.at + d.w / 2, y0: fh, y1: fh + (d.h ?? 2.1), kind: 'door', d });
-  if (ex.garage) {
-    const g = ex.garage;
+  // Garage doors: doors of kind "garage", else garage.door, else the garage itself ({wall, at, w, h}).
+  const gdoors = (ex.doors ?? []).filter((d) => d.kind === 'garage');
+  if (!gdoors.length && ex.garage) gdoors.push(ex.garage.door ?? ex.garage);
+  for (const d of ex.doors ?? []) if (d.kind !== 'garage') holes[d.wall].push({ s0: d.at - d.w / 2, s1: d.at + d.w / 2, y0: fh, y1: fh + (d.h ?? 2.1), kind: 'door', d });
+  for (const g of gdoors) {
+    if (g.wall === undefined) continue;
     const h = { s0: g.at - g.w / 2, s1: g.at + g.w / 2, y0: 0, y1: g.h ?? 2.15, kind: 'garage', g };
-    holes[g.wall].push(h); fholes[g.wall].push({ ...h, y0: -0.3 });
+    holes[g.wall].push(h); fholes[g.wall].push({ ...h, y0: fbot });
   }
   for (let i = 0; i < fp.length; i++) {
     const { A, a, n, L } = edge(fp, i);
     const P = (s, y, t = 0) => [A[0] + a[0] * s + n[0] * t, y, A[1] + a[1] * s + n[1] * t];
     const N = [n[0], 0, n[1]];
-    for (const [s0, s1, y0, y1] of panelRects(0, L, -0.3, fh, fholes[i])) sh.face('foundation', [P(s0, y0), P(s1, y0), P(s1, y1), P(s0, y1)], N);
+    for (const [s0, s1, y0, y1] of panelRects(0, L, fbot, fh, fholes[i])) sh.face('foundation', [P(s0, y0), P(s1, y0), P(s1, y1), P(s0, y1)], N);
     for (const [s0, s1, y0, y1] of panelRects(0, L, fh, top, holes[i])) sh.face('walls', [P(s0, y0), P(s1, y0), P(s1, y1), P(s0, y1)], N);
     for (const h of holes[i]) {
       const { s0, s1, y0, y1 } = h;
@@ -241,8 +246,8 @@ export function buildShell(ex) {
         sh.obox('trim', A, a, n, s0 - f, s0, y0, y1, -0.02, 0.04);
         sh.obox('trim', A, a, n, s1, s1 + f, y0, y1, -0.02, 0.04);
         const style = h.w.style ?? 'double_hung';
-        if (style === 'double_hung' || style === 'slider') {
-          const mid = style === 'double_hung' ? [(y0 + y1) / 2, 0] : [0, (s0 + s1) / 2];
+        if (['double_hung', 'single_hung', 'slider', 'casement'].includes(style) && s1 - s0 > 0.5) {
+          const mid = style.endsWith('_hung') ? [(y0 + y1) / 2, 0] : [0, (s0 + s1) / 2];
           if (mid[0]) sh.obox('trim', A, a, n, s0, s1, mid[0] - 0.025, mid[0] + 0.025, -0.1, -0.05);
           else sh.obox('trim', A, a, n, mid[1] - 0.025, mid[1] + 0.025, y0, y1, -0.1, -0.05);
         }
@@ -266,12 +271,13 @@ export function buildShell(ex) {
   const porchCover = [];
   if (ex.porch) {
     const pr = ex.porch, { A, a, n } = edge(fp, pr.wall), D = pr.depth ?? 1.8;
-    sh.obox('porch', A, a, n, pr.from, pr.to, -0.3, fh, 0, D);
+    sh.obox('porch', A, a, n, pr.from, pr.to, fbot, fh, 0, D);
     const ph = fh + flh - 0.1;
-    for (const s of [pr.from + 0.1, pr.to - 0.1]) sh.obox('trim', A, a, n, s - 0.08, s + 0.08, fh, ph, D - 0.25, D - 0.09);
-    if ((pr.roof ?? 'shed') !== 'none') {
+    const proof = pr.roof === true ? 'shed' : pr.roof === false ? 'none' : pr.roof ?? 'shed';
+    if (proof !== 'none') for (const s of [pr.from + 0.1, pr.to - 0.1]) sh.obox('trim', A, a, n, s - 0.08, s + 0.08, fh, ph, D - 0.25, D - 0.09);
+    if (proof !== 'none') {
       const P = (s, y, t) => [A[0] + a[0] * s + n[0] * t, y, A[1] + a[1] * s + n[1] * t];
-      if (pr.roof === 'gable') {
+      if (proof === 'gable') {
         const mid = (pr.from + pr.to) / 2, hw = (pr.to - pr.from) / 2 + 0.2, rise = Math.min(1.2, hw * 0.6);
         sh.face('roof', [P(pr.from - 0.2, ph, 0), P(pr.from - 0.2, ph, D + 0.3), P(mid, ph + rise, D + 0.3), P(mid, ph + rise, 0)], [0, 1, 0]);
         sh.face('roof', [P(pr.to + 0.2, ph, 0), P(pr.to + 0.2, ph, D + 0.3), P(mid, ph + rise, D + 0.3), P(mid, ph + rise, 0)], [0, 1, 0]);
@@ -285,16 +291,16 @@ export function buildShell(ex) {
   }
   // Landing and steps at every door with no porch in front of it.
   for (const d of ex.doors ?? []) {
-    if (porchCover.some((c) => c.wall === d.wall && d.at >= c.from && d.at <= c.to)) continue;
+    if (d.kind === 'garage' || porchCover.some((c) => c.wall === d.wall && d.at >= c.from && d.at <= c.to)) continue;
     const { A, a, n } = edge(fp, d.wall);
-    sh.obox('porch', A, a, n, d.at - 0.75, d.at + 0.75, -0.3, fh, 0, 1.0);
+    sh.obox('porch', A, a, n, d.at - 0.75, d.at + 0.75, fbot, fh, 0, 1.0);
     steps(sh, A, a, n, d.at, 1.0, fh);
   }
   // Chimney.
   if (ex.chimney) {
     const c = ex.chimney, x0 = c.x - c.w / 2, x1 = c.x + c.w / 2, z0 = c.z - c.d / 2, z1 = c.z + c.d / 2;
     const rh = Math.max(...[[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => roofHeightAt(parts, top, x, z)));
-    sh.box('chimney', x0, x1, 0, rh + (c.above_roof ?? 1.0), z0, z1);
+    sh.box('chimney', x0, x1, fbot, rh + (c.above_roof ?? 1.0), z0, z1);
   }
   // Dormers: a small box with a window, standing on the roof slope above a wall.
   for (const dm of ex.dormers ?? []) {
@@ -324,32 +330,50 @@ export function buildShell(ex) {
 function steps(sh, A, a, n, at, from, fh, count) {
   const k = count ?? Math.max(1, Math.round(fh / 0.18));
   const rise = fh / (k + 0), run = 0.3;
-  for (let q = 1; q < k; q++) sh.obox('porch', A, a, n, at - 0.6, at + 0.6, -0.3, fh - q * rise, from + (q - 1) * run, from + q * run);
+  for (let q = 1; q < k; q++) sh.obox('porch', A, a, n, at - 0.6, at + 0.6, Math.min(-0.3, fh - q * rise - 0.3), fh - q * rise, from + (q - 1) * run, from + q * run);
 }
 
-/** Plan frame -> world (x east, z south), from the DNA `world` block (design/house-dna-schema.md). */
-export function planToWorld(world, x, z) {
-  const [dx, dz] = world.door, [nx, nz] = world.normal;
-  return [dx + x * nz + z * nx, dz - x * nx + z * nz];
+/** Plan frame -> world (x east, z south), from the DNA `place` block (design/house-dna-schema.md). */
+export function planToWorld(place, x, z) {
+  const y = (place.yaw_deg * Math.PI) / 180, c = Math.cos(y), s = Math.sin(y);
+  return [place.x + x * c - z * s, place.z + x * s + z * c];
 }
 
-/** One house file -> glb buffer and its manifest entry. */
-export function houseGlb(dna) {
-  const sh = buildShell(dna.exterior);
+/** One house file -> glb buffer and its manifest entry. opts.low: lowest ground under the house, relative to the door. */
+export function houseGlb(dna, opts = {}) {
+  const sh = buildShell(dna.exterior, opts);
   return { glb: writeGlb({ name: `house_${dna.id ?? ''}`, meshes: sh.meshes() }), parts: [...sh.parts.keys()] };
+}
+
+/** Ground under a house from a height function hf(x, z) in game metres: door ground and lowest corner. */
+export function houseGround(dna, hf) {
+  const at = (x, z) => { const [wx, wz] = planToWorld(dna.place, x, z); return hf(wx, wz); };
+  const door = at(0, 0.9); // just outside the front wall
+  const low = Math.min(...dna.exterior.footprint.map(([x, z]) => at(x, z))) - door;
+  return { ground_y: door, low };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [dir, out] = process.argv.slice(2);
   fs.mkdirSync(out, { recursive: true });
-  const manifest = { made: 'tools/houses/shell.mjs', spec: 'tools/houses/README.md', frame: 'local: front door at 0,0, house toward -z; place turns it onto the map', houses: [] };
+  // Ground: 1 m lidar of the 6 km area (as game/world), else the 10 m DEM, minus the home ground.
+  const { loadHeight } = await import('../whitebox/terrain.mjs');
+  const { ZERO_M } = await import('../whitebox/whitebox.mjs');
+  const T = '/mnt/project-files/topo/';
+  const lidar = loadHeight(T + 'aloha-6km-1m-16bit.png', T + 'aloha-6km-1m.json', ZERO_M);
+  const dem = lidar ? null : loadHeight(T + 'portland-15mi-10m-16bit.png', T + 'portland-15mi-10m.json', ZERO_M);
+  const raw = lidar ?? dem;
+  // A 3 x 3 m mean takes out single bumps (game/world smooths the lidar by 3 m).
+  const hf = raw && ((x, z) => { let s = 0; for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) s += raw(x + dx, z + dz); return s / 9; });
+  const manifest = { made: 'tools/houses/shell.mjs', spec: 'tools/houses/README.md', frame: 'plan frame: front door at 0,0, house toward -z; world = place + turn(yaw_deg) (design/house-dna-schema.md); y = ground_y + local y', ground: lidar ? 'USGS 1 m lidar, 3 m mean, minus zero_m' : dem ? 'USGS 10 m DEM minus zero_m' : 'none', houses: [] };
   for (const f of fs.readdirSync(dir).filter((q) => q.endsWith('.json'))) {
     const dna = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     if (!dna.exterior) continue;
     const id = dna.id ?? f.replace(/\.json$/, '');
-    const { glb, parts } = houseGlb(dna);
+    const g = hf && dna.place ? houseGround(dna, hf) : { ground_y: dna.place?.ground_y ?? 0, low: 0 };
+    const { glb, parts } = houseGlb(dna, { low: g.low });
     fs.writeFileSync(path.join(out, `${id}.glb`), glb);
-    manifest.houses.push({ id, file: `${id}.glb`, place: dna.place ?? null, world: dna.world ?? null, parts });
+    manifest.houses.push({ id, file: `${id}.glb`, place: dna.place ? { ...dna.place, ground_y: dna.place.ground_y ?? +g.ground_y.toFixed(3) } : null, low: +g.low.toFixed(3), parts });
   }
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
   console.log(`House shells: ${manifest.houses.length} written to ${out}`);
