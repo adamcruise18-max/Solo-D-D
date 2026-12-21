@@ -172,6 +172,12 @@ export function groundChunks(hf = FLAT, step = STEP) {
 
 /** Write every white-box file. Returns the manifest. */
 /** streetsDir: labelled map data (map-data/streets-15mi) or null; then place boxes are used. */
+/** Manifest totals. Place boxes count only in chunks with no street file (`places` in the entry). */
+export function totalsOf(outer, rooms, buildings) {
+  const sum = (k) => outer.reduce((s, o) => s + (o[k] ?? 0), 0);
+  return { chunks: outer.length, cells: sum('cells'), places: sum('places'), buildings, rooms: rooms.length };
+}
+
 export function exportAll(out, placesCsv, hf = FLAT, streetsDir = null) {
   fs.mkdirSync(path.join(out, 'outer'), { recursive: true });
   fs.mkdirSync(path.join(out, 'rooms'), { recursive: true });
@@ -213,7 +219,7 @@ export function exportAll(out, placesCsv, hf = FLAT, streetsDir = null) {
     manifest.outer.push(entry);
   }
   if (streetsDir) manifest.streets = { source: streetsDir, labels: 'tools/streets/LABELS.md', buildings: nB };
-  manifest.totals = { chunks: manifest.outer.length, cells: manifest.outer.reduce((s, o) => s + o.cells, 0), places: streetsDir ? 0 : boxes.length, buildings: nB, rooms: manifest.rooms.length };
+  manifest.totals = totalsOf(manifest.outer, manifest.rooms, nB);
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
   return manifest;
 }

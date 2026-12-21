@@ -73,6 +73,8 @@ if PREV:
     p = road_at(5300, 450)
     if p:
         shot('whitebox-ground.png', (p.x, p.y, p.z + 1.7), (math.radians(88), 0, math.radians(-60)), lens=24, w=1600, h=900)
+    else:
+        print('No road found near x 5300 for the street view: whitebox-ground.png not made.')
     # The hills: from far south-west, looking north-east across the whole ring.
     shot('whitebox-hills.png', (-16000, -16000, 2500), (math.radians(82), 0, math.radians(-45)), lens=30, w=1600, h=900)
     # Labelled buildings and roads: downtown Portland from the south-west, and Beaverton from above.

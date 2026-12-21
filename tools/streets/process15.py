@@ -8,6 +8,7 @@ import numpy as np, pyarrow as pa, pyarrow.parquet as pq, shapely
 from shapely import STRtree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from labels import label
+from geom import footprint, height
 
 IN, OUT = sys.argv[1], sys.argv[2]
 POI = sys.argv[sys.argv.index('--poi') + 1] if '--poi' in sys.argv else '/mnt/project-files/map-data/poi-15mi-97078.csv'
@@ -125,15 +126,12 @@ log('road and rail segments', len(roads))
 # ---------- write ----------
 os.makedirs(f'{OUT}/chunks', exist_ok=True)
 def ckey(x, z): return (math.floor(x / CHUNK), math.floor(z / CHUNK))
-def ring(g):
-    if g.geom_type == 'MultiPolygon': g = max(g.geoms, key=lambda q: q.area)
-    return [[round(x, 1), round(z, 1)] for x, z in list(g.exterior.coords)[:-1]]
 chunks = C.defaultdict(lambda: {'buildings': [], 'roads': []})
 for i in range(len(idx)):
     j, lb = idx[i], labs[i]
     h = B['height'][j]
     chunks[ckey(cx[i], cz[i])]['buildings'].append({'id': B['id'][j], 't': lb['type'], 'u': lb['use'], 'k': lb['kind'], 'n': lb['name'], 'also': lb['also'],
-        's': lb['src'], 'q': lb['sure'], 'h': round(h, 1) if h else None, 'f': B['num_floors'][j], 'a': round(float(area[i])), 'p': ring(bg[i])})
+        's': lb['src'], 'q': lb['sure'], 'h': height(h), 'f': B['num_floors'][j], 'a': round(float(area[i])), **footprint(bg[i])})
 for i, c, w in roads:
     g = sg[i]
     lines = g.geoms if g.geom_type == 'MultiLineString' else [g]
