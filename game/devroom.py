@@ -6,31 +6,21 @@ import bge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import player
-from devmaterials import LIGHTS, LIGHT_KEYS, sun_rotation
+from devmaterials import LIGHT_KEYS, sun_rotation
 
 NUM_KEYS = ('ONEKEY', 'TWOKEY', 'THREEKEY', 'FOURKEY', 'FIVEKEY')
 
 
 def set_light(scene, name):
-    """Change the sun, sky and ceiling lights. Colour and strength go through bpy (UPBGE draws
-    the bpy light data); the sun direction goes through the game object, because the running
-    game does not read bpy object rotations (PC test 2026-12-22)."""
-    import bpy
+    """Change the light to a preset. Colour, strength, lamps and sky go through bpy (devlight.py:
+    UPBGE draws the bpy light data). The sun direction also goes on the game object, because
+    the running game does not read bpy object rotations (PC test 2026-12-22)."""
     from mathutils import Euler
-    p = LIGHTS[name]
-    sun = bpy.data.lights.get('Sun')
-    if sun:
-        sun.energy = p['sun']; sun.color = p['sun_color']
+    import devlight
+    devlight.apply(name)
     so = scene.objects.get('Sun')
     if so:
         so.worldOrientation = Euler(sun_rotation(name)).to_matrix()
-    for lt in bpy.data.lights:
-        if lt.name.startswith('Ceiling'):
-            lt.energy = 300 if p['ceiling'] else 0
-    w = bpy.context.scene.world
-    bg = next((n for n in w.node_tree.nodes if n.type == 'BACKGROUND'), None) if w else None
-    if bg:
-        bg.inputs['Color'].default_value = (*p['sky'], 1); bg.inputs['Strength'].default_value = p['sky_str']
     print('dev room light:', name, flush=True)
 
 

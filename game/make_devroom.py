@@ -226,7 +226,9 @@ def make(logic):
                          ('WallN', (x0 - 0.2, y1, 0), (x1 + 0.2, y1 + 0.2, 4)),
                          ('WallW', (x0 - 0.2, y0, 0), (x0, y1, 4)),
                          ('WallE', (x1, y0, 0), (x1 + 0.2, y1, 4))):
-        phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
+        wall = phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
+        if hasattr(wall, 'visible_shadow'):
+            wall.visible_shadow = False  # a low sun must not put the whole room in shade
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
     sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = sun_rotation('sun')
     # ceiling lights for the "interior" light preset (key 5), off at start
@@ -264,6 +266,11 @@ def preview(out):
     cam = bpy.data.objects.new('Preview', bpy.data.cameras.new('Preview')); sc.collection.objects.link(cam)
     cam.location = (0, y0 + 0.5, 4.5); cam.rotation_euler = (math.radians(62), 0, 0); cam.data.lens = 18
     sc.camera = cam
+    light = os.environ.get('DEVROOM_LIGHT')  # sun, overcast, sunset, night or interior
+    if light:
+        import devlight
+        devlight.apply(light)
+        out = out.replace('.png', '-%s.png' % light)
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24
     sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     sc.render.filepath = out
