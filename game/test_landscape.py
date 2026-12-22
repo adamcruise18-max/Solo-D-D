@@ -224,6 +224,14 @@ class Lot(unittest.TestCase):
         self.assertEqual(len([p for p in Y.lot(CIVIC)['parts'] if p.get('model') == 'monument_sign']), 1)
         self.assertAlmostEqual(Y.lot(dict(CIVIC, front_m=None))['walk'][3], 8.0)
 
+    def test_small_civic_has_no_sign(self):
+        small = dict(CIVIC, id='b:lotsmall', footprint=[[4, 0], [-4, 0], [-4, -8], [4, -8]])
+        models = {p.get('model') for p in Y.lot(small)['parts']}
+        self.assertNotIn('monument_sign', models)
+        self.assertNotIn('flag_pole', models)
+        sign = [p for p in Y.lot(CIVIC)['parts'] if p.get('model') == 'monument_sign'][0]
+        self.assertIn(sign['color'], T.palette_kind('civic')[1]['sign'])
+
     def test_portable_walk(self):
         parts = Y.lot(PORTABLE)['parts']
         self.assertEqual([p['material'] for p in parts], ['concrete_sidewalk'])

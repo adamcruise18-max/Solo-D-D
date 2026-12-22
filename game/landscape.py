@@ -19,7 +19,7 @@ Parts: {'kind': 'ground'|'plant'|'hedge'|'fence'|'prop', 'material' or 'species'
 import math
 import random
 
-from texture_dna import seed_of, weighted
+from texture_dna import palette_kind, seed_of, weighted
 
 GAME_YEAR = 2026
 SIDEWALK = 1.5
@@ -262,6 +262,11 @@ LOT_SHRUBS = {'juniper': 40, 'laurel': 30, 'boxwood': 30}       # shop beds: tou
 CIVIC_SHRUBS = {'rhododendron': 45, 'boxwood': 35, 'juniper': 20}
 LOT_TREES = {'red_maple': 40, 'douglas_fir': 25, 'flowering_cherry': 20, 'bigleaf_maple': 15}
 DUMPSTER_RGB = ('#2f4a3a', '#2c3e5a', '#4a4a46')                 # green, blue, grey steel
+SMALL_CIVIC_M2 = 150  # civic buildings smaller than this get no monument sign or flag pole
+
+
+def _area(poly):
+    return abs(sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly)))) / 2
 
 
 def _in_poly(poly, x, z):
@@ -483,10 +488,14 @@ def lot(b, months=0):
                 parts.append({'kind': 'ground', 'material': lawn, 'x': (a + c) / 2, 'z': ln / 2, 'w': c - a, 'd': ln, 'h': 0.0, 'rot': 0})
         dna['lawn'] = _why(lawn, f'upkeep {upkeep:.1f}, {months} months with no care')
         sx = gx + (2.6 if rnd.random() < .5 else -2.6)
-        parts.append({'kind': 'prop', 'model': 'monument_sign', 'x': sx, 'z': ln - 1.2, 'w': 2.4, 'd': .4, 'h': 1.5, 'rot': 0,
-                      'material': 'brick_veneer'})
-        if rnd.random() < .5:
-            parts.append({'kind': 'prop', 'model': 'flag_pole', 'x': 2 * gx - sx, 'z': ln - 1.5, 'w': .4, 'd': .4, 'h': FLAG_H, 'rot': 0})
+        sign_col = rnd.choice(palette_kind(use)[1]['sign'])
+        flag = rnd.random() < .5
+        if _area(polys[0]) >= SMALL_CIVIC_M2:  # a small hall or office beside a main building: no sign or flag
+            parts.append({'kind': 'prop', 'model': 'monument_sign', 'x': sx, 'z': ln - 1.2, 'w': 2.4, 'd': .4, 'h': 1.5,
+                          'rot': 0, 'material': 'brick_veneer', 'color': sign_col})
+            if flag:
+                parts.append({'kind': 'prop', 'model': 'flag_pole', 'x': 2 * gx - sx, 'z': ln - 1.5, 'w': .4, 'd': .4,
+                              'h': FLAG_H, 'rot': 0})
         walk = (gx - 1.0, 0, gx + 1.0, ln)
         t = trees(2, x0, x1, 3, max(4, ln - 1.5), [walk])
         dna['trees'] = _why([x['species'] for x in t], 'civic lawn')

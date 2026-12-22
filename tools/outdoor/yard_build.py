@@ -379,6 +379,22 @@ def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=No
     return report, houses, gfn
 
 
+def clear_eye(sc, eyes, aim):
+    """First eye point that sees the aim point: no tree or wall on the line of sight (or on four
+    lines 1 m round it). Else the first one."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    for eye in eyes:
+        ok = True
+        for off in (Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))):
+            d = aim + off - eye
+            if sc.ray_cast(dg, eye, d.normalized(), distance=d.length * .85)[0]:
+                ok = False
+                break
+        if ok:
+            return eye
+    return eyes[0]
+
+
 def main():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     shell_dir, dna_dir, out = a[:3]
@@ -426,9 +442,14 @@ def main():
     for h in views or ([pick[0], pick[len(pick) // 2], pick[-1]] if len(pick) > 2 else pick):
         pl = h['place']
         fz = (dna[h['id']].get('yard', {}).get('z_front') or 0) + (9 if h.get('use', 'house') == 'house' else 16)
-        eye, aim = to_world(pl, -7, fz), to_world(pl, 1, -3)
-        ge, ga = gfn(*eye), gfn(*aim)
-        shots.append((f"house_{h['id']}", camera(sc, 'cam_' + h['id'], (eye[0], -eye[1], ge + 1.7), (aim[0], -aim[1], ga + 2.2), 26)))
+        aim = to_world(pl, 1, -3)
+        at = Vector((aim[0], -aim[1], gfn(*aim) + 2.2))
+        eyes = []
+        for ex, ez in ((-7, fz), (7, fz), (0, fz + 3), (-11, fz + 6), (11, fz + 6), (0, fz + 10)):
+            e = to_world(pl, ex, ez)
+            eyes.append(Vector((e[0], -e[1], gfn(*e) + 1.7)))
+        eye = clear_eye(sc, eyes, at)
+        shots.append((f"house_{h['id']}", camera(sc, 'cam_' + h['id'], tuple(eye), tuple(at), 26)))
     for name, cam in shots:
         sc.camera = cam
         sc.render.filepath = os.path.join(out, f'{name}.png')

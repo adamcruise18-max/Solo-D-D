@@ -307,7 +307,9 @@ def _monument_sign(p, name, ground, root, parent, coll):
     base = _mesh_obj(name, bm, parent, coll, ground_mat(p.get('material') or 'brick_veneer', root))
     bm = bmesh.new()
     _box(bm, p['x'], -p['z'], g + .5, p['w'] - .2, p['d'] * .6, p['h'] - .5, turn)
-    panel = _mesh_obj(name + '_panel', bm, parent, coll, ground_mat('sign_panel', root))
+    col = p.get('color')
+    mat = flat(f'yard_sign_{col}', _srgb(col), .5, .1) if col else ground_mat('sign_panel', root)
+    panel = _mesh_obj(name + '_panel', bm, parent, coll, mat)
     return [base, panel]
 
 
