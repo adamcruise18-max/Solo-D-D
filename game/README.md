@@ -190,4 +190,5 @@ furnished insides (`build_interior.py`) at `homeblock.origins()`. Missing parts 
 `game/look.py` (plan: `design/render-look.md`) sets contrast, contact shadows, fog, clean edges and the
 room lamps. Numbers are in `game/look_model.py` (test `game/test_look.py`). It reads the state
 that `sky.frame` returns. `LL_LOOK=low|medium|high` sets a fixed level; `LL_LOOK=off` stops all
-but the room lamps. Pictures from fixed cameras: `tools/look/README.md`.
+but the room lamps. `game/weathered.py` makes the ground wet in rain (with puddles) and white in snow.
+Pictures from fixed cameras: `tools/look/README.md`.
