@@ -488,6 +488,27 @@ class Blender(unittest.TestCase):
         out = BG.clear([ob, walls], [lot], prefix=BG.OLD_HOUSES)
         self.assertEqual(len(walls.data.polygons), 0)
 
+    def test_shell_ground(self):
+        g = G.linear(G.PALETTE['ground'][0])
+        gr = self.mesh_obj('ground_0_0', [(-20, 1.0, -20), (20, 1.0, -20), (20, 1.0, 20), (-20, 1.0, 20)], [(0, 3, 2, 1)], [g])
+        oc, of = box(-3, 1, -7, 3, 4, -1)            # old house under the shell
+        sc, sf = box(-3, 1, 1.0, 3, 3.5, 4)          # old shed 1.0 m in front of the door, corners outside the zone
+        far, ff = box(12, 1, 12, 14, 3, 14)          # old shed far away: stays
+        walls = self.mesh_obj('wallsPlain_0_0', oc + sc + far, of + [tuple(i + 8 for i in f) for f in sf] + [tuple(i + 16 for i in f) for f in ff])
+        pc, pf = box(1, 1, -4, 1.5, 2, -3.5)          # prop in the footprint
+        props = self.mesh_obj('props_0_0', pc, pf)
+        place = {'x': 0.0, 'z': 0.0, 'yaw_deg': 0.0, 'ground_y': 0.5}
+        ex = {'footprint': [(-4, 0), (4, 0), (4, -8), (-4, -8)], 'foundation_h': 0.45,
+              'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'}]}
+        bpy.context.view_layer.update()
+        out = BG.shell_ground([gr, walls, props], [(place, ex)])
+        self.assertEqual(out['old']['islands'], 1)
+        self.assertEqual(out['doors']['islands'], 1)
+        self.assertEqual(out['props']['islands'], 1)
+        self.assertEqual(len(walls.data.polygons), 6, 'only the far shed stays')
+        self.assertEqual(len(props.data.polygons), 0)
+        self.assertAlmostEqual(out['grade']['max_cut'], 1.0 - (0.5 + 0.45 - 0.2), places=5)
+
     def test_old_windows(self):
         co, tris = sill(10, 5)
         ob = self.mesh_obj('props_0_0', co, tris, [G.linear(0xece6da)] * 4)

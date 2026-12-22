@@ -178,6 +178,21 @@ The DNA shells are not affected: every shell window has its hole, glass, frame a
 (checked on 4,278 windows of ring 1, ring 2 and the non-house buildings: none above the wall
 top, off the wall or over another opening).
 
+## All ground steps for a list of shells: `shell_ground(objs, shells)`
+
+One call for a build that places shells (ring 1, ring 2, non-house), in this order:
+
+1. `clear(objs, footprints, prefix=OLD_HOUSES, pad=1.0)`: old street buildings under the shells.
+2. `clear(objs, door_zones, prefix=OLD_HOUSES, meet=True)`: old buildings in front of their doors.
+3. `clear(objs, footprints, pad=0.5)`: props in the footprints (long low props cut at the edge).
+4. `grade(ground objects, building_sites)`: ground under the floors.
+
+- `objs`: the world cell objects (`ground*`, `props*`, `walls*`, `roofs*`). `shells`: a list of
+  `(place, exterior)` (DNA or outside file `exterior`; files with `part_of` have no shell).
+- Returns `{'old': .., 'doors': .., 'props': .., 'grade': ..}` (the results of the four steps).
+- Call `old_windows(objs)` once before it (one time only: it adds windows each time), and yards
+  (lot props with `keep=on_road`, plants) after it.
+
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.
