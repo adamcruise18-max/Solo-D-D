@@ -41,6 +41,11 @@ def make():
                     vc_material(slot.material)
             if o.type == 'MESH':
                 o.game.physics_type = 'STATIC'
+    # the playable home block: ground looks, DNA houses with yards, the furnished insides
+    # (game/build_homeblock.py, design/home-block-plan.md)
+    import build_homeblock
+    sp = json.load(open(os.path.join(world, 'spawn.json')))
+    build_homeblock.build(sc, sp['z'])
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 100))
     sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 3; sun.rotation_euler = (math.radians(50), 0, math.radians(30))
     if sc.world is None:
@@ -54,14 +59,14 @@ def make():
         bg.inputs['Strength'].default_value = 1.0
 
     # player: a capsule with character physics, the camera at eye height
-    sp = json.load(open(os.path.join(world, 'spawn.json')))
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=1.8, location=(sp['x'], sp['y'], capsule_centre(sp['z'])))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=1.8, location=(sp['x'], sp['y'], capsule_centre(sp['z'])))
     player = bpy.context.object; player.name = 'Player'
     player.rotation_euler = (0, 0, math.radians(sp['yaw_deg']))
     player.game.physics_type = 'CHARACTER'
     player.game.use_collision_bounds = True
     player.game.collision_bounds_type = 'CAPSULE'
-    player.game.radius = 0.4
+    player.game.radius = 0.3       # some inside doors are 0.7 m wide (interiors PR 90)
+    player.game.step_height = 0.25  # stairs: 0.18 m risers, the last one up to 0.19 m
     cam = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye')); sc.collection.objects.link(cam)
     cam.parent = player; cam.location = (0, 0, 0.75)  # 0.9 + 0.75 = 1.65 m eye height
     cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.clip_end = 3000; cam.data.lens = 24

@@ -18,7 +18,6 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(HERE, '..', '..')
@@ -45,6 +44,7 @@ def arg(name, default):
 
 # --- ground: 1 m lidar, 3 x 3 m mean, minus zero_m (as tools/houses/shell.mjs) ---
 def height_fn():
+    from PIL import Image  # here, not at the top: UPBGE's Python has no PIL (game build)
     meta = json.load(open(TOPO + '.json'))
     img = np.asarray(Image.open(TOPO + '-16bit.png'), dtype=np.float32)
     k = (meta['height_m']['max'] - meta['height_m']['min']) / 65535
@@ -202,13 +202,13 @@ def camera(sc, name, at, look, lens):
     return cam
 
 
-def main():
-    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-    shell_dir, dna_dir, out = a[:3]
-    months = arg('--months', 0)
-    only = set(arg('--only', '').split(',')) - {''}
-    os.makedirs(out, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=None, log=print):
+    """Shells at their places with materials and yards, in the open scene. Used by main() and by
+    game/build_homeblock.py (the game build). world: folder of the world cells to import (their
+    old street buildings removed), or None with wobjs = world objects already in the scene.
+    hf(x, z): ground height where the world ground mesh has none (None: 0).
+    Returns (report, houses, gfn)."""
+    hf = hf or (lambda x, z: 0.0)
     sc = bpy.context.scene
     man = json.load(open(os.path.join(shell_dir, 'manifest.json')))
     houses = [h for h in man['houses'] if h.get('place') and (not only or h['id'] in only)]
@@ -223,12 +223,11 @@ def main():
     cells = sorted({(math.floor(h['place']['x'] / 256) + dx, math.floor(h['place']['z'] / 256) + dz)
                     for h in houses for dx in (-1, 0, 1) for dz in (-1, 0, 1)})
     roads = load_roads(cells)
-    hf = height_fn()
     # The white-box world cells (ground and props), without the old street buildings. Yards follow
     # their ground mesh (what the player walks on); the lidar is the fallback.
-    world = arg('--world', os.path.join(REPO, 'game', 'world'))
-    wobjs = []
-    for cx, cz in sorted({(math.floor(h['place']['x'] / 256), math.floor(h['place']['z'] / 256)) for h in houses}):
+    if wobjs is None:
+        wobjs = []
+    for cx, cz in [] if world is None else sorted({(math.floor(h['place']['x'] / 256), math.floor(h['place']['z'] / 256)) for h in houses}):
         p = os.path.join(world, f'cell_{cx}_{cz}.glb')
         if os.path.exists(p):
             before = set(bpy.data.objects)
@@ -274,9 +273,23 @@ def main():
         B.build(y, root, mesh, ground=ground, cut=cut)
         report['houses'].append({'id': h['id'], 'year': tdna['year'], 'walls': tdna['surfaces']['wall_primary']['material'],
                                  'accent': (tdna['surfaces'].get('wall_accent') or {}).get('material'),
-                                 'front_m': fm, 'front': y['dna']['front']['why'], 'parts': len(y['parts']), 'dropped': dropped})
-        print(h['id'], 'front', fm, 'parts', len(y['parts']), 'dropped', len(dropped), flush=True)
+                                 'front_m': fm, 'front': y['dna']['front']['why'], 'parts': len(y['parts']), 'dropped': dropped,
+                                 'place': pl, 'lot': y.get('lot')})
+        log(h['id'], 'front', fm, 'parts', len(y['parts']), 'dropped', len(dropped), flush=True)
 
+    return report, houses, gfn
+
+
+def main():
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+    shell_dir, dna_dir, out = a[:3]
+    months = arg('--months', 0)
+    only = set(arg('--only', '').split(',')) - {''}
+    os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    world = arg('--world', os.path.join(REPO, 'game', 'world'))
+    report, houses, gfn = build_houses(shell_dir, dna_dir, world, months, only, height_fn())
     report['dropped'] = sum(len(r['dropped']) for r in report['houses'])
     json.dump(report, open(os.path.join(out, 'yards_check.json'), 'w'), indent=1)
 
