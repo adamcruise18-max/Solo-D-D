@@ -428,6 +428,7 @@ def main():
     sc.cycles.device = 'CPU'
     sc.cycles.samples = arg('--samples', 24)
     sc.cycles.use_denoising = True
+    sc.cycles.transparent_max_bounces = 64  # many leaf and twig cards in a row: else they render black
     sc.view_settings.view_transform = 'AgX'
     size = arg('--size', 1400)
     sc.render.resolution_x, sc.render.resolution_y = size, int(size * 9 / 16)
