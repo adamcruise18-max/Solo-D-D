@@ -46,6 +46,18 @@ test('outside: openings fit their walls and do not overlap; a shop gets a back d
   assert.ok(o.exterior.sign && o.exterior.awning, 'sign and awning');
 });
 
+test('outside: no windows on a part thinner than 1.3 m', () => {
+  // civic 20 x 12 m with a 10 m long, 0.8 m thin tail to the east (dm, cell-local)
+  const fp = [0, 0, 300, 0, 300, 8, 200, 8, 200, 120, 0, 120];
+  const rec = [5, 0, 74, 0, 0, 0, fp, [100, 60, 100, 60, 0], null, -1, 'c1'];
+  const o = outsideFor([{ id: 'c1', kind: 5, x: 10, z: 12.7, nx: 0, nz: 1 }], [rec], [0, 0]);
+  const at = (w) => { const { A, a } = edge(o.exterior.footprint, w.wall); return planToWorld(o.place, A[0] + a[0] * w.at, A[1] + a[1] * w.at); };
+  const xs = o.exterior.windows.map((w) => at(w)[0]);
+  assert.ok(xs.length > 0);
+  assert.ok(xs.every((x) => x < 20.1), `no window over the tail: ${xs.filter((x) => x >= 20.1).map((x) => x.toFixed(1))}`);
+  assert.ok(o.exterior.windows.some((w) => at(w)[1] < 0.5), 'the north wall keeps its windows over the main block');
+});
+
 function checkOpenings(o) {
   for (const b of blocks(o)) {
     const fh = b.foundation_h, top = fh + b.stories * b.floor_h;

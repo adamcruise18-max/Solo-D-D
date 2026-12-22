@@ -100,7 +100,9 @@ For every building id of the ring whose map kind is not a house (or shed), one f
   the middle of its longest back wall (outward normal against the front, at least 2 m long).
 - Windows (every storey; 0.6 m from wall ends and 0.4 m from doors; none on walls shorter than
   the size below; none where the point 0.5 m out from the wall is inside another block of the
-  building, so no window looks into the wing next to it):
+  building, so no window looks into the wing next to it; none where the building is thinner than
+  1.3 m behind the window (the point 1.3 m in from the wall is in no block), so no window looks
+  into a part too thin for a room, for example the 0.8 m tail of civic `d31774cd9243`):
   - shop: the ground floor of the front wall is storefront between the doors (sill 0.3 m, height
     up to 3 m); upper floors of the front 1.2 x 1.4 m every 3 m; no windows on other walls.
   - office: picture 1.8 x 1.5 m, sill 0.9 m, every 3.5 m, walls 4 m or longer.
