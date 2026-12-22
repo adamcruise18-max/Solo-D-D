@@ -4,13 +4,15 @@ or another scene build runs. Pure parts: game/groundlook.py.
 
     texture(objs, grass='grass_winter', root=None) -> {contract key or None: faces}
     clear(objs, polys, keep=None, prefix='props', pad=0.0) -> {'islands': n, 'faces': n}
+    grass_map(ob, res=0.5) -> {'x0', 'z0', 'res', 'grass', 'y'}; grass_at(m, x, z)
     plan_polygon(place, pts), lot_polygon(place, lot)   (from groundlook)
 """
 import bmesh
 import numpy as np
 
 import build_yard
-from groundlook import classify, cut_faces, keys_for, lot_polygon, plan_polygon  # noqa: F401
+from groundlook import classify, cut_faces, grass_at, keys_for, lot_polygon, plan_polygon  # noqa: F401
+from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
 
@@ -44,6 +46,31 @@ def _game_arrays(ob):
     return np.c_[co[:, 0], co[:, 2], -co[:, 1]], vi[order], sizes
 
 
+def _surfaces(me):
+    """Surface name per face from the mean vertex colour; None when the mesh has no colours."""
+    ca = me.color_attributes.get('Color') or (me.color_attributes[0] if len(me.color_attributes) else None)
+    if ca is None or not len(me.polygons):
+        return None
+    order, sizes = _loops(me)
+    vi = np.empty(len(me.loops), np.int64)
+    me.loops.foreach_get('vertex_index', vi)
+    cols = np.empty(len(ca.data) * 4)
+    ca.data.foreach_get('color', cols)  # linear for byte and float colours
+    cols = cols.reshape(-1, 4)[:, :3]
+    corner = cols[order] if ca.domain == 'CORNER' else cols[vi[order]]
+    first = np.cumsum(sizes) - sizes
+    return classify(np.add.reduceat(corner, first, axis=0) / sizes[:, None])
+
+
+def grass_map(ob, res=0.5):
+    """Top-view grass map of one ground object, in game world metres (see groundlook.grass_map)."""
+    surf = _surfaces(ob.data)
+    if surf is None:
+        return None
+    co, flat, sizes = _game_arrays(ob)
+    return _grass_map(co, flat, sizes, surf, res)
+
+
 def texture(objs, grass='grass_winter', root=None):
     """Library ground materials by vertex colour, and top-view UVs in world metres."""
     out = {}
@@ -51,19 +78,12 @@ def texture(objs, grass='grass_winter', root=None):
         if ob.type != 'MESH' or not ob.name.startswith('ground'):
             continue
         me = ob.data
-        ca = me.color_attributes.get('Color') or (me.color_attributes[0] if len(me.color_attributes) else None)
-        if ca is None or not len(me.polygons):
+        surf = _surfaces(me)
+        if surf is None:
             continue
-        order, sizes = _loops(me)
         vi = np.empty(len(me.loops), np.int64)
         me.loops.foreach_get('vertex_index', vi)
-        cols = np.empty(len(ca.data) * 4)
-        ca.data.foreach_get('color', cols)  # linear for byte and float colours
-        cols = cols.reshape(-1, 4)[:, :3]
-        corner = cols[order] if ca.domain == 'CORNER' else cols[vi[order]]
-        first = np.cumsum(sizes) - sizes
-        face = np.add.reduceat(corner, first, axis=0) / sizes[:, None]
-        keys = keys_for(classify(face), grass)
+        keys = keys_for(surf, grass)
         if not len(me.materials):
             me.materials.append(None)
         cur = np.empty(len(me.polygons), np.int64)

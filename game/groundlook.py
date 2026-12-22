@@ -205,3 +205,71 @@ def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0):
             if keep(*M[k]):
                 hit[k] = False
     return hit[isl], int(hit.sum())
+
+
+GRASS = ('grass', 'scrub')  # surfaces that get grass blades: lawns, verges, parks, rough grass
+TIE = 1e-3                  # a non-grass face wins a height tie of less than this (m)
+
+
+def _tris(flat, sizes):
+    """Fan triangles of the faces -> (t, 3) corner numbers and (t,) face numbers."""
+    flat, sizes = np.asarray(flat), np.asarray(sizes)
+    first = np.cumsum(sizes) - sizes
+    n = sizes - 2
+    fi = np.repeat(np.arange(len(sizes)), n)
+    k = np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n, n)
+    s = first[fi]
+    return np.c_[flat[s], flat[s + k + 1], flat[s + k + 2]], fi
+
+
+def grass_map(co, flat, sizes, surfaces, res=0.5):
+    """Top view of layered ground faces -> {'x0', 'z0', 'res', 'grass' (uint8), 'y' (float32)}.
+
+    Rows go along z, columns along x; grid point (j, i) is at x0 + (i + .5) res, z0 + (j + .5) res.
+    Each point takes the highest face over it; grass = 1 when that face is in GRASS.
+    """
+    co = np.asarray(co, float)
+    tri, fi = _tris(flat, sizes)
+    isg = np.isin(np.asarray(surfaces, dtype=object)[fi], GRASS)
+    x0, z0 = math.floor(co[:, 0].min() / res) * res, math.floor(co[:, 2].min() / res) * res
+    W = max(1, math.ceil((co[:, 0].max() - x0) / res))
+    H = max(1, math.ceil((co[:, 2].max() - z0) / res))
+    top = np.full((H, W), -np.inf)
+    ymap = np.full((H, W), np.nan, np.float32)
+    grass = np.zeros((H, W), np.uint8)
+    P = co[tri]
+    lo = np.floor((P[:, :, [0, 2]].min(1) - (x0, z0)) / res - .5).astype(int) + 1
+    hi = np.floor((P[:, :, [0, 2]].max(1) - (x0, z0)) / res - .5).astype(int)
+    lo, hi = np.maximum(lo, 0), np.minimum(hi, (W - 1, H - 1))
+    for t in np.nonzero((hi >= lo).all(1))[0]:
+        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = P[t]
+        d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz)
+        if abs(d) < 1e-12:
+            continue  # a wall seen from above
+        X = x0 + (np.arange(lo[t, 0], hi[t, 0] + 1) + .5) * res
+        Z = z0 + (np.arange(lo[t, 1], hi[t, 1] + 1) + .5) * res
+        X, Z = np.meshgrid(X, Z)
+        l1 = ((bz - cz) * (X - cx) + (cx - bx) * (Z - cz)) / d
+        l2 = ((cz - az) * (X - cx) + (ax - cx) * (Z - cz)) / d
+        l3 = 1 - l1 - l2
+        y = l1 * ay + l2 * by + l3 * cy
+        yb = y if isg[t] else y + TIE
+        win = (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
+        sj, si = slice(lo[t, 1], hi[t, 1] + 1), slice(lo[t, 0], hi[t, 0] + 1)
+        win &= yb > top[sj, si]
+        top[sj, si][win] = yb[win]
+        ymap[sj, si][win] = y[win]
+        grass[sj, si][win] = isg[t]
+    return {'x0': x0, 'z0': z0, 'res': res, 'grass': grass, 'y': ymap}
+
+
+def grass_at(m, x, z):
+    """Grass map value at game points (x, z) -> uint8 array; 0 outside the map."""
+    x, z = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(z, float))
+    i = np.floor((x - m['x0']) / m['res']).astype(int)
+    j = np.floor((z - m['z0']) / m['res']).astype(int)
+    H, W = m['grass'].shape
+    ok = (i >= 0) & (i < W) & (j >= 0) & (j < H)
+    out = np.zeros(len(x), np.uint8)
+    out[ok] = m['grass'][j[ok], i[ok]]
+    return out
