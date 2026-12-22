@@ -6,7 +6,11 @@ import os
 import bpy
 from mathutils import Vector
 import interiors as I
+from look_model import lamp_power
 from blendutil import vc_material
+
+HALL_M2 = 9.0  # the part of the hall that each of its three lamps lights
+
 
 def _grey(color):
     """One plain material per colour, found by name (so it survives a new scene)."""
@@ -146,15 +150,17 @@ def build(here, stage=None, coll_name=None, lights=True, origin=None, library=No
                 solid.append(ob)
     if lights:  # one ceiling light per room (the inside is under ground)
         mid = lambda r: ((r['area']['x1'] + r['area']['x2']) / 2, (r['area']['z1'] + r['area']['z2']) / 2)
+        sizes = [abs((r['area']['x2'] - r['area']['x1']) * (r['area']['z2'] - r['area']['z1'])) for r in lay['rooms']]
         if lay.get('source') == 'dna':  # each room under its own ceiling, on its own floor
             pts = [(mid(r)[0], r['y'] + r['h'] - 0.4, mid(r)[1]) for r in lay['rooms']]
         else:  # the six-room plans: room lights and three in the hall (entry, middle, back)
             H, D = lay['size']['h'] - 0.4, lay['size']['d']
             pts = [(mid(r)[0], H, mid(r)[1]) for r in lay['rooms']]
+            sizes += [HALL_M2] * 3
             pts += [(0, H, -1.2), (0, H, -D / 2), (0, H, -D + 1.2)]
         for i, (x, y, z) in enumerate(pts):
             ld = bpy.data.lights.new(f'{coll_name}_light{i}', 'POINT')
-            ld.energy = 60; ld.shadow_soft_size = 0.5; ld.color = (1.0, 0.93, 0.82)
+            ld.energy = lamp_power(sizes[i]); ld.shadow_soft_size = 0.5; ld.color = (1.0, 0.93, 0.82)
             lo = bpy.data.objects.new(ld.name, ld)
             lo.location = I.to_world(o, x, y, z)
             coll.objects.link(lo)

@@ -15,6 +15,8 @@ Adam (2026-12-22): "do something that would just improve the overall quality of 
 | Contact shadows and bounce light | Eevee fast GI (`use_raytracing`, `use_fast_gi`) | look.py |
 | Fog | one 2D filter: depth buffer, colour from the sky state, more fog near the ground, warm glow round the sun | look.py |
 | Edges | anti-aliasing in the last 2D filter, plus a small sharpen | look.py |
+| Brightness | the eye opens in the dark (up to 20 times), with less colour at night, so a night is never black | look.py |
+| Wet and snowy ground | `game/weathered.py`: rain makes streets and roofs dark and smooth, with puddles; snow lies on parts that look up. Wet in 10 game minutes, dry in 4 hours; snow comes in 2 hours, melts in 6 | look.py |
 | Room lamps | only the lamps of the house you are in are on; strength and colour follow the daylight | look.py |
 | Grain on plain walls | smoothing in the last filter, only inside buildings | look.py |
 | Sky, sun, moon | `game/sky.py` gives `sun_dir, sun_color, sun_str, horizon, fog, night, moon` | sky thread |
@@ -23,8 +25,10 @@ look.py does not touch the World or the Sun object. It works without a sky state
 
 ## Quality levels
 `low`: contrast, fog, edges. `medium`: + fast GI at half size. `high`: + fast GI at full size, 2 shadow rays.
-The game starts at medium. If the frame rate stays under 40 fps for 5 s, it goes down one level.
-It does not go up again by itself. The environment variable `LL_LOOK` sets a fixed level (`off` = no look module).
+The game starts at high. If the frame rate stays under 40 fps for 5 s, it goes down one level. If the
+lower level is not at least 8% faster, the look is not the reason, so it goes back up and stays there.
+Measured on Adam's PC (RX 7600S, 1920 x 1061, 2026-12-22): off, low, medium and high all take 77 to 82 ms
+a frame, so the look costs less than 1 ms there. The environment variable `LL_LOOK` sets a fixed level (`off` = no look module).
 
 ## Rules
 - The picture must stay readable: at night the fog must not hide a house 15 m away.

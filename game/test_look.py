@@ -40,12 +40,76 @@ class Rooms(unittest.TestCase):
 
     def test_rooms_are_darker_at_night_but_not_black(self):
         day, night = m.room_light({'night': 0})[0], m.room_light({'night': 1})[0]
-        self.assertEqual(day, 1.0)
-        self.assertTrue(0.1 < night < 0.5)
+        self.assertTrue(0.1 * day < night < 0.5 * day)
 
     def test_night_light_is_cooler(self):
         day, night = m.room_light(None)[1], m.room_light({'night': 1})[1]
         self.assertGreater(night[2] / night[0], day[2] / day[0])
+
+
+class Eye(unittest.TestCase):
+    NOON = {'horizon': (0.6, 0.7, 0.8), 'sun_str': 3.5, 'night': 0}
+    MOON = {'horizon': (0.015, 0.02, 0.03), 'sun_str': 0.16, 'night': 1}
+    BLACK = {'horizon': (0.002, 0.003, 0.005), 'sun_str': 0.0, 'night': 1}
+
+    def test_day_is_not_changed(self):
+        self.assertEqual(m.eye_gain(self.NOON, None), 1.0)
+
+    def test_less_light_opens_the_eye(self):
+        self.assertTrue(1 < m.eye_gain(self.MOON, None) < m.eye_gain(self.BLACK, None) <= m.GAIN_MAX)
+
+    def test_a_dark_night_stays_darker_than_moonlight(self):
+        light = lambda s: sum(s['horizon']) * m.eye_gain(s, None)
+        self.assertTrue(light(self.BLACK) < light(self.MOON) < light(self.NOON))
+
+    def test_inside_does_not_use_the_sky_light(self):
+        self.assertEqual(m.eye_gain(dict(self.NOON, horizon=(0, 0, 0)), 'x'), 1.0)
+        self.assertGreater(m.eye_gain(self.MOON, 'x'), 1.0)
+
+    def test_night_has_less_colour(self):
+        self.assertLess(m.saturation(self.MOON), m.saturation(self.NOON))
+
+
+class LampPower(unittest.TestCase):
+    def test_a_large_room_gets_more_and_there_are_limits(self):
+        self.assertGreater(m.lamp_power(20), m.lamp_power(8))
+        self.assertAlmostEqual(m.lamp_power(20) / 20, m.lamp_power(10) / 10)
+        self.assertEqual((m.lamp_power(0.5), m.lamp_power(500)), m.LAMP_W)
+
+
+class Ground(unittest.TestCase):
+    def view(self, t, kind):
+        return {'time': t, 'weather': {'type': kind}}
+
+    def test_starts_with_the_weather_of_now(self):
+        g = m.Ground()
+        g.tick(self.view(100, 'rain'))
+        self.assertEqual((g.wet, g.snow), (1.0, 0.0))
+
+    def test_rain_wets_fast_and_dries_slowly(self):
+        g = m.Ground()
+        g.tick(self.view(0, 'clear'))
+        g.tick(self.view(m.WET_MIN, 'heavy_rain'))
+        self.assertEqual(g.wet, 1.0)
+        g.tick(self.view(2 * m.WET_MIN, 'clear'))
+        self.assertTrue(0.8 < g.wet < 1.0)
+        g.tick(self.view(m.WET_MIN + 2 * m.DRY_MIN, 'clear'))
+        self.assertEqual(g.wet, 0.0)
+
+    def test_snow_melts_to_wet_ground(self):
+        g = m.Ground()
+        g.tick(self.view(0, 'snow'))
+        self.assertEqual(g.snow, 1.0)
+        g.tick(self.view(m.MELT_MIN / 2, 'clear'))
+        self.assertTrue(0 < g.snow < 1)
+        self.assertEqual(g.wet, 1.0)
+
+    def test_no_weather_and_a_load_of_an_older_save(self):
+        g = m.Ground()
+        self.assertTrue(g.tick({'time': 500, 'weather': None}))  # the first tick always writes
+        self.assertEqual((g.wet, g.snow), (0.0, 0.0))
+        g.tick(self.view(100, 'rain'))
+        self.assertEqual(g.wet, 1.0)
 
 
 class Quality(unittest.TestCase):
@@ -54,26 +118,40 @@ class Quality(unittest.TestCase):
             q.tick(1.0 / fps)
         return q.level
 
-    def test_starts_at_medium_and_stays_when_fast(self):
-        self.assertEqual(self.run_fps(m.Quality(), 60, 30), 'medium')
+    def test_starts_high_and_stays_when_fast(self):
+        self.assertEqual(self.run_fps(m.Quality(), 60, 30), 'high')
 
-    def test_slow_game_goes_down_one_level(self):
-        self.assertEqual(self.run_fps(m.Quality(), 25, m.WARMUP + m.SLOW_S + 1), 'low')
+    def play(self, fps_of, seconds=120):
+        """Play with a frame rate that depends on the level."""
+        q, t = m.Quality(), 0.0
+        while t < seconds:
+            dt = 1.0 / fps_of[q.level]
+            q.tick(dt)
+            t += dt
+        return q.level
+
+    def test_goes_down_until_it_is_fast(self):
+        self.assertEqual(self.play({'high': 20, 'medium': 50, 'low': 60}), 'medium')
+        self.assertEqual(self.play({'high': 15, 'medium': 25, 'low': 60}), 'low')
+
+    def test_slow_scene_keeps_the_good_look(self):
+        # RX 7600S, 2026-12-22: 80 ms a frame at every level, so a lower level does not help
+        self.assertEqual(self.play({'high': 12, 'medium': 12.4, 'low': 12.8}), 'high')
 
     def test_short_stutter_does_nothing(self):
         q = m.Quality()
         self.run_fps(q, 60, m.WARMUP + 1)
         self.run_fps(q, 10, m.SLOW_S / 2)
-        self.assertEqual(self.run_fps(q, 60, 5), 'medium')
+        self.assertEqual(self.run_fps(q, 60, 5), 'high')
 
     def test_slow_start_is_not_counted(self):
-        self.assertEqual(self.run_fps(m.Quality(), 5, m.WARMUP - 1), 'medium')
+        self.assertEqual(self.run_fps(m.Quality(), 5, m.WARMUP - 1), 'high')
 
     def test_fixed_level_does_not_change(self):
         self.assertEqual(self.run_fps(m.Quality('high'), 10, 60), 'high')
 
     def test_unknown_level_is_the_default(self):
-        self.assertEqual(m.Quality('ultra').level, 'medium')
+        self.assertEqual(m.Quality('ultra').level, m.DEFAULT)
 
     def test_every_level_has_the_same_keys(self):
         self.assertEqual(len({tuple(sorted(v)) for v in m.LEVELS.values()}), 1)

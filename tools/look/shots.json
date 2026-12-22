@@ -1,6 +1,15 @@
 [
-  {"name": "room", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db"},
-  {"name": "kitchen", "pos": [81.9, -53.1, -57.45], "yaw": -120, "pitch": -8, "inside": "01d9d57fc1db"},
-  {"name": "house", "pos": [66, -131, 4.6], "yaw": -25},
-  {"name": "street", "pos": [60, -128, 4.6], "yaw": -82}
+  {"name": "street-noon", "pos": [60, -128, 4.6], "yaw": -82, "hour": 12, "weather": "clear"},
+  {"name": "street-sunset", "pos": [60, -128, 4.6], "yaw": -82, "hour": 16.1, "weather": "clear"},
+  {"name": "street-cloudy", "pos": [60, -128, 4.6], "yaw": -82, "hour": 14, "weather": "cloudy"},
+  {"name": "street-rain", "pos": [60, -128, 4.6], "yaw": -82, "hour": 12, "weather": "rain"},
+  {"name": "house-noon", "pos": [66, -131, 4.6], "yaw": -25, "hour": 12, "weather": "clear"},
+  {"name": "house-night", "pos": [66, -131, 4.6], "yaw": -25, "hour": 21, "weather": "clear", "day": 29},
+  {"name": "street-dark", "pos": [60, -128, 4.6], "yaw": -82, "hour": 2, "weather": "rain"},
+  {"name": "house-dawn", "pos": [66, -131, 4.6], "yaw": -25, "hour": 7.6, "weather": "cloudy"},
+  {"name": "room-noon", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db", "hour": 12, "weather": "clear"},
+  {"name": "room-night", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db", "hour": 23, "weather": "clear"},
+  {"name": "street-snow", "pos": [60, -128, 4.6], "yaw": -82, "hour": 12, "weather": "snow"},
+  {"name": "yard-rain", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 9.5, "weather": "heavy_rain"},
+  {"name": "yard-noon", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 12, "weather": "clear"}
 ]
