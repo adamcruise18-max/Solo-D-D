@@ -125,10 +125,10 @@
    "accent": "stone_veneer"
   },
   "colours": {
-   "family": "red",
-   "wall": "#7a3e33",
-   "trim": "#e2dccb",
-   "door": "#1f3b57"
+   "family": "earth",
+   "wall": "#9a8566",
+   "trim": "#3d3a33",
+   "door": "#3b2a1e"
   },
   "windows": {
    "style": "double_hung",
@@ -318,7 +318,7 @@
      },
      {
       "id": "r12",
-      "name": "office 2",
+      "name": "den",
       "kind": "office",
       "rect": [
        -3.35,
@@ -340,7 +340,7 @@
      },
      {
       "id": "r14",
-      "name": "office 3",
+      "name": "study",
       "kind": "office",
       "rect": [
        6,
@@ -620,7 +620,7 @@
      },
      {
       "id": "r17",
-      "name": "office 4",
+      "name": "hobby room",
       "kind": "office",
       "rect": [
        2.46,
@@ -698,8 +698,8 @@
      },
      {
       "id": "r24",
-      "name": "office 5",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        6.13,
        -3.65,
@@ -709,7 +709,7 @@
      },
      {
       "id": "r25",
-      "name": "office 6",
+      "name": "library",
       "kind": "office",
       "rect": [
        0.08,
@@ -1174,15 +1174,15 @@
   "main bathroom",
   "laundry room",
   "dining room",
-  "family room",
-  "office"
+  "bonus room",
+  "family room"
  ],
  "scores": {
-  "max_similarity": 0.536,
+  "max_similarity": 0.557,
   "nearest": [
    {
     "id": "8fc18874f14c",
-    "score": 0.536
+    "score": 0.54
    },
    {
     "id": "b04231e06f73",
@@ -1202,7 +1202,7 @@
    },
    {
     "id": "401d343634d4",
-    "score": 0.471
+    "score": 0.501
    },
    {
     "id": "de9f534b1bfd",
@@ -1218,11 +1218,11 @@
    },
    {
     "id": "0b2563338536",
-    "score": 0.532
+    "score": 0.536
    },
    {
     "id": "52f9c221ba71",
-    "score": 0.514
+    "score": 0.557
    },
    {
     "id": "aff8ac1e9215",
@@ -1242,13 +1242,13 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.463,
-   "roof": 0.28,
-   "openings": 0.633,
-   "details": 0.994,
+   "silhouette": 0.925,
+   "roof": 0.48,
+   "openings": 0.093,
+   "details": 0.739,
    "materials": 0.25,
-   "proportions": 0.949,
-   "colours": 0
+   "proportions": 0.371,
+   "colours": 0.85
   }
  },
  "validation": {

@@ -241,8 +241,8 @@
      },
      {
       "id": "r6",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -6.69,
        -9.65,
@@ -286,8 +286,8 @@
      },
      {
       "id": "r10",
-      "name": "office 2",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        0.5,
        -5.14,
@@ -320,7 +320,7 @@
      {
       "a": "r3",
       "b": "r9",
-      "x": -2.4,
+      "x": -4.75,
       "z": -5.14,
       "w": 0.8,
       "wall": "z",
@@ -329,7 +329,7 @@
      {
       "a": "r9",
       "b": "r6",
-      "x": -3.59,
+      "x": -6.14,
       "z": -6.24,
       "w": 0.8,
       "wall": "z",
@@ -338,7 +338,7 @@
      {
       "a": "r9",
       "b": "r4",
-      "x": -6.9,
+      "x": -5.85,
       "z": -5.14,
       "w": 0.8,
       "wall": "z",
@@ -375,7 +375,7 @@
       "a": "r3",
       "b": "r10",
       "x": 0.5,
-      "z": -2.64,
+      "z": -4.59,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -392,7 +392,7 @@
      {
       "a": "r1",
       "b": "r2",
-      "x": -11.5,
+      "x": -13.9,
       "z": -6.75,
       "w": 0.9,
       "wall": "z",
@@ -402,7 +402,7 @@
       "a": "r2",
       "b": "r11",
       "x": -8.5,
-      "z": -8.79,
+      "z": -8.14,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
@@ -506,7 +506,7 @@
     "rooms": [
      {
       "id": "r0",
-      "name": "office 3",
+      "name": "office",
       "kind": "office",
       "rect": [
        -8.5,
@@ -629,8 +629,8 @@
      },
      {
       "id": "r22",
-      "name": "walk-in closet",
-      "kind": "closet",
+      "name": "sitting room",
+      "kind": "family",
       "rect": [
        -8.5,
        -4.38,
@@ -653,7 +653,7 @@
      {
       "a": "r21",
       "b": "r14",
-      "x": -2.35,
+      "x": -1.17,
       "z": -5.14,
       "w": 0.8,
       "wall": "z",
@@ -725,7 +725,7 @@
      {
       "a": "r0",
       "b": "r12",
-      "x": -7,
+      "x": -8,
       "z": -8.05,
       "w": 0.7,
       "wall": "z",
@@ -734,9 +734,9 @@
      {
       "a": "r0",
       "b": "r22",
-      "x": -7,
+      "x": -7.95,
       "z": -4.38,
-      "w": 0.7,
+      "w": 0.8,
       "wall": "z",
       "kind": "door"
      }
@@ -1067,26 +1067,26 @@
   "garage",
   "laundry room",
   "dining room",
-  "family room"
+  "bonus room"
  ],
  "scores": {
-  "max_similarity": 0.722,
+  "max_similarity": 0.729,
   "nearest": [
    {
     "id": "fac50920dd3f",
-    "score": 0.548
+    "score": 0.578
    },
    {
     "id": "04fd7765b19e",
-    "score": 0.65
+    "score": 0.652
    },
    {
     "id": "a36ef0711715",
-    "score": 0.483
+    "score": 0.488
    },
    {
     "id": "9f1d3412a082",
-    "score": 0.464
+    "score": 0.467
    },
    {
     "id": "403831b7caee",
@@ -1098,7 +1098,7 @@
    },
    {
     "id": "60a2019b1612",
-    "score": 0.379
+    "score": 0.383
    },
    {
     "id": "eec7f380d5c0",
@@ -1110,7 +1110,7 @@
    },
    {
     "id": "95360ddc1688",
-    "score": 0.722
+    "score": 0.729
    },
    {
     "id": "84252d618bea",
@@ -1136,7 +1136,7 @@
   "by_part": {
    "silhouette": 0.687,
    "roof": 0.8,
-   "openings": 0.908,
+   "openings": 0.954,
    "details": 0.847,
    "materials": 0.4,
    "proportions": 0.874,

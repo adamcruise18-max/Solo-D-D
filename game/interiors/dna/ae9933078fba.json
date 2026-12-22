@@ -125,10 +125,7 @@
    "material": "roof_comp",
    "colour": "#5b4a3e",
    "dormers": 0,
-   "chimney": [
-    -4.55,
-    -14.4
-   ],
+   "chimney": null,
    "skylights": 0,
    "gutters": true,
    "solar": false
@@ -267,8 +264,7 @@
        -13.95,
        -2.2,
        -10.65
-      ],
-      "fireplace": true
+      ]
      },
      {
       "id": "r5",
@@ -306,8 +302,8 @@
      },
      {
       "id": "r8",
-      "name": "office",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -3,
        -6.55,
@@ -317,8 +313,8 @@
      },
      {
       "id": "r9",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        0.85,
        -6.55,
@@ -430,7 +426,7 @@
      {
       "a": "r2",
       "b": "r5",
-      "x": -5.37,
+      "x": -3.55,
       "z": -1.15,
       "w": 0.8,
       "wall": "z",
@@ -439,7 +435,7 @@
      {
       "a": "r2",
       "b": "r8",
-      "x": -1.25,
+      "x": -2.45,
       "z": -1.15,
       "w": 0.8,
       "wall": "z",
@@ -467,7 +463,7 @@
       "a": "r5",
       "b": "r1",
       "x": -7.75,
-      "z": -2.66,
+      "z": -3.58,
       "w": 0.9,
       "wall": "x",
       "kind": "door"
@@ -475,7 +471,7 @@
      {
       "a": "r6",
       "b": "r3",
-      "x": -5.45,
+      "x": -4.5,
       "z": -9.15,
       "w": 0.8,
       "wall": "z",
@@ -502,7 +498,7 @@
      {
       "a": "r12",
       "b": "r9",
-      "x": 2.78,
+      "x": 1.4,
       "z": -6.55,
       "w": 0.8,
       "wall": "z",
@@ -511,7 +507,7 @@
      {
       "a": "r12",
       "b": "r16",
-      "x": 1.76,
+      "x": 0.55,
       "z": -7.65,
       "w": 0.8,
       "wall": "z",
@@ -547,7 +543,7 @@
      {
       "a": "r0",
       "b": "r7",
-      "x": 6.2,
+      "x": 5.2,
       "z": -7.55,
       "w": 0.7,
       "wall": "z",
@@ -556,7 +552,7 @@
      {
       "a": "r0",
       "b": "r15",
-      "x": 6.2,
+      "x": 5.2,
       "z": -3.88,
       "w": 0.7,
       "wall": "z",
@@ -574,7 +570,7 @@
      {
       "a": "r3",
       "b": "r4",
-      "x": -5.43,
+      "x": -6.35,
       "z": -10.65,
       "w": 0.8,
       "wall": "z",
@@ -866,14 +862,7 @@
    "roof": true,
    "steps": 3
   },
-  "chimney": {
-   "x": -4.55,
-   "z": -14.4,
-   "w": 0.9,
-   "d": 0.6,
-   "above_roof": 0.9,
-   "room": "r4"
-  },
+  "chimney": null,
   "dormers": []
  },
  "search_rooms": [
@@ -885,25 +874,25 @@
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
+  "bonus room",
+  "family room",
   "storage room",
   "storage room 2"
  ],
  "scores": {
-  "max_similarity": 0.722,
+  "max_similarity": 0.752,
   "nearest": [
    {
     "id": "52f9c221ba71",
-    "score": 0.478
+    "score": 0.508
    },
    {
     "id": "6d1a428ccbdc",
-    "score": 0.379
+    "score": 0.409
    },
    {
     "id": "de9f534b1bfd",
-    "score": 0.441
+    "score": 0.471
    },
    {
     "id": "401d343634d4",
@@ -911,54 +900,54 @@
    },
    {
     "id": "4aaf55585a60",
-    "score": 0.452
+    "score": 0.482
    },
    {
     "id": "fd70adaf2e25",
-    "score": 0.457
+    "score": 0.487
    },
    {
     "id": "8fc18874f14c",
-    "score": 0.437
+    "score": 0.464
    },
    {
     "id": "d575823cf9ed",
-    "score": 0.266
+    "score": 0.236
    },
    {
     "id": "9f597336d4e4",
-    "score": 0.521
+    "score": 0.491
    },
    {
     "id": "18422e0eb004",
-    "score": 0.673
+    "score": 0.643
    },
    {
     "id": "af1520247abc",
-    "score": 0.713
+    "score": 0.683
    },
    {
     "id": "2db7a96ee24f",
-    "score": 0.366
+    "score": 0.396
    },
    {
     "id": "a68d7d1f7316",
-    "score": 0.421
+    "score": 0.45
    },
    {
     "id": "64b495c6e366",
-    "score": 0.722
+    "score": 0.752
    },
    {
     "id": "73d6d5548bb5",
-    "score": 0.499
+    "score": 0.469
    }
   ],
   "by_part": {
    "silhouette": 0.888,
    "roof": 0.73,
    "openings": 0.783,
-   "details": 0.779,
+   "details": 0.979,
    "materials": 0.25,
    "proportions": 0.948,
    "colours": 0

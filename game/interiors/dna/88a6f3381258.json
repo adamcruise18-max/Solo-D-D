@@ -203,7 +203,7 @@
    "style": "traditional: 1946-1964 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1952",
    "materials": "siding lap wood: common for traditional in 1946-1964; siding shingle lower band",
-   "size": "245 m2 (2637 ft2) heated: large, 2 bedrooms",
+   "size": "245 m2 (2637 ft2) heated: large, 3 bedrooms",
    "roof": "map roof gabled, irregular footprint with wings: cross gable; pitch 26 deg from rise 2.0 m over 8.3 m",
    "garage": "traditional would have a garage, but the footprint has no room for one: driveway parking"
   }
@@ -340,8 +340,8 @@
      },
      {
       "id": "r11",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        7.26,
        -9.27,
@@ -396,7 +396,7 @@
      },
      {
       "id": "r16",
-      "name": "office 3",
+      "name": "den",
       "kind": "office",
       "rect": [
        0.63,
@@ -430,8 +430,8 @@
      },
      {
       "id": "r19",
-      "name": "office 4",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        9.46,
        -13,
@@ -441,7 +441,7 @@
      },
      {
       "id": "r20",
-      "name": "office 5",
+      "name": "study",
       "kind": "office",
       "rect": [
        4.24,
@@ -1043,14 +1043,14 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
-  "office 2",
-  "office 3"
+  "den"
  ],
  "scores": {
   "max_similarity": 0.705,
@@ -1073,11 +1073,11 @@
    },
    {
     "id": "7163f245e090",
-    "score": 0.387
+    "score": 0.392
    },
    {
     "id": "8a513463b0b9",
-    "score": 0.497
+    "score": 0.504
    },
    {
     "id": "e3fc445925ac",
@@ -1089,7 +1089,7 @@
    },
    {
     "id": "55b90bbfa67e",
-    "score": 0.592
+    "score": 0.562
    },
    {
     "id": "d82a592fac8b",
@@ -1097,7 +1097,7 @@
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.483
+    "score": 0.487
    },
    {
     "id": "c1da8df9f237",
@@ -1135,7 +1135,7 @@
    "no hall to r15 (storage): door from r11 (bedroom)",
    "no hall to r3 (bedroom): door from r17 (closet)",
    "no hall to r4 (laundry): door from r20 (office)",
-   "r11 (bedroom) has no outside wall: made it a office"
+   "r11 (bedroom) has no outside wall: it trades places with r19 (office), which has a window"
   ]
  },
  "texture": {

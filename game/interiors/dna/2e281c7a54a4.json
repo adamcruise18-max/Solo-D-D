@@ -200,8 +200,8 @@
     "rooms": [
      {
       "id": "r0",
-      "name": "office",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -3.41,
        -11.15,
@@ -211,7 +211,7 @@
      },
      {
       "id": "r1",
-      "name": "family room",
+      "name": "bonus room",
       "kind": "family",
       "rect": [
        -0.35,
@@ -333,8 +333,8 @@
      },
      {
       "id": "r12",
-      "name": "office 2",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        2.09,
        -11.15,
@@ -866,8 +866,8 @@
   "bathroom 3",
   "laundry room",
   "dining room",
-  "family room",
-  "office"
+  "bonus room",
+  "family room"
  ],
  "scores": {
   "max_similarity": 0.732,

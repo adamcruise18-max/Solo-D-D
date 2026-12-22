@@ -187,7 +187,7 @@
    "style": "ranch: 1981-1999 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: cul-de-sac street name: built 1981-1999 (no year-built data yet); this house about 1992",
    "materials": "siding t111: common for ranch in 1981-1999; stone veneer lower band",
-   "size": "288 m2 (3100 ft2) heated: large, 2 bedrooms",
+   "size": "288 m2 (3100 ft2) heated: large, 4 bedrooms",
    "roof": "map roof gabled, H footprint with wings: cross gable; pitch 30 deg from rise 3.4 m over 9.3 m",
    "garage": "the 16.1 x 3.1 m wing is the size of a garage"
   }
@@ -234,8 +234,8 @@
      },
      {
       "id": "r3",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        -7.45,
        -5,
@@ -301,8 +301,8 @@
      },
      {
       "id": "r9",
-      "name": "office 2",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        3.98,
        -8.26,
@@ -312,7 +312,7 @@
      },
      {
       "id": "r10",
-      "name": "bedroom 2",
+      "name": "bedroom 3",
       "kind": "bedroom",
       "rect": [
        7.77,
@@ -323,8 +323,8 @@
      },
      {
       "id": "r11",
-      "name": "office 3",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        11.56,
        -8.26,
@@ -400,8 +400,8 @@
      },
      {
       "id": "r18",
-      "name": "office 4",
-      "kind": "office",
+      "name": "bedroom 4",
+      "kind": "bedroom",
       "rect": [
        -7.4,
        -11.15,
@@ -411,8 +411,8 @@
      },
      {
       "id": "r19",
-      "name": "walk-in closet",
-      "kind": "closet",
+      "name": "sitting room",
+      "kind": "family",
       "rect": [
        15.35,
        -5.88,
@@ -649,9 +649,9 @@
      {
       "a": "r0",
       "b": "r19",
-      "x": 17.85,
+      "x": 15.9,
       "z": -5.88,
-      "w": 0.7,
+      "w": 0.8,
       "wall": "z",
       "kind": "door"
      },
@@ -675,12 +675,12 @@
      },
      {
       "a": "out",
-      "b": "r13",
-      "x": 10.33,
-      "z": -11.35,
-      "w": 0.9,
-      "wall": "z",
-      "kind": "back"
+      "b": "r19",
+      "x": 18.35,
+      "z": -3.88,
+      "w": 1.8,
+      "wall": "x",
+      "kind": "patio"
      }
     ],
     "windows": [
@@ -745,12 +745,42 @@
       "wall": "z"
      },
      {
+      "room": "r13",
+      "x": 10.33,
+      "z": -11.35,
+      "w": 0.6,
+      "h": 0.6,
+      "sill": 1.3,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
       "room": "r18",
       "x": -7.4,
       "z": -8.8,
       "w": 1,
       "h": 1.2,
       "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "x"
+     },
+     {
+      "room": "r19",
+      "x": 18.35,
+      "z": -2.31,
+      "w": 0.55,
+      "h": 1.2,
+      "sill": 0.8,
+      "kind": "single_hung",
+      "wall": "x"
+     },
+     {
+      "room": "r19",
+      "x": 18.35,
+      "z": -5.46,
+      "w": 0.55,
+      "h": 1.2,
+      "sill": 0.8,
       "kind": "single_hung",
       "wall": "x"
      }
@@ -898,12 +928,39 @@
     "style": "single_hung"
    },
    {
+    "wall": 3,
+    "at": 8.2,
+    "floor": 0,
+    "w": 0.6,
+    "h": 0.6,
+    "sill": 1.3,
+    "style": "single_hung"
+   },
+   {
     "wall": 6,
     "at": 5.7,
     "floor": 0,
     "w": 1,
     "h": 1.2,
     "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
+    "wall": 2,
+    "at": 0.69,
+    "floor": 0,
+    "w": 0.55,
+    "h": 1.2,
+    "sill": 0.8,
+    "style": "single_hung"
+   },
+   {
+    "wall": 2,
+    "at": 3.84,
+    "floor": 0,
+    "w": 0.55,
+    "h": 1.2,
+    "sill": 0.8,
     "style": "single_hung"
    }
   ],
@@ -923,11 +980,11 @@
     "kind": "garage"
    },
    {
-    "wall": 3,
-    "at": 8.2,
-    "w": 0.9,
+    "wall": 2,
+    "at": 2.27,
+    "w": 1.8,
     "h": 2.03,
-    "kind": "back"
+    "kind": "patio"
    }
   ],
   "garage": {
@@ -956,83 +1013,83 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
+  "bedroom 4",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
-  "office 3"
+  "bonus room"
  ],
  "scores": {
-  "max_similarity": 0.733,
+  "max_similarity": 0.74,
   "nearest": [
    {
     "id": "e3fc445925ac",
-    "score": 0.479
+    "score": 0.477
    },
    {
     "id": "cafd70e0e9c9",
-    "score": 0.653
+    "score": 0.662
    },
    {
     "id": "a311d12a3e06",
-    "score": 0.733
+    "score": 0.74
    },
    {
     "id": "5fc6ffec2111",
-    "score": 0.544
-   },
-   {
-    "id": "88a6f3381258",
-    "score": 0.497
-   },
-   {
-    "id": "46d85c0af003",
-    "score": 0.611
-   },
-   {
-    "id": "93d4086eb152",
-    "score": 0.451
-   },
-   {
-    "id": "7163f245e090",
-    "score": 0.595
-   },
-   {
-    "id": "1062cf18f395",
-    "score": 0.647
-   },
-   {
-    "id": "396a821c100b",
     "score": 0.552
    },
    {
+    "id": "88a6f3381258",
+    "score": 0.504
+   },
+   {
+    "id": "46d85c0af003",
+    "score": 0.619
+   },
+   {
+    "id": "93d4086eb152",
+    "score": 0.457
+   },
+   {
+    "id": "7163f245e090",
+    "score": 0.592
+   },
+   {
+    "id": "1062cf18f395",
+    "score": 0.654
+   },
+   {
+    "id": "396a821c100b",
+    "score": 0.544
+   },
+   {
     "id": "b6720a16d3f4",
-    "score": 0.551
+    "score": 0.549
    },
    {
     "id": "f8497f2521f5",
-    "score": 0.563
+    "score": 0.571
    },
    {
     "id": "a82ac07f3088",
-    "score": 0.531
+    "score": 0.522
    },
    {
     "id": "55b90bbfa67e",
-    "score": 0.441
+    "score": 0.474
    },
    {
     "id": "22ac8db7f13b",
-    "score": 0.547
+    "score": 0.556
    }
   ],
   "by_part": {
    "silhouette": 0.866,
    "roof": 0.78,
-   "openings": 0.908,
+   "openings": 0.954,
    "details": 0.791,
    "materials": 0.15,
    "proportions": 0.91,
@@ -1044,8 +1101,8 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "r9 (bedroom) has no outside wall: made it a office",
-   "r11 (bedroom) has no outside wall: made it a office"
+   "r9 (bedroom) has no outside wall: it trades places with r3 (office), which has a window",
+   "r11 (bedroom) has no outside wall: it trades places with r18 (office), which has a window"
   ]
  },
  "texture": {

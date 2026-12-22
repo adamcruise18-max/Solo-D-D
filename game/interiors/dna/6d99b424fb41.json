@@ -292,8 +292,8 @@
      },
      {
       "id": "r9",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        4.82,
        -10.14,
@@ -303,8 +303,8 @@
      },
      {
       "id": "r10",
-      "name": "office 3",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        8.12,
        -10.14,
@@ -369,7 +369,7 @@
      },
      {
       "id": "r16",
-      "name": "office 4",
+      "name": "den",
       "kind": "office",
       "rect": [
        0.73,
@@ -974,10 +974,10 @@
   "main bathroom",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
-  "office 2",
-  "office 3"
+  "game room",
+  "den"
  ],
  "scores": {
   "max_similarity": 0.631,
@@ -988,7 +988,7 @@
    },
    {
     "id": "e48999b0feb5",
-    "score": 0.594
+    "score": 0.589
    },
    {
     "id": "d79cf6a25474",
@@ -996,19 +996,19 @@
    },
    {
     "id": "28f721ff68ee",
-    "score": 0.568
+    "score": 0.538
    },
    {
     "id": "ca4ae3a37d74",
-    "score": 0.573
+    "score": 0.608
    },
    {
     "id": "a9466eff3b46",
-    "score": 0.483
+    "score": 0.489
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.592
+    "score": 0.597
    },
    {
     "id": "85d6b8c7b1f3",
@@ -1024,7 +1024,7 @@
    },
    {
     "id": "0a0b50c3f116",
-    "score": 0.521
+    "score": 0.527
    },
    {
     "id": "22ac8db7f13b",
@@ -1036,7 +1036,7 @@
    },
    {
     "id": "7e9a0fa1e46a",
-    "score": 0.47
+    "score": 0.44
    },
    {
     "id": "c48e61ee579b",

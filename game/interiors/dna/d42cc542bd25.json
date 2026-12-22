@@ -573,8 +573,8 @@
      },
      {
       "id": "r14",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -5.15,
        -10.45,
@@ -1026,8 +1026,8 @@
   "garage",
   "laundry room",
   "dining room",
-  "family room",
-  "office"
+  "bonus room",
+  "family room"
  ],
  "scores": {
   "max_similarity": 0.6,
@@ -1074,7 +1074,7 @@
    },
    {
     "id": "52516dc9307c",
-    "score": 0.521
+    "score": 0.524
    },
    {
     "id": "c48e61ee579b",

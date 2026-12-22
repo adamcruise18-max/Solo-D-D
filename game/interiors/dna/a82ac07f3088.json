@@ -294,8 +294,8 @@
      },
      {
       "id": "r7",
-      "name": "office",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -9.95,
        -4.89,
@@ -773,7 +773,7 @@
   "garage",
   "laundry room",
   "dining room",
-  "office",
+  "family room",
   "hall closet"
  ],
  "scores": {

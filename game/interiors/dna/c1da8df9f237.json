@@ -198,7 +198,7 @@
    "style": "ranch: 1946-1964 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1951",
    "materials": "siding lap vinyl: common for ranch in 1946-1964 (new siding in a remodel); siding shingle lower band",
-   "size": "197 m2 (2121 ft2) heated: medium, 3 bedrooms",
+   "size": "197 m2 (2121 ft2) heated: medium, 4 bedrooms",
    "roof": "map roof hipped, U footprint with wings: cross hip; pitch 21 deg from rise 1.6 m over 8.3 m",
    "garage": "the 7.3 x 3.8 m wing is the size of a garage"
   }
@@ -367,8 +367,8 @@
      },
      {
       "id": "r14",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bedroom 4",
+      "kind": "bedroom",
       "rect": [
        -11.16,
        -4.04,
@@ -920,20 +920,20 @@
   "bedroom",
   "bedroom 2",
   "bedroom 3",
+  "bedroom 4",
   "bathroom",
   "bathroom 2",
   "garage",
   "laundry room",
   "dining room",
-  "family room",
-  "office"
+  "family room"
  ],
  "scores": {
-  "max_similarity": 0.638,
+  "max_similarity": 0.643,
   "nearest": [
    {
     "id": "a9466eff3b46",
-    "score": 0.513
+    "score": 0.519
    },
    {
     "id": "fcd0ab442a33",
@@ -945,7 +945,7 @@
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.608
+    "score": 0.613
    },
    {
     "id": "ced89667d151",
@@ -981,21 +981,21 @@
    },
    {
     "id": "e48999b0feb5",
-    "score": 0.544
+    "score": 0.539
    },
    {
     "id": "28f721ff68ee",
-    "score": 0.549
+    "score": 0.579
    },
    {
     "id": "7163f245e090",
-    "score": 0.638
+    "score": 0.643
    }
   ],
   "by_part": {
    "silhouette": 0.655,
    "roof": 0.34,
-   "openings": 0.577,
+   "openings": 0.614,
    "details": 0.982,
    "materials": 0.75,
    "proportions": 0.97,
@@ -1010,7 +1010,7 @@
    "no hall to r7 (bedroom): door from r8 (bedroom)",
    "no hall to r1 (garage): door from r10 (bedroom)",
    "no hall to r2 (laundry): door from r0 (bedroom)",
-   "r10 (bedroom) has no outside wall: made it a office"
+   "r10 (bedroom) has no outside wall: it trades places with r14 (office), which has a window"
   ]
  },
  "texture": {

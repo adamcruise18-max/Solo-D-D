@@ -300,7 +300,7 @@
      {
       "a": "r1",
       "b": "r8",
-      "x": -0.28,
+      "x": 1.5,
       "z": -4.31,
       "w": 0.8,
       "wall": "z",
@@ -309,7 +309,7 @@
      {
       "a": "r8",
       "b": "r2",
-      "x": -4.53,
+      "x": -3.15,
       "z": -4.31,
       "w": 0.8,
       "wall": "z",
@@ -318,7 +318,7 @@
      {
       "a": "r8",
       "b": "r4",
-      "x": -0.79,
+      "x": -2.07,
       "z": -5.41,
       "w": 0.8,
       "wall": "z",
@@ -336,7 +336,7 @@
      {
       "a": "r8",
       "b": "r5",
-      "x": -3.58,
+      "x": -3.12,
       "z": -5.41,
       "w": 0.7,
       "wall": "z",
@@ -355,7 +355,7 @@
       "a": "r1",
       "b": "r9",
       "x": 2.69,
-      "z": -2.23,
+      "z": -3.76,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -364,7 +364,7 @@
       "a": "r4",
       "b": "r10",
       "x": -2.62,
-      "z": -8.38,
+      "z": -7.36,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -578,8 +578,8 @@
      },
      {
       "id": "r21",
-      "name": "walk-in closet",
-      "kind": "closet",
+      "name": "sitting room",
+      "kind": "family",
       "rect": [
        -6.45,
        -4.68,
@@ -626,7 +626,7 @@
      {
       "a": "r20",
       "b": "r14",
-      "x": -1.33,
+      "x": 0.24,
       "z": -4.31,
       "w": 0.8,
       "wall": "z",
@@ -699,24 +699,24 @@
       "a": "r14",
       "b": "r21",
       "x": -3.45,
-      "z": -2.23,
-      "w": 0.7,
+      "z": -3.76,
+      "w": 0.8,
       "wall": "x",
       "kind": "door"
      },
      {
       "a": "r21",
       "b": "r0",
-      "x": -4.95,
+      "x": -5.9,
       "z": -4.68,
-      "w": 0.7,
+      "w": 0.8,
       "wall": "z",
       "kind": "door"
      },
      {
       "a": "r0",
       "b": "r12",
-      "x": -4.95,
+      "x": -5.95,
       "z": -8.35,
       "w": 0.7,
       "wall": "z",
@@ -771,6 +771,26 @@
       "w": 1.2,
       "h": 1.2,
       "sill": 0.85,
+      "kind": "double_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r21",
+      "x": -6.45,
+      "z": -2.43,
+      "w": 1.6,
+      "h": 1.2,
+      "sill": 0.8,
+      "kind": "double_hung",
+      "wall": "x"
+     },
+     {
+      "room": "r21",
+      "x": -4.95,
+      "z": -0.15,
+      "w": 1.6,
+      "h": 1.2,
+      "sill": 0.8,
       "kind": "double_hung",
       "wall": "z"
      }
@@ -931,6 +951,24 @@
     "h": 1.2,
     "sill": 0.85,
     "style": "double_hung"
+   },
+   {
+    "wall": 2,
+    "at": 7.67,
+    "floor": 1,
+    "w": 1.6,
+    "h": 1.2,
+    "sill": 0.8,
+    "style": "double_hung"
+   },
+   {
+    "wall": 3,
+    "at": 1.65,
+    "floor": 1,
+    "w": 1.6,
+    "h": 1.2,
+    "sill": 0.8,
+    "style": "double_hung"
    }
   ],
   "doors": [
@@ -973,18 +1011,18 @@
   "laundry room",
   "dining room",
   "family room",
-  "office"
+  "sitting room"
  ],
  "scores": {
   "max_similarity": 0.609,
   "nearest": [
    {
     "id": "a68d7d1f7316",
-    "score": 0.537
+    "score": 0.54
    },
    {
     "id": "401d343634d4",
-    "score": 0.437
+    "score": 0.464
    },
    {
     "id": "af1520247abc",
@@ -992,23 +1030,23 @@
    },
    {
     "id": "de9f534b1bfd",
-    "score": 0.414
+    "score": 0.41
    },
    {
     "id": "52f9c221ba71",
-    "score": 0.48
+    "score": 0.476
    },
    {
     "id": "b04231e06f73",
-    "score": 0.399
+    "score": 0.404
    },
    {
     "id": "d3d216a3413c",
-    "score": 0.408
+    "score": 0.405
    },
    {
     "id": "18422e0eb004",
-    "score": 0.314
+    "score": 0.318
    },
    {
     "id": "38c1e01b790c",
@@ -1016,23 +1054,23 @@
    },
    {
     "id": "0b36d7246334",
-    "score": 0.465
+    "score": 0.461
    },
    {
     "id": "ae9933078fba",
-    "score": 0.437
+    "score": 0.464
    },
    {
     "id": "6d1a428ccbdc",
-    "score": 0.577
+    "score": 0.574
    },
    {
     "id": "aff8ac1e9215",
-    "score": 0.356
+    "score": 0.351
    },
    {
     "id": "4aaf55585a60",
-    "score": 0.425
+    "score": 0.421
    },
    {
     "id": "0b2563338536",
@@ -1042,7 +1080,7 @@
   "by_part": {
    "silhouette": 0.472,
    "roof": 0.34,
-   "openings": 0.982,
+   "openings": 0.983,
    "details": 0.629,
    "materials": 1,
    "proportions": 0.463,
@@ -1054,8 +1092,7 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "no hall to r21 (closet): door from r14 (bedroom)",
-   "no hall to r0 (bedroom): door from r21 (closet)"
+   "no hall to r21 (family): door from r14 (bedroom)"
   ]
  },
  "texture": {

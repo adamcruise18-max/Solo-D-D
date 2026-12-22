@@ -209,7 +209,7 @@
    "style": "ranch: 1946-1964 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1954",
    "materials": "siding lap vinyl: common for ranch in 1946-1964 (new siding in a remodel)",
-   "size": "250 m2 (2691 ft2) heated: large, 2 bedrooms",
+   "size": "250 m2 (2691 ft2) heated: large, 3 bedrooms",
    "roof": "map roof gabled, irregular footprint with wings: cross gable; pitch 24 deg from rise 1.7 m over 7.8 m",
    "garage": "no garage wing in the footprint, and 15 % of ranch houses have none: driveway parking"
   }
@@ -345,8 +345,8 @@
      },
      {
       "id": "r11",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -9.45,
        -10.05,
@@ -356,8 +356,8 @@
      },
      {
       "id": "r12",
-      "name": "office 3",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        -13.23,
        -10.05,
@@ -400,8 +400,8 @@
      },
      {
       "id": "r16",
-      "name": "office 4",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        -1.92,
        -15.95,
@@ -423,7 +423,7 @@
      },
      {
       "id": "r18",
-      "name": "office 5",
+      "name": "den",
       "kind": "office",
       "rect": [
        -1.21,
@@ -1017,14 +1017,14 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
-  "office 2",
-  "office 3"
+  "game room"
  ],
  "scores": {
   "max_similarity": 0.77,
@@ -1035,7 +1035,7 @@
    },
    {
     "id": "7163f245e090",
-    "score": 0.643
+    "score": 0.649
    },
    {
     "id": "22ac8db7f13b",
@@ -1051,11 +1051,11 @@
    },
    {
     "id": "8a513463b0b9",
-    "score": 0.611
+    "score": 0.619
    },
    {
     "id": "55b90bbfa67e",
-    "score": 0.441
+    "score": 0.471
    },
    {
     "id": "d82a592fac8b",
@@ -1075,7 +1075,7 @@
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.758
+    "score": 0.764
    },
    {
     "id": "c1da8df9f237",
@@ -1107,7 +1107,7 @@
   "repairs": [
    "no hall to r20 (storage): door from r19 (storage)",
    "no hall to r9 (utility): door from r18 (office)",
-   "r11 (bedroom) has no outside wall: made it a office",
+   "r11 (bedroom) has no outside wall: it trades places with r16 (office), which has a window",
    "r12 (bedroom) has no outside wall: made it a office"
   ]
  },

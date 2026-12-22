@@ -495,8 +495,8 @@
      },
      {
       "id": "r11",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -6.1,
        -8.39,
@@ -863,8 +863,8 @@
   "garage",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
   "half bath",
   "hall closet"
  ],

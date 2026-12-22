@@ -119,10 +119,7 @@
    "material": "roof_comp",
    "colour": "#5b4a3e",
    "dormers": 0,
-   "chimney": [
-    2.61,
-    -10.95
-   ],
+   "chimney": null,
    "skylights": 0,
    "gutters": true,
    "solar": false
@@ -196,7 +193,7 @@
    "style": "traditional: 1946-1964 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1959",
    "materials": "brick veneer: common for traditional in 1946-1964",
-   "size": "234 m2 (2519 ft2) heated: large, 2 bedrooms",
+   "size": "234 m2 (2519 ft2) heated: large, 3 bedrooms",
    "roof": "map roof hipped, H footprint with wings: cross hip; pitch 20 deg from rise 1.6 m over 8.8 m",
    "garage": "the 6.5 x 3.3 m wing is the size of a garage"
   }
@@ -254,8 +251,8 @@
      },
      {
       "id": "r4",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        3.35,
        -4.47,
@@ -283,8 +280,7 @@
        -10.5,
        4.8,
        -4.47
-      ],
-      "fireplace": true
+      ]
      },
      {
       "id": "r7",
@@ -311,8 +307,8 @@
      },
      {
       "id": "r9",
-      "name": "office 2",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -7.34,
        -6.79,
@@ -322,7 +318,7 @@
      },
      {
       "id": "r10",
-      "name": "bedroom 2",
+      "name": "bedroom 3",
       "kind": "bedroom",
       "rect": [
        -11.7,
@@ -399,7 +395,7 @@
      },
      {
       "id": "r17",
-      "name": "office 3",
+      "name": "office",
       "kind": "office",
       "rect": [
        4.8,
@@ -947,14 +943,7 @@
    "roof": true,
    "steps": 3
   },
-  "chimney": {
-   "x": 2.61,
-   "z": -10.95,
-   "w": 0.9,
-   "d": 0.6,
-   "above_roof": 0.9,
-   "room": "r6"
-  },
+  "chimney": null,
   "dormers": []
  },
  "search_rooms": [
@@ -962,21 +951,21 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
-  "office 3"
+  "family room",
+  "office"
  ],
  "scores": {
-  "max_similarity": 0.635,
+  "max_similarity": 0.612,
   "nearest": [
    {
     "id": "396a821c100b",
-    "score": 0.315
+    "score": 0.345
    },
    {
     "id": "92243ecfd371",
@@ -984,65 +973,65 @@
    },
    {
     "id": "d82a592fac8b",
-    "score": 0.582
+    "score": 0.612
    },
    {
     "id": "7163f245e090",
-    "score": 0.497
+    "score": 0.534
    },
    {
     "id": "4d92ab1b64da",
-    "score": 0.492
+    "score": 0.515
    },
    {
     "id": "8e2ffaae24d0",
-    "score": 0.555
+    "score": 0.525
    },
    {
     "id": "1062cf18f395",
-    "score": 0.456
+    "score": 0.486
    },
    {
     "id": "cafd70e0e9c9",
-    "score": 0.635
+    "score": 0.605
    },
    {
     "id": "46d85c0af003",
-    "score": 0.441
+    "score": 0.471
    },
    {
     "id": "0e86c5968220",
-    "score": 0.416
+    "score": 0.411
    },
    {
     "id": "22ac8db7f13b",
-    "score": 0.469
+    "score": 0.499
    },
    {
     "id": "d3eaa5d00f7f",
-    "score": 0.457
+    "score": 0.487
    },
    {
     "id": "88a6f3381258",
-    "score": 0.592
+    "score": 0.562
    },
    {
     "id": "caa23b259372",
-    "score": 0.501
+    "score": 0.531
    },
    {
     "id": "7dacda19afca",
-    "score": 0.46
+    "score": 0.49
    }
   ],
   "by_part": {
-   "silhouette": 0.896,
-   "roof": 0.8,
-   "openings": 0.18,
-   "details": 0.551,
+   "silhouette": 0.883,
+   "roof": 0.34,
+   "openings": 0.5,
+   "details": 0.847,
    "materials": 0.25,
-   "proportions": 0.961,
-   "colours": 0.4
+   "proportions": 0.957,
+   "colours": 0
   }
  },
  "validation": {
@@ -1050,7 +1039,7 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "r9 (bedroom) has no outside wall: made it a office"
+   "r9 (bedroom) has no outside wall: it trades places with r4 (office), which has a window"
   ]
  },
  "texture": {

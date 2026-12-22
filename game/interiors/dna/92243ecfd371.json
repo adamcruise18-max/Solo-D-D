@@ -111,10 +111,7 @@
    "material": "roof_comp",
    "colour": "#3b3b3a",
    "dormers": 0,
-   "chimney": [
-    -10.21,
-    -2.19
-   ],
+   "chimney": null,
    "skylights": 0,
    "gutters": true,
    "solar": false
@@ -199,8 +196,8 @@
     "rooms": [
      {
       "id": "r0",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -4.14,
        -8.65,
@@ -327,8 +324,7 @@
        -4.14,
        -3.2,
        -0.15
-      ],
-      "fireplace": true
+      ]
      },
      {
       "id": "r12",
@@ -819,14 +815,7 @@
    }
   },
   "porch": null,
-  "chimney": {
-   "x": -10.21,
-   "z": -2.19,
-   "w": 0.9,
-   "d": 0.6,
-   "above_roof": 0.9,
-   "room": "r11"
-  },
+  "chimney": null,
   "dormers": []
  },
  "search_rooms": [
@@ -839,16 +828,16 @@
   "garage",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
   "hall closet"
  ],
  "scores": {
-  "max_similarity": 0.788,
+  "max_similarity": 0.818,
   "nearest": [
    {
     "id": "4d92ab1b64da",
-    "score": 0.536
+    "score": 0.564
    },
    {
     "id": "55b90bbfa67e",
@@ -856,23 +845,23 @@
    },
    {
     "id": "396a821c100b",
-    "score": 0.526
-   },
-   {
-    "id": "8e2ffaae24d0",
     "score": 0.556
    },
    {
+    "id": "8e2ffaae24d0",
+    "score": 0.526
+   },
+   {
     "id": "caa23b259372",
-    "score": 0.638
+    "score": 0.668
    },
    {
     "id": "d82a592fac8b",
-    "score": 0.471
+    "score": 0.501
    },
    {
     "id": "1062cf18f395",
-    "score": 0.688
+    "score": 0.718
    },
    {
     "id": "0e86c5968220",
@@ -880,38 +869,38 @@
    },
    {
     "id": "d3eaa5d00f7f",
-    "score": 0.788
+    "score": 0.818
    },
    {
     "id": "7163f245e090",
-    "score": 0.523
+    "score": 0.559
    },
    {
     "id": "23610dcf632f",
-    "score": 0.628
+    "score": 0.658
    },
    {
     "id": "a5d760a13cbe",
-    "score": 0.593
+    "score": 0.623
    },
    {
     "id": "182c84941156",
-    "score": 0.439
+    "score": 0.409
    },
    {
     "id": "cafd70e0e9c9",
-    "score": 0.593
+    "score": 0.564
    },
    {
     "id": "52516dc9307c",
-    "score": 0.472
+    "score": 0.505
    }
   ],
   "by_part": {
    "silhouette": 0.854,
    "roof": 0.85,
    "openings": 0.63,
-   "details": 0.791,
+   "details": 0.991,
    "materials": 1,
    "proportions": 0.91,
    "colours": 0

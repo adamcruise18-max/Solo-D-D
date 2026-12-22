@@ -341,7 +341,7 @@
      },
      {
       "id": "r10",
-      "name": "office 2",
+      "name": "den",
       "kind": "office",
       "rect": [
        5.06,
@@ -352,7 +352,7 @@
      },
      {
       "id": "r11",
-      "name": "office 3",
+      "name": "study",
       "kind": "office",
       "rect": [
        7.51,
@@ -420,8 +420,8 @@
      },
      {
       "id": "r17",
-      "name": "walk-in closet",
-      "kind": "closet",
+      "name": "sitting room",
+      "kind": "family",
       "rect": [
        9.95,
        -4.88,
@@ -443,15 +443,14 @@
      },
      {
       "id": "r19",
-      "name": "bathroom 2",
-      "kind": "bathroom",
+      "name": "storage room 3",
+      "kind": "storage",
       "rect": [
        7.51,
        -2.78,
        9.95,
        -0.15
-      ],
-      "ensuite_of": "r11"
+      ]
      },
      {
       "id": "r20",
@@ -613,19 +612,19 @@
      {
       "a": "r0",
       "b": "r17",
-      "x": 10.45,
+      "x": 10.5,
       "z": -4.88,
-      "w": 0.7,
+      "w": 0.8,
       "wall": "z",
       "kind": "door"
      },
      {
-      "a": "r11",
+      "a": "r17",
       "b": "r19",
-      "x": 9.45,
-      "z": -2.78,
-      "w": 0.7,
-      "wall": "z",
+      "x": 9.95,
+      "z": -2.23,
+      "w": 0.8,
+      "wall": "x",
       "kind": "door"
      },
      {
@@ -761,6 +760,16 @@
       "w": 0.6,
       "h": 0.6,
       "sill": 1.4,
+      "kind": "single_hung",
+      "wall": "x"
+     },
+     {
+      "room": "r17",
+      "x": 12.95,
+      "z": -2.53,
+      "w": 1.6,
+      "h": 1.2,
+      "sill": 0.8,
       "kind": "single_hung",
       "wall": "x"
      }
@@ -936,6 +945,15 @@
     "h": 0.6,
     "sill": 1.4,
     "style": "single_hung"
+   },
+   {
+    "wall": 4,
+    "at": 3.93,
+    "floor": 0,
+    "w": 1.6,
+    "h": 1.2,
+    "sill": 0.8,
+    "style": "single_hung"
    }
   ],
   "doors": [
@@ -994,83 +1012,83 @@
   "living room",
   "bedroom",
   "bathroom",
-  "bathroom 2",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
   "family room",
-  "office",
-  "office 2"
+  "sitting room",
+  "den",
+  "office"
  ],
  "scores": {
-  "max_similarity": 0.818,
+  "max_similarity": 0.815,
   "nearest": [
    {
     "id": "c48e61ee579b",
-    "score": 0.641
+    "score": 0.644
    },
    {
     "id": "d3eaa5d00f7f",
-    "score": 0.531
+    "score": 0.534
    },
    {
     "id": "6c9506c53b04",
-    "score": 0.482
+    "score": 0.485
    },
    {
     "id": "8d2bee28845f",
-    "score": 0.719
+    "score": 0.721
    },
    {
     "id": "8e2ffaae24d0",
-    "score": 0.519
+    "score": 0.522
    },
    {
     "id": "23610dcf632f",
-    "score": 0.626
+    "score": 0.629
    },
    {
     "id": "0a0b50c3f116",
-    "score": 0.818
+    "score": 0.815
    },
    {
     "id": "7dacda19afca",
-    "score": 0.488
+    "score": 0.49
    },
    {
     "id": "d82a592fac8b",
-    "score": 0.504
+    "score": 0.506
    },
    {
     "id": "d79cf6a25474",
-    "score": 0.631
+    "score": 0.634
    },
    {
     "id": "d42cc542bd25",
-    "score": 0.521
+    "score": 0.524
    },
    {
     "id": "7e9a0fa1e46a",
-    "score": 0.513
+    "score": 0.54
    },
    {
     "id": "04c93d4be99f",
-    "score": 0.43
+    "score": 0.428
    },
    {
     "id": "caa23b259372",
-    "score": 0.61
+    "score": 0.613
    },
    {
     "id": "92243ecfd371",
-    "score": 0.472
+    "score": 0.505
    }
   ],
   "by_part": {
    "silhouette": 0.728,
    "roof": 0.71,
-   "openings": 1,
+   "openings": 0.98,
    "details": 0.961,
    "materials": 1,
    "proportions": 0.998,

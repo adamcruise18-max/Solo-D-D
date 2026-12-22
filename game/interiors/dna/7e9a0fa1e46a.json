@@ -111,10 +111,7 @@
    "material": "roof_comp",
    "colour": "#3f4448",
    "dormers": 0,
-   "chimney": [
-    -7.65,
-    -11.95
-   ],
+   "chimney": null,
    "skylights": 0,
    "gutters": true,
    "solar": false
@@ -185,7 +182,7 @@
    "style": "ranch: 1981-1999 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1981-1999 (no year-built data yet); this house about 1987",
    "materials": "siding t111: common for ranch in 1981-1999",
-   "size": "273 m2 (2939 ft2) heated: large, 2 bedrooms",
+   "size": "273 m2 (2939 ft2) heated: large, 3 bedrooms",
    "roof": "map roof hipped, H footprint with wings: cross hip; pitch 21 deg from rise 1.7 m over 8.8 m",
    "garage": "ranch would have a garage, but the footprint has no room for one: driveway parking"
   }
@@ -228,8 +225,7 @@
        -13.25,
        -1.2,
        -10.65
-      ],
-      "fireplace": true
+      ]
      },
      {
       "id": "r3",
@@ -289,8 +285,8 @@
      },
      {
       "id": "r8",
-      "name": "office",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -1.39,
        -8.05,
@@ -300,8 +296,8 @@
      },
      {
       "id": "r9",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        1.95,
        -8.05,
@@ -311,8 +307,8 @@
      },
      {
       "id": "r10",
-      "name": "office 3",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        5.3,
        -8.05,
@@ -388,8 +384,8 @@
      },
      {
       "id": "r17",
-      "name": "office 4",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        -1.2,
        -13.25,
@@ -951,14 +947,7 @@
   ],
   "garage": null,
   "porch": null,
-  "chimney": {
-   "x": -7.65,
-   "z": -11.95,
-   "w": 0.9,
-   "d": 0.6,
-   "above_roof": 0.9,
-   "room": "r2"
-  },
+  "chimney": null,
   "dormers": []
  },
  "search_rooms": [
@@ -966,86 +955,86 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
-  "office 3",
-  "office 4"
+  "bonus room",
+  "family room",
+  "game room"
  ],
  "scores": {
-  "max_similarity": 0.593,
+  "max_similarity": 0.581,
   "nearest": [
    {
     "id": "0a0b50c3f116",
-    "score": 0.488
-   },
-   {
-    "id": "323bba051f11",
-    "score": 0.362
-   },
-   {
-    "id": "25a4d285aa1e",
-    "score": 0.478
-   },
-   {
-    "id": "47d79b7f8c6c",
-    "score": 0.528
-   },
-   {
-    "id": "c48e61ee579b",
-    "score": 0.587
-   },
-   {
-    "id": "04c93d4be99f",
-    "score": 0.484
-   },
-   {
-    "id": "6c9506c53b04",
-    "score": 0.593
-   },
-   {
-    "id": "e48999b0feb5",
-    "score": 0.532
-   },
-   {
-    "id": "ca4ae3a37d74",
-    "score": 0.443
-   },
-   {
-    "id": "52516dc9307c",
     "score": 0.513
    },
    {
+    "id": "323bba051f11",
+    "score": 0.388
+   },
+   {
+    "id": "25a4d285aa1e",
+    "score": 0.503
+   },
+   {
+    "id": "47d79b7f8c6c",
+    "score": 0.496
+   },
+   {
+    "id": "c48e61ee579b",
+    "score": 0.557
+   },
+   {
+    "id": "04c93d4be99f",
+    "score": 0.454
+   },
+   {
+    "id": "6c9506c53b04",
+    "score": 0.563
+   },
+   {
+    "id": "e48999b0feb5",
+    "score": 0.559
+   },
+   {
+    "id": "ca4ae3a37d74",
+    "score": 0.439
+   },
+   {
+    "id": "52516dc9307c",
+    "score": 0.54
+   },
+   {
     "id": "5597eb7799b9",
-    "score": 0.477
+    "score": 0.506
    },
    {
     "id": "d15ddb437f06",
-    "score": 0.343
+    "score": 0.373
    },
    {
     "id": "d79cf6a25474",
-    "score": 0.551
+    "score": 0.581
    },
    {
     "id": "8d2bee28845f",
-    "score": 0.551
+    "score": 0.521
    },
    {
     "id": "7dacda19afca",
-    "score": 0.544
+    "score": 0.574
    }
   ],
   "by_part": {
-   "silhouette": 0.695,
-   "roof": 0.33,
-   "openings": 0.577,
-   "details": 0.997,
+   "silhouette": 0.949,
+   "roof": 0.49,
+   "openings": 0.29,
+   "details": 0.521,
    "materials": 0.25,
-   "proportions": 0.925,
+   "proportions": 0.988,
    "colours": 0
   }
  },
@@ -1054,7 +1043,7 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "r8 (bedroom) has no outside wall: made it a office",
+   "r8 (bedroom) has no outside wall: it trades places with r17 (office), which has a window",
    "r9 (bedroom) has no outside wall: made it a office",
    "r10 (bedroom) has no outside wall: made it a office"
   ]

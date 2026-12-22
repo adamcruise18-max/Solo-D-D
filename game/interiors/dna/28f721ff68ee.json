@@ -135,10 +135,7 @@
    "material": "roof_comp",
    "colour": "#5b4a3e",
    "dormers": 0,
-   "chimney": [
-    -6.1,
-    -14.3
-   ],
+   "chimney": null,
    "skylights": 0,
    "gutters": true,
    "solar": false
@@ -204,7 +201,7 @@
    "style": "ranch: outlier: a later or earlier house on this street; fits one storey and a gabled roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1980",
    "materials": "siding t111: common for ranch in 1946-1964",
-   "size": "337 m2 (3627 ft2) heated: large, 1 bedroom",
+   "size": "337 m2 (3627 ft2) heated: large, 4 bedrooms",
    "roof": "map roof gabled, U footprint with wings: cross gable; pitch 23 deg from rise 2.2 m over 10.3 m",
    "garage": "ranch: a carport beside the house (15 % of these)"
   }
@@ -218,8 +215,8 @@
     "rooms": [
      {
       "id": "r0",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -1.38,
        -10.15,
@@ -236,8 +233,7 @@
        -13.85,
        -1.59,
        -10.15
-      ],
-      "fireplace": true
+      ]
      },
      {
       "id": "r2",
@@ -285,7 +281,7 @@
      },
      {
       "id": "r6",
-      "name": "office 2",
+      "name": "office",
       "kind": "office",
       "rect": [
        9.6,
@@ -329,7 +325,7 @@
      },
      {
       "id": "r10",
-      "name": "office 3",
+      "name": "den",
       "kind": "office",
       "rect": [
        -8.18,
@@ -373,24 +369,24 @@
      },
      {
       "id": "r14",
-      "name": "office 4",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        7.18,
-       -8.31,
+       -10.5,
        9.95,
-       -4.34
+       -6.53
       ]
      },
      {
       "id": "r15",
-      "name": "office 5",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        9.95,
-       -8.31,
+       -10.5,
        12.72,
-       -4.34
+       -6.53
       ]
      },
      {
@@ -406,7 +402,7 @@
      },
      {
       "id": "r17",
-      "name": "office 6",
+      "name": "study",
       "kind": "office",
       "rect": [
        -1.59,
@@ -429,8 +425,8 @@
      },
      {
       "id": "r19",
-      "name": "office 7",
-      "kind": "office",
+      "name": "bedroom 4",
+      "kind": "bedroom",
       "rect": [
        -4.28,
        -4.34,
@@ -512,30 +508,52 @@
      },
      {
       "id": "r26",
+      "name": "hall",
+      "kind": "hall",
+      "rect": [
+       7.18,
+       -6.53,
+       8.28,
+       -4.34
+      ]
+     },
+     {
+      "id": "r27",
       "name": "bathroom 4",
       "kind": "bathroom",
       "rect": [
-       7.18,
-       -10.5,
+       8.28,
+       -6.53,
        9.95,
-       -8.31
+       -4.34
       ],
       "ensuite_of": "r14"
      },
      {
-      "id": "r27",
+      "id": "r28",
+      "name": "hall 2",
+      "kind": "hall",
+      "rect": [
+       9.95,
+       -6.53,
+       11.05,
+       -4.34
+      ]
+     },
+     {
+      "id": "r29",
       "name": "bathroom 5",
       "kind": "bathroom",
       "rect": [
-       9.95,
-       -10.5,
+       11.05,
+       -6.53,
        12.72,
-       -8.31
+       -4.34
       ],
       "ensuite_of": "r15"
      },
      {
-      "id": "r28",
+      "id": "r30",
       "name": "linen closet 4",
       "kind": "closet",
       "rect": [
@@ -547,7 +565,7 @@
       "ensuite_of": "r16"
      },
      {
-      "id": "r29",
+      "id": "r31",
       "name": "closet",
       "kind": "closet",
       "rect": [
@@ -625,9 +643,18 @@
      },
      {
       "a": "r5",
-      "b": "r14",
+      "b": "r26",
       "x": 7.73,
       "z": -4.34,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r26",
+      "b": "r14",
+      "x": 7.73,
+      "z": -6.53,
       "w": 0.8,
       "wall": "z",
       "kind": "door"
@@ -643,7 +670,7 @@
      },
      {
       "a": "r19",
-      "b": "r29",
+      "b": "r31",
       "x": -4.28,
       "z": -3.84,
       "w": 0.7,
@@ -661,9 +688,9 @@
      },
      {
       "a": "r14",
-      "b": "r26",
-      "x": 7.68,
-      "z": -8.31,
+      "b": "r27",
+      "x": 9.11,
+      "z": -6.53,
       "w": 0.7,
       "wall": "z",
       "kind": "door"
@@ -672,18 +699,27 @@
       "a": "r14",
       "b": "r15",
       "x": 9.95,
-      "z": -7.76,
+      "z": -9.95,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
      },
      {
       "a": "r15",
-      "b": "r27",
-      "x": 12.22,
-      "z": -8.31,
+      "b": "r29",
+      "x": 11.89,
+      "z": -6.53,
       "w": 0.7,
       "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r15",
+      "b": "r30",
+      "x": 12.72,
+      "z": -7.04,
+      "w": 0.7,
+      "wall": "x",
       "kind": "door"
      },
      {
@@ -768,7 +804,16 @@
       "kind": "door"
      },
      {
-      "a": "r29",
+      "a": "r30",
+      "b": "r16",
+      "x": 15.05,
+      "z": -6.54,
+      "w": 0.7,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r31",
       "b": "r9",
       "x": -8.68,
       "z": -4.34,
@@ -786,21 +831,12 @@
       "kind": "door"
      },
      {
-      "a": "r15",
-      "b": "r16",
-      "x": 12.72,
-      "z": -6.04,
+      "a": "r27",
+      "b": "r28",
+      "x": 9.95,
+      "z": -6.03,
       "w": 0.7,
       "wall": "x",
-      "kind": "door"
-     },
-     {
-      "a": "r16",
-      "b": "r28",
-      "x": 15.05,
-      "z": -6.54,
-      "w": 0.7,
-      "wall": "z",
       "kind": "door"
      },
      {
@@ -922,6 +958,26 @@
       "wall": "x"
      },
      {
+      "room": "r14",
+      "x": 8.53,
+      "z": -10.5,
+      "w": 1.2,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r15",
+      "x": 11.3,
+      "z": -10.5,
+      "w": 1.2,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
       "room": "r16",
       "x": 15.55,
       "z": -5.44,
@@ -948,26 +1004,6 @@
       "w": 1,
       "h": 1.2,
       "sill": 0.85,
-      "kind": "single_hung",
-      "wall": "z"
-     },
-     {
-      "room": "r26",
-      "x": 8.53,
-      "z": -10.5,
-      "w": 0.6,
-      "h": 0.6,
-      "sill": 1.4,
-      "kind": "single_hung",
-      "wall": "z"
-     },
-     {
-      "room": "r27",
-      "x": 11.3,
-      "z": -10.5,
-      "w": 0.6,
-      "h": 0.6,
-      "sill": 1.4,
       "kind": "single_hung",
       "wall": "z"
      }
@@ -1153,6 +1189,24 @@
     "style": "single_hung"
    },
    {
+    "wall": 5,
+    "at": 7.18,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
+    "wall": 5,
+    "at": 4.41,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
     "wall": 4,
     "at": 5.54,
     "floor": 0,
@@ -1178,24 +1232,6 @@
     "h": 1.2,
     "sill": 0.85,
     "style": "single_hung"
-   },
-   {
-    "wall": 5,
-    "at": 7.18,
-    "floor": 0,
-    "w": 0.6,
-    "h": 0.6,
-    "sill": 1.4,
-    "style": "single_hung"
-   },
-   {
-    "wall": 5,
-    "at": 4.41,
-    "floor": 0,
-    "w": 0.6,
-    "h": 0.6,
-    "sill": 1.4,
-    "style": "single_hung"
    }
   ],
   "doors": [
@@ -1216,68 +1252,61 @@
   ],
   "garage": null,
   "porch": null,
-  "chimney": {
-   "x": -6.1,
-   "z": -14.3,
-   "w": 0.9,
-   "d": 0.6,
-   "above_roof": 0.9,
-   "room": "r1"
-  },
+  "chimney": null,
   "dormers": []
  },
  "search_rooms": [
   "kitchen",
   "living room",
   "bedroom",
+  "bedroom 2",
+  "bedroom 3",
+  "bedroom 4",
   "bathroom",
   "bathroom 2",
   "bathroom 3",
   "bathroom 4",
   "bathroom 5",
-  "laundry room",
-  "dining room",
-  "family room",
-  "office"
+  "laundry room"
  ],
  "scores": {
-  "max_similarity": 0.673,
+  "max_similarity": 0.707,
   "nearest": [
    {
     "id": "ca4ae3a37d74",
-    "score": 0.5
+    "score": 0.505
    },
    {
     "id": "6d99b424fb41",
-    "score": 0.568
+    "score": 0.538
    },
    {
     "id": "e48999b0feb5",
-    "score": 0.673
+    "score": 0.707
    },
    {
     "id": "85d6b8c7b1f3",
-    "score": 0.373
+    "score": 0.343
    },
    {
     "id": "d79cf6a25474",
-    "score": 0.513
+    "score": 0.543
    },
    {
     "id": "73ff38dd8967",
-    "score": 0.42
+    "score": 0.39
    },
    {
     "id": "a9466eff3b46",
-    "score": 0.485
+    "score": 0.52
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.649
+    "score": 0.684
    },
    {
     "id": "323bba051f11",
-    "score": 0.549
+    "score": 0.581
    },
    {
     "id": "7e9a0fa1e46a",
@@ -1285,30 +1314,30 @@
    },
    {
     "id": "7dacda19afca",
-    "score": 0.554
+    "score": 0.584
    },
    {
     "id": "c1da8df9f237",
-    "score": 0.549
+    "score": 0.579
    },
    {
     "id": "0a0b50c3f116",
-    "score": 0.426
+    "score": 0.46
    },
    {
     "id": "c48e61ee579b",
-    "score": 0.439
+    "score": 0.409
    },
    {
     "id": "25a4d285aa1e",
-    "score": 0.532
+    "score": 0.567
    }
   ],
   "by_part": {
    "silhouette": 0.641,
    "roof": 0.8,
-   "openings": 0.819,
-   "details": 0.647,
+   "openings": 0.85,
+   "details": 0.847,
    "materials": 0.4,
    "proportions": 0.925,
    "colours": 0
@@ -1320,18 +1349,18 @@
   "warnings": [],
   "repairs": [
    "no hall to r15 (bedroom): door from r14 (bedroom)",
+   "no hall to r30 (closet): door from r15 (bedroom)",
    "no hall to r17 (office): door from r0 (bedroom)",
    "no hall to r1 (family): door from r17 (office)",
    "no hall to r20 (closet): door from r6 (office)",
-   "no hall to r9 (bedroom): door from r29 (closet)",
-   "no hall to r16 (bathroom): door from r15 (bedroom)",
+   "no hall to r16 (bathroom): door from r30 (closet)",
+   "no hall to r9 (bedroom): door from r31 (closet)",
+   "no hall to r28 (hall): door from r27 (bathroom)",
    "no hall to r21 (storage): door from r16 (bathroom)",
    "no hall to r8 (utility): door from r21 (storage)",
    "no hall to r7 (half_bath): door from r20 (closet)",
-   "r0 (bedroom) has no outside wall: made it a office",
-   "r10 (bedroom) has no outside wall: made it a office",
-   "r14 (bedroom) has no outside wall: made it a office",
-   "r15 (bedroom) has no outside wall: made it a office"
+   "r0 (bedroom) has no outside wall: it trades places with r19 (office), which has a window",
+   "r10 (bedroom) has no outside wall: made it a office"
   ]
  },
  "texture": {

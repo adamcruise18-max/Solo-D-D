@@ -206,7 +206,7 @@
    "style": "craftsman: 2000-2025 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: cul-de-sac street name: built 2000-2025 (no year-built data yet); this house about 2004",
    "materials": "stone veneer: common for craftsman in 2000-2025; siding shingle lower band",
-   "size": "230 m2 (2476 ft2) heated: medium, 2 bedrooms",
+   "size": "230 m2 (2476 ft2) heated: medium, 3 bedrooms",
    "roof": "map roof gabled, irregular footprint with wings: cross gable; pitch 21 deg from rise 1.8 m over 9.3 m",
    "garage": "the 7.3 x 3.9 m wing at the front is the size of a garage"
   }
@@ -320,8 +320,8 @@
      },
      {
       "id": "r9",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -12.05,
        -8.36,
@@ -375,7 +375,7 @@
      },
      {
       "id": "r14",
-      "name": "office 2",
+      "name": "office",
       "kind": "office",
       "rect": [
        -5.41,
@@ -386,8 +386,8 @@
      },
      {
       "id": "r15",
-      "name": "office 3",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        0.79,
        -13.15,
@@ -421,7 +421,7 @@
      {
       "a": "r2",
       "b": "r4",
-      "x": 1.34,
+      "x": -0.28,
       "z": -4.15,
       "w": 0.8,
       "wall": "z",
@@ -430,7 +430,7 @@
      {
       "a": "r2",
       "b": "r14",
-      "x": -2.19,
+      "x": -1.38,
       "z": -4.15,
       "w": 0.8,
       "wall": "z",
@@ -439,7 +439,7 @@
      {
       "a": "r4",
       "b": "r7",
-      "x": 2.12,
+      "x": 1.29,
       "z": -6.92,
       "w": 0.7,
       "wall": "z",
@@ -467,7 +467,7 @@
       "a": "r5",
       "b": "r10",
       "x": -5.41,
-      "z": -11.3,
+      "z": -9.96,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
@@ -493,7 +493,7 @@
      {
       "a": "r13",
       "b": "r11",
-      "x": -9.05,
+      "x": -8.39,
       "z": -9.46,
       "w": 0.8,
       "wall": "z",
@@ -530,7 +530,7 @@
       "a": "r6",
       "b": "r15",
       "x": 0.79,
-      "z": -10.73,
+      "z": -8.87,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -538,7 +538,7 @@
      {
       "a": "r0",
       "b": "r8",
-      "x": -13.57,
+      "x": -12.55,
       "z": -11.55,
       "w": 0.7,
       "wall": "z",
@@ -547,7 +547,7 @@
      {
       "a": "r0",
       "b": "r16",
-      "x": -13.57,
+      "x": -12.55,
       "z": -7.94,
       "w": 0.7,
       "wall": "z",
@@ -556,7 +556,7 @@
      {
       "a": "r9",
       "b": "r1",
-      "x": -9.9,
+      "x": -8.35,
       "z": -4.15,
       "w": 0.9,
       "wall": "z",
@@ -963,21 +963,21 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "family room",
-  "office",
-  "office 2"
+  "bonus room",
+  "family room"
  ],
  "scores": {
-  "max_similarity": 0.76,
+  "max_similarity": 0.763,
   "nearest": [
    {
     "id": "0b2563338536",
-    "score": 0.669
+    "score": 0.664
    },
    {
     "id": "0b36d7246334",
@@ -985,19 +985,19 @@
    },
    {
     "id": "8b0cb76bd64e",
-    "score": 0.638
+    "score": 0.64
    },
    {
     "id": "2724f06b6b93",
-    "score": 0.76
+    "score": 0.763
    },
    {
     "id": "966248073168",
-    "score": 0.472
+    "score": 0.477
    },
    {
     "id": "a68d7d1f7316",
-    "score": 0.452
+    "score": 0.451
    },
    {
     "id": "b04231e06f73",
@@ -1021,7 +1021,7 @@
    },
    {
     "id": "a9d0187672a8",
-    "score": 0.603
+    "score": 0.633
    },
    {
     "id": "af1520247abc",
@@ -1029,7 +1029,7 @@
    },
    {
     "id": "401d343634d4",
-    "score": 0.463
+    "score": 0.493
    },
    {
     "id": "0dabb579325d",
@@ -1039,7 +1039,7 @@
   "by_part": {
    "silhouette": 0.846,
    "roof": 0.69,
-   "openings": 0.633,
+   "openings": 0.65,
    "details": 0.958,
    "materials": 0.75,
    "proportions": 0.97,
@@ -1052,7 +1052,7 @@
   "warnings": [],
   "repairs": [
    "no hall to r1 (garage): door from r9 (bedroom)",
-   "r9 (bedroom) has no outside wall: made it a office"
+   "r9 (bedroom) has no outside wall: it trades places with r15 (office), which has a window"
   ]
  },
  "texture": {

@@ -882,7 +882,7 @@
    },
    {
     "id": "7163f245e090",
-    "score": 0.7
+    "score": 0.706
    },
    {
     "id": "ced89667d151",
@@ -890,7 +890,7 @@
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.668
+    "score": 0.674
    },
    {
     "id": "d82a592fac8b",
@@ -910,7 +910,7 @@
    },
    {
     "id": "55b90bbfa67e",
-    "score": 0.469
+    "score": 0.499
    },
    {
     "id": "8e2ffaae24d0",
@@ -932,7 +932,7 @@
   "by_part": {
    "silhouette": 0.705,
    "roof": 0.85,
-   "openings": 0.63,
+   "openings": 0.632,
    "details": 0.82,
    "materials": 0.85,
    "proportions": 0.889,

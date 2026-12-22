@@ -205,7 +205,7 @@
    "style": "ranch: 1946-1964 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1954",
    "materials": "siding lap wood: common for ranch in 1946-1964 (new siding in a remodel)",
-   "size": "204 m2 (2196 ft2) heated: medium, 2 bedrooms",
+   "size": "204 m2 (2196 ft2) heated: medium, 3 bedrooms",
    "roof": "map roof gabled, H footprint with wings: cross gable; pitch 21 deg from rise 1.6 m over 8.3 m",
    "garage": "the 7.4 x 4.1 m wing is the size of a garage"
   }
@@ -286,8 +286,8 @@
      },
      {
       "id": "r6",
-      "name": "office",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -4.49,
        -6.99,
@@ -297,8 +297,8 @@
      },
      {
       "id": "r7",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -7.9,
        -6.99,
@@ -385,8 +385,8 @@
      },
      {
       "id": "r15",
-      "name": "office 3",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        2.63,
        -9.85,
@@ -454,7 +454,7 @@
      {
       "a": "r2",
       "b": "r4",
-      "x": 4.49,
+      "x": 3.18,
       "z": -1.65,
       "w": 0.8,
       "wall": "z",
@@ -463,7 +463,7 @@
      {
       "a": "r2",
       "b": "r3",
-      "x": 1.07,
+      "x": 2.08,
       "z": -1.65,
       "w": 0.8,
       "wall": "z",
@@ -481,7 +481,7 @@
      {
       "a": "r3",
       "b": "r14",
-      "x": 0.77,
+      "x": -0.54,
       "z": -4.88,
       "w": 0.8,
       "wall": "z",
@@ -491,7 +491,7 @@
       "a": "r14",
       "b": "r15",
       "x": 2.63,
-      "z": -7.26,
+      "z": -9.1,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -499,7 +499,7 @@
      {
       "a": "r14",
       "b": "r1",
-      "x": 0.71,
+      "x": 1.9,
       "z": -9.65,
       "w": 0.9,
       "wall": "z",
@@ -509,7 +509,7 @@
       "a": "r14",
       "b": "r6",
       "x": -1.09,
-      "z": -5.93,
+      "z": -6.44,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -535,7 +535,7 @@
      {
       "a": "r12",
       "b": "r7",
-      "x": -6.19,
+      "x": -7.35,
       "z": -6.99,
       "w": 0.8,
       "wall": "z",
@@ -544,7 +544,7 @@
      {
       "a": "r12",
       "b": "r8",
-      "x": -9.6,
+      "x": -8.45,
       "z": -6.99,
       "w": 0.8,
       "wall": "z",
@@ -553,7 +553,7 @@
      {
       "a": "r12",
       "b": "r10",
-      "x": -8.73,
+      "x": -7.78,
       "z": -8.09,
       "w": 0.8,
       "wall": "z",
@@ -598,7 +598,7 @@
      {
       "a": "r0",
       "b": "r5",
-      "x": -12.83,
+      "x": -13.85,
       "z": -8.05,
       "w": 0.7,
       "wall": "z",
@@ -607,7 +607,7 @@
      {
       "a": "r0",
       "b": "r16",
-      "x": -12.83,
+      "x": -13.85,
       "z": -4.43,
       "w": 0.7,
       "wall": "z",
@@ -927,14 +927,14 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
-  "office 3"
+  "bonus room",
+  "family room"
  ],
  "scores": {
   "max_similarity": 0.842,
@@ -949,7 +949,7 @@
    },
    {
     "id": "a68d7d1f7316",
-    "score": 0.377
+    "score": 0.376
    },
    {
     "id": "c8ca47d096c4",
@@ -969,7 +969,7 @@
    },
    {
     "id": "8fc18874f14c",
-    "score": 0.408
+    "score": 0.405
    },
    {
     "id": "7b5b62e56f6e",
@@ -997,7 +997,7 @@
    },
    {
     "id": "0b2563338536",
-    "score": 0.578
+    "score": 0.575
    }
   ],
   "by_part": {
@@ -1015,7 +1015,7 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "r6 (bedroom) has no outside wall: made it a office",
+   "r6 (bedroom) has no outside wall: it trades places with r15 (office), which has a window",
    "r7 (bedroom) has no outside wall: made it a office"
   ]
  },

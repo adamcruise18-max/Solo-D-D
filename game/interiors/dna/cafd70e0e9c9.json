@@ -345,8 +345,8 @@
      },
      {
       "id": "r9",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -10.76,
        -4.95,
@@ -356,8 +356,8 @@
      },
      {
       "id": "r10",
-      "name": "office 2",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        -14.4,
        -4.95,
@@ -1002,9 +1002,9 @@
   "garage",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
-  "office 2"
+  "game room"
  ],
  "scores": {
   "max_similarity": 0.734,
@@ -1023,7 +1023,7 @@
    },
    {
     "id": "8a513463b0b9",
-    "score": 0.653
+    "score": 0.662
    },
    {
     "id": "a311d12a3e06",
@@ -1035,15 +1035,15 @@
    },
    {
     "id": "55b90bbfa67e",
-    "score": 0.635
+    "score": 0.605
    },
    {
     "id": "7163f245e090",
-    "score": 0.603
+    "score": 0.609
    },
    {
     "id": "0e86c5968220",
-    "score": 0.541
+    "score": 0.572
    },
    {
     "id": "a82ac07f3088",
@@ -1055,7 +1055,7 @@
    },
    {
     "id": "4d92ab1b64da",
-    "score": 0.411
+    "score": 0.409
    },
    {
     "id": "46d85c0af003",

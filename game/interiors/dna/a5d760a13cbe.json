@@ -202,7 +202,7 @@
    "style": "ranch: follows the street template (ranch); fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1956",
    "materials": "siding lap wood: common for ranch in 1946-1964",
-   "size": "227 m2 (2443 ft2) heated: medium, 1 bedroom",
+   "size": "227 m2 (2443 ft2) heated: medium, 3 bedrooms",
    "roof": "map roof hipped, H footprint with wings: cross hip; pitch 22 deg from rise 1.4 m over 6.8 m",
    "garage": "the 4.0 x 7.2 m wing is the size of a garage"
   }
@@ -249,8 +249,8 @@
      },
      {
       "id": "r3",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        4.62,
        -3.38,
@@ -316,7 +316,7 @@
      },
      {
       "id": "r9",
-      "name": "office 2",
+      "name": "office",
       "kind": "office",
       "rect": [
        -6.13,
@@ -327,7 +327,7 @@
      },
      {
       "id": "r10",
-      "name": "office 3",
+      "name": "den",
       "kind": "office",
       "rect": [
        -6.13,
@@ -338,7 +338,7 @@
      },
      {
       "id": "r11",
-      "name": "office 4",
+      "name": "study",
       "kind": "office",
       "rect": [
        -6.13,
@@ -371,8 +371,8 @@
      },
      {
       "id": "r14",
-      "name": "office 5",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        4.62,
        -7.65,
@@ -958,15 +958,15 @@
   "kitchen",
   "living room",
   "bedroom",
+  "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "dining room",
   "family room",
-  "office",
-  "office 2",
-  "office 3",
-  "office 4"
+  "den",
+  "office"
  ],
  "scores": {
   "max_similarity": 0.737,
@@ -989,7 +989,7 @@
    },
    {
     "id": "0e86c5968220",
-    "score": 0.607
+    "score": 0.572
    },
    {
     "id": "0ebcd3ab325a",
@@ -1005,7 +1005,7 @@
    },
    {
     "id": "4d92ab1b64da",
-    "score": 0.487
+    "score": 0.479
    },
    {
     "id": "b3c242694f6a",
@@ -1021,7 +1021,7 @@
    },
    {
     "id": "92243ecfd371",
-    "score": 0.593
+    "score": 0.623
    },
    {
     "id": "182c84941156",
@@ -1051,8 +1051,8 @@
    "no hall to r11 (bedroom): door from r10 (bedroom)",
    "no hall to r18 (closet): door from r11 (bedroom)",
    "no hall to r13 (hall): door from r9 (bedroom)",
-   "r9 (bedroom) has no outside wall: made it a office",
-   "r10 (bedroom) has no outside wall: made it a office",
+   "r9 (bedroom) has no outside wall: it trades places with r14 (office), which has a window",
+   "r10 (bedroom) has no outside wall: it trades places with r3 (office), which has a window",
    "r11 (bedroom) has no outside wall: made it a office"
   ]
  },

@@ -469,7 +469,7 @@
      },
      {
       "id": "r20",
-      "name": "office 2",
+      "name": "den",
       "kind": "office",
       "rect": [
        9.35,
@@ -1057,14 +1057,14 @@
   "main bathroom",
   "laundry room",
   "dining room",
-  "office"
+  "den"
  ],
  "scores": {
   "max_similarity": 0.771,
   "nearest": [
    {
     "id": "52516dc9307c",
-    "score": 0.641
+    "score": 0.644
    },
    {
     "id": "6c9506c53b04",
@@ -1080,7 +1080,7 @@
    },
    {
     "id": "7e9a0fa1e46a",
-    "score": 0.587
+    "score": 0.557
    },
    {
     "id": "d3eaa5d00f7f",
@@ -1112,7 +1112,7 @@
    },
    {
     "id": "e48999b0feb5",
-    "score": 0.59
+    "score": 0.586
    },
    {
     "id": "d15ddb437f06",
@@ -1120,7 +1120,7 @@
    },
    {
     "id": "323bba051f11",
-    "score": 0.595
+    "score": 0.598
    }
   ],
   "by_part": {

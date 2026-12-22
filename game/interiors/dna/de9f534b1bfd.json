@@ -168,7 +168,7 @@
    "style": "ranch: 1965-1980 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1965-1980 (no year-built data yet); this house about 1966",
    "materials": "brick veneer: common for ranch in 1965-1980",
-   "size": "138 m2 (1485 ft2) heated: medium, 1 bedroom",
+   "size": "138 m2 (1485 ft2) heated: medium, 2 bedrooms",
    "roof": "map roof hipped, L footprint with wings: cross hip; pitch 29 deg from rise 2.8 m over 10.3 m",
    "garage": "ranch: a carport beside the house (15 % of these)"
   }
@@ -248,12 +248,12 @@
      },
      {
       "id": "r6",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
-       -3.23,
+       -6.06,
        -8.36,
-       0.52,
+       -2.31,
        -5.43
       ]
      },
@@ -326,18 +326,30 @@
      },
      {
       "id": "r13",
-      "name": "office 2",
-      "kind": "office",
+      "name": "hall 2",
+      "kind": "hall",
       "rect": [
-       -6.06,
-       -8.36,
-       -3.23,
+       -2.31,
+       -6.53,
+       0.52,
        -5.43
       ]
      },
      {
       "id": "r14",
       "name": "bathroom 3",
+      "kind": "bathroom",
+      "rect": [
+       -2.31,
+       -8.36,
+       0.52,
+       -6.53
+      ],
+      "ensuite_of": "r6"
+     },
+     {
+      "id": "r15",
+      "name": "bathroom 4",
       "kind": "bathroom",
       "rect": [
        -6.06,
@@ -362,7 +374,7 @@
       "a": "r4",
       "b": "r3",
       "x": -1.06,
-      "z": -2.79,
+      "z": -4.88,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -371,7 +383,7 @@
       "a": "r4",
       "b": "r5",
       "x": 2.69,
-      "z": -1.65,
+      "z": -2.6,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -380,14 +392,14 @@
       "a": "r4",
       "b": "r12",
       "x": 2.69,
-      "z": -4.29,
+      "z": -3.65,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
      },
      {
       "a": "r4",
-      "b": "r6",
+      "b": "r13",
       "x": -0.27,
       "z": -5.43,
       "w": 0.8,
@@ -395,19 +407,28 @@
       "kind": "door"
      },
      {
-      "a": "r4",
-      "b": "r10",
-      "x": 1.07,
-      "z": -5.43,
+      "a": "r13",
+      "b": "r6",
+      "x": -2.31,
+      "z": -5.98,
       "w": 0.8,
-      "wall": "z",
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r13",
+      "b": "r10",
+      "x": 0.52,
+      "z": -5.98,
+      "w": 0.8,
+      "wall": "x",
       "kind": "door"
      },
      {
       "a": "r10",
       "b": "r0",
       "x": 0.52,
-      "z": -9.95,
+      "z": -8.91,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -416,7 +437,7 @@
       "a": "r10",
       "b": "r7",
       "x": 1.62,
-      "z": -6.81,
+      "z": -7.69,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
@@ -425,7 +446,7 @@
       "a": "r10",
       "b": "r9",
       "x": 1.62,
-      "z": -10.43,
+      "z": -9.76,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
@@ -449,19 +470,10 @@
       "kind": "opening"
      },
      {
-      "a": "r2",
-      "b": "r13",
-      "x": -4.76,
-      "z": -5.43,
-      "w": 0.8,
-      "wall": "z",
-      "kind": "door"
-     },
-     {
       "a": "r0",
-      "b": "r14",
+      "b": "r15",
       "x": -2.93,
-      "z": -9.95,
+      "z": -11.05,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
@@ -470,7 +482,7 @@
       "a": "r5",
       "b": "r1",
       "x": 3.89,
-      "z": -1.28,
+      "z": -1.87,
       "w": 0.8,
       "wall": "x",
       "kind": "door"
@@ -478,10 +490,19 @@
      {
       "a": "r1",
       "b": "r11",
-      "x": 4.99,
+      "x": 5.54,
       "z": -2.42,
       "w": 0.8,
       "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r6",
+      "b": "r14",
+      "x": -2.31,
+      "z": -7.44,
+      "w": 0.7,
+      "wall": "x",
       "kind": "door"
      },
      {
@@ -546,6 +567,16 @@
       "wall": "z"
      },
      {
+      "room": "r6",
+      "x": -6.06,
+      "z": -6.91,
+      "w": 1.2,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "slider",
+      "wall": "x"
+     },
+     {
       "room": "r9",
       "x": 2.87,
       "z": -11.6,
@@ -556,17 +587,7 @@
       "wall": "z"
      },
      {
-      "room": "r13",
-      "x": -6.06,
-      "z": -6.91,
-      "w": 1,
-      "h": 1.2,
-      "sill": 0.85,
-      "kind": "slider",
-      "wall": "x"
-     },
-     {
-      "room": "r14",
+      "room": "r15",
       "x": -4.51,
       "z": -11.55,
       "w": 0.6,
@@ -688,21 +709,21 @@
     "style": "slider"
    },
    {
+    "wall": 0,
+    "at": 4.81,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "slider"
+   },
+   {
     "wall": 5,
     "at": 1.41,
     "floor": 0,
     "w": 0.6,
     "h": 0.6,
     "sill": 1.4,
-    "style": "slider"
-   },
-   {
-    "wall": 0,
-    "at": 4.81,
-    "floor": 0,
-    "w": 1,
-    "h": 1.2,
-    "sill": 0.85,
     "style": "slider"
    },
    {
@@ -740,13 +761,13 @@
   "kitchen",
   "living room",
   "bedroom",
+  "bedroom 2",
   "bathroom",
   "bathroom 2",
   "bathroom 3",
+  "bathroom 4",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
   "utility room",
   "storage room"
  ],
@@ -755,11 +776,11 @@
   "nearest": [
    {
     "id": "ae9933078fba",
-    "score": 0.441
+    "score": 0.471
    },
    {
     "id": "401d343634d4",
-    "score": 0.377
+    "score": 0.408
    },
    {
     "id": "52f9c221ba71",
@@ -771,7 +792,7 @@
    },
    {
     "id": "8fc18874f14c",
-    "score": 0.414
+    "score": 0.41
    },
    {
     "id": "af1520247abc",
@@ -791,7 +812,7 @@
    },
    {
     "id": "a68d7d1f7316",
-    "score": 0.352
+    "score": 0.351
    },
    {
     "id": "fd70adaf2e25",
@@ -828,9 +849,7 @@
   "ok": true,
   "errors": [],
   "warnings": [],
-  "repairs": [
-   "r6 (bedroom) has no outside wall: made it a office"
-  ]
+  "repairs": []
  },
  "texture": {
   "id": "de9f534b1bfd",

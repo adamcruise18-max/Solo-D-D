@@ -318,8 +318,8 @@
      },
      {
       "id": "r9",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        4.17,
        -8.55,
@@ -329,8 +329,8 @@
      },
      {
       "id": "r10",
-      "name": "office 2",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        7.27,
        -8.55,
@@ -903,9 +903,9 @@
   "garage",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
-  "office 2"
+  "game room"
  ],
  "scores": {
   "max_similarity": 0.747,

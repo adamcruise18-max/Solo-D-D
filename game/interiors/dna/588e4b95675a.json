@@ -190,7 +190,7 @@
    "style": "bungalow: 1946-1964 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1951",
    "materials": "siding shingle: common for bungalow in 1946-1964",
-   "size": "177 m2 (1905 ft2) heated: medium, 1 bedroom",
+   "size": "177 m2 (1905 ft2) heated: medium, 2 bedrooms",
    "roof": "map roof hipped, L footprint with wings: hip; pitch 22 deg from rise 1.8 m over 8.7 m",
    "garage": "the 6.8 x 4.0 m wing at the front is the size of a garage"
   }
@@ -249,8 +249,8 @@
      },
      {
       "id": "r4",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        -3.66,
        -8.55,
@@ -283,8 +283,8 @@
      },
      {
       "id": "r7",
-      "name": "office 2",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        5.58,
        -4.74,
@@ -294,8 +294,8 @@
      },
      {
       "id": "r8",
-      "name": "office 3",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        9.09,
        -4.74,
@@ -831,14 +831,14 @@
   "kitchen",
   "living room",
   "bedroom",
+  "bedroom 2",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
-  "office 3",
+  "bonus room",
+  "family room",
   "hall closet"
  ],
  "scores": {
@@ -921,8 +921,8 @@
   "warnings": [],
   "repairs": [
    "no hall to r1 (garage): door from r8 (bedroom)",
-   "r7 (bedroom) has no outside wall: made it a office",
-   "r8 (bedroom) has no outside wall: made it a office"
+   "r8 (bedroom) has no outside wall: made it a office",
+   "r7 (bedroom) has no outside wall: it trades places with r4 (office), which has a window"
   ]
  },
  "texture": {

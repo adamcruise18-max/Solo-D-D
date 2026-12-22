@@ -249,8 +249,8 @@
      },
      {
       "id": "r4",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        12.6,
        2.54,
@@ -531,7 +531,7 @@
      },
      {
       "id": "r12",
-      "name": "office 2",
+      "name": "office",
       "kind": "office",
       "rect": [
        10.95,
@@ -983,9 +983,9 @@
   "bathroom 2",
   "main bathroom",
   "dining room",
+  "bonus room",
   "family room",
   "office",
-  "office 2",
   "half bath"
  ],
  "scores": {

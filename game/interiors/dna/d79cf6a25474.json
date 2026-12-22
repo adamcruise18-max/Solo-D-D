@@ -203,7 +203,7 @@
    "style": "traditional: 1946-1964 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1957",
    "materials": "siding lap vinyl: common for traditional in 1946-1964 (new siding in a remodel)",
-   "size": "265 m2 (2852 ft2) heated: large, 2 bedrooms",
+   "size": "265 m2 (2852 ft2) heated: large, 3 bedrooms",
    "roof": "map roof gabled, H footprint with wings: cross gable; pitch 22 deg from rise 1.7 m over 8.3 m",
    "garage": "no garage wing in the footprint, and 15 % of traditional houses have none: driveway parking"
   }
@@ -372,8 +372,8 @@
      },
      {
       "id": "r14",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        -3.85,
        -16.25,
@@ -405,7 +405,7 @@
      },
      {
       "id": "r17",
-      "name": "office 3",
+      "name": "den",
       "kind": "office",
       "rect": [
        -0.97,
@@ -428,8 +428,8 @@
      },
      {
       "id": "r19",
-      "name": "office 4",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        8.63,
        -8.33,
@@ -977,21 +977,21 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
-  "office 2",
-  "office 3"
+  "den"
  ],
  "scores": {
-  "max_similarity": 0.678,
+  "max_similarity": 0.684,
   "nearest": [
    {
     "id": "e48999b0feb5",
-    "score": 0.601
+    "score": 0.597
    },
    {
     "id": "7dacda19afca",
@@ -1007,11 +1007,11 @@
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.678
+    "score": 0.684
    },
    {
     "id": "ca4ae3a37d74",
-    "score": 0.627
+    "score": 0.597
    },
    {
     "id": "c48e61ee579b",
@@ -1019,11 +1019,11 @@
    },
    {
     "id": "0a0b50c3f116",
-    "score": 0.614
+    "score": 0.62
    },
    {
     "id": "28f721ff68ee",
-    "score": 0.513
+    "score": 0.543
    },
    {
     "id": "a9466eff3b46",
@@ -1031,11 +1031,11 @@
    },
    {
     "id": "52516dc9307c",
-    "score": 0.631
+    "score": 0.634
    },
    {
     "id": "7e9a0fa1e46a",
-    "score": 0.551
+    "score": 0.581
    },
    {
     "id": "d82a592fac8b",
@@ -1053,7 +1053,7 @@
   "by_part": {
    "silhouette": 0.908,
    "roof": 0.85,
-   "openings": 0.16,
+   "openings": 0.2,
    "details": 0.404,
    "materials": 1,
    "proportions": 0.962,
@@ -1066,7 +1066,7 @@
   "warnings": [],
   "repairs": [
    "no hall to r14 (office): door from r3 (bedroom)",
-   "r9 (bedroom) has no outside wall: made it a office"
+   "r9 (bedroom) has no outside wall: it trades places with r14 (office), which has a window"
   ]
  },
  "texture": {

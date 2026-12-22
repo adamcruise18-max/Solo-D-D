@@ -215,7 +215,7 @@
    "style": "traditional: 1946-1964 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1957",
    "materials": "brick veneer: common for traditional in 1946-1964; siding batten lower band",
-   "size": "235 m2 (2530 ft2) heated: large, 2 bedrooms",
+   "size": "235 m2 (2530 ft2) heated: large, 3 bedrooms",
    "roof": "map roof hipped, irregular footprint with wings: cross hip; pitch 20 deg from rise 1.5 m over 8.3 m",
    "garage": "the 7.1 x 4.5 m wing at the front is the size of a garage"
   }
@@ -341,8 +341,8 @@
      },
      {
       "id": "r10",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        8.25,
        -5.55,
@@ -352,8 +352,8 @@
      },
      {
       "id": "r11",
-      "name": "office 2",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        11.8,
        -5.55,
@@ -420,8 +420,8 @@
      },
      {
       "id": "r17",
-      "name": "office 3",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        -4.45,
        -4.31,
@@ -1093,21 +1093,21 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "bathroom 2",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "family room",
-  "office"
+  "bonus room"
  ],
  "scores": {
   "max_similarity": 0.569,
   "nearest": [
    {
     "id": "e98e5d4379cf",
-    "score": 0.458
+    "score": 0.463
    },
    {
     "id": "6d99b424fb41",
@@ -1119,7 +1119,7 @@
    },
    {
     "id": "a9466eff3b46",
-    "score": 0.397
+    "score": 0.402
    },
    {
     "id": "7dacda19afca",
@@ -1131,7 +1131,7 @@
    },
    {
     "id": "e48999b0feb5",
-    "score": 0.509
+    "score": 0.514
    },
    {
     "id": "85d6b8c7b1f3",
@@ -1147,11 +1147,11 @@
    },
    {
     "id": "ca4ae3a37d74",
-    "score": 0.485
+    "score": 0.52
    },
    {
     "id": "28f721ff68ee",
-    "score": 0.42
+    "score": 0.39
    },
    {
     "id": "ced89667d151",
@@ -1184,7 +1184,7 @@
    "no hall to r1 (garage): door from r11 (bedroom)",
    "no hall to r15 (bathroom): door from r9 (bathroom)",
    "no hall to r2 (bedroom): door from r15 (bathroom)",
-   "r10 (bedroom) has no outside wall: made it a office",
+   "r10 (bedroom) has no outside wall: it trades places with r17 (office), which has a window",
    "r11 (bedroom) has no outside wall: made it a office"
   ]
  },

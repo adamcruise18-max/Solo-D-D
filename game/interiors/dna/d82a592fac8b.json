@@ -194,7 +194,7 @@
    "style": "bungalow: 1946-1964 mix, less of what the street has already; fits one storey and a hipped roof",
    "era": "no year-built data: through street: built 1946-1964 (no year-built data yet); this house about 1958",
    "materials": "stucco: common for bungalow in 1946-1964",
-   "size": "262 m2 (2820 ft2) heated: large, 2 bedrooms",
+   "size": "262 m2 (2820 ft2) heated: large, 3 bedrooms",
    "roof": "map roof hipped, H footprint with wings: hip; pitch 19 deg from rise 1.5 m over 8.8 m",
    "garage": "the 6.7 x 7.7 m wing at the front is the size of a garage"
   }
@@ -308,8 +308,8 @@
      },
      {
       "id": "r9",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -7.35,
        -14.88,
@@ -319,8 +319,8 @@
      },
      {
       "id": "r10",
-      "name": "office 2",
-      "kind": "office",
+      "name": "game room",
+      "kind": "family",
       "rect": [
        -7.35,
        -17.94,
@@ -374,8 +374,8 @@
      },
      {
       "id": "r15",
-      "name": "office 3",
-      "kind": "office",
+      "name": "bedroom 3",
+      "kind": "bedroom",
       "rect": [
        -7.85,
        -3.87,
@@ -396,7 +396,7 @@
      },
      {
       "id": "r17",
-      "name": "office 4",
+      "name": "office",
       "kind": "office",
       "rect": [
        -3.81,
@@ -959,14 +959,14 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "family room",
-  "office",
-  "office 2"
+  "bonus room",
+  "family room"
  ],
  "scores": {
   "max_similarity": 0.631,
@@ -977,11 +977,11 @@
    },
    {
     "id": "55b90bbfa67e",
-    "score": 0.582
+    "score": 0.612
    },
    {
     "id": "7163f245e090",
-    "score": 0.551
+    "score": 0.556
    },
    {
     "id": "7dacda19afca",
@@ -989,7 +989,7 @@
    },
    {
     "id": "92243ecfd371",
-    "score": 0.471
+    "score": 0.501
    },
    {
     "id": "22ac8db7f13b",
@@ -1001,7 +1001,7 @@
    },
    {
     "id": "52516dc9307c",
-    "score": 0.504
+    "score": 0.506
    },
    {
     "id": "d3eaa5d00f7f",
@@ -1009,7 +1009,7 @@
    },
    {
     "id": "e98e5d4379cf",
-    "score": 0.564
+    "score": 0.569
    },
    {
     "id": "46d85c0af003",
@@ -1017,7 +1017,7 @@
    },
    {
     "id": "4d92ab1b64da",
-    "score": 0.603
+    "score": 0.61
    },
    {
     "id": "d79cf6a25474",
@@ -1050,7 +1050,7 @@
    "no hall to r0 (bedroom): door from r10 (bedroom)",
    "no hall to r2 (family): door from r0 (bedroom)",
    "no hall to r7 (bathroom): door from r17 (office)",
-   "r9 (bedroom) has no outside wall: made it a office",
+   "r9 (bedroom) has no outside wall: it trades places with r15 (office), which has a window",
    "r10 (bedroom) has no outside wall: made it a office"
   ]
  },
