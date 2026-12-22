@@ -157,6 +157,37 @@ class Polygons(unittest.TestCase):
         self.assertTrue(G.near(sq, 2, 2, 0))
 
 
+class GrassMap(unittest.TestCase):
+    """Top view of the layered ground: the cells draw roads and walks as layers on top of the grass."""
+    def layered(self):
+        # base: 10 x 10 m grass at y 0; a road strip x 4..6 at y 0.02 on top of it
+        co = [(0, 0, 0), (10, 0, 0), (10, 0, 10), (0, 0, 10), (4, .02, 0), (6, .02, 0), (6, .02, 10), (4, .02, 10)]
+        return np.array(co, float), np.arange(8), np.array([4, 4]), np.array(['grass', 'asphalt'], object)
+
+    def test_road_on_top_has_no_grass(self):
+        m = G.grass_map(*self.layered(), res=0.5)
+        self.assertEqual(m['grass'].shape, (20, 20))  # rows along z, columns along x
+        x = m['x0'] + (np.arange(20) + .5) * m['res']
+        row = m['grass'][5]
+        self.assertTrue((row[(x > 4) & (x < 6)] == 0).all())
+        self.assertTrue((row[(x < 4) | (x > 6)] == 1).all())
+        self.assertAlmostEqual(float(m['y'][5, 10]), 0.02, places=5)
+        self.assertAlmostEqual(float(m['y'][5, 2]), 0.0, places=5)
+        self.assertEqual(G.grass_at(m, [1, 5, 9, -3], [5, 5, 5, 5]).tolist(), [1, 0, 1, 0])
+
+    def test_grass_on_top_wins(self):
+        co, flat, sizes, surf = self.layered()
+        surf = np.array(['asphalt', 'scrub'], object)  # rough grass strip on a car park
+        m = G.grass_map(co, flat, sizes, surf, res=0.5)
+        self.assertEqual(G.grass_at(m, [1, 5], [5, 5]).tolist(), [0, 1])
+
+    def test_slope_height(self):
+        co = np.array([(0, 0, 0), (8, 4, 0), (8, 4, 8), (0, 0, 8)], float)  # rises 1 m in 2 m to the east
+        m = G.grass_map(co, np.arange(4), np.array([4]), np.array(['grass'], object), res=1.0)
+        self.assertAlmostEqual(float(m['y'][3, 2]), 1.25, places=5)  # x 2.5
+        self.assertTrue((m['grass'] == 1).all())
+
+
 @unittest.skipIf(bpy is None, 'needs bpy and the texture library')
 class Blender(unittest.TestCase):
     def setUp(self):
@@ -207,6 +238,16 @@ class Blender(unittest.TestCase):
         me = ob.data
         us = sorted({round(d.uv[0], 4) for d in me.uv_layers.active.data})
         self.assertEqual(us, [256.0, 260.0])
+
+    def test_grass_map(self):
+        g, a = (G.linear(G.PALETTE[n][0]) for n in ('ground', 'asphalt'))
+        co = [(0, 0, 0), (10, 0, 0), (10, 0, 10), (0, 0, 10), (4, .02, 0), (6, .02, 0), (6, .02, 10), (4, .02, 10)]
+        ob = self.mesh_obj('ground_1_0', co, [(0, 3, 2, 1), (4, 7, 6, 5)], [g, a])
+        ob.location = (256, 0, 0)
+        bpy.context.view_layer.update()
+        m = BG.grass_map(ob, res=0.5)
+        self.assertAlmostEqual(m['x0'], 256.0)
+        self.assertEqual(G.grass_at(m, [257, 261, 265], [5, 5, 5]).tolist(), [1, 0, 1])
 
     def test_clear(self):
         lot = [(0, 0), (10, 0), (10, 10), (0, 10)]

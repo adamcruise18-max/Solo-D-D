@@ -65,6 +65,20 @@ Uses:
   footprints from `plan_polygon(place, dna['exterior']['footprint'])`. Other buildings stay.
 - `plan_polygon(place, pts)`: house plan points to world (formula: `tools/houses/README.md`).
 
+## Grass map: `grass_map(ob, res=0.5)`
+
+For the grass blades of the plants thread (`game/grass.py`). The cells draw the ground as
+layers: a grass base under the whole cell (4 m grid), with lawns, parks, roads and walks on top
+of it, a few cm higher. So a flag per face or per corner would put blades through the roads.
+`grass_map` gives the top view instead:
+
+- A grid over the object (default 0.5 m), rows along z, columns along x, in game world metres.
+- Each grid point takes the highest face over it. A non-grass face wins a tie of less than 1 mm.
+- `grass` (uint8): 1 where that face is grass or scrub (lawns, verges, parks, rough grass),
+  0 on all other surfaces and where no face is. `y` (float32): the height of that face, NaN
+  where no face is.
+- Returns `{'x0', 'z0', 'res', 'grass', 'y'}`. `grass_at(m, x, z)` reads the grid (0 outside).
+
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.
