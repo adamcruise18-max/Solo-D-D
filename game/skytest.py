@@ -8,10 +8,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 SHOTS = [  # name, day, hour, weather, yaw (deg from north), pitch
     ('noon', 27, 12, 'clear', 200, 14), ('sunset', 27, 16.1, 'clear', 230, 12), ('afterglow', 27, 16.85, 'clear', 235, 14),
-    ('dawn', 27, 7.6, 'cloudy', 125, 14), ('cloudy', 27, 14, 'cloudy', 20, 16), ('rain', 27, 12, 'rain', 180, 14),
+    ('dawn', 27, 7.6, 'cloudy', 125, 14), ('cloudy', 27, 14, 'cloudy', 20, 16), ('dusk', 27, 16.4, 'cloudy', 60, 8), ('rain', 27, 12, 'rain', 180, 4),
     ('storm', 27, 13, 'windstorm', 200, 14), ('snow', 27, 12, 'snow', 180, 14), ('fullmoon', 29, 21, 'clear', 95, 35),
     ('orion', 14, 23, 'clear', 150, 38),
+    ('heavyrain', 27, 12, 'heavy_rain', 180, 4), ('snowfall', 27, 12, 'snow', 180, 4),
     ('inside', 27, 12, 'clear', 200, 14), ('outside', 27, 12, 'clear', 200, 14)]  # inside: almost black; outside: as noon
+if os.environ.get('SKYTEST_ONLY'):                # for example SKYTEST_ONLY=rain,snowfall
+    SHOTS = [x for x in SHOTS if x[0] in os.environ['SKYTEST_ONLY'].split(',')]
 _n = {'i': -1, 'wait': 0, 'cost': [], 't0': None, 'frames': 0}
 
 
@@ -39,6 +42,10 @@ def make():
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 100)); bpy.context.object.name = bpy.context.object.data.name = 'Sun'
     cam = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye')); sc.collection.objects.link(cam)
     cam.location = (0, 0, 1.65); cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.lens = 24; cam.data.clip_end = 5000; sc.camera = cam
+    # a pane of a room window, to see its light in the 'inside' picture
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-1.7, -4, 1.8)); bpy.context.object.scale = (2, .02, 1.3)
+    g = bpy.data.materials.new('wb_0.62_0.72_0.78'); bpy.context.object.data.materials.append(g)
+    bpy.context.object.name = 'Pane'
     sky.build(sc)
     add_logic(sc, 'skytest.frame')
     player_view_and_save(os.path.join(HERE, 'skytest.blend'))
@@ -57,7 +64,7 @@ def frame(cont):
             _name, d, h, w, yaw, pitch = SHOTS[s['i']]
             sc.objects['Eye'].worldOrientation = Euler((math.radians(90 + pitch), 0, -math.radians(yaw))).to_matrix()
             sky._s['t'] = None                      # show this moment at once
-            s['view'] = {'time': d * 1440 + h * 60, 'weather': {'type': w}}; s['wait'] = 12
+            s['view'] = {'time': d * 1440 + h * 60, 'weather': {'type': w, 'wind': 30 if w == 'windstorm' else 8}}; s['wait'] = 12
         s['wait'] -= 1
         if s['wait'] == 4:
             bge.render.makeScreenshot(os.path.join(out, SHOTS[s['i']][0] + '.png'))
@@ -68,6 +75,7 @@ def frame(cont):
         sky.MIN_PER_S = 24
         s['view'] = {'time': 27 * 1440 + 360 + int(real * 24), 'weather': {'type': 'clear' if real < 25 else 'rain'}}
         sc.objects['Eye'].worldOrientation = Euler((math.radians(104), 0, -math.radians(120 + real * 2.2))).to_matrix()
+    sc.objects['Pane'].visible = bool(out and SHOTS[s['i']][0] == 'inside')
     t = time.perf_counter(); sky.frame(sc, s['view'], 'door' if out and SHOTS[s['i']][0] == 'inside' else None); s['cost'].append(time.perf_counter() - t)
 
 

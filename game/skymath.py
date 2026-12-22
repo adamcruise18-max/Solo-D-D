@@ -20,19 +20,19 @@ MOON_STR = 0.16
 # fair, broken, overcast: how much of each cloud image. sun: share of the sun that gets through.
 # dark: brightness of the clouds and the ground light. fog: for game/look.py. haze: how much the
 # horizon colour covers the low sky, haze_h: how high (0..1). tint: colour of the air. soft: sun
-# lamp angle (deg). wind: cloud speed.
-_KEYS = ('fair', 'broken', 'overcast', 'sun', 'dark', 'fog', 'haze', 'haze_h', 'tint_r', 'tint_g', 'tint_b', 'soft', 'wind')
+# lamp angle (deg). wind: cloud speed. rain, snow: how much falls (game/precip.py).
+_KEYS = ('fair', 'broken', 'overcast', 'sun', 'dark', 'fog', 'haze', 'haze_h', 'tint_r', 'tint_g', 'tint_b', 'soft', 'wind', 'rain', 'snow')
 LOOKS = {k: dict(zip(_KEYS, map(float, v))) for k, v in {
-    'clear':      (1.0, 0.0, 0.0, 1.00, 1.00, 0.02, 0.10, 0.05, 1.00, 1.00, 1.00, 0.6, 1.0),
-    'cloudy':     (0.6, 1.0, 0.0, 0.50, 0.90, 0.05, 0.25, 0.06, 1.00, 1.00, 1.00, 2.0, 1.4),
-    'fog':        (0.0, 0.3, 0.7, 0.05, 0.95, 0.85, 1.00, 0.90, 1.00, 1.00, 1.00, 20.0, 0.3),
-    'rain':       (0.0, 0.0, 1.0, 0.03, 0.78, 0.25, 0.80, 0.11, 0.97, 1.00, 1.03, 20.0, 1.5),
-    'heavy_rain': (0.0, 0.0, 1.0, 0.00, 0.52, 0.42, 0.92, 0.17, 0.95, 1.00, 1.05, 20.0, 2.0),
-    'windstorm':  (0.0, 1.0, 0.82, 0.08, 0.50, 0.16, 0.60, 0.08, 0.95, 1.00, 1.04, 8.0, 5.0),
-    'snow':       (0.0, 0.0, 1.0, 0.03, 1.05, 0.45, 0.95, 0.26, 0.99, 1.00, 1.02, 20.0, 1.0),
-    'ice_storm':  (0.0, 0.0, 1.0, 0.01, 0.72, 0.35, 0.90, 0.17, 0.94, 1.00, 1.06, 20.0, 1.6),
-    'heat_wave':  (0.3, 0.0, 0.0, 0.95, 1.00, 0.12, 0.55, 0.14, 1.05, 1.00, 0.88, 0.6, 0.4),
-    'smoke':      (0.4, 0.0, 0.0, 0.16, 0.62, 0.55, 0.96, 0.60, 1.50, 0.76, 0.30, 4.0, 0.4),
+    'clear':      (1.0, 0.0, 0.0, 1.00, 1.00, 0.02, 0.10, 0.05, 1.00, 1.00, 1.00, 0.6, 1.0, 0.0, 0.0),
+    'cloudy':     (0.6, 1.0, 0.0, 0.50, 0.90, 0.05, 0.25, 0.06, 1.00, 1.00, 1.00, 2.0, 1.4, 0.0, 0.0),
+    'fog':        (0.0, 0.3, 0.7, 0.05, 0.95, 0.85, 1.00, 0.90, 1.00, 1.00, 1.00, 20.0, 0.3, 0.0, 0.0),
+    'rain':       (0.0, 0.0, 1.0, 0.03, 0.78, 0.25, 0.80, 0.11, 0.97, 1.00, 1.03, 20.0, 1.5, 0.5, 0.0),
+    'heavy_rain': (0.0, 0.0, 1.0, 0.00, 0.52, 0.42, 0.92, 0.17, 0.95, 1.00, 1.05, 20.0, 2.0, 1.0, 0.0),
+    'windstorm':  (0.0, 1.0, 0.82, 0.08, 0.50, 0.16, 0.60, 0.08, 0.95, 1.00, 1.04, 8.0, 5.0, 0.4, 0.0),
+    'snow':       (0.0, 0.0, 1.0, 0.03, 1.05, 0.45, 0.95, 0.26, 0.99, 1.00, 1.02, 20.0, 1.0, 0.0, 0.6),
+    'ice_storm':  (0.0, 0.0, 1.0, 0.01, 0.72, 0.35, 0.90, 0.17, 0.94, 1.00, 1.06, 20.0, 1.6, 0.6, 0.0),
+    'heat_wave':  (0.3, 0.0, 0.0, 0.95, 1.00, 0.12, 0.55, 0.14, 1.05, 1.00, 0.88, 0.6, 0.4, 0.0, 0.0),
+    'smoke':      (0.4, 0.0, 0.0, 0.16, 0.62, 0.55, 0.96, 0.60, 1.50, 0.76, 0.30, 4.0, 0.4, 0.0, 0.0),
 }.items()}
 
 with open(os.path.join(DATA, 'atmosphere.json'), encoding='utf8') as _f:
@@ -190,12 +190,18 @@ def sky_state(t, look):
     grey_k = 0.85 * min(1.0, look['overcast'] + 0.25 * look['broken'])   # thick cloud mixes all light to grey
     c_sun, c_amb = (_mix(c, (lum(c) * 0.94, lum(c), lum(c) * 1.07), grey_k) for c in (c_sun, c_amb))
 
+    # low sun: only the sky near the sun is deep red, but the fog and the clouds have one colour for all
+    # directions. So mix them to grey of the same brightness, more with broken cloud
+    pale = (1 - smooth(2, 9, alt)) * min(0.62, 0.15 + 0.5 * look['broken'])
+    c_sun = _mix(c_sun, (lum(c_sun),) * 3, pale)
+
     # horizon: clear air, or the grey under the clouds
     clear_h = tuple(h * gain + n * 1.5 for h, n in zip(_table('horizon', alt), dark_sky))
     top_l = max(sun[2], 0.0)
     grey = tuple((a * 0.55 + s * (0.10 + 0.25 * top_l)) for a, s in zip(c_amb, c_sun))
     under = min(1.0, look['overcast'] + 0.35 * look['broken'])
     hor = _mix(tuple(h * d for h, d in zip(clear_h, tint)), grey, under)
+    hor = _mix(hor, (lum(hor),) * 3, pale)
     if look['sun'] < 0.5 and look['tint_b'] < 0.8:      # smoke
         hor = tuple(h * look['dark'] for h in hor)
 
@@ -212,3 +218,12 @@ def sky_state(t, look):
         'moon_gain': 0.30 + 0.75 * night,
         'cloud_dir': sun if alt > -4 else mo['dir'],
     }
+
+
+def step_due(old, new):
+    """True when the sky changed enough to see. old, new = (game minute, cloud turn, look, height of the
+    sun as a sine). Each change of the world costs a slow frame in the game (25 ms on Adam's PC)."""
+    (t0, turn0, look0, _), (t, turn, look, up) = old, new
+    low = -0.21 < up < 0.09                       # sun near the horizon: the light changes fast
+    return (abs(t - t0) >= (0.15 if low else 0.6) or abs(turn - turn0) >= 0.0012
+            or any(abs(look[k] - look0[k]) > 0.01 * max(1.0, abs(look0[k])) for k in look))
