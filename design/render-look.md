@@ -15,12 +15,14 @@ Adam (2026-12-22): "do something that would just improve the overall quality of 
 | Contact shadows and bounce light | Eevee fast GI (`use_raytracing`, `use_fast_gi`) | look.py |
 | Fog | one 2D filter: depth buffer, colour from the sky state, more fog near the ground, warm glow round the sun | look.py |
 | Edges | anti-aliasing in the last 2D filter, plus a small sharpen | look.py |
+| Room lamps | only the lamps of the house you are in are on; strength and colour follow the daylight | look.py |
+| Grain on plain walls | smoothing in the last filter, only inside buildings | look.py |
 | Sky, sun, moon | `game/sky.py` gives `sun_dir, sun_color, sun_str, horizon, fog, night, moon` | sky thread |
 
 look.py does not touch the World or the Sun object. It works without a sky state (default day values).
 
 ## Quality levels
-`low`: contrast, fog, edges. `medium`: + fast GI at half size. `high`: + fast GI at full size, more shadow rays.
+`low`: contrast, fog, edges. `medium`: + fast GI at half size. `high`: + fast GI at full size, 2 shadow rays.
 The game starts at medium. If the frame rate stays under 40 fps for 5 s, it goes down one level.
 It does not go up again by itself. The environment variable `LL_LOOK` sets a fixed level (`off` = no look module).
 

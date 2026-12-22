@@ -29,6 +29,25 @@ class Fog(unittest.TestCase):
         self.assertEqual(m.params({'fog': 9}, None)['density'], m.params({'fog': 1}, None)['density'])
 
 
+class Rooms(unittest.TestCase):
+    LAMPS = [('a', (0, 0, -50)), ('b', (12, 5, -50)), ('far', (80, 0, -50)), ('deep', (0, 0, -75))]
+
+    def test_only_the_lamps_of_this_house_are_on(self):
+        self.assertEqual(m.near_lamps(self.LAMPS, (1, 1, -51)), {'a', 'b'})
+
+    def test_no_room_lamp_is_on_outside(self):
+        self.assertEqual(m.near_lamps(self.LAMPS, (1, 1, 2)), set())
+
+    def test_rooms_are_darker_at_night_but_not_black(self):
+        day, night = m.room_light({'night': 0})[0], m.room_light({'night': 1})[0]
+        self.assertEqual(day, 1.0)
+        self.assertTrue(0.1 < night < 0.5)
+
+    def test_night_light_is_cooler(self):
+        day, night = m.room_light(None)[1], m.room_light({'night': 1})[1]
+        self.assertGreater(night[2] / night[0], day[2] / day[0])
+
+
 class Quality(unittest.TestCase):
     def run_fps(self, q, fps, seconds):
         for _ in range(int(fps * seconds)):

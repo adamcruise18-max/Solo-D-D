@@ -4,7 +4,8 @@ The World and the Sun belong to game/sky.py: this module only reads its state.""
 import os, time
 import look_model as model
 
-_st = {'q': None, 'last': None, 'fog': None, 'edge': None}
+_st = {'q': None, 'last': None, 'fog': None, 'edge': None,
+       'lamps': None, 'power': {}, 'place': 0}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -44,6 +45,7 @@ void main(void)
 
 # FXAA (short form) on a compressed brightness, then a small sharpen where there is no edge.
 EDGE = """
+uniform float u_smooth;  // 1 inside buildings: smooth the light grain on plain walls
 float lum(vec3 c) { float l = dot(max(c, 0.0), vec3(0.299, 0.587, 0.114)); return sqrt(l / (1.0 + l)); }
 vec3 at(vec2 uv) { return texture(bgl_RenderedTexture, uv).rgb; }
 void main(void)
@@ -63,6 +65,16 @@ void main(void)
     vec3 r2 = 0.5 * r1 + 0.25 * (at(uv - dir * 0.5) + at(uv + dir * 0.5));
     float l2 = lum(r2);
     o = (l2 < lo || l2 > hi) ? r1 : r2;
+  }
+  else if (u_smooth > 0.5) {
+    // mean of the near pixels of the same brightness (walls have no fine detail to lose)
+    vec3 sum = m; float w = 1.0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+      vec3 q = at(uv + vec2(x, y) * 1.5 * px);
+      float k = max(0.0, 1.0 - abs(lum(q) - lm) * 18.0);
+      sum += q * k; w += k;
+    }
+    o = sum / w;
   }
   else {
     o = max(m + (m - 0.25 * (nw + ne + sw + se)) * 0.35, 0.0);
@@ -127,6 +139,29 @@ def frame(sc, view, inside=None, sky=None):
     f.setUniform4f('u_sun', sun.x, sun.y, sun.z, min(p['sun_str'], 4.0) * 0.08 * day)
     f.setUniform4f('u_glow', *p['sun_color'], 1.12)
     f.setUniform4f('u_up', up.x, up.y, up.z, 1.65)
+    _st['edge'].setUniform1f('u_smooth', 1.0 if inside else 0.0)
+    _lamps(sc, cam, sky, inside)
+
+
+def _lamps(sc, cam, sky, inside):
+    """Room lamps: only those of this house are on (hundreds of lamps with shadows are slow and
+    grainy), and they follow the daylight."""
+    if _st['lamps'] is None:
+        lamps = [o for o in sc.objects if '_light' in o.name and o.blenderObject.type == 'LIGHT']
+        _st['lamps'] = [(o.name, tuple(o.worldPosition)) for o in lamps]
+        _st['power'] = {o.name: o.blenderObject.data.energy for o in lamps}
+    level, colour = model.room_light(sky)
+    place = (inside, round(level, 2))
+    if place == _st['place']:
+        return
+    _st['place'] = place
+    on = model.near_lamps(_st['lamps'], cam.worldPosition) if inside else set()
+    for name, _ in _st['lamps']:
+        o = sc.objects[name]
+        o.visible = name in on
+        if name in on:
+            data = o.blenderObject.data  # UPBGE 0.50 lamps have no energy in the bge API
+            data.energy, data.color = _st['power'][name] * level, colour
 
 
 def _vec(v):

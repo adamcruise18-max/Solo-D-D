@@ -136,3 +136,9 @@ A room to walk round and look at every item, prop and fixture in 3D, to comment 
   `game/make_devroom.py` (builds the room; with `-b` it renders check pictures with CPU Cycles,
   `DEVROOM_LIGHT=sunset` for a light preset), `game/devlight.py` (light presets in bpy),
   `game/devroom.py` (logic). Pictures: `production/qa/evidence/devroom/`.
+
+## Render look (2026-12-22)
+`game/look.py` (plan: `design/render-look.md`) sets contrast, contact shadows, fog, clean edges and the
+room lamps. Numbers are in `game/look_model.py` (test `game/test_look.py`). It reads the state
+that `sky.frame` returns. `LL_LOOK=low|medium|high` sets a fixed level; `LL_LOOK=off` stops the module.
+Pictures from fixed cameras: `tools/look/README.md`.
