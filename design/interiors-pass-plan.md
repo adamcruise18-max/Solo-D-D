@@ -106,6 +106,15 @@ id) and 2 civic buildings (kind 5). No door has a place id.
 - **One street, one development.** A street that crosses a cell line keeps the era, template,
   base year, mix and upkeep of its first part (neighbourhood field `inherited_from`). The key
   stays `nb:<cell>:<street>`, so the mean footprint is still per cell.
+- **No strip rooms** (found in the first batch: 1.7 x 6.5 m bathrooms, 3 x 10 m bedrooms). A room
+  longer than its kind's limit and more than twice as long as wide is cut in two. The room keeps
+  the end with its way in (and the front door); the far part becomes a closet, walk-in closet,
+  linen closet, pantry, storage room, ensuite, office or dining room, entered from the hall or
+  only through the room it was cut from. A living, family or dining room narrower than 2.0 to
+  2.2 m is a hall (the entry if the front door opens into it). Ring 1 keeps its plans (frozen).
+- **Key furniture.** When a bed, fridge, counter, sofa or desk fits nowhere, it may come to
+  0.55 m of a door gap (not 0.9 m); the path between the doors stays clear. A bed can stand
+  with its long side to the wall.
 - **Insides.** `layout.mjs` makes `game/interiors/houses/<id>.json` for every door with a DNA
   file (`dnadress.mjs`, the same as ring 1) and sets its stage to detail.
 - **Stream index.** `game/interiors/cells/<cx>_<cz>.json`, one per cell: the doors (id, cat,

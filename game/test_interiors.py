@@ -147,7 +147,7 @@ def check_dna(lay, did, o):
 
 
 ids = I.built(HERE)
-assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses)
+assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses) + ring 2 batches
 n_dna = 0
 for did in ids[1:]:
     hl, hd, _, hst = I.building_files(HERE, did)
@@ -172,4 +172,35 @@ assert I.door_action((street[0] - 1.5, street[1], street[2]), False, street, ex)
 assert I.door_action(pos, True, street, ex) == 'leave'  # the start point is next to the inside door
 assert I.door_action((pos[0], pos[1] + 6, pos[2]), True, street, ex) is None
 assert yaw == 0.0
-print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', len(ids) - 1, 'ring 1 houses,', n_dna, 'from their DNA plans')
+# 7. stream index (design/interiors-pass-plan.md, "Ring 2"): one file per cell lists every built
+# door of the cell, nearest first, with the size of its layout file
+order = I.load(os.path.join(HERE, 'interiors', 'order.json'))
+cell_of = {}
+for d in order:
+    cell_of.setdefault(d['id'], d['cell'])
+cdir = os.path.join(HERE, 'interiors', 'cells')
+listed = []
+for name in sorted(os.listdir(cdir)):
+    idx = I.load(os.path.join(cdir, name))
+    assert name == idx['cell'].replace(',', '_') + '.json', name
+    want = [i for i in ids if cell_of[i] == idx['cell']]
+    assert [e['id'] for e in idx['doors']] == want, (name, 'doors')
+    t = {'doors': 0, 'bytes': 0, 'parts': 0}
+    for e in idx['doors']:
+        f = os.path.join(HERE, 'interiors', e['file'])
+        assert os.path.getsize(f) == e['bytes'], (name, e['id'], 'bytes')
+        assert len(I.load(f)['parts']) == e['parts'], (name, e['id'], 'parts')
+        t['doors'] += 1
+        t['bytes'] += e['bytes']
+        t['parts'] += e['parts']
+    assert all(idx['totals'][k] == v for k, v in t.items()), (name, 'totals')
+    listed += want
+assert sorted(listed) == sorted(ids), 'a built door is in no cell index'
+rings = {}
+for d in order:
+    if d['id'] in ids and d['id'] not in rings:
+        rings[d['id']] = d['ring']
+n1 = sum(1 for r in rings.values() if r == 1)
+n2 = sum(1 for r in rings.values() if r == 2)
+print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', n1, 'ring 1 and', n2, 'ring 2 houses,',
+      n_dna, 'from their DNA plans |', len(os.listdir(cdir)), 'cell indexes')

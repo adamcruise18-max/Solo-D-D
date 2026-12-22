@@ -170,3 +170,17 @@ test('a street that crosses a cell line stays one development', () => {
   assert.equal(b.inherited_from, a.id);
   assert.equal(a.inherited_from, undefined);
 });
+
+// Ring 2 QA found strip rooms: a 1.7 x 6.5 m bathroom, a 3 x 10 m bedroom (the room took the
+// whole depth of its band). A room longer than its kind's limit and more than twice as long as
+// wide is cut in two; the far part becomes a closet, storage room, ensuite or another room.
+const LONG = { bedroom: 5.6, bathroom: 3.8, half_bath: 2.8, kitchen: 6.5, laundry: 3.8, utility: 3.8, office: 5.6, dining: 5.6, living: 8.5, family: 8.5, storage: 4.5 };
+test('no strip rooms: rooms keep sizes that real houses have', () => {
+  const strips = [];
+  for (const d of all) for (const f of d.plan.floors) for (const r of f.rooms) {
+    const a = r.rect[2] - r.rect[0], b = r.rect[3] - r.rect[1];
+    const L = Math.max(a, b), S = Math.min(a, b);
+    if (LONG[r.kind] && L > LONG[r.kind] + 1e-6 && L / S > 2) strips.push(`${d.id} ${r.name} ${a.toFixed(2)} x ${b.toFixed(2)}`);
+  }
+  assert.deepEqual(strips, []);
+});

@@ -1,5 +1,5 @@
 // Insides from the house DNA plans (design/interiors-pass-plan.md, "Houses from their DNA plans").
-// Every ring 1 DNA file in game/interiors/dna is dressed and checked.
+// Every DNA file in game/interiors/dna (ring 1 and the ring 2 batches) is dressed and checked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const standing = (lay) => lay.parts.filter((p) => p.group === 'prop' && p.y === 
 
 test('same DNA, same layout', () => {
   assert.equal(JSON.stringify(dressDna(dnas[0])), JSON.stringify(lays[0]));
-  assert.equal(dnas.length, 44);
+  assert.ok(dnas.length >= 44, 'ring 1 has 44 DNA houses; ring 2 batches add more');
 });
 
 test('the layout keeps the DNA rooms, floors and footprint', () => {
@@ -57,12 +57,17 @@ test('furniture stands in its room, clear of walls, doors, windows and other fur
     F.forEach((a, k) => F.slice(k + 1).forEach((b) => {
       if (a.base === b.base) assert.ok(!hit(foot(a), foot(b)), `${d.id} ${a.kind} in ${b.kind}`);
     }));
-    // door gaps: 0.9 m into each room; the front door: 1.6 m wide, 2 m deep
+    // door gaps: 0.9 m into each room (0.55 m for a key piece that fits nowhere else: bed,
+    // fridge, counter, sofa, desk); the front door: 1.6 m wide, 2 m deep
+    const KEY = ['bed', 'fridge', 'counter', 'sofa', 'desk'];
     for (const fl of d.plan.floors) {
       for (const o of fl.doors) {
         const h = o.w / 2;
-        const zone = o.wall === 'z' ? [o.x - h, o.z - 0.9, o.x + h, o.z + 0.9] : [o.x - 0.9, o.z - h, o.x + 0.9, o.z + h];
-        for (const p of [...F, ...standing(lay)].filter((q) => q.base === fl.y)) assert.ok(!hit(foot(p), zone), `${d.id} ${p.kind} blocks a door of ${o.a}/${o.b}`);
+        for (const p of [...F, ...standing(lay)].filter((q) => q.base === fl.y)) {
+          const z = KEY.includes(p.kind) ? 0.55 : 0.9;
+          const zone = o.wall === 'z' ? [o.x - h, o.z - z, o.x + h, o.z + z] : [o.x - z, o.z - h, o.x + z, o.z + h];
+          assert.ok(!hit(foot(p), zone), `${d.id} ${p.kind} blocks a door of ${o.a}/${o.b}`);
+        }
       }
     }
     const ex = d.arch.entrance.x;

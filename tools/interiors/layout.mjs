@@ -191,6 +191,30 @@ export function order(doors, homeId) {
     .sort((a, b) => a.ring - b.ring || a.dist - b.dist);
 }
 
+// Stream index per cell (design/interiors-pass-plan.md, "Ring 2"): every built door of the
+// cell, nearest home first, with the size of its layout file, and the totals.
+export function cellIndex(list, homeId, home, homeText, houses, texts) {
+  const lays = new Map(houses.map((h) => [h.door, h]));
+  const cells = {};
+  const seen = new Set();
+  for (const d of list) {
+    const lay = d.id === homeId ? home : lays.get(d.id);
+    if (!lay || seen.has(d.id)) continue;
+    seen.add(d.id);
+    const text = d.id === homeId ? homeText : texts.get(d.id);
+    const groups = {};
+    for (const p of lay.parts) groups[p.group] = (groups[p.group] ?? 0) + 1;
+    const c = (cells[d.cell] ??= { cell: d.cell, doors: [], totals: { doors: 0, bytes: 0, parts: 0, groups: {}, models: {} } });
+    c.doors.push({ id: d.id, cat: lay.cat ?? 'house', file: d.id === homeId ? 'home.json' : `houses/${d.id}.json`, bytes: Buffer.byteLength(text), parts: lay.parts.length, rooms: lay.rooms.length, floors: lay.floors?.length ?? 1, groups });
+    const t = c.totals;
+    t.doors++; t.bytes += Buffer.byteLength(text); t.parts += lay.parts.length;
+    for (const [g, n] of Object.entries(groups)) t.groups[g] = (t.groups[g] ?? 0) + n;
+    for (const p of lay.parts) if (p.model) t.models[p.model] = (t.models[p.model] ?? 0) + 1;
+  }
+  for (const c of Object.values(cells)) c.totals.models = Object.fromEntries(Object.entries(c.totals.models).sort());
+  return cells;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = path.join(ROOT, 'game/interiors');
   fs.mkdirSync(out, { recursive: true });
@@ -203,26 +227,37 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const doorsFile = i > 0 ? process.argv[i + 1] : '/mnt/project-files/blender/streets/doors.json';
   if (fs.existsSync(doorsFile)) {
     const list = order(JSON.parse(fs.readFileSync(doorsFile, 'utf8')), spawn.door);
-    // ring 1: every house door in the home cell, key 'b:<door id>' (src/ui/app.js enterHouse).
-    // A house with a DNA file (tools/interiors/dna.mjs) is built from its own plan
-    // (dnadress.mjs); one without falls back to the rules' six-room plan. Bodies are rolled by
+    // Every door with a DNA file (tools/interiors/dna.mjs; ring 1 and the ring 2 batches) is
+    // built from its own plan (dnadress.mjs). A ring 1 house without one falls back to the
+    // rules' six-room plan. Key 'b:<door id>' (src/ui/app.js enterHouse). Bodies are rolled by
     // the rules on the first visit, so the engine adds them at runtime.
     fs.mkdirSync(path.join(out, 'houses'), { recursive: true });
     // Make every layout first, then write: a failure part way leaves the old files as they were.
     const houses = [];
+    const done = new Set();
     for (const d of list) {
-      if (d.ring !== 1 || d.placeId) continue;
-      const key = `b:${d.id}`;
+      if (d.ring === 0 || d.placeId || done.has(d.id)) continue;
       const dnaFile = path.join(out, 'dna', `${d.id}.json`);
-      const lay = fs.existsSync(dnaFile) ? dressDna(JSON.parse(fs.readFileSync(dnaFile, 'utf8')))
-        : dress(buildInterior('house', key, 6, {}), key);
+      const dna = fs.existsSync(dnaFile) ? JSON.parse(fs.readFileSync(dnaFile, 'utf8')) : null;
+      if (dna?.schema !== 'house-dna/1' && d.ring !== 1) continue;
+      const key = `b:${d.id}`;
+      const lay = dna?.schema === 'house-dna/1' ? dressDna(dna) : dress(buildInterior('house', key, 6, {}), key);
       lay.door = d.id;
       houses.push(lay);
+      done.add(d.id);
       d.stage = 'detail';
     }
-    for (const lay of houses) writeAtomic(path.join(out, 'houses', `${lay.door}.json`), JSON.stringify(lay));
+    const texts = new Map(houses.map((lay) => [lay.door, JSON.stringify(lay)]));
+    for (const [id, text] of texts) writeAtomic(path.join(out, 'houses', `${id}.json`), text);
     writeAtomic(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
-    console.log(`ring 1: ${houses.length} houses (${list.filter((d) => d.ring === 1 && d.placeId).length} ring 1 places not built yet)`);
+    // Stream index: the insides of each cell, so the engine can load a cell at a time.
+    fs.mkdirSync(path.join(out, 'cells'), { recursive: true });
+    const homeText = JSON.stringify(home, null, 1);
+    for (const [cell, idx] of Object.entries(cellIndex(list, spawn.door, home, homeText, houses, texts))) {
+      writeAtomic(path.join(out, 'cells', `${cell.replace(',', '_')}.json`), `${JSON.stringify(idx, null, 1)}\n`);
+    }
+    const byRing = (r) => houses.filter((h) => list.find((d) => d.id === h.door).ring === r).length;
+    console.log(`houses: ${byRing(1)} ring 1, ${byRing(2)} ring 2 (${houses.filter((h) => h.source === 'dna').length} from DNA)`);
     console.log(`order: ${list.length} doors in the 3 x 3 cells`);
   }
 }

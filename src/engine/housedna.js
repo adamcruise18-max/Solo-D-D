@@ -830,6 +830,8 @@ function planHouse(g, a, rng, opt) {
       leftover.push(...b.dropped);
     }
   }
+  for (const f of floors) snapToWalls(poly, f.rooms);
+  splitStrips(floors, doorX);
   // names and ids
   let n = 0;
   const count = {};
@@ -841,15 +843,15 @@ function planHouse(g, a, rng, opt) {
   const allRooms = floors.flatMap((f) => f.rooms);
   for (const r of allRooms.filter((q) => q.main).concat(allRooms.filter((q) => !q.main))) {
     r.id = `r${n++}`;
-    const base = r.name && r.kind === 'closet' ? r.name : NAMES[r.kind];
+    const base = r.label ?? (r.name && r.kind === 'closet' ? r.name : NAMES[r.kind]);
     count[base] = (count[base] ?? 0) + 1;
     r.name = count[base] > 1 ? `${base} ${count[base]}` : base;
   }
   for (const f of floors) for (const r of f.rooms) {
     if (r.ensuiteOf) { const owner = allRooms.find((q) => q.main); if (owner) r.ensuiteOfId = owner.id; r.name = r.name.replace(/^bathroom( \d+)?$/, 'main bathroom'); }
     if (r.kind === 'stairs') r.stairId = 's0';
+    if (r.annexOf) r.ensuiteOfId = r.annexOf.id; // only through the room it was cut from
   }
-  for (const f of floors) snapToWalls(poly, f.rooms);
   // a two-level plan must use its upper level (a split-level that did not split is a failed plan)
   if (floors[1] && !floors[1].rooms.some((r) => r.kind !== 'stairs')) return null;
   const sts = floors.map((f) => f.rooms.find((r) => r.kind === 'stairs'));
@@ -861,6 +863,83 @@ function planHouse(g, a, rng, opt) {
     sts[1].flight = fl; sts[1].flightLevel = 1;
   }
   return { floors, doorX, garage, garageWhy, repairs, leftover, prog, frontRect: fi };
+}
+
+// ---------- no strip rooms ----------
+// A room that took the whole depth of its band can come out as a strip (a 1.7 x 6.5 m bathroom,
+// a 3 x 10 m bedroom). Cut it in two: the room keeps the end where its way in is, at the length
+// its kind needs at that width; the far part becomes a closet, storage room, ensuite or another
+// room. Up to 3 cuts a room. LONG: the longest side (m) a room may have when it is more than
+// twice as long as wide. KEEP: [area wanted, shortest, longest] length to keep.
+const LONG = { bedroom: 5.6, bathroom: 3.8, half_bath: 2.8, kitchen: 6.5, laundry: 3.8, utility: 3.8, office: 5.6, dining: 5.6, living: 8.5, family: 8.5, storage: 4.5 };
+const KEEP = { bedroom: [11, 3.0, 4.6], bathroom: [5, 2.2, 3.0], half_bath: [2.4, 1.4, 2.2], kitchen: [12, 3.0, 5.0], laundry: [5, 1.8, 3.0], utility: [5, 1.8, 3.0], office: [10, 2.6, 4.2], dining: [12, 3.0, 4.5], living: [22, 4.5, 6.5], family: [20, 4.2, 6.0], storage: [6, 2.0, 3.0] };
+function splitStrips(floors, doorX) {
+  const has = (k) => floors.some((f) => f.rooms.some((q) => q.kind === k));
+  for (const f of floors) {
+    for (let pass = 0; pass < 3; pass++) {
+      for (const r of [...f.rooms]) {
+        const lim = LONG[r.kind];
+        if (!lim) continue;
+        const ax = W(r.rect) >= Dp(r.rect) ? 0 : 1; // long axis
+        const L = ax === 0 ? W(r.rect) : Dp(r.rect), S = ax === 0 ? Dp(r.rect) : W(r.rect);
+        if (L <= lim + 1e-6 || L / S <= 2) continue;
+        const [k, lo, hi] = KEEP[r.kind];
+        const t = Math.min(clamp(k / S, lo, hi), L - 0.95);
+        // runs after snapToWalls: sides are in cm, so the cut is too (the far part stays >= 0.9 m)
+        const e0 = r.rect[ax], e1 = r.rect[ax + 2];
+        const part = (a, b) => (ax === 0 ? [a, r.rect[1], b, r.rect[3]] : [r.rect[0], a, r.rect[2], b]);
+        // ways in (circulation, stairs, the owner of an annex or ensuite), then rooms that hang off it
+        const owner = r.annexOf ?? (r.ensuiteOf ? f.rooms.find((q) => q.main) : null);
+        const ways = f.rooms.filter((q) => q !== r && (CIRC.has(q.kind) || q.kind === 'stairs' || q === owner));
+        const deps = f.rooms.filter((q) => q.annexOf === r || (r.main && q.ensuiteOf));
+        const touch = (rect, list) => sum(list, (q) => { const sh = shared(rect, q.rect); return sh && sh.len >= 0.95 ? sh.len : 0; });
+        // the room with the front door keeps the door (finishPlan looks for it at doorX)
+        const front = f === floors[0] && doorX != null && r.kind !== 'garage' && r.rect[3] >= -1.8 && r.rect[0] <= doorX - 0.44 && r.rect[2] >= doorX + 0.44;
+        let cA = r2(e0 + t), cB = r2(e1 - t);
+        if (front && ax === 0) { cA = Math.max(cA, r2(doorX + 0.5)); cB = Math.min(cB, r2(doorX - 0.5)); }
+        const opts = [];
+        if (cA <= e1 - 0.95 && !(front && ax === 1)) opts.push({ keep: part(e0, cA), rest: part(cA, e1), a: true });
+        if (cB >= e0 + 0.95) opts.push({ keep: part(cB, e1), rest: part(e0, cB), a: false });
+        if (!opts.length) continue;
+        const score = (x) => touch(x, ways) * 10 + touch(x, deps);
+        // the best way in wins; a tie keeps the left end (-x) or the end nearer the street (+z)
+        opts.sort((p, q) => score(q.keep) - score(p.keep) || (ax === 0 ? (p.a ? -1 : 1) : (p.a ? 1 : -1)));
+        const { keep, rest } = opts[0];
+        r.rect = keep;
+        const Ln = W(rest) * (ax === 0 ? 1 : 0) + Dp(rest) * ax, An = Ln * S;
+        const open = touch(rest, ways.filter((q) => q !== owner).concat(CIRC.has(r.kind) ? [r] : [])) >= 0.95;
+        const n = { kind: 'closet', rect: rest };
+        if (open) {
+          if (Math.min(S, Ln) >= 2.4 && An >= 7.5) {
+            const pub = ['living', 'family', 'dining', 'kitchen'].includes(r.kind);
+            n.kind = pub && !has('dining') && has('kitchen') ? 'dining' : pub && !has('family') ? 'family' : 'office';
+          } else if (An >= 4.5 && Math.min(S, Ln) >= 1.5) n.kind = 'storage';
+        } else {
+          n.annexOf = r;
+          if (r.kind === 'bedroom') {
+            const ens = (r.main && f.rooms.some((q) => q.ensuiteOf)) || f.rooms.some((q) => q.annexOf === r && q.kind === 'bathroom');
+            if (!ens && Ln >= 2.0 && Math.min(S, Ln) >= 1.5 && An >= 3.5) n.kind = 'bathroom';
+            else n.label = 'walk-in closet';
+          } else if (r.kind === 'bathroom' || r.kind === 'half_bath') n.label = 'linen closet';
+          else if (r.kind === 'kitchen') { n.kind = Ln <= 2.6 ? 'closet' : 'storage'; n.label = 'pantry'; }
+          else if (r.kind === 'laundry' || r.kind === 'utility') n.kind = 'storage';
+        }
+        f.rooms.push(n);
+      }
+    }
+  }
+  // A public room narrower than a person can use (a 1 m deep "living room" along the front) is a
+  // hall: the entry when the front door opens into it. The family room then is the living room.
+  const NARROW = { living: 2.2, family: 2.2, dining: 2.0 };
+  for (const f of floors) for (const r of f.rooms) {
+    if (!NARROW[r.kind] || Math.min(W(r.rect), Dp(r.rect)) >= NARROW[r.kind] - 1e-6) continue;
+    const front = f === floors[0] && doorX != null && r.rect[3] >= -1.8 && r.rect[0] <= doorX - 0.44 && r.rect[2] >= doorX + 0.44;
+    r.kind = front ? 'entry' : 'hall';
+  }
+  if (!has('living')) {
+    const fam = floors.flatMap((f) => f.rooms).filter((q) => q.kind === 'family').sort((p, q) => area(q.rect) - area(p.rect))[0];
+    if (fam) fam.kind = 'living';
+  }
 }
 
 // Front door, doors between rooms, outside doors and windows.
@@ -958,7 +1037,8 @@ export function validate(d) {
     for (const r of f.rooms) {
       byId[r.id] = r;
       const [x1, z1, x2, z2] = r.rect;
-      if (x2 - x1 < 0.9 || z2 - z1 < 0.9) errors.push(`${r.name} smaller than 0.9 m`);
+      // 1e-6: sides are rounded to mm, so 6.8 - 5.9 can come out as 0.8999999
+      if (x2 - x1 < 0.9 - 1e-6 || z2 - z1 < 0.9 - 1e-6) errors.push(`${r.name} smaller than 0.9 m`);
       if (r.kind === 'bedroom' && (Math.min(x2 - x1, z2 - z1) < 2.1 || (x2 - x1) * (z2 - z1) < 6.5)) errors.push(`${r.name} too small for a bedroom`);
       const pts = [];
       for (let i = 0; i <= 4; i++) { const t = i / 4; pts.push([x1 + 0.05 + t * (x2 - x1 - 0.1), z1 + 0.05], [x1 + 0.05 + t * (x2 - x1 - 0.1), z2 - 0.05], [x1 + 0.05, z1 + 0.05 + t * (z2 - z1 - 0.1)], [x2 - 0.05, z1 + 0.05 + t * (z2 - z1 - 0.1)]); }

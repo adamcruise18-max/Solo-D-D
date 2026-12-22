@@ -2,8 +2,10 @@
 
 Plan: `design/interiors-pass-plan.md`. Stages per building: white box, basic models, detail, QA.
 
-    node tools/interiors/dna.mjs                    # game/interiors/dna/<door id>.json (house DNA)
-    node tools/interiors/layout.mjs                 # home.json, houses/<door id>.json, order.json
+    node tools/interiors/dna.mjs --cell 0,-1        # game/interiors/dna/<door id>.json (house DNA) for one cell;
+                                                    # doors with a DNA file are frozen (not changed)
+    node tools/interiors/layout.mjs                 # home.json, houses/<door id>.json, order.json,
+                                                    # cells/<cx>_<cz>.json (stream index per cell)
     python game/test_interiors.py                   # layout checks (no bpy)
     python tools/interiors/render.py OUT --stage whitebox|basic|detail   # QA pictures (bpy 5.3, CPU Cycles)
     python tools/interiors/render.py OUT --ring 1                    # a top picture of each floor of every ring 1 house

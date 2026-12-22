@@ -18,6 +18,7 @@ const SETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/interiors/sets.js
 export const SHELL = { inner: 0.1, outer: 0.15, slab: 0.1, doorH: 2.03, openH: 2.1, glass: 0.02, panel: 0.05 };
 const GAP = 0.06;      // a piece to a room side (clear of the inner wall)
 const ZONE = 0.9;      // clear floor in front of each door gap, on both sides
+const ZMIN = 0.55;     // the smaller zone for a key piece (bed, fridge...) that fits nowhere else
 const PASS = 0.35;     // half the width that a person needs between pieces
 const TOL = 0.02;      // room sides this close are on one wall line
 const COLOR = {
@@ -29,6 +30,8 @@ const FLOOR_OF = {
   bathroom: 'bathroom', half_bath: 'bathroom', laundry: 'bathroom', utility: 'garage', garage: 'garage',
   office: 'second bedroom', closet: 'hall', hall: 'hall', entry: 'hall', stairs: 'hall',
 };
+// a pantry has the kitchen floor, a walk-in closet the bedroom floor (rooms cut from strips)
+const floorOf = (r) => (/^pantry/.test(r.name) ? 'kitchen' : /^walk-in closet/.test(r.name) ? 'bedroom' : FLOOR_OF[r.kind] || 'hall');
 // The way each model faces in its own file ('+x' or '+z'), found from the models.
 const FRONT = {
   sofa: '+x', bed: '+x', bench: '+x', cabinet: '+x', counter: '+x', dresser: '+x', rack: '+x', tub: '+x',
@@ -251,7 +254,7 @@ function slabs(dna, R, add) {
   for (const r of R) {
     if (r.y > 0 && !upper.has(r.id)) box(r, 'floor', r.y - SHELL.slab, SHELL.slab, { group: 'shell' });
     if (!lower.has(r.id)) box(r, 'ceiling', r.y + r.h, SHELL.slab, { group: 'shell', color: COLOR.ceiling });
-    if (!upper.has(r.id)) box(r, 'floor', r.y + 0.001, 0.004, { group: 'finish', color: SETS.finish.floor[FLOOR_OF[r.kind] || 'hall'], base: r.y });
+    if (!upper.has(r.id)) box(r, 'floor', r.y + 0.001, 0.004, { group: 'finish', color: SETS.finish.floor[floorOf(r)], base: r.y });
   }
   // a straight flight: flat landing at the bottom end, then risers - 1 steps; the last riser is
   // the edge of the upper floor
@@ -285,7 +288,9 @@ function furnish(dna, R, add, rnd) {
   for (const fl of dna.plan.floors) {
     const zones = fl.doors.map((o) => (o.wall === 'z'
       ? [o.x - o.w / 2, o.z - ZONE, o.x + o.w / 2, o.z + ZONE] : [o.x - ZONE, o.z - o.w / 2, o.x + ZONE, o.z + o.w / 2]));
-    if (fl.y === 0) zones.push([ex - 0.8, -2, ex + 0.8, 0]);
+    const tight = fl.doors.map((o) => (o.wall === 'z'
+      ? [o.x - o.w / 2, o.z - ZMIN, o.x + o.w / 2, o.z + ZMIN] : [o.x - ZMIN, o.z - o.w / 2, o.x + ZMIN, o.z + o.w / 2]));
+    if (fl.y === 0) { zones.push([ex - 0.8, -2, ex + 0.8, 0]); tight.push(zones[zones.length - 1]); }
     const wins = (fl.windows || []).map((w) => ({
       sill: w.sill, box: w.wall === 'z' ? [w.x - w.w / 2, w.z - 0.7, w.x + w.w / 2, w.z + 0.7] : [w.x - 0.7, w.z - w.w / 2, w.x + 0.7, w.z + w.w / 2],
     }));
@@ -293,13 +298,14 @@ function furnish(dna, R, add, rnd) {
     for (const r of fl.rooms.filter((q) => q.kind !== 'stairs')) {
       const room = { ...r, y: fl.y, h: fl.h };
       const doors = fl.doors.filter((o) => o.a === r.id || o.b === r.id);
-      dressRoom(room, { dna, fl, zones, wins, placed, doors, rnd, add, hasDining });
+      dressRoom(room, { dna, fl, zones, tight, wins, placed, doors, rnd, add, hasDining });
     }
   }
 }
 
 function dressRoom(r, ctx) {
-  const { zones, wins, placed, doors, rnd, add } = ctx;
+  const { zones, tight, wins, placed, doors, rnd, add } = ctx;
+  let relaxed = false; // true: the small door zones (must)
   const [X1, Z1, X2, Z2] = r.rect;
   const inner = [X1 + GAP, Z1 + GAP, X2 - GAP, Z2 - GAP];
   const mine = []; // pieces in this room (for the path check)
@@ -335,7 +341,7 @@ function dressRoom(r, ctx) {
     return pts.slice(1).every((p) => { const [i, k] = cell(p); return seen[k * nx + i]; });
   };
   const fits = (box, h) => box[0] >= inner[0] - 1e-6 && box[2] <= inner[2] + 1e-6 && box[1] >= inner[1] - 1e-6 && box[3] <= inner[3] + 1e-6
-    && !zones.some((z) => over(box, z, 0.02)) && !placed.some((p) => over(box, p.box, 0.02))
+    && !(relaxed ? tight : zones).some((z) => over(box, z, 0.02)) && !placed.some((p) => over(box, p.box, 0.02))
     && !wins.some((w) => h > w.sill + 0.1 && over(box, w.box, 0.02)) && joined(box);
   const put = (p, standing = true) => {
     const q = { ...p, room: r.name, base: r.y, y: r.y + (p.y || 0) };
@@ -348,10 +354,17 @@ function dressRoom(r, ctx) {
     for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
     return s;
   };
+  // a key piece that fits nowhere: try again with the small door zones (the path stays clear)
+  const must = (f) => {
+    const q = f();
+    if (q) return q;
+    relaxed = true;
+    try { return f(); } finally { relaxed = false; }
+  };
   // a piece with its back to a room side; widths: the lengths to try along the wall
   const wall = (group, kind, o = {}) => {
     const [w0, h, d0] = sizeOf(group === 'fixture' ? 'fixtures' : 'props', kind);
-    const nat = FRONT[kind] || '+z';
+    const nat = o.nat || FRONT[kind] || '+z'; // o.nat '+z' on a bed: its long side to the wall
     for (const W of o.widths || [nat === '+x' ? d0 : w0]) {
       const D = nat === '+x' ? w0 : d0;
       const w = nat === '+x' ? w0 : W, d = nat === '+x' ? W : d0;
@@ -442,7 +455,7 @@ function dressRoom(r, ctx) {
   switch (r.kind) {
     case 'living':
     case 'family': {
-      const sofa = wall('fixture', 'sofa', { widths: [2.0, 1.6, 1.3] });
+      const sofa = must(() => wall('fixture', 'sofa', { widths: [2.0, 1.6, 1.3] }));
       if (sofa) {
         const opp = { x1: 'x2', x2: 'x1', z1: 'z2', z2: 'z1' }[sofa.side];
         wall('prop', 'tv', { sides: [opp, ...sides().filter((s) => s !== opp && s !== sofa.side)] });
@@ -458,8 +471,8 @@ function dressRoom(r, ctx) {
     }
     case 'kitchen': {
       // the fridge first: it is short, and the counter has short sizes to fall back on
-      wall('fixture', 'fridge', { widths: [0.8, 0.7] });
-      const counter = wall('fixture', 'counter', { widths: [2.0, 1.6, 1.2, 0.9] });
+      must(() => wall('fixture', 'fridge', { widths: [0.8, 0.7] }));
+      const counter = must(() => wall('fixture', 'counter', { widths: [2.0, 1.6, 1.2, 0.9] }));
       if (counter) onTop('kitchen_counter_items', counter, 0, Math.PI / 2);
       if (area > 10) wall('fixture', 'counter', { widths: [1.6, 1.2] });
       if (!ctx.hasDining && area > 9) {
@@ -481,7 +494,8 @@ function dressRoom(r, ctx) {
       break;
     }
     case 'bedroom': {
-      wall('fixture', 'bed', { centre: true });
+      // head to the wall; in a narrow room, or one you walk through, the long side to the wall
+      must(() => wall('fixture', 'bed', { centre: true })) ?? must(() => wall('fixture', 'bed', { nat: '+z' }));
       const dr = wall('fixture', 'dresser', { widths: [1.2, 0.9] });
       if (dr) onTop('lamp', dr, 0.35);
       loose('rug', [(X1 + X2) / 2, (Z1 + Z2) / 2, 0.8]);
@@ -514,7 +528,7 @@ function dressRoom(r, ctx) {
       if (maybe(0.4)) loose('shoes');
       break;
     case 'office': {
-      const desk = wall('fixture', 'desk', { widths: [2.4, 1.8, 1.4, 1.1] });
+      const desk = must(() => wall('fixture', 'desk', { widths: [2.4, 1.8, 1.4, 1.1] }));
       if (desk) {
         const ang = desk.rot; // desk front (+z) in the plan: (sin, cos)
         const fx = Math.sin(ang), fz = Math.cos(ang);
@@ -526,6 +540,15 @@ function dressRoom(r, ctx) {
       if (area > 8) wall('prop', 'bookshelf');
       if (maybe(0.5)) loose('cardboard_box');
       if (maybe(0.5)) loose('paper_scatter');
+      break;
+    }
+    case 'storage': {
+      // storage room or a big pantry: shelves on the walls, boxes on the floor
+      if (!wall('fixture', 'rack', { widths: [1.6, 1.0] })) wall('fixture', 'cabinet', { widths: [0.8, 0.6] });
+      if (area > 4 && maybe(0.6)) wall('fixture', /^pantry/.test(r.name) ? 'cabinet' : 'rack', { widths: [1.0, 0.8] });
+      if (!/^pantry/.test(r.name)) wall('prop', 'box_stack');
+      loose('cardboard_box');
+      if (maybe(0.4)) loose(/^pantry/.test(r.name) ? 'trash_bag' : 'cardboard_box');
       break;
     }
     case 'garage': {
@@ -579,7 +602,7 @@ export function dressDna(dna) {
     size: { w: r3(bbox[2] - bbox[0]), d: r3(bbox[3] - bbox[1]), h: r3(top) },
     bbox, footprint: fp,
     floors: dna.plan.floors.map((f) => ({ level: f.level, y: f.y, h: f.h })),
-    start: { x: front.x, z: r3(front.z - 0.85) }, exit: { x: front.x, z: 0 },
+    start: { x: front.x, z: r3(front.z - 0.85) }, exit: { x: front.x, z: r3(Math.min(0, front.z + 0.15)) }, // the outer face of the front wall
     rooms: R.map((r) => ({
       label: r.name, id: r.id, kind: r.kind, floor: r.level, y: r.y, h: r.h,
       area: { x1: r.rect[0], x2: r.rect[2], z1: r.rect[1], z2: r.rect[3] }, door: doorOf(r),
