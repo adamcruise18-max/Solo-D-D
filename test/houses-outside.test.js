@@ -1,7 +1,7 @@
 // Outside blocks of non-house buildings from the map. Spec: tools/houses/README.md "Outside files from the map".
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { outsideFor, ringOutsides } from '../tools/houses/outside.mjs';
+import { outsideFor, partOf, ringOutsides } from '../tools/houses/outside.mjs';
 import { planToWorld, edge, buildShell } from '../tools/houses/shell.mjs';
 
 // A 20 x 10 m shop in cell 0,0 (dm, cell-local), front along z = 100 m (south side), door 0.7 m out.
@@ -88,10 +88,21 @@ test('outside: two records with one id (the school): annex, second door on the a
   assert.ok(buildShell(o.exterior).meshes().length > 3, 'the shell builds');
 });
 
+test('outside: a building inside another one is a part of it', () => {
+  const sq = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  const at = (id, fp) => ({ id, place: { x: 0, z: 0, yaw_deg: 0 }, exterior: { footprint: fp } });
+  const parts = partOf([at('big', sq(0, -20, 20, 0)), at('small', sq(0, -5, 5, 0)), at('apart', sq(30, -5, 35, 0))]);
+  assert.deepEqual([...parts], [['small', 'big']]);
+});
+
 test('outside: the 13 non-house buildings of ring 2 (real map data)', () => {
   const list = ringOutsides(2);
   assert.equal(list.length, 13);
-  const uses = list.map((o) => o.exterior.use).sort().join(',');
-  assert.equal(uses, 'civic,civic,portable,portable,portable,portable,portable,school,shop,shop,shop,shop,shop');
-  for (const o of list) { checkOpenings(o); assert.ok(buildShell(o.exterior).meshes().length > 3, o.id); }
+  const parts = list.filter((o) => o.part_of);
+  assert.deepEqual(parts.map((o) => [o.id, o.part_of]), [['ffb83588570c', 'd31774cd9243']]);
+  assert.ok(!parts[0].exterior, 'a part has no shell of its own');
+  const shells = list.filter((o) => o.exterior);
+  const uses = shells.map((o) => o.exterior.use).sort().join(',');
+  assert.equal(uses, 'civic,portable,portable,portable,portable,portable,school,shop,shop,shop,shop,shop');
+  for (const o of shells) { checkOpenings(o); assert.ok(buildShell(o.exterior).meshes().length > 3, o.id); }
 });

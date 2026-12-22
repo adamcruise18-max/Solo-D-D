@@ -111,6 +111,12 @@ For every building id of the ring whose map kind is not a house (or shed), one f
   storefront or the door; civic and school 4 m wide over the main door. Awning: shop, over the
   main door, 2.4 m wide, 1.2 m deep, 0.7 m above the door.
 - `source`: cell, record numbers, map kind, h, rise, roof type (for checks).
+- A building inside another one: when every corner of a building's footprint is inside the
+  footprint of another non-house building of the ring (or within 0.1 m of its edge), the map has
+  a part of the bigger building (ring 2: civic `ffb83588570c`, 59 m2, inside civic
+  `d31774cd9243`; its door is inside the big building). It gets no shell: its file is
+  `{"schema": "outside/1", "id", "part_of": <id of the bigger building>, "source"}` with no
+  `exterior`, and the bigger building does not change. `partOf(list)` finds these.
 
 ## Mesh names (for the textures thread)
 `foundation`, `walls`, `roof`, `trim` (window and door frames, bars, fascia, mullions, parapet
