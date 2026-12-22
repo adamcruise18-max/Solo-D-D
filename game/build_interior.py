@@ -147,8 +147,8 @@ def build(here, stage=None, coll_name=None, lights=True, origin=None, library=No
                 inside_look.dress(ob, p)
             if p['solid']:
                 solid.append(ob)
-    if lights:  # one ceiling light per room (the inside is under ground): interiors.lamps()
-        for i, (x, y, z, m2) in enumerate(I.lamps(lay)):
+    if lights:  # ceiling lights, more in big rooms (the inside is under ground): interiors.lamps()
+        for i, (x, y, z, m2, _room) in enumerate(I.lamps(lay)):
             ld = bpy.data.lights.new(f'{coll_name}_light{i}', 'POINT')
             ld.energy = lamp_power(m2); ld.shadow_soft_size = 0.5; ld.color = (1.0, 0.93, 0.82)
             lo = bpy.data.objects.new(ld.name, ld)

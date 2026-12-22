@@ -19,6 +19,7 @@ GHOST_H = 0.02       # an unbuilt home project shows as a thin mark on the floor
 PLAN_SOURCES = ('dna', 'place-dna')  # layouts from a house or place plan: rooms on their own floors
 HALL_M2 = 9.0        # the part of the hall that each of its three lamps lights (six-room plans)
 LAMP_DROP = 0.4      # a ceiling lamp hangs this far under its ceiling
+LAMP_SPAN, LAMP_STEP = 12.0, 8.0  # a room side longer than LAMP_SPAN m: a lamp every LAMP_STEP m or less
 
 
 def load(path):
@@ -157,18 +158,29 @@ def stage_of(door):
 
 
 def lamps(lay):
-    """One ceiling lamp per room: [(x, y, z, area m2)] in layout space, in room order. A plan
-    layout (house or place DNA, PLAN_SOURCES) hangs each lamp under its own room's ceiling, on
-    that room's floor. The old six-room plans have one floor; three more lamps light their hall."""
+    """Ceiling lamps: [(x, y, z, area m2, room index)] in layout space, in room order. A plan
+    layout (house or place DNA, PLAN_SOURCES) hangs its lamps under each room's own ceiling, on
+    that room's floor. A room side longer than LAMP_SPAN gets a lamp every LAMP_STEP m or less,
+    so a school gym or a long corridor is lit to its ends; each lamp gets its part of the floor.
+    The old six-room plans have one floor; three more lamps light their hall (room index None)."""
+    plan = lay.get('source') in PLAN_SOURCES
     out = []
-    for r in lay['rooms']:
-        a = r['area']
-        m2 = abs((a['x2'] - a['x1']) * (a['z2'] - a['z1']))
-        y = r['y'] + r['h'] - LAMP_DROP if lay.get('source') in PLAN_SOURCES else lay['size']['h'] - LAMP_DROP
-        out.append(((a['x1'] + a['x2']) / 2, y, (a['z1'] + a['z2']) / 2, m2))
-    if lay.get('source') not in PLAN_SOURCES:
+    for k, r in enumerate(lay['rooms']):
+        x1, x2 = sorted((r['area']['x1'], r['area']['x2']))
+        z1, z2 = sorted((r['area']['z1'], r['area']['z2']))
+        w, d = x2 - x1, z2 - z1
+        if not plan:
+            out.append(((x1 + x2) / 2, lay['size']['h'] - LAMP_DROP, (z1 + z2) / 2, w * d, k))
+            continue
+        nx = math.ceil(w / LAMP_STEP) if w > LAMP_SPAN else 1
+        nz = math.ceil(d / LAMP_STEP) if d > LAMP_SPAN else 1
+        y = r['y'] + r['h'] - LAMP_DROP
+        for i in range(nx):
+            for j in range(nz):
+                out.append((x1 + (i + 0.5) * w / nx, y, z1 + (j + 0.5) * d / nz, w * d / (nx * nz), k))
+    if not plan:
         H, D = lay['size']['h'] - LAMP_DROP, lay['size']['d']
-        out += [(0, H, z, HALL_M2) for z in (-1.2, -D / 2, -D + 1.2)]
+        out += [(0, H, z, HALL_M2, None) for z in (-1.2, -D / 2, -D + 1.2)]
     return out
 
 
