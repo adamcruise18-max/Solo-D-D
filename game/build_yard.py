@@ -1,4 +1,4 @@
-"""Yards in Blender from landscape.yard() parts (design/yards-and-exteriors.md 6.2). Needs bpy;
+"""Yards in Blender from landscape.yard() and landscape.lot() parts (design/yards-and-exteriors.md 6.2). Needs bpy;
 no bpy.ops, so it can run inside UPBGE as well as in tools.
 
     y = landscape.yard(house_dna['yard'], months)
@@ -210,6 +210,111 @@ def _cans(p, name, ground, parent, coll):
     return out
 
 
+# ---------- lots of buildings that are not houses (landscape.lot) ----------
+BOLLARD_RGB = (.45, .3, .03)   # worn safety yellow (linear)
+GALV = ((.42, .43, .42), .45, 1.0)
+
+
+def _srgb(h):
+    """'#rrggbb' -> linear RGB."""
+    c = [int(h.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return tuple(v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c)
+
+
+def _mesh_obj(name, bm, parent, coll, mat):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = _obj(name, me, parent, coll, mat)
+    X.box_uv(ob)
+    return ob
+
+
+def _cyl(bm, x, y, z0, r0, r1, h, seg=12):
+    """Upright cylinder (or cone) into bmesh, base centre (x, y, z0)."""
+    v = bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r0, radius2=r1, depth=h)['verts']
+    for q in v:
+        q.co.x += x
+        q.co.y += y
+        q.co.z += z0 + h / 2
+
+
+def _wall(p, name, ground, root, parent, coll):
+    """Solid wall (split-face block) along a line, in steps that follow the ground."""
+    x0, z0, x1, z1, h, t = p['x0'], p['z0'], p['x1'], p['z1'], p['h'], p.get('t', .2)
+    ln = math.hypot(x1 - x0, z1 - z0)
+    if ln < .1:
+        return []
+    n = max(1, math.ceil(ln / CELL))
+    turn = math.atan2(-(z1 - z0), x1 - x0)
+    bm = bmesh.new()
+    for k in range(n):
+        f = (k + .5) / n
+        cx, cz = x0 + (x1 - x0) * f, z0 + (z1 - z0) * f
+        _box(bm, cx, -cz, ground(cx, cz) - .15, ln / n + .002, t, h + .15, turn)
+    return [_mesh_obj(name, bm, parent, coll, ground_mat(p.get('material') or 'cmu_split', root))]
+
+
+def _bollard(p, name, ground, root, parent, coll):
+    bm = bmesh.new()
+    _cyl(bm, p['x'], -p['z'], ground(p['x'], p['z']) - .2, .075, .075, p['h'] + .2)
+    return [_mesh_obj(name, bm, parent, coll, flat('yard_bollard', BOLLARD_RGB, .55, .2))]
+
+
+def _flag_pole(p, name, ground, root, parent, coll):
+    g = ground(p['x'], p['z'])
+    bm = bmesh.new()
+    _cyl(bm, p['x'], -p['z'], g - .1, .065, .035, p['h'] + .1)
+    _cyl(bm, p['x'], -p['z'], g + p['h'], .06, .06, .1, 8)  # truck at the top
+    _box(bm, p['x'], -p['z'], g - .05, .5, .5, .12)            # concrete-coloured base ring
+    return [_mesh_obj(name, bm, parent, coll, flat('yard_alu', (.6, .6, .6), .35, 1.0))]
+
+
+def _bike_rack(p, name, ground, root, parent, coll):
+    """Inverted-U loops of galvanized pipe across the rack, along its width."""
+    turn = math.radians(p.get('rot', 0))
+    c, s = math.cos(turn), math.sin(turn)
+    loops = max(2, int(p['w'] / .75))
+    bm = bmesh.new()
+    for k in range(loops):
+        u = -p['w'] / 2 + p['w'] * (k + .5) / loops
+        x, y = p['x'] + u * c, -p['z'] + u * s
+        g = ground(x, -y)
+        for v in (-p['d'] / 2, p['d'] / 2):  # two legs across the rack
+            _box(bm, x - v * s, y + v * c, g - .1, .045, .045, p['h'] + .1, turn)
+        _box(bm, x, y, g + p['h'] - .045, .045, p['d'] + .045, .045, turn)
+    return [_mesh_obj(name, bm, parent, coll, flat('yard_galvanized', *GALV))]
+
+
+def _dumpster(p, name, ground, root, parent, coll):
+    g = ground(p['x'], p['z'])
+    turn = math.radians(p.get('rot', 0))
+    bm = bmesh.new()
+    _box(bm, p['x'], -p['z'], g, p['w'], p['d'], p['h'] - .08, turn)
+    body = _mesh_obj(name, bm, parent, coll, flat(f"yard_dumpster_{p.get('color', '#2f4a3a')}", _srgb(p.get('color', '#2f4a3a')), .7, .3))
+    bm = bmesh.new()
+    _box(bm, p['x'], -p['z'], g + p['h'] - .08, p['w'] + .06, p['d'] + .08, .08, turn)
+    lid = _mesh_obj(name + '_lid', bm, parent, coll, flat('yard_lid', (.02, .02, .02), .8))
+    return [body, lid]
+
+
+def _monument_sign(p, name, ground, root, parent, coll):
+    """Low masonry base with a blank panel on it (no names or logos)."""
+    g = ground(p['x'], p['z'])
+    turn = math.radians(p.get('rot', 0))
+    bm = bmesh.new()
+    _box(bm, p['x'], -p['z'], g - .1, p['w'], p['d'], .6, turn)
+    base = _mesh_obj(name, bm, parent, coll, ground_mat(p.get('material') or 'brick_veneer', root))
+    bm = bmesh.new()
+    _box(bm, p['x'], -p['z'], g + .5, p['w'] - .2, p['d'] * .6, p['h'] - .5, turn)
+    panel = _mesh_obj(name + '_panel', bm, parent, coll, ground_mat('sign_panel', root))
+    return [base, panel]
+
+
+PROPS = {'bollard': _bollard, 'flag_pole': _flag_pole, 'bike_rack': _bike_rack, 'dumpster': _dumpster,
+         'monument_sign': _monument_sign}
+
+
 def build(y, parent, plant_mesh, ground=None, cut=None, coll=None, root=None):
     """Make the parts of one yard (landscape.yard) under `parent`. Returns the new objects."""
     ground = ground or _FLAT
@@ -244,4 +349,8 @@ def build(y, parent, plant_mesh, ground=None, cut=None, coll=None, root=None):
             out += _shed(p, name, ground, root, parent, coll)
         elif k == 'prop' and p.get('model') == 'garbage_cans':
             out += _cans(p, name, ground, parent, coll)
+        elif k == 'wall':
+            out += _wall(p, name, ground, root, parent, coll)
+        elif k == 'prop' and p.get('model') in PROPS:
+            out += PROPS[p['model']](p, name, ground, root, parent, coll)
     return out
