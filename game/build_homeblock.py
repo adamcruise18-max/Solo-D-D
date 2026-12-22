@@ -21,7 +21,7 @@ import homeblock as H  # noqa: E402
 import interiors as I  # noqa: E402
 
 LIBRARY = '/mnt/project-files/blender'
-NO_HIT = ('_ground', '_plant')   # yard parts the player walks through (patches, trees, shrubs)
+NO_HIT = ('_ground', '_plant', 'grass_')  # walked through: yard patches, trees, shrubs, street trees, grass
 
 
 def houses_dir():
@@ -72,7 +72,7 @@ def houses(sc, G=None, log=print):
     else:
         log('home block: old street houses are not cut out (needs game/build_ground.py)')
     before = set(bpy.data.objects)
-    report, _hs, _g = YB.build_houses(shells, dna_dir, None, 0, {h['id'] for h in hs},
+    report, _hs, gfn = YB.build_houses(shells, dna_dir, None, 0, {h['id'] for h in hs},
                                       wobjs=[o for o in wobjs if o.name in bpy.data.objects], log=log)
     new = [o for o in bpy.data.objects if o not in before]
     _physics(new, lambda o: not any(k in o.name for k in NO_HIT))
@@ -82,8 +82,42 @@ def houses(sc, G=None, log=print):
         every = {r[0] for r in roads}
         lots = [G.lot_polygon(r['place'], r['lot']) for r in report['houses'] if r.get('lot')]
         log('home block: lot props cut', G.clear(_world_objs(sc), lots, keep=lambda x, z: YB.on_road(roads, (x, z), every, 0.5)))
+        plants_and_grass(sc, G, lots, gfn, log)
     log('home block:', len(report['houses']), 'houses,', len(new), 'objects')
     return report
+
+
+def _cells(sc):
+    out = []
+    for o in sc.objects:
+        if o.name.startswith('ground_'):
+            try:
+                out.append(tuple(int(v) for v in o.name.split('.')[0].split('_')[1:3]))
+            except ValueError:
+                pass
+    return sorted(set(out))
+
+
+def plants_and_grass(sc, G, lots, gfn, log=print):
+    """Street trees and 3D grass (plants thread, PR 94): the old street trees go and new models
+    stand on the same map points; grass chunks over the yards and the near ground."""
+    import plants
+    if hasattr(plants, 'place_trees') and hasattr(G, 'drop_trees'):
+        pts = G.tree_points(_cells(sc))
+        G.drop_trees(_world_objs(sc), pts)
+        before = set(bpy.data.objects)
+        plants.place_trees(pts, lambda x, z: gfn(x, z), lots, lod=1)
+        _physics([o for o in bpy.data.objects if o not in before], lambda o: False)
+        log('home block: street trees', len(pts))
+    try:
+        import grass
+    except ImportError:
+        log('home block: no game/grass.py yet, no 3D grass')
+        return
+    grounds = [o for o in sc.objects if o.type == 'MESH' and (o.name.startswith('ground_') or '_ground' in o.name)]
+    before = set(bpy.data.objects)
+    log('home block: grass', grass.build(sc, grounds, lots, log=log))
+    _physics([o for o in bpy.data.objects if o not in before], lambda o: False)
 
 
 def insides(sc, spawn_z, log=print):

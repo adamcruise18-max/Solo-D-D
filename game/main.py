@@ -28,6 +28,10 @@ _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
 _rooms = None           # rules rooms() of the house you are in (cache)
+try:
+    import grass        # 3D grass chunks near the player (plants thread)
+except ImportError:
+    grass = None
 MSG_SECONDS = 5.0
 AUTOPLAY = os.environ.get('LL_AUTOPLAY')
 SAVE = os.environ.get('LL_SAVE') or os.path.join(HERE, 'save.json')  # F5 and load at start
@@ -68,6 +72,9 @@ def frame(cont):
         _view = _rules.view()  # items used in the inventory change the needs
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
+    if grass is not None and not _inside:
+        p = sc.objects['Player'].worldPosition
+        grass.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
     _plugins.frame(sc, _view, _inside['door']['id'] if _inside else None)
     hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
