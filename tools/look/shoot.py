@@ -8,7 +8,7 @@ from mathutils import Euler
 
 E = os.environ
 sys.path.insert(0, E['LOOK_GAME'])
-import grass, look, sky
+import grass, look, sky, weathered
 SHOTS = json.load(open(E['LOOK_SHOTS']))
 SETTLE, WRITE = 9, 6  # frames before the picture, and after it (the file is written later)
 _st = {'shot': 0, 'n': 0, 't': 0.0}
@@ -27,12 +27,12 @@ def frame(cont):
             b = bpy.context.scene
             b.view_settings.look, b.eevee.use_raytracing = 'None', False
         else:
-            look.build(bpy.context.scene)
+            look.build(bpy.context.scene)  # also for an old .blend
     cam.worldPosition = s['pos']
     cam.worldOrientation = Euler((math.pi / 2 + math.radians(s.get('pitch', 0)), 0, math.radians(s['yaw']))).to_matrix()
     grass.frame(sc, tuple(s['pos'][:2]))  # only the near grass, as in main.py
     if st['n'] == 0:
-        sky._s['t'] = look._st['gain'] = None  # show this moment at once
+        sky._s['t'] = look._st['gain'] = weathered._st['ground'] = None  # show this moment at once
     view = {'time': s.get('day', 27) * 1440 + s.get('hour', 12) * 60, 'weather': {'type': s.get('weather', 'clear')}}
     if st['n'] < 2:  # the sky stands still after that: a new sky light each tick is slow with no GPU
         sky.frame(sc, view, s.get('inside'))

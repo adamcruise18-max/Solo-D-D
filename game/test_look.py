@@ -70,6 +70,41 @@ class Eye(unittest.TestCase):
         self.assertLess(m.saturation(self.MOON), m.saturation(self.NOON))
 
 
+class Ground(unittest.TestCase):
+    def view(self, t, kind):
+        return {'time': t, 'weather': {'type': kind}}
+
+    def test_starts_with_the_weather_of_now(self):
+        g = m.Ground()
+        g.tick(self.view(100, 'rain'))
+        self.assertEqual((g.wet, g.snow), (1.0, 0.0))
+
+    def test_rain_wets_fast_and_dries_slowly(self):
+        g = m.Ground()
+        g.tick(self.view(0, 'clear'))
+        g.tick(self.view(m.WET_MIN, 'heavy_rain'))
+        self.assertEqual(g.wet, 1.0)
+        g.tick(self.view(2 * m.WET_MIN, 'clear'))
+        self.assertTrue(0.8 < g.wet < 1.0)
+        g.tick(self.view(m.WET_MIN + 2 * m.DRY_MIN, 'clear'))
+        self.assertEqual(g.wet, 0.0)
+
+    def test_snow_melts_to_wet_ground(self):
+        g = m.Ground()
+        g.tick(self.view(0, 'snow'))
+        self.assertEqual(g.snow, 1.0)
+        g.tick(self.view(m.MELT_MIN / 2, 'clear'))
+        self.assertTrue(0 < g.snow < 1)
+        self.assertEqual(g.wet, 1.0)
+
+    def test_no_weather_and_a_load_of_an_older_save(self):
+        g = m.Ground()
+        self.assertTrue(g.tick({'time': 500, 'weather': None}))  # the first tick always writes
+        self.assertEqual((g.wet, g.snow), (0.0, 0.0))
+        g.tick(self.view(100, 'rain'))
+        self.assertEqual(g.wet, 1.0)
+
+
 class Quality(unittest.TestCase):
     def run_fps(self, q, fps, seconds):
         for _ in range(int(fps * seconds)):

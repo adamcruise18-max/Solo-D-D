@@ -91,6 +91,8 @@ def build(scene):
     """Settings that are saved in the .blend. `scene` is the bpy scene."""
     if OFF:
         return
+    import weathered
+    print('render look: weather on %d materials' % weathered.build(scene))
     v = scene.view_settings
     v.view_transform = 'AgX'
     v.look = 'AgX - Medium High Contrast'
@@ -134,6 +136,9 @@ def frame(sc, view, inside=None, sky=None):
     dt = now - _st['last'] if _st['last'] else 0.0
     _st['last'] = now
 
+    if view and not inside:
+        import weathered
+        weathered.frame(view)
     p, cam, f = model.params(sky, inside), sc.active_camera, _st['fog']
     m = cam.projection_matrix
     inv = cam.worldOrientation.transposed()  # world to view

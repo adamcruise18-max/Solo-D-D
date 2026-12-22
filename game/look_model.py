@@ -75,6 +75,33 @@ def room_light(sky):
     return LAMP_DAY + (LAMP_NIGHT - LAMP_DAY) * n, tuple(a + (b - a) * n for a, b in zip(day, moon))
 
 
+WET_MIN, DRY_MIN = 10.0, 240.0      # game minutes for dry ground to get wet, and to dry
+SNOW_MIN, MELT_MIN = 120.0, 360.0   # game minutes for the snow cover to come and to go
+RAIN = ('rain', 'heavy_rain', 'windstorm', 'ice_storm')
+
+
+class Ground:
+    """How wet the streets and roofs are, and how much snow lies on them (0..1)."""
+
+    def __init__(self):
+        self.wet = self.snow = 0.0
+        self._t = None
+
+    def tick(self, view):
+        """Give the rules view. Returns True when a value changed."""
+        t, kind = float(view['time']), (view.get('weather') or {}).get('type', 'clear')
+        old, falls = self._t is not None and (self.wet, self.snow), kind == 'snow'
+        if self._t is None or t < self._t:  # new game or a load: as if this weather was here before
+            self.wet, self.snow = float(kind in RAIN or falls), float(falls)
+        else:
+            d = t - self._t
+            self.snow = min(1.0, self.snow + d / SNOW_MIN) if falls else max(0.0, self.snow - d / MELT_MIN)
+            rain = kind in RAIN or falls or self.snow > 0
+            self.wet = min(1.0, self.wet + d / WET_MIN) if rain else max(0.0, self.wet - d / DRY_MIN)
+        self._t = t
+        return old != (self.wet, self.snow)
+
+
 class Quality:
     """The look level. With no fixed level it goes down one step when the game stays slow. If the
     lower level is not faster, the look is not the reason: the level goes back up and stays."""
