@@ -23,11 +23,15 @@ MARGIN = 40.0           # m; default area = the yard lawns plus this margin
 SINK = .02              # m; tuft roots go this far into the ground (no floating on slopes)
 # tufts per m2, width and height ranges (m), texture cells with weights (GrassClump_LL, 2 x 2:
 # 0 kept lawn, 1 overgrown, 2 dry mix, 3 coarse clump). Three months without a mower.
+# More, shorter and lighter tufts since 2026-12-22 (visual quality review: dark tufts, pale gaps).
 KINDS = {
-    'lawn': dict(density=11.0, width=(.5, .75), height=(.16, .3), cells=((0, .6), (3, .25), (2, .15))),
-    'overgrown': dict(density=9.0, width=(.55, .85), height=(.3, .55), cells=((1, .6), (2, .3), (3, .1))),
-    'world': dict(density=9.0, width=(.5, .75), height=(.2, .38), cells=((0, .45), (3, .3), (2, .25))),
+    'lawn': dict(density=14.0, width=(.35, .55), height=(.09, .18), cells=((0, .6), (3, .25), (2, .15))),
+    'overgrown': dict(density=12.0, width=(.45, .7), height=(.22, .4), cells=((1, .6), (2, .3), (3, .1))),
+    'world': dict(density=12.0, width=(.35, .55), height=(.12, .24), cells=((0, .45), (3, .3), (2, .25))),
 }
+# Card colour x this = the ground's colour, a little lighter: mean linear colour of Grass004
+# (grass_winter) / mean of the GrassClump_LL blades (alpha > .3), times 1.15.
+GROUND_MATCH = (.97 * 1.15, 1.05 * 1.15, .86 * 1.15)
 MAT_KIND = {'yard_grass_winter': 'lawn', 'yard_grass_overgrown': 'overgrown'}
 TEX = ('grass_card', 'GrassClump_LL')
 
@@ -98,6 +102,33 @@ def points_on_map(m, density, rng, lots=(), area=None):
         ok[ok] = ~in_polys(x[ok], z[ok], lots)
     return np.c_[x[ok], -z[ok], y[ok]]
 
+
+def covered(P, T, res=.25):
+    """Which points P (n, 3) lie under one of the triangles T (m, 3, 3) in plan (Blender x, y).
+    -> bool (n). Plan grid of res m; a cell is covered when its centre is in a triangle."""
+    P = np.asarray(P, float).reshape(-1, 3)
+    T = np.asarray(T, float).reshape(-1, 3, 3)
+    out = np.zeros(len(P), bool)
+    if not len(P) or not len(T):
+        return out
+    x0, y0 = P[:, 0].min() - res, P[:, 1].min() - res
+    W = int((P[:, 0].max() - x0) / res) + 2
+    H = int((P[:, 1].max() - y0) / res) + 2
+    mask = np.zeros((H, W), bool)
+    lo = np.floor((T[:, :, :2].min(1) - (x0, y0)) / res).astype(int)
+    hi = np.floor((T[:, :, :2].max(1) - (x0, y0)) / res).astype(int)
+    for t in np.nonzero((hi[:, 0] >= 0) & (hi[:, 1] >= 0) & (lo[:, 0] < W) & (lo[:, 1] < H))[0]:
+        i0, j0 = max(lo[t, 0], 0), max(lo[t, 1], 0)
+        i1, j1 = min(hi[t, 0], W - 1), min(hi[t, 1], H - 1)
+        (ax, ay, _), (bx, by, _), (cx, cy, _) = T[t]
+        d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(d) < 1e-12:
+            continue  # seen edge-on from above
+        X, Y = np.meshgrid(x0 + (np.arange(i0, i1 + 1) + .5) * res, y0 + (np.arange(j0, j1 + 1) + .5) * res)
+        l1 = ((by - cy) * (X - cx) + (cx - bx) * (Y - cy)) / d
+        l2 = ((cy - ay) * (X - cx) + (ax - cx) * (Y - cy)) / d
+        mask[j0:j1 + 1, i0:i1 + 1] |= (l1 >= -1e-9) & (l2 >= -1e-9) & (l1 + l2 <= 1 + 1e-9)
+    return mask[((P[:, 1] - y0) / res).astype(int), ((P[:, 0] - x0) / res).astype(int)]
 
 def cell_uv(i, inset=.004):
     """UV box (u0, v0, u1, v1) of cell i of a 2 x 2 card atlas; v0 is the bottom (the roots)."""
@@ -205,7 +236,14 @@ def material(root=None):
         return m
     tex = nt.nodes.new('ShaderNodeTexImage')
     tex.image = X._img(col, True)
-    nt.links.new(tex.outputs['Color'], b.inputs['Base Color'])
+    match = nt.nodes.new('ShaderNodeVectorMath')  # the colour of the ground under the tufts
+    match.operation = 'MULTIPLY'
+    match.inputs[1].default_value = GROUND_MATCH
+    nt.links.new(tex.outputs['Color'], match.inputs[0])
+    nt.links.new(match.outputs['Vector'], b.inputs['Base Color'])
+    up = nt.nodes.new('ShaderNodeCombineXYZ')  # light the cards as the ground (not as walls)
+    up.inputs['Z'].default_value = 1.0
+    nt.links.new(up.outputs['Vector'], b.inputs['Normal'])
     clip = nt.nodes.new('ShaderNodeMath')
     clip.operation = 'GREATER_THAN'  # alpha clip (low: thin blades stay at a distance)
     clip.inputs[1].default_value = .3
@@ -237,7 +275,7 @@ def material(root=None):
 
 
 def _lawn_tris(ob):
-    """World-space triangles of the faces with a yard_grass_* material -> {kind: (n, 3, 3)}."""
+    """World-space triangles of a yard mesh by tuft kind -> {kind: (n, 3, 3)}; key None = other faces."""
     me = ob.data
     M = np.array(ob.matrix_world)
     co = np.empty(len(me.vertices) * 3)
@@ -246,9 +284,7 @@ def _lawn_tris(ob):
     out = {}
     for p in me.polygons:
         mat = me.materials[p.material_index] if p.material_index < len(me.materials) else None
-        kind = MAT_KIND.get(mat.name if mat else '')
-        if kind is None:
-            continue
+        kind = MAT_KIND.get(mat.name if mat else '')  # None: walk, drive, bed (no tufts under it)
         v = list(p.vertices)
         out.setdefault(kind, []).extend([co[v[0]], co[v[k]], co[v[k + 1]]] for k in range(1, len(v) - 1))
     return {k: np.array(t) for k, t in out.items()}
@@ -298,14 +334,21 @@ def build(scene, ground_objs=None, lots=(), area=None, chunk_m=CHUNK_M, seed=1, 
         ground_objs = [o for o in scene.objects if o.type == 'MESH' and any(
             m and m.name in MAT_KIND for m in o.data.materials)]
     pts = {k: [] for k in KINDS}
-    maps = []
+    maps, cover = [], []
     for ob in ground_objs:
         m = _world_map(ob)
         if m is not None:
             maps.append(m)
             continue
         for kind, T in _lawn_tris(ob).items():
-            pts[kind].append(points_on_tris(T, KINDS[kind]['density'], rng)[0])
+            if kind is None:
+                cover.append(T)
+            else:
+                pts[kind].append(points_on_tris(T, KINDS[kind]['density'], rng)[0])
+    if cover:  # walks, drives and beds lie on the lawn: no tufts through them
+        C = np.concatenate(cover)
+        for k in ('lawn', 'overgrown'):
+            pts[k] = [p[~covered(p, C)] for p in pts[k] if len(p)]
     yard = [p for k in ('lawn', 'overgrown') for p in pts[k] if len(p)]
     if area is None and yard:
         Y = np.concatenate(yard)
