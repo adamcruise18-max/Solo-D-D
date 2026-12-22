@@ -51,9 +51,30 @@ Wall numbers count the edges of `footprint` as given: edge i runs from footprint
 footprint[i+1] (the last edge closes the ring). The tool finds the outside of each edge itself.
 A door with no porch in front of it gets a small landing and steps. Garage doors get none.
 
+## Non-house buildings (ring 2)
+
+Ring 2 has shops, civic buildings and a school (map kinds). Their `exterior` block has the same
+shape as a house, with these optional fields (agreed with the textures thread 2026-12-22):
+
+| Field | Meaning |
+|---|---|
+| `use` | shop, office, civic, school or portable. No change to the shape; the manifest writes it, and the textures thread picks materials from it. |
+| `roof.parapet_m` | Set (0 or more) = the flat roof follows the real footprint, not the box of it: one slab, top at the wall top. The walls go up `parapet_m` more, with an inner face and a cap (`trim`). |
+| window `style: "storefront"` | Glass in the whole hole (sill usually 0.3 m), upright mullions (`trim`) at most 1.6 m apart, and a level bar at 2.2 m above the sill when the hole is higher than 2.8 m. No sill ledge. |
+| door `kind` | `double`: two leaves (`door`) with a bar between them. `glass`: a glass leaf (`glass`) in a frame (`trim`). `service`: a plain leaf (`door`). `rollup`: like a garage door (`garage_door`, from the ground up, slats every 0.3 m). |
+| `sign` | `{wall, from, to, y, h}` or a list: a blank band (`sign`), 0.12 m out from the wall. No names or logos here. |
+| `awning` | `{wall, from, to, y, depth}` or a list: a slope (`awning`) from the wall at height `y` down 0.4 m to `depth` out, with a 0.25 m front drop. |
+| `annexes` | A list of more blocks of the same shape (`footprint`, `stories`, `floor_h`, `foundation_h`, `roof`, `windows`, `doors`, `sign`, `awning`) in the same plan frame, built into the same file. Only the school (two map parts, one id) has one. |
+
+The outside blocks of the 13 non-house buildings of ring 2 come from the map, not from the
+interiors thread: `tools/houses/outside.mjs` writes `game/interiors/outside/<door id>.json`
+(this thread owns those files; the interiors thread fits its floor plans to them). The main door
+is the first door record of the id in `game/interiors/order.json`; it is the plan origin.
+
 ## Mesh names (for the textures thread)
-`foundation`, `walls`, `roof`, `trim` (window and door frames, bars, fascia), `glass`, `door`,
-`garage_door`, `porch`, `chimney`. Plain colours only.
+`foundation`, `walls`, `roof`, `trim` (window and door frames, bars, fascia, mullions, parapet
+caps), `glass`, `door`, `garage_door`, `porch`, `chimney`, and for non-house buildings `sign` and
+`awning`. Plain colours only.
 
 ## Checks
 `node --test test/houses-shell.test.js` (fixtures in `test/fixtures/houses/`, one is a copy of a
