@@ -191,11 +191,22 @@ class Blender(unittest.TestCase):
         self.assertEqual(idx, ['yard_grass_winter', 'yard_grass_winter', 'yard_asphalt_road', 'ground_0_0_mat'])
         self.assertEqual(out, {'grass_winter': 2, 'asphalt_road': 1, None: 1})
         uv = me.uv_layers.active.data
-        for p in me.polygons:  # 1 UV = 1 m, top view, in object (= world) metres
+        for p in me.polygons:  # 1 UV = 1 m, top view, in world metres
             for li in p.loop_indices:
                 v = me.vertices[me.loops[li].vertex_index].co
                 self.assertAlmostEqual(uv[li].uv[0], v.x, places=4)
                 self.assertAlmostEqual(uv[li].uv[1], v.y, places=4)
+
+    def test_uv_world_metres(self):
+        # cells other than 0,0 have a node offset (glTF translation 256, 0, 0 -> Blender x 256)
+        g = G.linear(G.PALETTE['lawn'][0])
+        ob = self.mesh_obj('ground_1_0', [(0, 0, 0), (4, 0, 0), (4, 0, 4), (0, 0, 4)], [(0, 3, 2, 1)], [g])
+        ob.location = (256, 0, 0)
+        bpy.context.view_layer.update()
+        BG.texture([ob])
+        me = ob.data
+        us = sorted({round(d.uv[0], 4) for d in me.uv_layers.active.data})
+        self.assertEqual(us, [256.0, 260.0])
 
     def test_clear(self):
         lot = [(0, 0), (10, 0), (10, 10), (0, 10)]

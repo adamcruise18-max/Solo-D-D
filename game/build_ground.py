@@ -45,7 +45,7 @@ def _game_arrays(ob):
 
 
 def texture(objs, grass='grass_winter', root=None):
-    """Library ground materials by vertex colour, and top-view UVs in object metres."""
+    """Library ground materials by vertex colour, and top-view UVs in world metres."""
     out = {}
     for ob in objs:
         if ob.type != 'MESH' or not ob.name.startswith('ground'):
@@ -81,7 +81,8 @@ def texture(objs, grass='grass_winter', root=None):
         uv = me.uv_layers.get('UVMap') or me.uv_layers.new(name='UVMap')
         me.uv_layers.active = uv
         uv.active_render = True
-        uv.data.foreach_set('uv', _verts(me)[vi][:, :2].ravel())
+        M = np.array(ob.matrix_world)  # world metres: cells other than 0,0 sit at a 256 m offset
+        uv.data.foreach_set('uv', (_verts(me) @ M[:3, :3].T + M[:3, 3])[vi][:, :2].ravel())
         me.update()
         for k in keys:
             out[k] = out.get(k, 0) + 1

@@ -23,8 +23,8 @@ For every mesh object whose name starts with `ground`:
 - A surface with a library set gets that material. The materials are the yard materials
   (`build_yard.ground_mat`, names `yard_<key>`), so the world grass and the yard lawn are the
   same material.
-- UVs: top view, 1 UV = 1 m in object metres. The world cells have no node transform, so the
-  UVs are world metres and the cells join with no seam. The material sets the tile size.
+- UVs: top view, 1 UV = 1 m in world metres (with the object transform: the cells other than
+  0,0 sit at a 256 m offset), so the cells join with no seam. The material sets the tile size.
 
 | Street colour | Surface | Contract key (`art/textures/dna-materials.json`) |
 |---|---|---|
