@@ -5,7 +5,7 @@ import os, time
 import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
-       'lamps': None, 'power': {}, 'on': set(), 'place': 0}
+       'lamps': None, 'power': {}, 'on': set(), 'place': 0, 'gain': None}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -13,6 +13,7 @@ uniform vec4 u_lens;    // half width and half height of the view at 1 m, near, 
 uniform vec4 u_fog;     // colour, density per metre
 uniform vec4 u_sun;     // direction to the sun in view space, glow strength
 uniform vec4 u_glow;    // sun colour, saturation
+uniform float u_gain;   // brightness: the eye opens in the dark
 uniform vec4 u_up;      // world up in view space, camera height over the fog floor
 void main(void)
 {
@@ -39,7 +40,7 @@ void main(void)
     c = mix(u_fog.rgb + u_glow.rgb * s, c, t);
   }
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  fragColor = vec4(max(mix(vec3(l), c, u_glow.w), 0.0), 1.0);
+  fragColor = vec4(max(mix(vec3(l), c, u_glow.w), 0.0) * u_gain, 1.0);
 }
 """
 
@@ -128,6 +129,7 @@ def frame(sc, view, inside=None, sky=None):
         import bpy
         apply_level(bpy.context.scene, _st['q'].level)
         print('Last Light: look level', _st['q'].level, flush=True)
+    dt = now - _st['last'] if _st['last'] else 0.0
     _st['last'] = now
 
     p, cam, f = model.params(sky, inside), sc.active_camera, _st['fog']
@@ -138,7 +140,10 @@ def frame(sc, view, inside=None, sky=None):
     f.setUniform4f('u_lens', 1.0 / m[0][0], 1.0 / m[1][1], cam.near, cam.far)
     f.setUniform4f('u_fog', *p['horizon'], p['density'])
     f.setUniform4f('u_sun', sun.x, sun.y, sun.z, min(p['sun_str'], 4.0) * 0.08 * day)
-    f.setUniform4f('u_glow', *p['sun_color'], 1.12)
+    f.setUniform4f('u_glow', *p['sun_color'], model.saturation(sky))
+    goal, g = model.eye_gain(sky, inside), _st['gain']
+    _st['gain'] = g = goal if g is None else g + (goal - g) * min(1.0, dt / model.GAIN_S)
+    f.setUniform1f('u_gain', g)
     f.setUniform4f('u_up', up.x, up.y, up.z, 1.65)
     _st['edge'].setUniform1f('u_smooth', 1.0 if inside else 0.0)
     _lamps(sc, cam, sky, inside)

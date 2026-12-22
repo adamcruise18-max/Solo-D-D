@@ -35,6 +35,30 @@ def clear_part(density, metres):
 LAMP_M, LAMP_FLOORS = 25.0, 7.0  # the lamps of a house: this near to the eye, sideways and up or down
 
 
+LAMP_DAY, LAMP_NIGHT = 2.2, 0.6
+GAIN_MAX = 20.0      # the most the eye opens in the dark
+GAIN_LIGHT = 0.6     # light level (horizon + part of the sun) that needs no gain
+GAIN_POWER = 0.8     # less than 1: a dark night stays darker than a bright night
+GAIN_ROOM = 2.0      # rooms at night
+GAIN_S = 1.5         # seconds for the eye to change
+
+
+def eye_gain(sky, inside):
+    """Brightness factor for the picture: the eye opens in the dark, so a night is never black."""
+    s = dict(DAY, **(sky or {}))
+    if inside:
+        return 1.0 + (GAIN_ROOM - 1.0) * min(1.0, max(0.0, s['night']))
+    r, g, b = s['horizon']
+    light = 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.15 * s['sun_str']
+    return min(GAIN_MAX, max(1.0, (GAIN_LIGHT / max(light, 1e-5)) ** GAIN_POWER))
+
+
+def saturation(sky):
+    """Colour strength: a little more by day, less at night (the eye sees less colour)."""
+    n = min(1.0, max(0.0, float((sky or {}).get('night', 0.0))))
+    return 1.12 - 0.42 * n
+
+
 def near_lamps(lamps, eye):
     """Names of the room lamps [(name, (x, y, z)), ...] of the house round the eye point. The
     insides are under the ground, one house at each place and depth."""
@@ -43,11 +67,11 @@ def near_lamps(lamps, eye):
 
 
 def room_light(sky):
-    """(strength 0..1, colour) of the room lamps. There is no power: the light in a room stands
+    """(strength, 1 = as built; colour) of the room lamps. There is no power: the light in a room stands
     for daylight or moonlight from the windows, so it follows the night value of the sky."""
     n = min(1.0, max(0.0, float((sky or {}).get('night', 0.0))))
     day, moon = (1.0, 0.95, 0.88), (0.62, 0.76, 1.0)
-    return 1.0 - 0.8 * n, tuple(a + (b - a) * n for a, b in zip(day, moon))
+    return LAMP_DAY + (LAMP_NIGHT - LAMP_DAY) * n, tuple(a + (b - a) * n for a, b in zip(day, moon))
 
 
 class Quality:

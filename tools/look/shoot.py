@@ -10,7 +10,7 @@ E = os.environ
 sys.path.insert(0, E['LOOK_GAME'])
 import grass, look, sky
 SHOTS = json.load(open(E['LOOK_SHOTS']))
-SETTLE, WRITE = 12, 5  # frames before the picture, and after it (the file is written later)
+SETTLE, WRITE = 9, 6  # frames before the picture, and after it (the file is written later)
 _st = {'shot': 0, 'n': 0, 't': 0.0}
 
 
@@ -32,11 +32,11 @@ def frame(cont):
     cam.worldOrientation = Euler((math.pi / 2 + math.radians(s.get('pitch', 0)), 0, math.radians(s['yaw']))).to_matrix()
     grass.frame(sc, tuple(s['pos'][:2]))  # only the near grass, as in main.py
     if st['n'] == 0:
-        for ob in _st.setdefault('rooms', [o for o in sc.objects if o.worldPosition.z < -20]):
-            ob.visible = bool(s.get('inside'))  # as main.py: the insides show only when you are in
-        sky._s['t'] = None  # show this moment at once
+        sky._s['t'] = look._st['gain'] = None  # show this moment at once
     view = {'time': s.get('day', 27) * 1440 + s.get('hour', 12) * 60, 'weather': {'type': s.get('weather', 'clear')}}
-    look.frame(sc, view, s.get('inside'), sky.frame(sc, view, s.get('inside')))
+    if st['n'] < 2:  # the sky stands still after that: a new sky light each tick is slow with no GPU
+        sky.frame(sc, view, s.get('inside'))
+    look.frame(sc, view, s.get('inside'), sky.STATE)
     st['n'] += 1
     if st['n'] == 3:
         st['t'] = time.perf_counter()

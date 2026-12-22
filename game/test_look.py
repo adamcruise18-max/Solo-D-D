@@ -40,12 +40,34 @@ class Rooms(unittest.TestCase):
 
     def test_rooms_are_darker_at_night_but_not_black(self):
         day, night = m.room_light({'night': 0})[0], m.room_light({'night': 1})[0]
-        self.assertEqual(day, 1.0)
-        self.assertTrue(0.1 < night < 0.5)
+        self.assertTrue(0.1 * day < night < 0.5 * day)
 
     def test_night_light_is_cooler(self):
         day, night = m.room_light(None)[1], m.room_light({'night': 1})[1]
         self.assertGreater(night[2] / night[0], day[2] / day[0])
+
+
+class Eye(unittest.TestCase):
+    NOON = {'horizon': (0.6, 0.7, 0.8), 'sun_str': 3.5, 'night': 0}
+    MOON = {'horizon': (0.015, 0.02, 0.03), 'sun_str': 0.16, 'night': 1}
+    BLACK = {'horizon': (0.002, 0.003, 0.005), 'sun_str': 0.0, 'night': 1}
+
+    def test_day_is_not_changed(self):
+        self.assertEqual(m.eye_gain(self.NOON, None), 1.0)
+
+    def test_less_light_opens_the_eye(self):
+        self.assertTrue(1 < m.eye_gain(self.MOON, None) < m.eye_gain(self.BLACK, None) <= m.GAIN_MAX)
+
+    def test_a_dark_night_stays_darker_than_moonlight(self):
+        light = lambda s: sum(s['horizon']) * m.eye_gain(s, None)
+        self.assertTrue(light(self.BLACK) < light(self.MOON) < light(self.NOON))
+
+    def test_inside_does_not_use_the_sky_light(self):
+        self.assertEqual(m.eye_gain(dict(self.NOON, horizon=(0, 0, 0)), 'x'), 1.0)
+        self.assertGreater(m.eye_gain(self.MOON, 'x'), 1.0)
+
+    def test_night_has_less_colour(self):
+        self.assertLess(m.saturation(self.MOON), m.saturation(self.NOON))
 
 
 class Quality(unittest.TestCase):
