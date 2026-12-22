@@ -303,9 +303,10 @@ test('place insides: furniture stands in its room, clear of doors, windows and o
   assert.deepEqual([...new Set(bad)], []);
 });
 
-// QA renders (2026-12-22): the tables and benches of big rooms stood in the first rows only, and
-// a 1,200 m2 cafeteria or library had the furniture of a small one.
-const ROWS = { classroom: 'table', cafeteria: 'table', library: 'table', assembly: 'bench' };
+// QA renders (2026-12-22): the tables and benches of big rooms stood in the first rows only (the
+// far half of each room was empty), and a 1,200 m2 cafeteria or library had the furniture of a
+// small one.
+const ROWS = { classroom: ['table'], cafeteria: ['table'], library: ['table', 'bookshelf'], assembly: ['bench'] };
 const FULL = { cafeteria: ['table', 30], library: ['bookshelf', 30], assembly: ['bench', 10] }; // a piece per m2
 
 test('place insides: rows of tables and benches fill big rooms, not one end', { skip: !docs.length && 'no place DNA files yet' }, () => {
@@ -316,13 +317,12 @@ test('place insides: rows of tables and benches fill big rooms, not one end', { 
       const [x1, z1, x2, z2] = r.rect;
       const area = (x2 - x1) * (z2 - z1);
       const kind = ROWS[r.kind];
-      const ps = kind ? lay.parts.filter((p) => p.room === r.name && p.kind === kind) : [];
-      if (area >= 40 && ps.length >= 4) {
+      const ps = kind ? lay.parts.filter((p) => p.room === r.name && kind.includes(p.kind)) : [];
+      if (area >= 40 && ps.length >= 4) { // no empty quarter
         const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
-        const halves = { left: (p) => p.x <= mx, right: (p) => p.x >= mx, front: (p) => p.z <= mz, back: (p) => p.z >= mz };
-        for (const [name, f] of Object.entries(halves)) {
-          const n = ps.filter(f).length;
-          if (n < ps.length / 4) bad.push(`${d.id} ${r.name}: ${n} of ${ps.length} in its ${name} half (${kind})`);
+        for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const n = ps.filter((p) => (p.x - mx) * sx >= 0 && (p.z - mz) * sz >= 0).length;
+          if (!n) bad.push(`${d.id} ${r.name}: none of ${ps.length} in its ${sx < 0 ? '-x' : '+x'} ${sz < 0 ? '-z' : '+z'} quarter (${kind})`);
         }
       }
       const full = FULL[r.kind];

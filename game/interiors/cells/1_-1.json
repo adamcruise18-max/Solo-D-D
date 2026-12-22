@@ -125,14 +125,14 @@
    "id": "179029501841",
    "cat": "school",
    "file": "houses/179029501841.json",
-   "bytes": 1669193,
-   "parts": 10046,
+   "bytes": 1680135,
+   "parts": 10118,
    "rooms": 437,
    "floors": 2,
    "groups": {
     "shell": 3002,
     "finish": 428,
-    "prop": 3779,
+    "prop": 3851,
     "fixture": 2837
    }
   },
@@ -229,13 +229,13 @@
  ],
  "totals": {
   "doors": 15,
-  "bytes": 2055825,
-  "parts": 12460,
+  "bytes": 2066767,
+  "parts": 12532,
   "groups": {
    "shell": 4451,
    "finish": 600,
    "fixture": 3164,
-   "prop": 4245
+   "prop": 4317
   },
   "models": {
    "fixtures/bed": 24,
@@ -254,7 +254,7 @@
    "fixtures/tub": 9,
    "fixtures/washer": 8,
    "props/basket": 13,
-   "props/bookshelf": 365,
+   "props/bookshelf": 437,
    "props/box_stack": 35,
    "props/cardboard_box": 78,
    "props/chair": 90,
