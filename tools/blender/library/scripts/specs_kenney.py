@@ -112,6 +112,11 @@ one("sofa", FU, "loungeSofa", fit="exact")
 one("table", FU, "table", fit="exact")
 one("tub", FU, "bathtub", fit="exact")
 one("rack", MS, "shelf-boxes", fit="exact")
+one("toilet", FU, "toilet")
+one("sink", FU, "kitchenSink", fit="exact")  # vanity: cabinet with a basin in the top
+one("washer", FU, "washer", fit="exact")
+one("dryer", FU, "dryer", fit="exact")
+one("dining_chair", FU, "chair")
 
 
 @spec("coolers")

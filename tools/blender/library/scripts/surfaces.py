@@ -108,7 +108,8 @@ SURF = {
     "desk": ("wood", {}), "dresser": ("wood", {}), "fridge": ("paint_metal", {}),
     "locker": ("paint_metal", {}), "rack": ("paint_metal", {"grey": "paint_metal"}),
     "rx_counter": ("plastic", {}), "sofa": ("fabric", {"#f3cca8": "wood"}), "table": ("wood", {}),
-    "tub": ("ceramic", {}),
+    "tub": ("ceramic", {}), "toilet": ("ceramic", {}), "sink": ("wood", {"#dfeaec": "ceramic"}),
+    "washer": ("paint_metal", {}), "dryer": ("paint_metal", {}), "dining_chair": ("wood", {}),
 }
 
 

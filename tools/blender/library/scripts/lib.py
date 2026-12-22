@@ -16,7 +16,8 @@ for g in ("items", "props", "fixtures"):
         SIZE[a["id"]] = Vector((x, z, y))  # Blender x, y, z(up)
         GROUP[a["id"]] = g
 OLD = dict(SIZE)
-from realref import REF, filename  # real-life size wins where the old game size was off
+from realref import REF, filename, NEW_GROUP  # real-life size wins where the old game size was off
+GROUP.update(NEW_GROUP)
 for _k, (_n, _real, _note) in REF.items():
     if _real is not None:
         SIZE[_k] = Vector(_real)

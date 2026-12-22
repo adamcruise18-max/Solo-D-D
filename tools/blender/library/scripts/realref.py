@@ -168,7 +168,16 @@ REF = {
     "bench": ("Bench", None, ""),
     "locker": ("Lockers", None, ""),
     "rack": ("Store shelf", None, ""),
+    # ---- added 2026-12-22 for the 44 house insides ----
+    "toilet": ("Toilet", (0.70, 0.38, 0.78), "two-piece toilet, bowl rim 40 cm"),
+    "sink": ("Sink", (0.55, 0.76, 0.86), "bathroom vanity with basin"),
+    "washer": ("Washer", (0.70, 0.69, 0.98), "front-load washing machine"),
+    "dryer": ("Dryer", (0.70, 0.69, 0.98), "front-load clothes dryer"),
+    "dining_chair": ("Dining chair", (0.45, 0.48, 0.92), "upright kitchen or dining chair, seat 45 cm"),
 }
+# assets that are not on the review board: group (the board gives the rest)
+NEW_GROUP = {"toilet": "fixtures", "sink": "fixtures", "washer": "fixtures", "dryer": "fixtures",
+             "dining_chair": "props"}
 
 
 def filename(aid):

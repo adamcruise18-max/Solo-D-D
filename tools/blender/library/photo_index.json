@@ -1,15 +1,210 @@
 {
  "wood": {
-  "asset": "PaintedWood005",
-  "source": "https://ambientcg.com/view?id=PaintedWood005",
+  "asset": "Wood026",
+  "source": "https://ambientcg.com/view?id=Wood026",
   "licence": "CC0 1.0",
   "tile_m": 0.6,
-  "normal_strength": 0.6,
+  "normal_strength": 1.0,
   "grain": "u",
   "turned": false,
   "detail_range": [
-   0.6,
+   0.36,
+   1.42
+  ]
+ },
+ "metal": {
+  "asset": "Metal009",
+  "source": "https://ambientcg.com/view?id=Metal009",
+  "licence": "CC0 1.0",
+  "tile_m": 0.5,
+  "normal_strength": 0.8,
+  "grain": "u",
+  "turned": false,
+  "detail_range": [
+   0.86,
+   1.12
+  ]
+ },
+ "paint_metal": {
+  "asset": "Metal027",
+  "source": "https://ambientcg.com/view?id=Metal027",
+  "licence": "CC0 1.0",
+  "tile_m": 0.8,
+  "normal_strength": 0.6,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.54,
+   1.33
+  ]
+ },
+ "plastic": {
+  "asset": "Plastic018B",
+  "source": "https://ambientcg.com/view?id=Plastic018B",
+  "licence": "CC0 1.0",
+  "tile_m": 0.5,
+  "normal_strength": 0.5,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.82,
+   1.26
+  ]
+ },
+ "rubber": {
+  "asset": "Rubber001",
+  "source": "https://ambientcg.com/view?id=Rubber001",
+  "licence": "CC0 1.0",
+  "tile_m": 0.4,
+  "normal_strength": 0.8,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.25,
    2.0
+  ]
+ },
+ "cardboard": {
+  "asset": "Cardboard004",
+  "source": "https://ambientcg.com/view?id=Cardboard004",
+  "licence": "CC0 1.0",
+  "tile_m": 0.6,
+  "normal_strength": 0.8,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.4,
+   1.17
+  ]
+ },
+ "paper": {
+  "asset": "Paper001",
+  "source": "https://ambientcg.com/view?id=Paper001",
+  "licence": "CC0 1.0",
+  "tile_m": 0.4,
+  "normal_strength": 0.6,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.85,
+   1.05
+  ]
+ },
+ "fabric": {
+  "asset": "Fabric036",
+  "source": "https://ambientcg.com/view?id=Fabric036",
+  "licence": "CC0 1.0",
+  "tile_m": 0.25,
+  "normal_strength": 1.0,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.74,
+   1.34
+  ]
+ },
+ "nylon": {
+  "asset": "Fabric048",
+  "source": "https://ambientcg.com/view?id=Fabric048",
+  "licence": "CC0 1.0",
+  "tile_m": 0.3,
+  "normal_strength": 0.8,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.76,
+   1.05
+  ]
+ },
+ "knit": {
+  "asset": "Fabric085",
+  "source": "https://ambientcg.com/view?id=Fabric085",
+  "licence": "CC0 1.0",
+  "tile_m": 0.25,
+  "normal_strength": 1.0,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.25,
+   2.0
+  ]
+ },
+ "leather": {
+  "asset": "Leather037",
+  "source": "https://ambientcg.com/view?id=Leather037",
+  "licence": "CC0 1.0",
+  "tile_m": 0.35,
+  "normal_strength": 1.0,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.54,
+   1.14
+  ]
+ },
+ "plush": {
+  "asset": "Fabric084",
+  "source": "https://ambientcg.com/view?id=Fabric084",
+  "licence": "CC0 1.0",
+  "tile_m": 0.3,
+  "normal_strength": 1.0,
+  "grain": "u",
+  "turned": true,
+  "detail_range": [
+   0.72,
+   1.07
+  ]
+ },
+ "carpet": {
+  "asset": "Carpet001",
+  "source": "https://ambientcg.com/view?id=Carpet001",
+  "licence": "CC0 1.0",
+  "tile_m": 0.6,
+  "normal_strength": 1.0,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.57,
+   1.37
+  ]
+ },
+ "rope": {
+  "asset": "Rope001",
+  "source": "https://ambientcg.com/view?id=Rope001",
+  "licence": "CC0 1.0",
+  "tile_m": 0.15,
+  "normal_strength": 1.0,
+  "grain": "u",
+  "turned": false,
+  "detail_range": [
+   0.27,
+   1.57
+  ]
+ },
+ "foam": {
+  "asset": "Styrofoam004",
+  "source": "https://ambientcg.com/view?id=Styrofoam004",
+  "licence": "CC0 1.0",
+  "tile_m": 0.4,
+  "normal_strength": 0.8,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.98,
+   1.01
+  ]
+ },
+ "ceramic": {
+  "asset": "Porcelain001",
+  "source": "https://ambientcg.com/view?id=Porcelain001",
+  "licence": "CC0 1.0",
+  "tile_m": 0.5,
+  "normal_strength": 0.5,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.99,
+   1.01
   ]
  },
  "concrete": {

@@ -2412,6 +2412,58 @@
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
  },
+ "dining_chair": {
+  "id": "dining_chair",
+  "name": "Dining chair",
+  "group": "props",
+  "file": "props/dining-chair.glb",
+  "size_m": [
+   0.391,
+   0.391,
+   0.92
+  ],
+  "old_size_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "real_size_m": [
+   0.45,
+   0.48,
+   0.92
+  ],
+  "real_note": "upright kitchen or dining chair, seat 45 cm",
+  "tris": 170,
+  "mats": 1,
+  "surfaces": {
+   "wood": "wood"
+  },
+  "texture_dna": {
+   "seed": 9969,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.027,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.121,
+    0.701
+   ],
+   "uv_rotation": 180,
+   "materials": {
+    "wood": "wood"
+   },
+   "resolution": 512,
+   "texel_mm": 2.91
+  },
+  "source": "Kenney furniture-kit: chair",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
  "dish_stack": {
   "id": "dish_stack",
   "name": "Stack of plates",
@@ -2630,6 +2682,61 @@
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "dryer": {
+  "id": "dryer",
+  "name": "Dryer",
+  "group": "fixtures",
+  "file": "fixtures/dryer.glb",
+  "size_m": [
+   0.7,
+   0.69,
+   0.98
+  ],
+  "old_size_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "real_size_m": [
+   0.7,
+   0.69,
+   0.98
+  ],
+  "real_note": "front-load clothes dryer",
+  "tris": 262,
+  "mats": 1,
+  "surfaces": {
+   "metalLight": "paint_metal",
+   "metalMedium": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 8698,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.019,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.471,
+    0.975
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "metalLight": "paint_metal",
+    "metalMedium": "paint_metal",
+    "metalDark": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.71
+  },
+  "source": "Kenney furniture-kit: dryer",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
  "duct_tape": {
   "id": "duct_tape",
@@ -7404,6 +7511,64 @@
   "source": "Kenney mini-shop_2.1: shopping-cart",
   "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
+ "sink": {
+  "id": "sink",
+  "name": "Sink",
+  "group": "fixtures",
+  "file": "fixtures/sink.glb",
+  "size_m": [
+   0.55,
+   0.76,
+   0.86
+  ],
+  "old_size_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "real_size_m": [
+   0.55,
+   0.76,
+   0.86
+  ],
+  "real_note": "bathroom vanity with basin",
+  "tris": 318,
+  "mats": 1,
+  "surfaces": {
+   "wood": "wood",
+   "metal": "ceramic"
+  },
+  "texture_dna": {
+   "seed": 8984,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.012,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.537,
+    0.331
+   ],
+   "uv_rotation": 0,
+   "materials": {
+    "wood": "wood",
+    "metal": "ceramic",
+    "metalDark": "plain",
+    "metalLight": "plain",
+    "_defaultMat": "plain",
+    "woodDark": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.89
+  },
+  "source": "Kenney furniture-kit: kitchenSink",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
+ },
  "sleeping_bag": {
   "id": "sleeping_bag",
   "name": "Sleeping bag",
@@ -7931,6 +8096,62 @@
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "toilet": {
+  "id": "toilet",
+  "name": "Toilet",
+  "group": "fixtures",
+  "file": "fixtures/toilet.glb",
+  "size_m": [
+   0.78,
+   0.511,
+   0.737
+  ],
+  "old_size_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "real_size_m": [
+   0.7,
+   0.38,
+   0.78
+  ],
+  "real_note": "two-piece toilet, bowl rim 40 cm",
+  "tris": 230,
+  "mats": 1,
+  "surfaces": {
+   "carpetWhite": "ceramic",
+   "_defaultMat": "ceramic"
+  },
+  "texture_dna": {
+   "seed": 7042,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": -0.009,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.959,
+    0.366
+   ],
+   "uv_rotation": 270,
+   "materials": {
+    "carpetWhite": "ceramic",
+    "metalLight": "plain",
+    "metalDark": "plain",
+    "_defaultMat": "ceramic"
+   },
+   "resolution": 512,
+   "texel_mm": 3.62
+  },
+  "source": "Kenney furniture-kit: toilet",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
  "toilet_paper": {
   "id": "toilet_paper",
@@ -8577,6 +8798,65 @@
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
+ },
+ "washer": {
+  "id": "washer",
+  "name": "Washer",
+  "group": "fixtures",
+  "file": "fixtures/washer.glb",
+  "size_m": [
+   0.7,
+   0.69,
+   0.98
+  ],
+  "old_size_m": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "real_size_m": [
+   0.7,
+   0.69,
+   0.98
+  ],
+  "real_note": "front-load washing machine",
+  "tris": 720,
+  "mats": 1,
+  "surfaces": {
+   "metalLight": "paint_metal",
+   "metalMedium": "paint_metal",
+   "metal": "paint_metal"
+  },
+  "texture_dna": {
+   "seed": 943,
+   "condition": "abandoned",
+   "exposure": "indoor",
+   "dust": 0.5,
+   "dirt": 0.35,
+   "edge_wear": 0.3,
+   "rust": 0.0,
+   "rain_streaks": 0.0,
+   "sun_fade": 0.0,
+   "color_variation": 0.025,
+   "roughness_variation": 0.08,
+   "uv_offset": [
+    0.319,
+    0.642
+   ],
+   "uv_rotation": 90,
+   "materials": {
+    "metalLight": "paint_metal",
+    "metalMedium": "paint_metal",
+    "metalDark": "plain",
+    "metal": "paint_metal",
+    "glass": "plain",
+    "_defaultMat": "plain"
+   },
+   "resolution": 1024,
+   "texel_mm": 2.8
+  },
+  "source": "Kenney furniture-kit: washer",
+  "licence": "CC0 1.0 (Kenney, www.kenney.nl)"
  },
  "water_bottle": {
   "id": "water_bottle",
