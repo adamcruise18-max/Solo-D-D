@@ -16,6 +16,9 @@ GREY = {'floor': (0.55, 0.55, 0.55), 'ceiling': (0.8, 0.8, 0.8), 'wall': (0.7, 0
         'finish': (0.55, 0.55, 0.55), 'fixture': (0.45, 0.45, 0.48), 'prop': (0.62, 0.6, 0.56), 'proj': (0.42, 0.75, 0.8)}
 FINISH_TOP = 0.005  # top of the floor finish (detail stage)
 GHOST_H = 0.02       # an unbuilt home project shows as a thin mark on the floor (or ceiling)
+PLAN_SOURCES = ('dna', 'place-dna')  # layouts from a house or place plan: rooms on their own floors
+HALL_M2 = 9.0        # the part of the hall that each of its three lamps lights (six-room plans)
+LAMP_DROP = 0.4      # a ceiling lamp hangs this far under its ceiling
 
 
 def load(path):
@@ -151,6 +154,22 @@ def stage_of(door):
     """A door's stage in order.json. No stage key means no layout yet ('none'). built() and
     building_files() both use this, so they agree on every door."""
     return door.get('stage', 'none')
+
+
+def lamps(lay):
+    """One ceiling lamp per room: [(x, y, z, area m2)] in layout space, in room order. A plan
+    layout (house or place DNA, PLAN_SOURCES) hangs each lamp under its own room's ceiling, on
+    that room's floor. The old six-room plans have one floor; three more lamps light their hall."""
+    out = []
+    for r in lay['rooms']:
+        a = r['area']
+        m2 = abs((a['x2'] - a['x1']) * (a['z2'] - a['z1']))
+        y = r['y'] + r['h'] - LAMP_DROP if lay.get('source') in PLAN_SOURCES else lay['size']['h'] - LAMP_DROP
+        out.append(((a['x1'] + a['x2']) / 2, y, (a['z1'] + a['z2']) / 2, m2))
+    if lay.get('source') not in PLAN_SOURCES:
+        H, D = lay['size']['h'] - LAMP_DROP, lay['size']['d']
+        out += [(0, H, z, HALL_M2) for z in (-1.2, -D / 2, -D + 1.2)]
+    return out
 
 
 def built(here, rings=None):

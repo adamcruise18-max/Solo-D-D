@@ -98,7 +98,7 @@ def main():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = []
-    if lay.get('source') == 'dna':  # from the room's first door, 0.5 m in, looking at the middle
+    if lay.get('source') in I.PLAN_SOURCES:  # from the room's first door, 0.5 m in, looking at the middle
         for r in lay['rooms']:
             if r['kind'] == 'stairs' and r['floor'] > 0:
                 continue
