@@ -18,6 +18,12 @@ void main(void)
   vec2 uv = bgl_TexCoord.xy;
   vec3 c = texture(bgl_RenderedTexture, uv).rgb;
   float z = texture(bgl_DepthTexture, uv).x;
+  if (z >= 1.0) {
+    // a sky pixel on an edge holds some colour of the object next to it: fog it like the object
+    vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
+    z = min(min(texture(bgl_DepthTexture, uv + vec2(px.x, 0.0)).x, texture(bgl_DepthTexture, uv - vec2(px.x, 0.0)).x),
+            min(texture(bgl_DepthTexture, uv + vec2(0.0, px.y)).x, texture(bgl_DepthTexture, uv - vec2(0.0, px.y)).x));
+  }
   if (z < 1.0 && u_fog.w > 0.0) {
     float n = u_lens.z, f = u_lens.w;
     float d = 2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n));
@@ -50,8 +56,7 @@ void main(void)
   float lo = min(lm, min(min(a, b), min(c, d))), hi = max(lm, max(max(a, b), max(c, d)));
   vec3 o;
   if (hi - lo > max(0.03, hi * 0.11)) {
-    vec2 dir = vec2(-((a + b) - (c + d)), (a + c) - (b + d));
-    dir.x = -dir.x; dir.y = -dir.y; dir = vec2(dir.x, dir.y);
+    vec2 dir = vec2((a + b) - (c + d), (b + d) - (a + c));  // along the edge
     float k = 1.0 / (min(abs(dir.x), abs(dir.y)) + max((a + b + c + d) * 0.03125, 0.0078));
     dir = clamp(dir * k, -8.0, 8.0) * px;
     vec3 r1 = 0.5 * (at(uv - dir / 6.0) + at(uv + dir / 6.0));
