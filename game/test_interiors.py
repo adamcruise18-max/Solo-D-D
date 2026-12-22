@@ -148,16 +148,28 @@ def check_dna(lay, did, o):
     assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
 
 
+LAMP_REACH = 8.5  # m from a room corner to its nearest lamp (half the diagonal of 12 x 12 m)
+
+
 def check_lamps(lay, did):
-    """One ceiling lamp per room, under that room's own ceiling and over its floor area (a
-    lamp over the top floor lights no room below it: the 2-floor places were black inside)."""
+    """Ceiling lamps: each under its own room's ceiling and over its floor (a lamp over the top
+    floor lights no room below it: the 2-floor places were black inside). A big room gets more
+    lamps: no corner of a room is more than LAMP_REACH from one of its lamps (one lamp in the
+    middle of a 1,200 m2 school gym left it dark)."""
     lamps = I.lamps(lay)
-    assert len(lamps) == len(lay['rooms']), did
-    for (x, y, z, m2), r in zip(lamps, lay['rooms']):
-        a = r['area']
+    assert {k for *_, k in lamps} == set(range(len(lay['rooms']))), did  # every room has a lamp
+    for x, y, z, m2, k in lamps:
+        r, a = lay['rooms'][k], lay['rooms'][k]['area']
         assert r['y'] < y < r['y'] + r['h'], (did, r['label'], y)
         assert min(a['x1'], a['x2']) <= x <= max(a['x1'], a['x2']) and min(a['z1'], a['z2']) <= z <= max(a['z1'], a['z2']), (did, r['label'])
         assert m2 > 0, (did, r['label'])
+    for k, r in enumerate(lay['rooms']):
+        a = r['area']
+        mine = [(x, z) for x, _, z, _, j in lamps if j == k]
+        for cx in (a['x1'], a['x2']):
+            for cz in (a['z1'], a['z2']):
+                near = min(math.hypot(cx - x, cz - z) for x, z in mine)
+                assert near <= LAMP_REACH, (did, r['label'], round(near, 1))
 
 
 def check_place(lay, did, o):
