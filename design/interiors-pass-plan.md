@@ -55,9 +55,11 @@ Seed: `dress:b:<door id>`. Models are linked by name (the asset thread can repla
 
 - **Frame:** the DNA plan frame (front wall z = 0, door at `arch.entrance.x`, house to -z). The
   layout adds `footprint`, `bbox`, `floors` and, per room, `kind`, `floor` and `y`.
-- **Shell:** the floor is the footprint polygon (a part with `poly`). Outer walls stand on each
-  footprint edge, 0.15 m thick, with a hole for each window and outside door of the DNA
-  `exterior` block (the same holes as the white-box thread's house shell). Glass in each window,
+- **Shell:** the floor is the footprint polygon (a part with `poly`). Walls stand on the room
+  sides: a side with a room across it is an inner wall, a side with no room across it is an outer
+  wall, 0.15 m thick, outside the room side. Each plan window and outside door cuts a hole (the
+  plan lists the same windows and doors as the DNA `exterior` block, so the holes match the
+  white-box thread's house shell). Walls that meet are cut apart: no two faces in one plane. Glass in each window,
   a closed panel in each outside door. Inner walls are 0.1 m thick on the room sides, with a gap
   at each plan door (2.03 m high; 2.1 m for open-plan openings). A ceiling per room. In a
   two-storey house the walls round the stairs go up to the upper floor.
