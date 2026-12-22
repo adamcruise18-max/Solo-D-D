@@ -131,7 +131,14 @@ the ground shows through the floor. This step cuts the ground down; it never fil
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.
 - Props outside the 44 lots stay. Old street houses outside ring 1 keep their walls and details.
+- Ring 2: the same steps work for any shell list (`preview.py --grade` runs clear and grade for a
+  shell folder). The home block build calls them for ring 1 only; the plants thread puts new trees
+  on the old tree points, so it must skip points in building footprints too.
+- The grade cuts the hill. A house on a steep lot does not get a raised floor with steps (real
+  houses often do). Largest cut in ring 2 so far: the school, 3.06 m.
 
 ## QA
 `tools/ground/qa.py` builds the yard scene of `tools/outdoor/yard_build.py`, then runs both
 steps and renders the same views. Pictures: `production/qa/evidence/ground/`.
+`tools/houses/preview.py SHELLS game/world OUT --grade DNA_DIR --each` shows the grade on any
+shell list. Pictures of ring 2: `production/qa/evidence/ring2/`.
