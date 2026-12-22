@@ -427,6 +427,19 @@ class Blender(unittest.TestCase):
         out = BG.clear([ob, walls], [lot], prefix=BG.OLD_HOUSES)
         self.assertEqual(len(walls.data.polygons), 0)
 
+    def test_clear_splits_a_long_rail_face(self):
+        # one 24 m rail face (x -1..23) across the lot: its centre is outside, so face by face it
+        # would stay; clear() first splits it into pieces of at most 1 m, then the lot pieces go
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        ob = self.mesh_obj('props_1_0', [(-1, 0.9, 5), (23, 0.9, 5), (23, 1.0, 5), (-1, 1.0, 5)], [(0, 1, 2, 3)])
+        out = BG.clear([ob], [lot])
+        self.assertEqual(out['islands'], 1)
+        xs = [sum((ob.matrix_world @ ob.data.vertices[i].co).x for i in p.vertices) / len(p.vertices)
+              for p in ob.data.polygons]
+        self.assertFalse([x for x in xs if 0 < x < 10])
+        self.assertTrue(any(x < 0 for x in xs) and any(x > 10 for x in xs))
+        self.assertAlmostEqual(min(x for x in xs if x > 10), 10.5, places=3)
+
 
 if __name__ == '__main__':
     unittest.main()

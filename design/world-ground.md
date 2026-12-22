@@ -57,6 +57,9 @@ For every mesh object whose name starts with `prefix` (a string or a tuple):
   `long_m` in plan (x or z extent) and at most 2.5 m tall loses only its faces whose centre (mean of
   its corners) is in a polygon or within `pad`, and not where `keep` is true at that centre. So an
   old fence that runs past many yards ends at the lot edge. A tall wide crown over a lot is not cut.
+  Some old rails are one face 12 to 20 m long, so first `clear()` splits the edges longer than 1 m
+  of these islands (only faces near a polygon) into pieces of at most 1 m: the rail ends within
+  0.5 m of the lot edge.
   `long_m='auto'` (default) is 8 m for the prefix `props` and off for other prefixes (old house
   walls go whole or stay).
 - `polys`: polygons `[(x, z), ...]` in game metres (x east, z south). `keep`: for example "on a
