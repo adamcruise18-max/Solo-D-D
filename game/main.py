@@ -57,6 +57,8 @@ def frame(cont):
         with open(os.path.join(world, 'spawn.json'), encoding='utf8') as f:
             sp = json.load(f)
         _home_id, _spawn_z = sp['door'], sp['z']
+        if os.environ.get('LL_CUT'):
+            _cut(bge.logic.getCurrentScene(), os.environ['LL_CUT'])
         _prebuilt(bge.logic.getCurrentScene())
         _resume_inside(v)
     now = time.perf_counter()
@@ -123,6 +125,18 @@ def _prebuilt(sc):
             del _pre[p['b']['id']]
         _show(p, False)
     print('Last Light: %d prebuilt insides, %d objects' % (len(_pre), sum(len(p['objs']) for p in _pre.values())), flush=True)
+
+
+def _cut(sc, spec):
+    """Speed tests only (LL_CUT="Interior ,Grass"): end every object whose collection name
+    starts with one of the comma-separated prefixes, to measure what each part costs."""
+    pre = tuple(x for x in spec.split(',') if x)
+    n = 0
+    for ob in list(sc.objects):
+        bo = ob.blenderObject
+        if bo is not None and any(c.name.startswith(pre) for c in bo.users_collection):
+            ob.endObject(); n += 1
+    print('Last Light: LL_CUT %r ended %d objects' % (spec, n), flush=True)
 
 
 def _show(p, on):

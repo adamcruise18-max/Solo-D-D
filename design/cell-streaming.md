@@ -44,6 +44,25 @@ test in cloud UPBGE: async LibLoad of two cell files, LibFree of one, 20 load/fr
 no crash, memory stays flat. If LibFree crashes: keep loaded cells, hide far ones, and cap
 the loaded set by distance (memory grows only as far as the player walks).
 
+### Spike result (cloud UPBGE 0.50, 2026-12-22)
+- `bge.logic.LibLoad` (sync and async, 'Scene') crashes the player (segfault) at once. Do not use it.
+- This works, 30 load/free cycles of 400-object cells, no crash, memory flat (1,518 MB):
+  1. `bpy.data.libraries.load(path, link=False)` with `dst.collections = [name]`, then
+     `scene.convertBlenderCollection(col, False)` (0.4 ms). The read takes 60 to 125 ms for
+     400 objects in the cloud: it blocks the frame, so files must be small (one building or one
+     piece of a cell), one file per few ticks.
+  2. Free: `endObject()` on each game object, then 4 ticks later remove the bpy objects, the
+     collection and the meshes with no users. (The old crash at idtype.cc:359 came from removing
+     bpy data while game objects still used it.)
+- If the bpy data is not removed, each new read gets slower (60 ms to 1,060 ms after 27 loads,
+  because of name clashes). So freeing the bpy data is required.
+
+## First PC numbers (RX 7600S, 1920 x 1061, full home block, 2026-12-22 07:00 UTC)
+- Drawn frames: about 16 fps (`getAverageFrameRate`), target 60. Look level changes almost
+  nothing. The sky plug-in adds about 20 ms to the slow frames (p95 67 to 71 ms; without sky 49 to 51 ms).
+- The main file holds 14,965 objects: 11,540 of them and 603 of the 615 lights are the 45 hidden
+  insides. Streaming the insides (one or a few loaded) is also the first speed fix.
+
 ## Tests
 - `game/test_cells.py`: cell keys, hysteresis (no load/unload flip at an edge), caps, home
   in the start set, inside drop never while inside.
