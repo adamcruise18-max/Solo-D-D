@@ -53,14 +53,25 @@ get real UVs: u goes around the limb, v goes along it (in metres).
 
 ## 3. Grass (`game/grass.py`, bpy, no `bpy.ops`)
 
-- Tuft meshes: 10 to 20 curved blades. Four kinds: kept lawn (6-8 cm), overgrown (15-30 cm),
-  dry, and weeds.
-- Scatter: a Geometry Nodes modifier on the lawn mesh (points on faces, density from the vertex
-  attribute `grass`, random turn and size). Upkeep and months set the kind and the height.
-- No blades through paths, beds or patches: the lawn leaves out cells that a path, bed or patch
-  covers fully.
-- Game (proposal, to agree with the home block thread): full density to 25 m, none past 40 m.
-  Far grass is the ground texture only.
+Changed 2026-12-22: baked chunks, not Geometry Nodes (home block thread: GN is slow to evaluate
+in UPBGE, and chunks give a fixed cost that the frame budget can count).
+
+- Tufts: two crossed cards (4 triangles) with the `GrassClump_LL` texture (kept lawn,
+  overgrown, dry, coarse). Normals point up, so the backs are not dark.
+- Where:
+  - Yard lawns: the faces with a `yard_grass_*` material of the yard ground meshes.
+  - World ground: `build_ground.grass_map(ob)` and `grass_at()` from the ground thread
+    (1 where grass or scrub is the top face; height `y`). Points inside the lots are left out,
+    because the yards have their own lawns. No blades through roads or walks.
+  - Only inside an area (default: the yards plus 40 m). Grass for all 9 cells is too much memory.
+- Chunks: square chunks (`CHUNK_M`), one mesh and one shared material (`grass_blades`) for
+  each. Name `grass_<size dm>_<i>_<j>`, so the run time code needs no other data.
+- Run time: `grass.frame(scene, player_xy)` shows the chunks within `RADIUS` m and hides the
+  rest (`visible`; never delete). Each tuft has a random number; tufts thin out from `FADE[0]`
+  to `FADE[1]` m (shader), so the edge does not show.
+- Budget (home block thread, 2026-12-22): grass at most 120k triangles and 16 draw calls in view.
+  `build()` reports the most triangles and chunks in view, for a player at each chunk.
+- Physics: none. The home block build must not give the grass chunks collision.
 
 ## 4. QA
 
