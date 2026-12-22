@@ -111,6 +111,7 @@ def check_dna(lay, did, o):
     """A house built from its DNA plan (tools/interiors/dnadress.mjs; test/dnadress.test.js checks
     the layout itself). Here: the same layout through the Python part list."""
     dna = I.load(os.path.join(HERE, 'interiors', 'dna', did + '.json'))
+    check_lamps(lay, did)
     names = sorted(r['name'] for f in dna['plan']['floors'] for r in f['rooms'])
     assert sorted(r['label'] for r in lay['rooms']) == names
     root = I.asset_root(HERE)
@@ -147,6 +148,18 @@ def check_dna(lay, did, o):
     assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
 
 
+def check_lamps(lay, did):
+    """One ceiling lamp per room, under that room's own ceiling and over its floor area (a
+    lamp over the top floor lights no room below it: the 2-floor places were black inside)."""
+    lamps = I.lamps(lay)
+    assert len(lamps) == len(lay['rooms']), did
+    for (x, y, z, m2), r in zip(lamps, lay['rooms']):
+        a = r['area']
+        assert r['y'] < y < r['y'] + r['h'], (did, r['label'], y)
+        assert min(a['x1'], a['x2']) <= x <= max(a['x1'], a['x2']) and min(a['z1'], a['z2']) <= z <= max(a['z1'], a['z2']), (did, r['label'])
+        assert m2 > 0, (did, r['label'])
+
+
 def check_place(lay, did, o):
     """A shop, the school, a portable or a civic building from its place DNA plan
     (tools/interiors/placedna.mjs, dnadress.mjs; test/placedna.test.js checks the layout itself).
@@ -167,6 +180,7 @@ def check_place(lay, did, o):
     st = lay['start']  # E at the start point goes back out (the front door)
     pos = I.to_world(o, st['x'], 0, st['z'])
     assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
+    check_lamps(lay, did)
 
 
 ids = I.built(HERE)
