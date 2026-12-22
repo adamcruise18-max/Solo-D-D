@@ -214,16 +214,26 @@ def _doors_frame(sc):
     if not d:
         return None
     home = d['id'] == _home_id
+    d = _as_house(d)
     text = door_prompt(d, home, _visited_door(d) if opens(d) else False)
     if e:
         enter(sc, d, z)
     return text
 
 
+def _as_house(d):
+    """A door with a prebuilt house inside (home block) opens as a house, also when the map
+    calls it a shop door (some ring 1 houses have kind 2 doors and no place)."""
+    if d['id'] in _pre and d['id'] != _home_id and not opens(d) and not d.get('place') and not d.get('name'):
+        return dict(d, kind=0)
+    return d
+
+
 def enter(sc, d, z):
     """E at street door d (the player's capsule centre at z). Returns True when you are inside."""
     global _view
     home = d['id'] == _home_id
+    d = _as_house(d)
     if not (home or opens(d)):
         _say(['The door is locked.'])
         return False
