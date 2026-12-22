@@ -1,0 +1,341 @@
+"""Tests for game/groundlook.py and game/build_ground.py (spec: design/world-ground.md).
+Run: python game/test_ground.py   (the bpy tests skip without the bpy module or the texture library)"""
+import json
+import math
+import os
+import tempfile
+import re
+import sys
+import unittest
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import groundlook as G  # noqa: E402
+
+try:
+    import bpy
+    import build_ground as BG
+    import build_exterior as X
+    X.tex_root()
+except (ImportError, FileNotFoundError):  # no bpy or no texture library here: skip those tests
+    bpy = None
+
+
+def box(x0, y0, z0, x1, y1, z1):
+    """A closed box as its own corners and 6 quads (game frame: x east, y up, z south)."""
+    co = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    quads = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    return co, quads
+
+
+def soup(*parts):
+    """Parts -> (co, flat face corners, face sizes), each part with its own corners."""
+    co, flat, sizes = [], [], []
+    for pco, faces in parts:
+        o = len(co)
+        co += pco
+        for f in faces:
+            flat += [o + i for i in f]
+            sizes.append(len(f))
+    return np.array(co, float), np.array(flat), np.array(sizes)
+
+
+def cyl(x, z, y0, y1, r, n, dx=0.0, top=None):
+    """A three.js-like cylinder (or cone with top=0): side and fan caps, 4 n (cone 2 n) triangles."""
+    rt = r if top is None else top
+    ring = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+    co = [(x + r * c, y0, z + r * s) for c, s in ring] + [(x + dx + rt * c, y1, z + rt * s) for c, s in ring]
+    co += [(x, y0, z), (x + dx, y1, z)]
+    b, t, cb, ct = 0, n, 2 * n, 2 * n + 1
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((cb, b + j, b + i))
+        if rt > 0:
+            faces += [(b + i, b + j, t + j), (b + i, t + j, t + i), (ct, t + i, t + j)]
+        else:
+            faces.append((b + i, b + j, t + i))
+    return co, faces
+
+
+def split_tris(pco, faces):
+    """The same part as loose triangles: every triangle has its own copy of its corners."""
+    co, out = [], []
+    for f in faces:
+        for t in ((f[0], f[1], f[2]), (f[0], f[2], f[3])):
+            out.append(tuple(range(len(co), len(co) + 3)))
+            co += [pco[i] for i in t]
+    return co, out
+
+
+class Palette(unittest.TestCase):
+    def test_palette_is_the_street_builder_palette(self):
+        with open(os.path.join(ROOT, 'src/render/streets/geometry.js'), encoding='utf8') as f:
+            src = f.read()
+        js = dict(re.findall(r'(\w+): col\(0x([0-9a-f]{6})\)', src))
+        for name, (hexcol, _surface) in G.PALETTE.items():
+            self.assertEqual(int(js[name], 16), hexcol, name)
+
+    def test_surfaces_have_contract_keys(self):
+        with open(os.path.join(ROOT, 'art/textures/dna-materials.json'), encoding='utf8') as f:
+            mats = json.load(f)['materials']
+        for surface, key in G.SURFACE_KEY.items():
+            if key is not None:
+                self.assertIn(key, mats, surface)
+        self.assertIn('grass_winter', mats)
+
+    def test_classify(self):
+        cols = np.array([G.linear(G.PALETTE[n][0]) for n in ('ground', 'asphaltMinor', 'concrete', 'pool', 'track')])
+        self.assertEqual(list(G.classify(cols)), ['grass', 'asphalt', 'concrete', '', ''])
+        # small shifts (season look, rounding) keep the surface; a far colour gets none
+        self.assertEqual(list(G.classify(cols[:3] + 0.02)), ['grass', 'asphalt', 'concrete'])
+        self.assertEqual(list(G.classify(np.array([[1.0, 0.0, 1.0]]))), [''])
+
+    def test_keys(self):
+        k = G.keys_for(np.array(['grass', 'asphalt', '', 'wood']), grass='grass_overgrown')
+        self.assertEqual(k, ['grass_overgrown', 'asphalt_road', None, 'needles'])
+
+
+class Islands(unittest.TestCase):
+    def test_welded_triangles_are_one_island(self):
+        co, flat, sizes = soup(split_tris(*box(0, 0, 0, 1, 1, 1)), box(5, 0, 5, 6, 1, 6))
+        isl = G.islands(co, flat, sizes)
+        self.assertEqual(len(set(isl[:12])), 1)
+        self.assertEqual(len(set(isl)), 2)
+
+    def test_tree_parts_follow_the_trunk(self):
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        # trunk 1 m inside the lot edge, a wide crown cone (here a box) over the edge, a branch
+        trunk = box(8.7, 0, 4.7, 9.3, 3, 5.3)
+        crown = box(3, 3, -1, 15, 9, 11)
+        bco, bq = box(9.3, 2.0, 4.9, 12.5, 2.1, 5.1)  # a branch going up and out over the lot edge
+        branch = ([(x, y + (x - 9.3) * 0.6, z) for x, y, z in bco], bq)
+        far = box(20, 0, 20, 21, 2, 21)
+        co, flat, sizes = soup(trunk, crown, branch, far)
+        gone, n = G.cut_faces(co, flat, sizes, [lot])
+        self.assertEqual(n, 3)
+        self.assertTrue(gone[:18].all())
+        self.assertFalse(gone[18:].any())
+
+    def test_base_on_a_slope(self):
+        # a big crown whose corners sit 0.4 m lower on the east side (drape per corner)
+        pco, faces = box(-6, 3, -6, 6, 8, 6)
+        pco = [(x, y - (0.4 if x > 0 and y < 4 else 0), z) for x, y, z in pco]
+        co, flat, sizes = soup((pco, faces))
+        bx, bz = G.bases(co, flat, sizes, G.islands(co, flat, sizes))[0]['mean']
+        self.assertAlmostEqual(bx, 0, places=6)
+        self.assertAlmostEqual(bz, 0, places=6)
+
+    def test_keep_and_pad(self):
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        car = box(4, 0, 1, 8, 1.5, 3)            # on a road inside the lot
+        bin_ = box(10.3, 0, 5, 10.8, 1, 5.5)      # 0.3 m outside the lot
+        co, flat, sizes = soup(car, bin_)
+        on_road = lambda x, z: z < 3.5  # noqa: E731
+        gone, n = G.cut_faces(co, flat, sizes, [lot], keep=on_road)
+        self.assertEqual(n, 0)
+        gone, n = G.cut_faces(co, flat, sizes, [lot], keep=on_road, pad=0.6)
+        self.assertEqual(n, 1)
+        self.assertTrue(gone[6:].all())
+
+    def test_l_shaped_walls_go_by_most_corners(self):
+        # walls of an L-shaped house: the mean of the foot is in the notch, outside the polygon
+        L = [(0, 0), (12, 0), (12, 3), (3, 3), (3, 12), (0, 12)]
+        co, quads = [], []
+        for i in range(len(L)):
+            (xa, za), (xb, zb) = L[i], L[(i + 1) % len(L)]
+            o = len(co)
+            co += [(xa, 0, za), (xb, 0, zb), (xb, 3, zb), (xa, 3, za)]
+            quads.append((o, o + 1, o + 2, o + 3))
+        co, flat, sizes = soup((co, quads))
+        mean = G.bases(co, flat, sizes, G.islands(co, flat, sizes))[0]['mean']
+        self.assertFalse(G.inside(L, *mean))
+        gone, n = G.cut_faces(co, flat, sizes, [L])
+        self.assertEqual(n, 1)
+
+
+class Polygons(unittest.TestCase):
+    def test_plan_polygon(self):
+        place = {'x': 100, 'z': 50, 'yaw_deg': 90}
+        (x, z), = G.plan_polygon(place, [(0, -10)])  # plan -z (into the house) -> world +x at yaw 90
+        self.assertAlmostEqual(x, 110)
+        self.assertAlmostEqual(z, 50)
+
+    def test_lot_polygon(self):
+        place = {'x': 0, 'z': 0, 'yaw_deg': 0}
+        poly = G.lot_polygon(place, {'x0': -5, 'x1': 6, 'z0': -20, 'z1': 7})
+        self.assertEqual(sorted(poly), [(-5, -20), (-5, 7), (6, -20), (6, 7)])
+        self.assertTrue(G.inside(poly, 0, 0))
+
+    def test_near(self):
+        sq = [(0, 0), (4, 0), (4, 4), (0, 4)]
+        self.assertTrue(G.near(sq, 4.4, 2, 0.5))
+        self.assertFalse(G.near(sq, 4.6, 2, 0.5))
+        self.assertTrue(G.near(sq, 2, 2, 0))
+
+
+class Trees(unittest.TestCase):
+    """Old street trees: the parts of treeGeo in src/render/streets/geometry.js."""
+    def test_tree_shapes_are_the_street_builder_shapes(self):
+        with open(os.path.join(ROOT, 'src/render/streets/geometry.js')) as f:
+            js = f.read()
+        self.assertIn('P.branch = painted(new CylinderGeometry(0.03, 0.08, 1, 4)', js)  # 16 triangles
+        self.assertIn('new IcosahedronGeometry(1, 0)', js)  # 20 triangles
+        self.assertEqual(G.TREE_TRIS, (16, 20))
+
+    def test_tree_parts_go_and_other_props_stay(self):
+        go = [  # broadleaf at (10, 10), 10 m, foot at y 1; fir at (30, 10), 12 m
+            cyl(10, 10, 1, 6, .2, 6), cyl(11.5, 10, 6.5, 9, .08, 4, dx=1.5), cyl(12.5, 10, 8, 9.5, .05, 4, dx=1),
+            cyl(11.9, 10, 6.6, 8, 1.2, 10, top=0),
+            cyl(30, 10, 0, 3.6, .2, 6), cyl(30, 10, 2, 8.6, 2.4, 7, top=0), cyl(30, 10, 5.9, 11.3, 1.7, 7, top=0)]
+        stay = [
+            box(10.9, 7, 9.9, 11.7, 7.12, 10.04),   # lamp head (12 triangles) up in the crown
+            box(12, 1, 9, 16, 2.5, 11),             # car under the tree
+            cyl(12, 10, 1, 2, .08, 4),              # post at ground level (16 triangles)
+            cyl(18, 10, 6.5, 9, .08, 4, dx=1),      # branch-like part 8 m out (past 0.45 h + 1)
+            box(0, 1, 9.9, 20, 2, 10.1),            # fence through the tree point (too long)
+            box(10.1, 1, 10.1, 10.5, 2.2, 10.5)]    # post box 0.4 m from the trunk axis (seen on cell 1,-1)
+        co, flat, sizes = soup(*go, *stay)
+        trees = [(0, 10.0, 10.0, 10.0), (1, 30.0, 10.0, 12.0), (0, 60.0, 60.0, 8.0)]  # last: no tree there
+        gone, n = G.tree_faces(co, flat, sizes, trees)
+        self.assertEqual(n, len(go))
+        k = sum(len(f) for _, f in go)
+        self.assertTrue(gone[:k].all())
+        self.assertFalse(gone[k:].any())
+
+    def test_draped_fir_cone_on_a_slope(self):
+        # the drape moves big parts (over 8 m) per corner: the skirt cone of a big fir follows the slope
+        trunk = cyl(30, 10, 0, 7, .3, 6)
+        cco, cf = cyl(30, 10, 3, 9, 4.6, 7, top=0)
+        cco = [(x, y + .4 * (x - 30), z) for x, y, z in cco]
+        co, flat, sizes = soup(trunk, (cco, cf))
+        gone, n = G.tree_faces(co, flat, sizes, [(1, 30.0, 10.0, 20.0)])
+        self.assertEqual(n, 2)
+        self.assertTrue(gone.all())
+
+    def test_tree_points(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, t in (('0_0', [[0, 100, 200, 150]]), ('-1_1', [[1, 10, 2550, 300]])):
+                with open(os.path.join(d, name + '.json'), 'w') as f:
+                    json.dump({'t': t}, f)
+            pts = G.tree_points([(0, 0), (-1, 1), (5, 5)], d)
+        self.assertEqual(pts, [(0, 10.0, 20.0, 15.0), (1, -255.0, 511.0, 30.0)])
+
+
+class GrassMap(unittest.TestCase):
+    """Top view of the layered ground: the cells draw roads and walks as layers on top of the grass."""
+    def layered(self):
+        # base: 10 x 10 m grass at y 0; a road strip x 4..6 at y 0.02 on top of it
+        co = [(0, 0, 0), (10, 0, 0), (10, 0, 10), (0, 0, 10), (4, .02, 0), (6, .02, 0), (6, .02, 10), (4, .02, 10)]
+        return np.array(co, float), np.arange(8), np.array([4, 4]), np.array(['grass', 'asphalt'], object)
+
+    def test_road_on_top_has_no_grass(self):
+        m = G.grass_map(*self.layered(), res=0.5)
+        self.assertEqual(m['grass'].shape, (20, 20))  # rows along z, columns along x
+        x = m['x0'] + (np.arange(20) + .5) * m['res']
+        row = m['grass'][5]
+        self.assertTrue((row[(x > 4) & (x < 6)] == 0).all())
+        self.assertTrue((row[(x < 4) | (x > 6)] == 1).all())
+        self.assertAlmostEqual(float(m['y'][5, 10]), 0.02, places=5)
+        self.assertAlmostEqual(float(m['y'][5, 2]), 0.0, places=5)
+        self.assertEqual(G.grass_at(m, [1, 5, 9, -3], [5, 5, 5, 5]).tolist(), [1, 0, 1, 0])
+
+    def test_grass_on_top_wins(self):
+        co, flat, sizes, surf = self.layered()
+        surf = np.array(['asphalt', 'scrub'], object)  # rough grass strip on a car park
+        m = G.grass_map(co, flat, sizes, surf, res=0.5)
+        self.assertEqual(G.grass_at(m, [1, 5], [5, 5]).tolist(), [0, 1])
+
+    def test_slope_height(self):
+        co = np.array([(0, 0, 0), (8, 4, 0), (8, 4, 8), (0, 0, 8)], float)  # rises 1 m in 2 m to the east
+        m = G.grass_map(co, np.arange(4), np.array([4]), np.array(['grass'], object), res=1.0)
+        self.assertAlmostEqual(float(m['y'][3, 2]), 1.25, places=5)  # x 2.5
+        self.assertTrue((m['grass'] == 1).all())
+
+
+@unittest.skipIf(bpy is None, 'needs bpy and the texture library')
+class Blender(unittest.TestCase):
+    def setUp(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    def mesh_obj(self, name, co, faces, colours=None):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([(x, -z, y) for x, y, z in co], [], faces)  # game -> Blender axes
+        if colours is not None:
+            ca = me.color_attributes.new('Color', 'BYTE_COLOR', 'CORNER')
+            for p in me.polygons:
+                for li in p.loop_indices:
+                    ca.data[li].color = (*colours[p.index], 1.0)
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+    def test_texture(self):
+        grass, road, pool = (G.linear(G.PALETTE[n][0]) for n in ('lawn', 'asphalt', 'pool'))
+        co = [(x, 0, z) for z in (0, 4, 8) for x in (0, 4, 8)]
+        faces = [(0, 3, 4, 1), (1, 4, 5, 2), (3, 6, 7, 4), (4, 7, 8, 5)]
+        vc = bpy.data.materials.new('ground_0_0_mat')
+        ob = self.mesh_obj('ground_0_0', co, faces, [grass, grass, road, pool])
+        ob.data.materials.append(vc)
+        out = BG.texture([ob])
+        me = ob.data
+        names = [m.name for m in me.materials]
+        self.assertEqual(names[0], 'ground_0_0_mat')
+        self.assertIn('yard_grass_winter', names)
+        self.assertIn('yard_asphalt_road', names)
+        idx = [names[p.material_index] for p in me.polygons]
+        self.assertEqual(idx, ['yard_grass_winter', 'yard_grass_winter', 'yard_asphalt_road', 'ground_0_0_mat'])
+        self.assertEqual(out, {'grass_winter': 2, 'asphalt_road': 1, None: 1})
+        uv = me.uv_layers.active.data
+        for p in me.polygons:  # 1 UV = 1 m, top view, in world metres
+            for li in p.loop_indices:
+                v = me.vertices[me.loops[li].vertex_index].co
+                self.assertAlmostEqual(uv[li].uv[0], v.x, places=4)
+                self.assertAlmostEqual(uv[li].uv[1], v.y, places=4)
+
+    def test_uv_world_metres(self):
+        # cells other than 0,0 have a node offset (glTF translation 256, 0, 0 -> Blender x 256)
+        g = G.linear(G.PALETTE['lawn'][0])
+        ob = self.mesh_obj('ground_1_0', [(0, 0, 0), (4, 0, 0), (4, 0, 4), (0, 0, 4)], [(0, 3, 2, 1)], [g])
+        ob.location = (256, 0, 0)
+        bpy.context.view_layer.update()
+        BG.texture([ob])
+        me = ob.data
+        us = sorted({round(d.uv[0], 4) for d in me.uv_layers.active.data})
+        self.assertEqual(us, [256.0, 260.0])
+
+    def test_grass_map(self):
+        g, a = (G.linear(G.PALETTE[n][0]) for n in ('ground', 'asphalt'))
+        co = [(0, 0, 0), (10, 0, 0), (10, 0, 10), (0, 0, 10), (4, .02, 0), (6, .02, 0), (6, .02, 10), (4, .02, 10)]
+        ob = self.mesh_obj('ground_1_0', co, [(0, 3, 2, 1), (4, 7, 6, 5)], [g, a])
+        ob.location = (256, 0, 0)
+        bpy.context.view_layer.update()
+        m = BG.grass_map(ob, res=0.5)
+        self.assertAlmostEqual(m['x0'], 256.0)
+        self.assertEqual(G.grass_at(m, [257, 261, 265], [5, 5, 5]).tolist(), [1, 0, 1])
+
+    def test_drop_trees(self):
+        (c1, f1), (c2, f2) = cyl(10, 10, 0, 5, .2, 6), box(10.9, 7, 9.9, 11.7, 7.12, 10.04)
+        ob = self.mesh_obj('props_0_0', c1 + c2, f1 + [tuple(i + len(c1) for i in f) for f in f2])
+        out = BG.drop_trees([ob], [(0, 10.0, 10.0, 10.0)])
+        self.assertEqual(out, {'islands': 1, 'faces': len(f1)})
+        self.assertEqual(len(ob.data.polygons), 6, 'the lamp head stays')
+
+    def test_clear(self):
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        (c1, f1), (c2, f2) = box(2, 0, 2, 3, 2, 3), box(20, 0, 2, 21, 2, 3)
+        ob = self.mesh_obj('props_0_0', c1 + c2, f1 + [tuple(i + 8 for i in f) for f in f2])
+        walls = self.mesh_obj('wallsHouse_0_0', c1, f1)
+        out = BG.clear([ob, walls], [lot])
+        self.assertEqual(out, {'islands': 1, 'faces': 6})
+        self.assertEqual(len(ob.data.polygons), 6)
+        self.assertEqual(len(walls.data.polygons), 6, 'only names that start with the prefix')
+        out = BG.clear([ob, walls], [lot], prefix=BG.OLD_HOUSES)
+        self.assertEqual(len(walls.data.polygons), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()
