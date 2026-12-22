@@ -63,7 +63,7 @@ def frame(cont):
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
     text = None if ui_open else _doors_frame(sc)
-    _plugins.call('frame', sc, _view, _inside['door']['id'] if _inside else None)
+    _plugins.frame(sc, _view, _inside['door']['id'] if _inside else None)
     hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
         with open(os.path.join(HERE, 'save.json'), 'w', encoding='utf8') as f:

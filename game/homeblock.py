@@ -95,13 +95,22 @@ class Plugins:
                 if getattr(e, 'name', None) != n:
                     print('plug-in', n, 'failed to load:', e, flush=True)
 
-    def call(self, fn, *args):
+    def call(self, fn, *args, only=None):
+        """Run fn(*args) in each module (or only the one named); {module name: what it returned}."""
+        out = {}
         for n, m in list(self.mods.items()):
             f = getattr(m, fn, None)
-            if f is None:
+            if f is None or (only and n != only):
                 continue
             try:
-                f(*args)
+                out[n] = f(*args)
             except Exception as e:  # noqa: BLE001 (a plug-in must not stop the game)
                 print('plug-in', n, fn, 'failed, turned off:', repr(e), flush=True)
                 del self.mods[n]
+        return out
+
+    def frame(self, scene, view, inside):
+        """Runtime tick: sky.frame(scene, view, inside), then look.frame(scene, view, inside, sky)
+        with what sky.frame returned (None without a sky)."""
+        sky = self.call('frame', scene, view, inside, only='sky').get('sky')
+        self.call('frame', scene, view, inside, sky, only='look')

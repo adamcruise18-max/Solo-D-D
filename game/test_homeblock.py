@@ -80,4 +80,13 @@ class Bad:
 P.mods['bad'] = Bad()
 P.call('frame', 1); P.call('frame', 2)
 assert calls == [(1,)] and 'bad' not in P.mods
+class Sky:
+    def frame(self, *a): return {'sun': a}
+class Look:
+    def frame(self, *a): calls.append(a)
+P.mods = {'sky': Sky(), 'look': Look()}
+P.frame('sc', 'v', None)
+assert calls[-1] == ('sc', 'v', None, {'sun': ('sc', 'v', None)}), calls[-1]
+del P.mods['sky']; P.frame('sc', 'v', 'd1')
+assert calls[-1] == ('sc', 'v', 'd1', None)
 print('home block ok:', len(B), 'buildings,', len({o[2] for o in O.values()}), 'depths')

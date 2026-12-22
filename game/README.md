@@ -145,6 +145,7 @@ and `game/look.py` (render look thread). `game/homeblock.py` `Plugins` loads the
   `bpy` here (bpy.ops only in a Logic-Editor context, as make_blend.py).
 - `frame(scene, view, inside)`: `main.py` calls it every logic tick, after the player moves.
   `scene` = the bge scene, `view` = the rules view (`view['clock']`, `view['weather']`, ...),
-  `inside` = the door id of the building you are in, or None outside.
+  `inside` = the door id of the building you are in, or None outside. `sky.frame` runs
+  first; `look.frame(scene, view, inside, sky)` gets what `sky.frame` returned (or None).
 - A missing module or function is skipped. If one raises, the error is printed once and that
   module is off for the rest of the run, so the game goes on.
