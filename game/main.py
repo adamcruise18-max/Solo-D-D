@@ -39,7 +39,8 @@ MSG_SECONDS = 5.0
 AUTOPLAY = os.environ.get('LL_AUTOPLAY')
 WEATHER = os.environ.get('LL_WEATHER')  # speed tests: the sky and look plug-ins see this weather type
 SAVE = os.environ.get('LL_SAVE') or os.path.join(HERE, 'save.json')  # F5 and load at start
-DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
+DNA = (os.path.join(HERE, 'interiors', 'dna'),     # house DNA files (interiors thread)
+       os.path.join(HERE, 'interiors', 'places'))  # shops, school, civic: place DNA, same search_rooms
 
 
 def frame(cont):
