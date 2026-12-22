@@ -1,0 +1,38 @@
+# Render look: fog, contact shadows, contrast (game/look.py)
+
+Adam (2026-12-22): "do something that would just improve the overall quality of the game. From a visual standpoint."
+
+## Problem (seen in the real game, 2026-12-22)
+- The picture is flat: walls, ground and trees meet with no contact shadow.
+- The picture is pale. The default AgX view has low contrast.
+- Far houses are as clear as near houses, so the street has no depth.
+- Edges can flicker when the player moves.
+
+## Parts
+| Part | How | Owner |
+| --- | --- | --- |
+| Contrast and colour | AgX with a higher-contrast look, small saturation gain | look.py |
+| Contact shadows and bounce light | Eevee fast GI (`use_raytracing`, `use_fast_gi`) | look.py |
+| Fog | one 2D filter: depth buffer, colour from the sky state, more fog near the ground, warm glow round the sun | look.py |
+| Edges | anti-aliasing in the last 2D filter, plus a small sharpen | look.py |
+| Sky, sun, moon | `game/sky.py` gives `sun_dir, sun_color, sun_str, horizon, fog, night, moon` | sky thread |
+
+look.py does not touch the World or the Sun object. It works without a sky state (default day values).
+
+## Quality levels
+`low`: contrast, fog, edges. `medium`: + fast GI at half size. `high`: + fast GI at full size, more shadow rays.
+The game starts at medium. If the frame rate stays under 40 fps for 5 s, it goes down one level.
+It does not go up again by itself. The environment variable `LL_LOOK` sets a fixed level (`off` = no look module).
+
+## Rules
+- The picture must stay readable: at night the fog must not hide a house 15 m away.
+- Inside a building: no fog.
+
+## Alternatives
+- Volumetric fog in Eevee: looks best, but is slow and noisy in a game.
+- Contact shadows in a 2D filter: cheaper, but dirty (they also darken sunlit parts).
+
+## Acceptance
+- `python game/test_look.py` passes.
+- Before and after pictures from the same camera in `production/qa/evidence/look/`.
+- Frame time per level on Adam's PC in the PR.
