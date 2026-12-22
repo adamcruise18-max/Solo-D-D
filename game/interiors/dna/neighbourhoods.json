@@ -166,5 +166,175 @@
    "through street: built 1965-1980 (no year-built data yet)",
    "template split_level: the most common style of that time here"
   ]
+ },
+ "nb:0,-1:southwest-jaylee-street": {
+  "id": "nb:0,-1:southwest-jaylee-street",
+  "cell": "0,-1",
+  "street": "Southwest Jaylee Street",
+  "pattern": "grid",
+  "period": "1965-1980",
+  "base_year": 1969,
+  "template": {
+   "style": "split_level",
+   "material": "siding_t111",
+   "colours": "red"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.5,
+  "mean_footprint_m2": 193,
+  "reasons": [
+   "through street: built 1965-1980 (no year-built data yet)",
+   "template split_level: the most common style of that time here"
+  ]
+ },
+ "nb:0,-1:southwest-189th-avenue": {
+  "id": "nb:0,-1:southwest-189th-avenue",
+  "cell": "0,-1",
+  "street": "Southwest 189th Avenue",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1953,
+  "template": {
+   "style": "ranch",
+   "material": "siding_lap_vinyl",
+   "colours": "earth"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.59,
+  "mean_footprint_m2": 170,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template ranch: the most common style of that time here",
+   "same street as nb:0,0:southwest-189th-avenue: one development"
+  ],
+  "inherited_from": "nb:0,0:southwest-189th-avenue"
+ },
+ "nb:0,-1:southwest-butternut-place": {
+  "id": "nb:0,-1:southwest-butternut-place",
+  "cell": "0,-1",
+  "street": "Southwest Butternut Place",
+  "pattern": "culdesac",
+  "period": "2000-2025",
+  "base_year": 2005,
+  "template": {
+   "style": "contemporary",
+   "material": "stucco",
+   "colours": "earth"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.54,
+  "mean_footprint_m2": 225,
+  "reasons": [
+   "cul-de-sac street name: built 2000-2025 (no year-built data yet)",
+   "template contemporary: the most common style of that time here"
+  ]
+ },
+ "nb:0,-1:southwest-butternut-street": {
+  "id": "nb:0,-1:southwest-butternut-street",
+  "cell": "0,-1",
+  "street": "Southwest Butternut Street",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1959,
+  "template": {
+   "style": "traditional",
+   "material": "brick_veneer",
+   "colours": "blue"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.72,
+  "mean_footprint_m2": 222,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template traditional: the most common style of that time here"
+  ]
+ },
+ "nb:0,-1:southwest-191st-avenue": {
+  "id": "nb:0,-1:southwest-191st-avenue",
+  "cell": "0,-1",
+  "street": "Southwest 191st Avenue",
+  "pattern": "grid",
+  "period": "1965-1980",
+  "base_year": 1973,
+  "template": {
+   "style": "ranch",
+   "material": "brick_veneer",
+   "colours": "blue"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.52,
+  "mean_footprint_m2": 219,
+  "reasons": [
+   "through street: built 1965-1980 (no year-built data yet)",
+   "template ranch: the most common style of that time here"
+  ]
+ },
+ "nb:0,-1:southwest-189th-court": {
+  "id": "nb:0,-1:southwest-189th-court",
+  "cell": "0,-1",
+  "street": "Southwest 189th Court",
+  "pattern": "culdesac",
+  "period": "1965-1980",
+  "base_year": 1972,
+  "template": {
+   "style": "ranch",
+   "material": "brick_veneer",
+   "colours": "blue"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.71,
+  "mean_footprint_m2": 226,
+  "reasons": [
+   "cul-de-sac street name: built 1965-1980 (no year-built data yet)",
+   "template ranch: the most common style of that time here"
+  ]
+ },
+ "nb:0,-1:southwest-188th-place": {
+  "id": "nb:0,-1:southwest-188th-place",
+  "cell": "0,-1",
+  "street": "Southwest 188th Place",
+  "pattern": "culdesac",
+  "period": "1981-1999",
+  "base_year": 1985,
+  "template": {
+   "style": "colonial",
+   "material": "siding_lap_vinyl",
+   "colours": "white"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.75,
+  "mean_footprint_m2": 219,
+  "reasons": [
+   "cul-de-sac street name: built 1981-1999 (no year-built data yet)",
+   "template colonial: the most common style of that time here"
+  ]
  }
 }
