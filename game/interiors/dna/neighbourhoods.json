@@ -908,5 +908,133 @@
    "no street name: built 1981-1999 (no year-built data yet)",
    "template traditional: the most common style of that time here"
   ]
+ },
+ "nb:-1,1:southwest-192nd-avenue": {
+  "id": "nb:-1,1:southwest-192nd-avenue",
+  "cell": "-1,1",
+  "street": "Southwest 192nd Avenue",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1955,
+  "template": {
+   "style": "cape_cod",
+   "material": "siding_lap_wood",
+   "colours": "red"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.64,
+  "mean_footprint_m2": 215,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template cape_cod: the most common style of that time here",
+   "same street as nb:-1,0:southwest-192nd-avenue: one development"
+  ],
+  "inherited_from": "nb:-1,0:southwest-192nd-avenue"
+ },
+ "nb:-1,1:southwest-191st-court": {
+  "id": "nb:-1,1:southwest-191st-court",
+  "cell": "-1,1",
+  "street": "Southwest 191st Court",
+  "pattern": "culdesac",
+  "period": "1981-1999",
+  "base_year": 1992,
+  "template": {
+   "style": "contemporary",
+   "material": "stucco",
+   "colours": "green"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.47,
+  "mean_footprint_m2": 221,
+  "reasons": [
+   "cul-de-sac street name: built 1981-1999 (no year-built data yet)",
+   "template contemporary: the most common style of that time here",
+   "same street as nb:0,0:southwest-191st-court: one development"
+  ],
+  "inherited_from": "nb:0,0:southwest-191st-court"
+ },
+ "nb:-1,1:southwest-deline-street": {
+  "id": "nb:-1,1:southwest-deline-street",
+  "cell": "-1,1",
+  "street": "Southwest Deline Street",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1955,
+  "template": {
+   "style": "cape_cod",
+   "material": "siding_lap_vinyl",
+   "colours": "grey"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.71,
+  "mean_footprint_m2": 252,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template cape_cod: the most common style of that time here",
+   "same street as nb:0,1:southwest-deline-street: one development"
+  ],
+  "inherited_from": "nb:0,1:southwest-deline-street"
+ },
+ "nb:-1,1:southwest-rosa-road": {
+  "id": "nb:-1,1:southwest-rosa-road",
+  "cell": "-1,1",
+  "street": "Southwest Rosa Road",
+  "pattern": "grid",
+  "period": "2000-2025",
+  "base_year": 2014,
+  "template": {
+   "style": "farmhouse",
+   "material": "siding_lap_wood",
+   "colours": "white"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.78,
+  "mean_footprint_m2": 209,
+  "reasons": [
+   "through street: built 2000-2025 (no year-built data yet)",
+   "template farmhouse: the most common style of that time here",
+   "same street as nb:0,1:southwest-rosa-road: one development"
+  ],
+  "inherited_from": "nb:0,1:southwest-rosa-road"
+ },
+ "nb:-1,1:southwest-194th-avenue": {
+  "id": "nb:-1,1:southwest-194th-avenue",
+  "cell": "-1,1",
+  "street": "Southwest 194th Avenue",
+  "pattern": "grid",
+  "period": "1981-1999",
+  "base_year": 1989,
+  "template": {
+   "style": "craftsman",
+   "material": "siding_lap_wood",
+   "colours": "blue"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.6,
+  "mean_footprint_m2": 256,
+  "reasons": [
+   "through street: built 1981-1999 (no year-built data yet)",
+   "template craftsman: the most common style of that time here"
+  ]
  }
 }
