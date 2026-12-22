@@ -4902,6 +4902,11 @@
   function doneListOf(ctx) {
     return ctx.house ? zonesDoneList(ctx.holder, "roomsDone", "doneList") : zonesDoneList(ctx.holder);
   }
+  function houseSearch(state2) {
+    const ctx = zoneCtx(state2);
+    if (!ctx || !ctx.house) return null;
+    return { rooms: [...ctx.rooms], done: [...doneListOf(ctx)] };
+  }
   function markZoneDone(ctx, zone) {
     const done = doneListOf(ctx);
     if (done.includes(zone)) return;
@@ -5876,6 +5881,21 @@
     room() {
       need();
       return out(roomBoxes(roomPlan()));
+    },
+    // Rooms of the house you are in: {rooms: [names], done: [indices]}, or null (not in a house).
+    rooms() {
+      need();
+      return out(houseSearch(state));
+    },
+    // Search room i of the house: {ok, text: new log lines, found: {item: count}}.
+    search(i) {
+      need();
+      const n0 = state.log.length;
+      delete state.lastFound;
+      perform(state, "action", "room", Number(i));
+      const found = state.lastFound || {};
+      delete state.lastFound;
+      return out({ ok: state.log.length > n0, text: newLines(n0), found });
     },
     visited(id) {
       need();
