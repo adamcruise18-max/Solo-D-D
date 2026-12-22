@@ -122,7 +122,8 @@ def step(m, sc):
         elif act == 'wait_s':
             s['until'] = now + arg
         elif act == 'vsync_off':
-            bge.render.setVsync(bge.render.VSYNC_OFF)
+            bge.render.setVsync(bge.render.VSYNC_OFF)  # one logic tick per drawn frame: tick time = frame time
+            bge.logic.setMaxLogicFrame(1); bge.logic.setMaxPhysicsFrame(1)
         elif act == 'measure':  # 5 s of frame times where the player stands now
             if not s.get('measuring'):
                 _dt.clear()
