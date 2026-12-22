@@ -47,6 +47,45 @@ automatic checks (no overlaps, door clear, all models found).
   web game opened a room scene from a door.
 - **Pictures:** `tools/interiors/render.py` (bpy, CPU Cycles) renders each room for QA.
 
+## Houses from their DNA plans (2026-12-21)
+A house with a DNA file (`game/interiors/dna/<door id>.json`, design/house-dna-schema.md) gets
+its inside from its own plan, not from the six-room plan. `tools/interiors/dnadress.mjs` makes
+the layout; `tools/interiors/layout.mjs` writes it to `game/interiors/houses/<door id>.json`.
+Seed: `dress:b:<door id>`. Models are linked by name (the asset thread can replace them).
+
+- **Frame:** the DNA plan frame (front wall z = 0, door at `arch.entrance.x`, house to -z). The
+  layout adds `footprint`, `bbox`, `floors` and, per room, `kind`, `floor` and `y`.
+- **Shell:** the floor is the footprint polygon (a part with `poly`). Outer walls stand on each
+  footprint edge, 0.15 m thick, with a hole for each window and outside door of the DNA
+  `exterior` block (the same holes as the white-box thread's house shell). Glass in each window,
+  a closed panel in each outside door. Inner walls are 0.1 m thick on the room sides, with a gap
+  at each plan door (2.03 m high; 2.1 m for open-plan openings). A ceiling per room. In a
+  two-storey house the walls round the stairs go up to the upper floor.
+- **Stairs:** a straight flight in the stairs room, rise 0.19 m or less, tread 0.24 m or more.
+  It starts at the bottom end on the lower floor and arrives in the upper hall at the top end.
+  Generator rule (`src/engine/housedna.js`): the lower stairs room has its doors near the bottom
+  end, the upper stairs room near the top end. `plan.stairs[].up` gives the way up.
+- **Furniture by room kind**, against the walls, front to the room. Nothing within 0.9 m of a
+  door gap, nothing in the 1.6 x 2 m entry inside the front door, no tall piece across a window.
+
+| Room kind | Furniture (fixtures, then props) |
+|---|---|
+| living, family | sofa, TV, rug, lamp, bookshelf, plant |
+| kitchen | counter run, fridge, a table and chairs if there is no dining room, counter items |
+| dining | table, chairs, cabinet |
+| bedroom | bed (head to a wall), dresser, lamp, rug, clothes |
+| bathroom | tub (if it fits), cabinet |
+| half bath, laundry, utility, storage, closet, mudroom | cabinet or rack, boxes, shoes |
+| office | desk, office chair, bookshelf |
+| garage | rack, bench, box stack, boxes |
+| hall, entry | shoes, mail, frames |
+
+The library has no toilet, sink, washer or dryer yet: cabinets stand in for them.
+
+- **Checks:** `test/dnadress.test.js` (every piece in its room, no overlaps, doors and windows
+  clear, the right furniture per room kind, stairs reach the upper floor) and
+  `game/test_interiors.py` (the same layouts through the Python part list).
+
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
 - Same seed, same rooms: no `Math.random()`, no `random` in Python.
