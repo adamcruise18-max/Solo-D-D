@@ -136,3 +136,21 @@ A room to walk round and look at every item, prop and fixture in 3D, to comment 
   `game/make_devroom.py` (builds the room; with `-b` it renders check pictures with CPU Cycles,
   `DEVROOM_LIGHT=sunset` for a light preset), `game/devlight.py` (light presets in bpy),
   `game/devroom.py` (logic). Pictures: `production/qa/evidence/devroom/`.
+
+## Sky (Adam 2026-12-22, `design/sky.md`)
+
+A computed sky that follows the game clock and the weather. It has the real sun path, moon phase and stars
+for Aloha. There is no city glow.
+
+- **Code:** `game/skymath.py` (pure Python: positions, colours, `LOOKS` for each weather) and
+  `game/sky.py` (world shader, `Sun` lamp). `build(scene)` at build time, `frame(scene, view, inside)`
+  every tick (it returns `sun_dir, sun_color, sun_str, horizon, fog, night, moon` for `look.py`).
+  `set_time(scene, t, weather)` shows one moment (dev room, pictures).
+- **Images:** `game/sky_data/`, made by `tools/sky/atmosphere.py`, `clouds.py`, `stars.py`. `make_blend.py`
+  packs them in the `.blend`. Star data: d3-celestial, BSD 3-clause, (c) 2015 Olaf Frohn
+  (`game/sky_data/LICENSE-stars.txt`).
+- **Change a weather:** edit its line in `LOOKS`. No image has to be made again.
+- **Speed:** write shader numbers with `foreach_set`, then one plain write. A plain write for each number
+  costs 0.5 ms each. The sky changes 4 times a second (`UPDATE_S`).
+- **Tests:** `python game/test_sky.py`; `game/skytest.py` (real UPBGE: pictures or speed);
+  `tools/sky/preview.py` (Eevee with `bpy`).

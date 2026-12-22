@@ -187,7 +187,8 @@ def _shader(world):
     hz = g.math('MINIMUM', amount * g.math('EXPONENT', up * scale), 1.0)
     hor = g.num('horizon')
     col = g.mix(col, hor, hz)
-    col = g.mix(col, hor * 0.40, g.step(-0.02, -0.30, dz))
+    ground = g.dot(hor, (0.33, 0.34, 0.33)) * (0.17, 0.16, 0.13)   # grass and streets, for reflections
+    col = g.mix(col, _E(g, ground.sock, True), g.step(-0.01, -0.16, dz))
     bg = g.new('ShaderNodeBackground')
     g.put(bg.inputs['Color'], col); bg.inputs['Strength'].default_value = 1.0
     out = g.new('ShaderNodeOutputWorld')
@@ -208,8 +209,8 @@ def _apply(world, st, look, turn):
     nodes = world.node_tree.nodes
 
     def put(name, *v):
-        for s, x in zip(nodes['LL ' + name].inputs, v):
-            s.default_value = x
+        # foreach_set does not start an update of the node tree (0.5 ms for each plain write)
+        nodes['LL ' + name].inputs.foreach_set('default_value', (*v, 0.0, 0.0)[:3])
     mo = st['moon_data']
     put('sun', *st['sun']); put('row', st['row'], *st['row_gain']); put('tint', *st['tint'])
     put('dark_sky', *st['dark_sky'])
@@ -227,6 +228,8 @@ def _apply(world, st, look, turn):
     put('cover', *(min(1.0, look[k]) for k in KINDS))
     put('c_sun', *st['c_sun']); put('c_amb', *st['c_amb'])
     put('haze', look['haze'], -1.0 / max(look['haze_h'], 0.01)); put('horizon', *st['horizon'])
+    last = nodes['LL sun'].inputs[0]
+    last.default_value = last.default_value          # one plain write: Blender sees all the changes
 
 
 def _lamp(st, look):

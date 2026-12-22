@@ -19,7 +19,7 @@ city glow: a clear night shows the Milky Way.
 | File | Does |
 | --- | --- |
 | `game/skymath.py` | Pure Python. Sun and moon position, star rotation, weather table, `sky_state()` |
-| `game/sky.py` | `make(scene)` builds the world shader and the Sun lamp. `frame(view, dt)` moves them |
+| `game/sky.py` | `build(scene)` makes the world shader and the Sun lamp. `frame(scene, view, inside)` moves them |
 | `tools/sky/atmosphere.py` | Light scatter of air, haze and ozone -> `game/sky_data/atmosphere.exr` + `atmosphere.json` |
 | `tools/sky/clouds.py` | 3D clouds, light from 5 sides -> `game/sky_data/clouds_*.png` |
 | `tools/sky/stars.py` | Real star positions, Milky Way, moon face -> `stars.png`, `moon.png` |
@@ -39,5 +39,5 @@ city glow: a clear night shows the Milky Way.
 1. `python game/test_sky.py`: sunrise and sunset agree with `src/sun.js` in 3 minutes; noon height, moon
    phase dates and Polaris height are right; the state has no jump from one minute to the next.
 2. Pictures in Eevee for each weather and each time of day.
-3. One update costs less than 1 ms of Python; no shader compile during play.
+3. One update (4 in a second) costs less than 2 ms of Python; no shader compile during play.
 4. A test on Adam's PC (needs a turn on the PC).
