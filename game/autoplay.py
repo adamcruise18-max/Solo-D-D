@@ -177,6 +177,11 @@ def step(m, sc):
             with open(os.path.join(OUT, 'report-%s.json' % os.environ.get('LL_AUTOPLAY')), 'w') as f:
                 json.dump(rep, f, indent=1)
             print('autoplay done:', len(rep['houses']), 'visits,', len(rep['errors']), 'errors', flush=True)
+            if getattr(m, '_stream', None) is not None:
+                rep['stream'] = m._stream.stats
+                with open(os.path.join(OUT, 'report-%s.json' % os.environ.get('LL_AUTOPLAY')), 'w') as f:
+                    json.dump(rep, f, indent=1)
+                m.stream.quit_game()  # endGame crashes after streaming (game/stream.py)
             bge.logic.endGame()
     except Exception as e:  # noqa: BLE001 (QA: write it down and go on)
         import traceback

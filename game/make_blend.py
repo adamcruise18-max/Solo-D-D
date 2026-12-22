@@ -106,9 +106,12 @@ def make():
             a.type = 'VIEW_3D'
             # blenderplayer renders through the saved 3D View: it must look through the camera
             a.spaces[0].region_3d.view_perspective = 'CAMERA'
-    if os.environ.get('LL_PACK'):  # one .blend with every image in it (to copy to another PC)
-        bpy.ops.file.pack_all()
     out = os.path.join(HERE, 'last-light.blend')
+    if os.environ.get('LL_STREAM'):  # insides in game/stream/, images in game/textures/ (design/cell-streaming.md)
+        import build_stream
+        build_stream.build(out, sp['z'])
+    elif os.environ.get('LL_PACK'):  # one .blend with every image in it (to copy to another PC)
+        bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('saved', out)
 
