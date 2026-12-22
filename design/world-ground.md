@@ -124,6 +124,8 @@ the ground shows through the floor. This step cuts the ground down; it never fil
   So the layers keep their order.
 - Returns `{'corners': n moved, 'max_cut': m}`. Run it before the yards: the yards follow the
   ground mesh.
+- `building_sites(place, exterior)` gives the list for one shell: the main block and each annex
+  (an annex with no `foundation_h` takes the one of the main block; default 0.45 m).
 
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).

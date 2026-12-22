@@ -241,6 +241,17 @@ class Grade(unittest.TestCase):
         out = G.grade_heights(xz, y, [(self.sq, 1.0)])
         np.testing.assert_allclose(out, [0.8, 0.82, 0.8])
 
+    def test_building_sites(self):
+        place = {'x': 100.0, 'z': 50.0, 'yaw_deg': 90.0, 'ground_y': 3.0}
+        ex = {'footprint': [(0, 0), (4, 0), (4, -6), (0, -6)], 'foundation_h': 0.6,
+              'annexes': [{'footprint': [(4, 0), (9, 0), (9, -3), (4, -3)]}]}
+        sites = G.building_sites(place, ex)
+        self.assertEqual(len(sites), 2)
+        np.testing.assert_allclose(sites[0][0][1], (100.0, 54.0), atol=1e-9)  # plan x 4 -> world +z (yaw 90)
+        self.assertAlmostEqual(sites[0][1], 3.6)
+        self.assertAlmostEqual(sites[1][1], 3.6)  # annex takes the main foundation when it has none
+        self.assertAlmostEqual(G.building_sites(place, {'footprint': ex['footprint']})[0][1], 3.45)
+
     def test_lowest_cap_counts(self):
         xz = np.array([(12, 5)], float)
         out = G.grade_heights(xz, np.array([3.0]), [(self.sq, 1.0), ([(14, 0), (20, 0), (20, 10), (14, 10)], 2.5)])
