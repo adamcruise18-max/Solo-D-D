@@ -1,0 +1,26 @@
+{
+ "lots": 44,
+ "footprints": 44,
+ "texture": {
+  "grass_winter": 24386,
+  "None": 2816,
+  "concrete_sidewalk": 2670,
+  "asphalt_road": 6187
+ },
+ "props_in_lots": {
+  "islands": 1188,
+  "faces": 10612
+ },
+ "old_houses_under_shells": {
+  "islands": 134,
+  "faces": 1975
+ },
+ "grass_maps": {
+  "ground_0_0": {
+   "x0": -10.0,
+   "z0": -14.5,
+   "res": 0.5,
+   "grass_share": 0.711
+  }
+ }
+}
