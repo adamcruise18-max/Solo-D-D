@@ -39,7 +39,7 @@ For every mesh object whose name starts with `ground`:
 | concrete, plaza, paved | concrete | `concrete_sidewalk` |
 | sand, track, water, pool, stream, rail, white, line | (none) | keeps the vertex colour |
 
-## Cut props and old houses: `clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto')`
+## Cut props and old houses: `clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=False)`
 
 For every mesh object whose name starts with `prefix` (a string or a tuple):
 
@@ -73,6 +73,24 @@ Uses:
   (`OLD_HOUSES` = wallsHouse, wallsPlain, wallsShop, roofs; pad for the roof overhang), with
   footprints from `plan_polygon(place, dna['exterior']['footprint'])`. Other buildings stay.
 - `plan_polygon(place, pts)`: house plan points to world (formula: `tools/houses/README.md`).
+- Old buildings in front of a door: `clear(objs, zones, prefix=OLD_HOUSES, meet=True)` with
+  `zones` from `door_zones(place, exterior)` (below).
+
+### Old buildings in front of doors: `door_zones(place, exterior, depth=1.5, side=0.3)`
+
+The map has sheds and garages that stand close to a house. Some stand in front of a door of the
+new shell (ring 2: 4 doors, a shed 0.9 to 1.4 m in front; the porch landing is 1.0 m deep), so
+the player cannot walk out and the landing goes into the shed.
+
+- `door_zones()` gives one rectangle in world x, z for every door of the shell (main block and
+  annexes, doors of all kinds, and the `garage` door when there is no door of kind `garage`): the
+  door width plus `side` on each end, from the wall out to `depth` metres (outward = away from
+  the footprint).
+- `meet=True` in `clear()`: an island goes when its base (the convex hull of its base corners in
+  plan) overlaps a polygon of `polys` by more than 1 cm; `pad` and the mean and corner rules are
+  not used. So a shed goes when any part of it is in a zone, also when its corners are outside.
+- Only for `OLD_HOUSES`. Other shells are not cut: a shell door that faces another shell is a
+  fault of the house plan (interiors thread), not of the ground.
 
 ## Grass map: `grass_map(ob, res=0.5)`
 

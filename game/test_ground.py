@@ -157,6 +157,16 @@ class Islands(unittest.TestCase):
         self.assertEqual(n, 1)
 
 
+    def test_meet_takes_a_shed_in_front_of_a_door(self):
+        zone = [(0, 0), (1.5, 0), (1.5, 1.5), (0, 1.5)]     # in front of a door at x 0..1.5
+        shed = box(-3, 0, 1.2, 4, 3, 6)                      # its front wall crosses the zone, corners outside
+        side = box(2.0, 0, 0, 5, 3, 1.4)                     # beside the zone, 0.5 m away
+        co, flat, sizes = soup(shed, side)
+        self.assertEqual(G.cut_faces(co, flat, sizes, [zone], pad=0.3)[1], 0)
+        gone, n = G.cut_faces(co, flat, sizes, [zone], meet=True)
+        self.assertEqual(n, 1)
+        self.assertTrue(gone[:6].all() and not gone[6:].any())
+
     def test_long_fence_ends_at_the_lot_edge(self):
         # a fence of 20 welded 2 m panels, x -3.5..36.5, crosses the lot: most of it is outside, so it
         # does not go whole; with long_m only the faces whose centre is in the lot go
@@ -320,6 +330,25 @@ class Grade(unittest.TestCase):
         self.assertAlmostEqual(sites[0][1], 3.6)
         self.assertAlmostEqual(sites[1][1], 3.6)  # annex takes the main foundation when it has none
         self.assertAlmostEqual(G.building_sites(place, {'footprint': ex['footprint']})[0][1], 3.45)
+
+    def test_door_zones(self):
+        place = {'x': 10.0, 'z': 20.0, 'yaw_deg': 0.0, 'ground_y': 0.0}
+        fp = [(-4, 0), (4, 0), (4, -8), (-4, -8)]           # front wall 0 on z = 0, house toward -z
+        ex = {'footprint': fp, 'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'},
+                                         {'wall': 2, 'at': 2.0, 'w': 0.9, 'kind': 'back'}],
+              'annexes': [{'footprint': [(4, 0), (8, 0), (8, -4), (4, -4)],
+                           'doors': [{'wall': 0, 'at': 2.0, 'w': 2.4, 'kind': 'garage'}]}]}
+        z = G.door_zones(place, ex)
+        self.assertEqual(len(z), 3)
+        xs, zs = [p[0] for p in z[0]], [p[1] for p in z[0]]
+        self.assertAlmostEqual(min(xs), 10.0 - 0.75)
+        self.assertAlmostEqual(max(xs), 10.0 + 0.75)
+        self.assertAlmostEqual(min(zs), 20.0)
+        self.assertAlmostEqual(max(zs), 21.5)                # out = +z (away from the house)
+        self.assertAlmostEqual(min(p[1] for p in z[1]), 20.0 - 8 - 1.5)  # back door: out = -z
+        self.assertAlmostEqual(max(p[0] for p in z[2]) - min(p[0] for p in z[2]), 3.0)
+        old = {'footprint': fp, 'doors': [], 'garage': {'wall': 0, 'at': 1.0, 'w': 2.4}}
+        self.assertEqual(len(G.door_zones(place, old)), 1)
 
     def test_lowest_cap_counts(self):
         xz = np.array([(12, 5)], float)
