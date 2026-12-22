@@ -47,6 +47,25 @@ def house(accent, year=1975):
                         'walls': {'primary': 'siding_lap_wood', 'accent': accent}}}
 
 
+def box(x0, y0, z0, x1, y1, z1):
+    """Corners and faces of a box (for door slabs)."""
+    v = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+    f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    return v, f
+
+
+def add(name, parts):
+    vs, ps = [], []
+    for v, f in parts:
+        ps += [tuple(i + len(vs) for i in q) for q in f]
+        vs += v
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(vs, [], ps)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
 @unittest.skipIf(bpy is None, 'needs the bpy module')
 class Apply(unittest.TestCase):
     def test_every_part_gets_its_surface(self):
@@ -78,6 +97,45 @@ class Apply(unittest.TestCase):
             self.assertLessEqual(max(me.vertices[i].co.z for i in p.vertices), .45 + X.BAND_M + 1e-4)
         band = sum(p.area for p in acc)
         self.assertAlmostEqual(band, 8 * X.BAND_M, places=3)
+
+
+
+@unittest.skipIf(bpy is None, 'needs the bpy module')
+class NotHouses(unittest.TestCase):
+    def test_doors_get_one_texture_each(self):
+        o = shell()
+        door = add('garage_door', [box(-3, -.05, .45, -.6, 0, 2.6), box(.6, -.05, .45, 3, 0, 2.6)])
+        X.apply(list(o.values()) + [door], house(None))
+        me = door.data
+        uv = me.uv_layers.active.data
+        fronts = [p for p in me.polygons if p.normal.y < -.9]
+        self.assertEqual(len(fronts), 2)
+        for p in fronts:
+            us = [uv[li].uv[0] for li in p.loop_indices]
+            vs = [uv[li].uv[1] for li in p.loop_indices]
+            self.assertAlmostEqual(min(us), 0, places=4)
+            self.assertAlmostEqual(max(us), 1, places=4)
+            self.assertAlmostEqual(min(vs), 0, places=4)
+            self.assertAlmostEqual(max(vs), 1, places=4)
+
+    def test_shop_parts_and_flat_roof(self):
+        o = shell()
+        extra = [add('sign', [box(-4, -.3, 3.3, 4, -.2, 4.1)]), add('awning', [box(-4, -1.5, 2.8, 4, 0, 2.9)])]
+        shop = {'id': 's1', 'use': 'shop', 'exterior': dict(EX, roof={'type': 'flat', 'pitch_deg': 0}),
+                'texture': {'id': 's1', 'year': 1985, 'condition': .4, 'walls': None, 'roof': None}}
+        dna = X.apply(list(o.values()) + extra, shop)
+        self.assertEqual(dna['use'], 'shop')
+        self.assertEqual(dna['roof_shape'], 'flat')
+        self.assertTrue(extra[0].data.materials[0].name.startswith('s1_sign'))
+        self.assertTrue(extra[1].data.materials[0].name.startswith('s1_awning'))
+
+    def test_use_in_the_exterior_block(self):
+        o = shell()
+        b = {'id': 's2', 'exterior': dict(EX, use='school', roof={'type': 'gable', 'pitch_deg': 20}),
+             'texture': {'id': 's2', 'year': 1970, 'condition': .2, 'walls': None, 'roof': None}}
+        dna = X.apply(o.values(), b)
+        self.assertEqual(dna['use'], 'school')
+        self.assertEqual(dna['roof_shape'], 'pitched')
 
 
 if __name__ == '__main__':

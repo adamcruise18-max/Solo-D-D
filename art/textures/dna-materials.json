@@ -382,6 +382,79 @@
    "cat": "leaves",
    "metal": 0,
    "note": "ground under Douglas fir and cedar"
+  },
+  "cmu_split": {
+   "set": "cmu_split/CMUSplit_LL",
+   "alts": [],
+   "tile_m": 0.8128,
+   "tint": true,
+   "cat": "concrete",
+   "metal": 0,
+   "note": "split-face block (shops, schools); tint = block colour"
+  },
+  "roof_tpo": {
+   "set": "roof_tpo/RoofTPO_LL",
+   "alts": [],
+   "tile_m": 3.0,
+   "tint": true,
+   "cat": "roofing",
+   "metal": 0,
+   "note": "single-ply membrane on flat roofs, from about 1990"
+  },
+  "roof_standing_seam": {
+   "set": "roof_standing_seam/StandingSeam_LL",
+   "alts": [],
+   "tile_m": 0.9,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.5,
+   "note": "seams run down the slope (v)"
+  },
+  "rollup_door": {
+   "set": "rollup_door/RollupDoor_LL",
+   "alts": [],
+   "tile_m": null,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.3,
+   "note": "UV 0..1 = one door (loading doors)"
+  },
+  "alu_anodized": {
+   "set": "alu_anodized/BrushedAlu_LL",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "metal",
+   "metal": 0.9,
+   "rough_min": 0.25,
+   "note": "anodised aluminium: storefront frames, mullions, parapet caps"
+  },
+  "door_metal": {
+   "set": "alu_anodized/BrushedAlu_LL",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.2,
+   "note": "painted hollow metal door (schools, civic, portables)"
+  },
+  "sign_panel": {
+   "set": "alu_anodized/BrushedAlu_LL",
+   "alts": [],
+   "tile_m": 1.0,
+   "tint": true,
+   "cat": "painted_metal",
+   "metal": 0.1,
+   "note": "blank sign band over a shop front: painted panel, no name or logo"
+  },
+  "awning_canvas": {
+   "set": "awning_canvas/Canvas_LL",
+   "alts": [],
+   "tile_m": 0.25,
+   "tint": true,
+   "cat": "fabric",
+   "metal": 0,
+   "note": "fabric awning; metal awnings use roof_standing_seam"
   }
  },
  "palettes": {
@@ -532,6 +605,20 @@
    "#3f4a40",
    "#6e3a30",
    "#2f3538"
+  ],
+  "roof_tpo": [
+   "#dedfda",
+   "#cfd0cb",
+   "#c8c0ae"
+  ],
+  "roof_standing_seam": [
+   "#6b7478",
+   "#3f4a40",
+   "#6e3a30",
+   "#2f3538",
+   "#8a8f8c",
+   "#4a5a6a",
+   "#7c6a55"
   ]
  },
  "era_rules": [
@@ -645,5 +732,315 @@
   "moss_per_month": 0.04,
   "moss_side": "north and shade"
  },
- "tint_rule": "tinted colour = paint * (1 + detail * (luminance(texture) / lum_linear - 1)); lum_linear per set is in art/textures/manifest.json; detail 0.6"
+ "tint_rule": "tinted colour = paint * (1 + detail * (luminance(texture) / lum_linear - 1)); lum_linear per set is in art/textures/manifest.json; detail 0.6",
+ "era_rules_kind": {
+  "about": "Walls and roofs of buildings that are not houses, by DNA use (design/nonhouse-exteriors.md 1). Same shape as era_rules, but two roof lists: roof_flat for flat roofs (behind a parapet), roof_pitched for the others. A flat roof uses the rule of its last re-roof year, so an old shop can have a newer TPO roof. A string value names the use whose rules it shares. Aloha / Beaverton strip shops are mostly 1960-2000. Some new flat roofs are still built-up gravel or bitumen (roof_membrane).",
+  "shop": [
+   {
+    "from": 1900,
+    "to": 1959,
+    "walls": {
+     "brick_veneer": 55,
+     "stucco": 30,
+     "concrete": 15
+    },
+    "roof_flat": {
+     "roof_membrane": 100
+    },
+    "roof_pitched": {
+     "roof_comp": 80,
+     "roof_metal": 20
+    }
+   },
+   {
+    "from": 1960,
+    "to": 1979,
+    "walls": {
+     "cmu_split": 35,
+     "brick_veneer": 25,
+     "concrete": 20,
+     "stucco": 20
+    },
+    "roof_flat": {
+     "roof_membrane": 100
+    },
+    "roof_pitched": {
+     "roof_comp": 60,
+     "roof_shake": 25,
+     "roof_standing_seam": 15
+    }
+   },
+   {
+    "from": 1980,
+    "to": 1994,
+    "walls": {
+     "cmu_split": 40,
+     "stucco": 35,
+     "concrete": 15,
+     "brick_veneer": 10
+    },
+    "roof_flat": {
+     "roof_membrane": 60,
+     "roof_tpo": 40
+    },
+    "roof_pitched": {
+     "roof_standing_seam": 45,
+     "roof_comp": 40,
+     "roof_shake": 15
+    }
+   },
+   {
+    "from": 1995,
+    "to": 2030,
+    "walls": {
+     "stucco": 35,
+     "cmu_split": 30,
+     "metal_panel": 15,
+     "concrete": 10,
+     "brick_veneer": 10
+    },
+    "roof_flat": {
+     "roof_tpo": 75,
+     "roof_membrane": 25
+    },
+    "roof_pitched": {
+     "roof_standing_seam": 70,
+     "roof_comp": 30
+    }
+   }
+  ],
+  "office": "shop",
+  "school": [
+   {
+    "from": 1900,
+    "to": 1969,
+    "walls": {
+     "brick_veneer": 70,
+     "cmu_split": 20,
+     "stucco": 10
+    },
+    "roof_flat": {
+     "roof_membrane": 100
+    },
+    "roof_pitched": {
+     "roof_comp": 70,
+     "roof_standing_seam": 30
+    }
+   },
+   {
+    "from": 1970,
+    "to": 1994,
+    "walls": {
+     "brick_veneer": 50,
+     "cmu_split": 40,
+     "concrete": 10
+    },
+    "roof_flat": {
+     "roof_membrane": 60,
+     "roof_tpo": 40
+    },
+    "roof_pitched": {
+     "roof_standing_seam": 60,
+     "roof_comp": 40
+    }
+   },
+   {
+    "from": 1995,
+    "to": 2030,
+    "walls": {
+     "brick_veneer": 40,
+     "cmu_split": 30,
+     "metal_panel": 15,
+     "stucco": 15
+    },
+    "roof_flat": {
+     "roof_tpo": 75,
+     "roof_membrane": 25
+    },
+    "roof_pitched": {
+     "roof_standing_seam": 100
+    }
+   }
+  ],
+  "civic": [
+   {
+    "from": 1900,
+    "to": 1959,
+    "walls": {
+     "brick_veneer": 45,
+     "siding_lap_wood": 40,
+     "stucco": 15
+    },
+    "roof_flat": {
+     "roof_membrane": 100
+    },
+    "roof_pitched": {
+     "roof_comp": 80,
+     "roof_shake": 20
+    }
+   },
+   {
+    "from": 1960,
+    "to": 1989,
+    "walls": {
+     "brick_veneer": 40,
+     "siding_lap_wood": 25,
+     "stucco": 20,
+     "cmu_split": 15
+    },
+    "roof_flat": {
+     "roof_membrane": 100
+    },
+    "roof_pitched": {
+     "roof_comp": 85,
+     "roof_standing_seam": 15
+    }
+   },
+   {
+    "from": 1990,
+    "to": 2030,
+    "walls": {
+     "stucco": 30,
+     "brick_veneer": 30,
+     "siding_lap_wood": 20,
+     "cmu_split": 20
+    },
+    "roof_flat": {
+     "roof_tpo": 75,
+     "roof_membrane": 25
+    },
+    "roof_pitched": {
+     "roof_comp": 60,
+     "roof_standing_seam": 40
+    }
+   }
+  ],
+  "portable": [
+   {
+    "from": 1900,
+    "to": 2030,
+    "walls": {
+     "siding_t111": 65,
+     "metal_panel": 35
+    },
+    "roof_flat": {
+     "roof_metal": 100
+    },
+    "roof_pitched": {
+     "roof_metal": 60,
+     "roof_standing_seam": 40
+    }
+   }
+  ]
+ },
+ "palettes_kind": {
+  "about": "Paint for buildings that are not houses (design/nonhouse-exteriors.md 1). Muted colours, no brand colours. body: painted walls (stucco, EIFS, siding); block: split-face block; trim: anodised aluminium or paint; door, sign (blank sign band), awning, rollup (loading doors).",
+  "commercial": {
+   "for": [
+    "shop",
+    "office"
+   ],
+   "body": [
+    "#d8cfbf",
+    "#c9bba3",
+    "#b8a68a",
+    "#a39d92",
+    "#8c8a85",
+    "#e4dfd3",
+    "#9b8b78",
+    "#6f6a63"
+   ],
+   "block": [
+    "#b7b2a8",
+    "#c4b49a",
+    "#a8a29a",
+    "#cbbfa8",
+    "#8f8a84"
+   ],
+   "trim": [
+    "#c9cbcc",
+    "#3d342b",
+    "#26282a",
+    "#b4aa98"
+   ],
+   "door": [
+    "#c9cbcc",
+    "#3d342b",
+    "#26282a"
+   ],
+   "sign": [
+    "#e8e4da",
+    "#7a2e2a",
+    "#2f3d56",
+    "#3b4a3a",
+    "#5a5550",
+    "#c9b48a"
+   ],
+   "awning": [
+    "#6e2c2a",
+    "#2e4a3c",
+    "#2c3a52",
+    "#4a4844",
+    "#8a7a5c",
+    "#b0a58e"
+   ],
+   "rollup": [
+    "#d8d8d2",
+    "#9da0a2",
+    "#5c5f61",
+    "#c8bca4",
+    "#3d342b"
+   ]
+  },
+  "institution": {
+   "for": [
+    "school",
+    "civic",
+    "portable"
+   ],
+   "body": [
+    "#d6ccb8",
+    "#c2b49a",
+    "#a9a59c",
+    "#e2dccd",
+    "#8e9a8c",
+    "#b9a48a"
+   ],
+   "block": [
+    "#b7b2a8",
+    "#c4b49a",
+    "#a8a29a",
+    "#cbbfa8"
+   ],
+   "trim": [
+    "#c9cbcc",
+    "#3d342b",
+    "#26282a",
+    "#e8e4da"
+   ],
+   "door": [
+    "#2f3d56",
+    "#7a2e2a",
+    "#3b4a3a",
+    "#5c5f61",
+    "#8a6a3a"
+   ],
+   "sign": [
+    "#e8e4da",
+    "#2f3d56",
+    "#3b4a3a",
+    "#5a5550"
+   ],
+   "awning": [
+    "#2f3d56",
+    "#4a4844",
+    "#6b7478"
+   ],
+   "rollup": [
+    "#d8d8d2",
+    "#9da0a2",
+    "#5c5f61"
+   ]
+  }
+ }
 }

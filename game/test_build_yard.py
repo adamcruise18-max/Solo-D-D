@@ -78,5 +78,48 @@ class Build(unittest.TestCase):
             self.assertLessEqual((f.center.x / 2) ** 2 + ((-f.center.y + 12) / 2) ** 2, 1.0)
 
 
+@unittest.skipIf(bpy is None, 'needs the bpy module')
+class Lots(unittest.TestCase):
+    SHOP = {'id': 'b:lotshop', 'use': 'shop', 'year': 1984,
+            'footprint': [[8, 0], [-8, 0], [-8, -12], [8, -12]],
+            'doors': [{'wall': 0, 'at': 8, 'w': 1, 'kind': 'glass'}, {'wall': 2, 'at': 8, 'w': .9, 'kind': 'service'}]}
+
+    def setUp(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        self.parent = bpy.data.objects.new('place', None)
+        bpy.context.scene.collection.objects.link(self.parent)
+
+    def test_every_lot_part_is_built(self):
+        for use in ('shop', 'school', 'civic'):
+            b = dict(self.SHOP, use=use, id=f'b:lot{use}')
+            objs = B.build(Y.lot(b, 3), self.parent, cube_mesh)
+            names = {o.name for o in objs}
+            hid = b['id'].replace(':', '_')
+            for i, p in enumerate(Y.lot(b, 3)['parts']):
+                k = p.get('model') or p['kind']
+                if k in B.PROPS or k == 'wall':
+                    self.assertIn(f"{hid}_{p['kind']}{i}", names, k)
+            self.assertTrue(all(o.parent is self.parent for o in objs))
+
+    def test_block_walls_stand_on_the_ground(self):
+        objs = B.build(Y.lot(self.SHOP), self.parent, cube_mesh, ground=lambda x, z: .1 * x)
+        walls = [o for o in objs if '_wall' in o.name]
+        self.assertTrue(walls)
+        for o in walls:
+            self.assertTrue(o.data.materials[0].name.startswith('yard_cmu_split'))
+            vs = [v.co for v in o.data.vertices]  # top: 1.8 m over the ground (to a step)
+            top = max(v.z for v in vs)
+            x = sum(v.x for v in vs) / len(vs)
+            self.assertAlmostEqual(top, .1 * x + 1.8, delta=.2)
+
+    def test_bollards_are_upright_posts(self):
+        objs = B.build(Y.lot(self.SHOP), self.parent, cube_mesh)
+        bol = [o for o in objs if o.data.materials and o.data.materials[0].name == 'yard_bollard']
+        self.assertGreaterEqual(len(bol), 3)
+        for o in bol:
+            zs = [v.co.z for v in o.data.vertices]
+            self.assertAlmostEqual(max(zs), 1.0, places=3)
+
+
 if __name__ == '__main__':
     unittest.main()

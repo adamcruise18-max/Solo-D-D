@@ -72,5 +72,39 @@ class Procedural(unittest.TestCase):
             self.assertTrue(np.array_equal(make(128, random.Random(2))[0], make(128, random.Random(2))[0]))
 
 
+    def test_nonhouse_sets_tile(self):
+        for fn in (P.cmu_split, P.roof_tpo, P.standing_seam, P.brushed_alu, P.canvas):
+            c, h, r = fn(N, random.Random(3))
+            self.assertEqual(c.shape, (N, N, 3), fn.__name__)
+            for a in (h, c.mean(axis=2)):
+                edge, inside = seam(a)
+                self.assertLess(edge, inside * 3 + 1e-3, fn.__name__)
+            self.assertTrue((r >= 0).all() and (r <= 1).all(), fn.__name__)
+
+    def test_cmu_running_bond(self):
+        c, h, _ = P.cmu_split(N, random.Random(3))
+        rows = h.mean(axis=1)
+        for k in range(4):  # a joint at the bottom of each of the 4 courses
+            self.assertLess(rows[k * N // 4], rows[k * N // 4 + N // 8] - .1)
+        # Course 0 has joints at x = 0 and 0.5; course 1 is moved half a block (x = 0.25, 0.75).
+        y0, y1 = N // 8, N // 4 + N // 8
+        self.assertLess(h[y0, N // 2], h[y0, N // 4] - .1)
+        self.assertLess(h[y1, N // 4], h[y1, N // 2] - .1)
+
+    def test_rollup_door_slats(self):
+        _, h, _ = P.rollup_door(N, random.Random(3))
+        col = h[:, N // 2]
+        low = col < col.mean() - .2
+        joints = np.sum(low[1:] & ~low[:-1])
+        self.assertGreaterEqual(joints, 38)
+        self.assertLessEqual(joints, 41)
+
+    def test_standing_seam_ribs(self):
+        _, h, _ = P.standing_seam(N, random.Random(3))
+        row = h.mean(axis=0)
+        for x in (N // 4, 3 * N // 4):  # two pans per tile; the tile edge is mid pan, so it tiles cleanly
+            self.assertGreater(row[x], row[0] + .3)
+
+
 if __name__ == '__main__':
     unittest.main()

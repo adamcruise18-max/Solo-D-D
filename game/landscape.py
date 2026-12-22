@@ -19,7 +19,7 @@ Parts: {'kind': 'ground'|'plant'|'hedge'|'fence'|'prop', 'material' or 'species'
 import math
 import random
 
-from texture_dna import seed_of, weighted
+from texture_dna import palette_kind, seed_of, weighted
 
 GAME_YEAR = 2026
 SIDEWALK = 1.5
@@ -247,3 +247,261 @@ def yard(h, months=0):
 
     return {'id': h['id'], 'seed': seed_of('yard', h['id']), 'lot': lot, 'house_box': house_box,
             'drive': drive, 'walk': walk, 'dna': dna, 'parts': parts}
+
+
+# ---------- Lots of buildings that are not houses (design/nonhouse-exteriors.md 2) ----------
+LOT_USES = ('shop', 'office', 'school', 'portable', 'civic')
+APRON = 2.4           # shop front walk, out from the front walls (m)
+BOLLARD_GAP = 2.0     # steel bollards along the apron edge
+BOLLARD_DOOR = 1.2    # no bollard this close to a door (along the wall)
+BED = 1.5             # shrub bed depth along a wall
+PLAZA = (10.0, 6.0)   # school entry plaza, along x out
+FLAG_H = 9.0
+LOT_TREE_GAP = 4.0    # trees from the walls of a big building
+LOT_SHRUBS = {'juniper': 40, 'laurel': 30, 'boxwood': 30}       # shop beds: tough, low care
+CIVIC_SHRUBS = {'rhododendron': 45, 'boxwood': 35, 'juniper': 20}
+LOT_TREES = {'red_maple': 40, 'douglas_fir': 25, 'flowering_cherry': 20, 'bigleaf_maple': 15}
+DUMPSTER_RGB = ('#2f4a3a', '#2c3e5a', '#4a4a46')                 # green, blue, grey steel
+SMALL_CIVIC_M2 = 150  # civic buildings smaller than this get no monument sign or flag pole
+
+
+def _area(poly):
+    return abs(sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly)))) / 2
+
+
+def _in_poly(poly, x, z):
+    """Point in polygon (even-odd rule)."""
+    inside, n = False, len(poly)
+    for i in range(n):
+        (x0, z0), (x1, z1) = poly[i], poly[(i + 1) % n]
+        if (z0 > z) != (z1 > z) and x < x0 + (x1 - x0) * (z - z0) / (z1 - z0):
+            inside = not inside
+    return inside
+
+
+def _poly_gap(poly, x, z):
+    """Distance from a point to a polygon (0 inside)."""
+    if _in_poly(poly, x, z):
+        return 0.0
+    best = 1e9
+    for i in range(len(poly)):
+        (ax, az), (bx, bz) = poly[i], poly[(i + 1) % len(poly)]
+        dx, dz = bx - ax, bz - az
+        t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz or 1e-9)))
+        best = min(best, math.hypot(x - ax - t * dx, z - az - t * dz))
+    return best
+
+
+def walls_of(fp):
+    """Walls of a footprint (plan frame): a, b, len, t (unit along), n (unit out), i (wall number
+    as in the shell's door records)."""
+    out = []
+    for i in range(len(fp)):
+        (ax, az), (bx, bz) = fp[i], fp[(i + 1) % len(fp)]
+        ln = math.hypot(bx - ax, bz - az)
+        if ln < 1e-6:
+            continue
+        tx, tz = (bx - ax) / ln, (bz - az) / ln
+        nx, nz = tz, -tx
+        if _in_poly(fp, (ax + bx) / 2 + nx * .05, (az + bz) / 2 + nz * .05):
+            nx, nz = -nx, -nz
+        out.append({'i': i, 'a': (ax, az), 'b': (bx, bz), 'len': ln, 't': (tx, tz), 'n': (nx, nz)})
+    return out
+
+
+def on_wall(w, s, out=0.0):
+    """Plan point s metres along wall w and `out` metres out from it."""
+    return (w['a'][0] + w['t'][0] * s + w['n'][0] * out, w['a'][1] + w['t'][1] * s + w['n'][1] * out)
+
+
+def wall_turn(w):
+    """'rot' (degrees) of a part whose width runs along wall w (build_yard: Blender z turn)."""
+    return math.degrees(math.atan2(-w['t'][1], w['t'][0]))
+
+
+def _strip(material, w, s0, s1, d0, d1, h=.021):
+    """Ground box along wall w: s0..s1 along it, d0..d1 out from it."""
+    x, z = on_wall(w, (s0 + s1) / 2, (d0 + d1) / 2)
+    return {'kind': 'ground', 'material': material, 'x': x, 'z': z, 'w': s1 - s0, 'd': d1 - d0, 'h': h,
+            'rot': wall_turn(w)}
+
+
+def lot(b, months=0):
+    """Lot parts of a building that is not a house. b: the shell's outside block (id, use,
+    footprint, doors, annexes) plus year, upkeep (0 kept .. 1 run down) and front_m (plan z of the
+    street edge out from the main door, from the map). Same result shape as yard()."""
+    use = b.get('use')
+    if use not in LOT_USES:
+        raise ValueError(f'lot() is for {LOT_USES}, not {use!r}')
+    rnd = random.Random(seed_of('lot', b['id']))
+    year = int(b.get('year', 1985))
+    upkeep = float(b.get('upkeep', .4))
+    grow = 1 + min(months, 24) * .02
+    blocks = [b] + list(b.get('annexes') or [])
+    polys = [blk['footprint'] for blk in blocks]
+    bwalls = [walls_of(p) for p in polys]
+    walls = bwalls[0]
+    by_i = {w['i']: w for w in walls}
+    doors = []  # (wall, door) for every door of every block that opens to the outside
+    for blk, bw in zip(blocks, bwalls):
+        bw = {w['i']: w for w in bw}
+        for d in blk.get('doors', []):
+            w = bw.get(d['wall'])
+            if w and not any(_in_poly(p, *on_wall(w, d['at'], .5)) for p in polys):
+                doors.append((w, d))
+    main_w, main_d = (by_i[b['doors'][0]['wall']], b['doors'][0]) if b.get('doors') else (max(walls, key=lambda w: w['n'][1]), {'at': 0, 'w': 1})
+    xs = [x for p in polys for x, _ in p]
+    zs = [z for p in polys for _, z in p]
+    house_box = (min(xs), min(zs), max(xs), max(zs))
+    dna = {'use': _why(use, 'shell outside block')}
+    parts = []
+
+    def clear(x, z, gap):
+        return all(_poly_gap(p, x, z) >= gap for p in polys)
+
+    def shrubs(w, s0, s1, out, weights):
+        s = s0 + .6
+        while s < s1 - .5:
+            if all(ww is not w or abs(s - d['at']) > d['w'] / 2 + DOOR_GAP for ww, d in doors):
+                sp = weighted(rnd, weights)
+                k = rnd.uniform(.7, 1.2) * grow
+                x, z = on_wall(w, s, out)
+                parts.append({'kind': 'plant', 'species': sp, 'x': x, 'z': z, 'w': k, 'd': k,
+                              'h': k * (1.2 if sp in ('rhododendron', 'laurel') else .8), 'rot': rnd.uniform(0, 360)})
+            s += rnd.uniform(1.4, 2.2)
+
+    def trees(n, x0, x1, z0, z1, avoid):
+        out = []
+        for _ in range(n):
+            sp = weighted(rnd, LOT_TREES)
+            lo, hi = GROWN_H[sp]
+            ht = lo + (hi - lo) * min(1, (GAME_YEAR - year) / 50) * rnd.uniform(.7, 1.0)
+            r = max(1.0, ht * .15)
+            for _try in range(40):
+                x, z = rnd.uniform(x0, x1), rnd.uniform(z0, z1)
+                if (clear(x, z, max(LOT_TREE_GAP, TREE_GAP.get(sp, 0))) and all(_box_gap(x, z, a) > 1.0 for a in avoid)
+                        and all(math.hypot(x - t['x'], z - t['z']) > 5 for t in out)):
+                    out.append({'kind': 'plant', 'species': sp, 'x': x, 'z': z, 'w': r * 2, 'd': r * 2, 'h': ht,
+                                'rot': rnd.uniform(0, 360), 'zone': 'front', 'bare': sp in DECIDUOUS})
+                    break
+        for t in out:
+            if t['bare']:
+                parts.append({'kind': 'ground', 'material': 'leaves_wet', 'x': t['x'], 'z': t['z'],
+                              'w': t['w'] * 1.2, 'd': t['d'] * 1.2, 'h': .01, 'rot': rnd.uniform(0, 180)})
+            elif t['species'] in NEEDLE_TREES:
+                parts.append({'kind': 'ground', 'material': 'needles', 'x': t['x'], 'z': t['z'],
+                              'w': t['w'] * .9, 'd': t['d'] * .9, 'h': .012, 'rot': (t['x'] * 37 + t['z'] * 11) % 180})
+        parts.extend(out)
+        return out
+
+    walk = None
+    if use in ('shop', 'office'):
+        front = [w for w in walls if w['n'][1] > .85 and w['len'] >= 2.0]
+        line = max(on_wall(w, w['len'] / 2)[1] for w in front) + APRON
+        for w in front:  # apron: every front wall out to one line
+            depth = line - on_wall(w, w['len'] / 2)[1]
+            parts.append(_strip('concrete_sidewalk', w, 0, w['len'], 0, depth))
+            s = 1.0
+            while s <= w['len'] - .5:  # bollards at the apron edge, not in front of a door
+                if all(ww is not w or abs(s - d['at']) > d['w'] / 2 + BOLLARD_DOOR for ww, d in doors):
+                    x, z = on_wall(w, s, depth - .3)
+                    parts.append({'kind': 'prop', 'model': 'bollard', 'x': x, 'z': z, 'w': .15, 'd': .15, 'h': 1.0, 'rot': 0})
+                s += BOLLARD_GAP
+        dna['apron'] = _why(f'{APRON} m concrete walk along {len(front)} front walls', 'strip shop front')
+        ends = [x for w in front for x in (w['a'][0], w['b'][0])]
+        for x in (min(ends) - 1.1, max(ends) + 1.1):  # planting beds at the ends of the apron
+            parts.append({'kind': 'ground', 'material': 'bark_mulch', 'x': x, 'z': line - APRON / 2,
+                          'w': 2.0, 'd': APRON, 'h': .015, 'rot': 0})
+            for dz in (-.6, .6):
+                sp = weighted(rnd, LOT_SHRUBS)
+                k = rnd.uniform(.8, 1.2) * grow
+                parts.append({'kind': 'plant', 'species': sp, 'x': x + rnd.uniform(-.3, .3), 'z': line - APRON / 2 + dz,
+                              'w': k, 'd': k, 'h': k * (1.2 if sp == 'laurel' else .8), 'rot': rnd.uniform(0, 360)})
+        # Dumpster enclosure beside the service door (else the middle of the longest back wall).
+        svc = [(w, d) for w, d in doors if d.get('kind') == 'service']
+        back = [w for w in walls if w['n'][1] < -.7]
+        if svc or back:
+            w, s = (svc[0][0], svc[0][1]['at']) if svc else (max(back, key=lambda w: w['len']), None)
+            s = w['len'] / 2 if s is None else (s + 3.5 if s + 5.5 <= w['len'] else s - 3.5)
+            s = min(max(s, 1.9), max(1.9, w['len'] - 1.9))
+            parts.append(_strip('concrete_drive', w, s - 2.4, s + 2.4, .2, 7.0, .02))
+            corners = [on_wall(w, s - 1.8, 1.0), on_wall(w, s + 1.8, 1.0), on_wall(w, s + 1.8, 4.0), on_wall(w, s - 1.8, 4.0)]
+            for (x0, z0), (x1, z1) in zip(corners, corners[1:]):  # three block walls; open away from the building
+                parts.append({'kind': 'wall', 'material': 'cmu_split', 'x0': x0, 'z0': z0, 'x1': x1, 'z1': z1, 'h': 1.8, 't': .2})
+            x0, z0 = on_wall(w, s - 1.8, 4.0)
+            x1, z1 = on_wall(w, s - 1.8 + 1.7, 4.0 + 1.0)  # one gate leaf, left open
+            parts.append({'kind': 'fence', 'material': 'chainlink', 'x0': x0, 'z0': z0, 'x1': x1, 'z1': z1, 'h': 1.7, 'gate_end': False})
+            x, z = on_wall(w, s, 1.8)
+            parts.append({'kind': 'prop', 'model': 'dumpster', 'x': x, 'z': z, 'w': 1.9, 'd': 1.1, 'h': 1.25,
+                          'rot': wall_turn(w), 'color': rnd.choice(DUMPSTER_RGB)})
+            dna['dumpster'] = _why('block enclosure, 3.6 x 3 m', 'beside the service door' if svc else 'middle of the back wall')
+        walk = (min(ends), 0, max(ends), line)
+
+    elif use == 'school':
+        w, s = main_w, main_d['at']
+        pw, pd = PLAZA
+        parts.append(_strip('concrete_sidewalk', w, s - pw / 2, s + pw / 2, 0, pd))
+        x, z = on_wall(w, s + pw / 2 - .6, pd - .6)
+        parts.append({'kind': 'prop', 'model': 'flag_pole', 'x': x, 'z': z, 'w': .4, 'd': .4, 'h': FLAG_H, 'rot': 0})
+        x, z = on_wall(w, s - pw / 2 + 1.8, pd - 1.0)
+        parts.append({'kind': 'prop', 'model': 'bike_rack', 'x': x, 'z': z, 'w': 3.0, 'd': .6, 'h': .8, 'rot': wall_turn(w)})
+        dna['plaza'] = _why(f'{pw:.0f} x {pd:.0f} m with a flag pole and a bike rack', 'school entry')
+        for ww in walls:  # shrub beds along the front walls, outside the plaza
+            if ww['n'][1] > .85 and ww['len'] >= 3:
+                spans = [(0, ww['len'])] if ww is not w else [(0, s - pw / 2 - .2), (s + pw / 2 + .2, ww['len'])]
+                for a, c in spans:
+                    a, c = max(0, a), min(ww['len'], c)
+                    if c - a >= 2.5:
+                        parts.append(_strip('bark_mulch', ww, a, c, 0, BED, .015))
+                        shrubs(ww, a, c, BED / 2, CIVIC_SHRUBS)
+        plaza = (min(on_wall(w, s - pw / 2)[0], on_wall(w, s + pw / 2)[0]), 0, max(on_wall(w, s - pw / 2)[0], on_wall(w, s + pw / 2)[0]), pd)
+        t = trees(rnd.randint(3, 5), house_box[0] - 10, house_box[2] + 10, 8, 14, [plaza])
+        dna['trees'] = _why([x['species'] for x in t], 'school front')
+        for ww, d in doors:
+            if d is not main_d:
+                parts.append(_strip('concrete_sidewalk', ww, d['at'] - d['w'] / 2 - .3, d['at'] + d['w'] / 2 + .3, 0, 3.0))
+        walk = plaza
+
+    elif use == 'portable':
+        for ww, d in doors:
+            parts.append(_strip('concrete_sidewalk', ww, d['at'] - .75, d['at'] + .75, .9, 4.0))
+        dna['walk'] = _why('concrete walk from each door', 'portable classroom')
+
+    else:  # civic
+        w, s = main_w, main_d['at']
+        fm = b.get('front_m')
+        ln = float(fm) if fm is not None and float(fm) > 4 else 8.0
+        gx, gz = on_wall(w, s)
+        parts.append({'kind': 'ground', 'material': 'concrete_sidewalk', 'x': gx, 'z': ln / 2, 'w': 2.0, 'd': ln, 'h': .021, 'rot': 0})
+        parts.append(_strip('concrete_sidewalk', w, s - 3, s + 3, 0, 3, .022))
+        dna['walk'] = _why(f'{ln:.1f} m to the street' if fm is not None else '8 m (no street edge)', 'civic front walk')
+        for a, c in ((0, s - 3.2), (s + 3.2, w['len'])):
+            a, c = max(0, a), min(w['len'], c)
+            if c - a >= 2.5:
+                parts.append(_strip('bark_mulch', w, a, c, 0, BED, .015))
+                shrubs(w, a, c, BED / 2, CIVIC_SHRUBS)
+        wild = upkeep + months / 6.0
+        lawn = 'grass_overgrown' if wild > .8 else 'grass_winter'
+        x0, x1 = house_box[0] - 2, house_box[2] + 2
+        for a, c in ((x0, gx - 1.0), (gx + 1.0, x1)):
+            if c - a > 1:
+                parts.append({'kind': 'ground', 'material': lawn, 'x': (a + c) / 2, 'z': ln / 2, 'w': c - a, 'd': ln, 'h': 0.0, 'rot': 0})
+        dna['lawn'] = _why(lawn, f'upkeep {upkeep:.1f}, {months} months with no care')
+        sx = gx + (2.6 if rnd.random() < .5 else -2.6)
+        sign_col = rnd.choice(palette_kind(use)[1]['sign'])
+        flag = rnd.random() < .5
+        if _area(polys[0]) >= SMALL_CIVIC_M2:  # a small hall or office beside a main building: no sign or flag
+            parts.append({'kind': 'prop', 'model': 'monument_sign', 'x': sx, 'z': ln - 1.2, 'w': 2.4, 'd': .4, 'h': 1.5,
+                          'rot': 0, 'material': 'brick_veneer', 'color': sign_col})
+            if flag:
+                parts.append({'kind': 'prop', 'model': 'flag_pole', 'x': 2 * gx - sx, 'z': ln - 1.5, 'w': .4, 'd': .4,
+                              'h': FLAG_H, 'rot': 0})
+        walk = (gx - 1.0, 0, gx + 1.0, ln)
+        t = trees(2, x0, x1, 3, max(4, ln - 1.5), [walk])
+        dna['trees'] = _why([x['species'] for x in t], 'civic lawn')
+
+    pts = [(p['x'], p['z']) for p in parts if 'x' in p] + [(p[k], p[k.replace('x', 'z')]) for p in parts for k in ('x0', 'x1') if k in p]
+    lot_box = {'x0': min([house_box[0]] + [x for x, _ in pts]) - 1, 'x1': max([house_box[2]] + [x for x, _ in pts]) + 1,
+               'z0': min([house_box[1]] + [z for _, z in pts]) - 1, 'z1': max([house_box[3]] + [z for _, z in pts]) + 1}
+    return {'id': b['id'], 'seed': seed_of('lot', b['id']), 'use': use, 'lot': lot_box, 'house_box': house_box,
+            'drive': None, 'walk': walk, 'dna': dna, 'parts': parts}

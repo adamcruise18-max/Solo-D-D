@@ -12,6 +12,11 @@ rules in art/textures/dna-materials.json, with the reason written down. Same inp
              'north_faces': [1, 3],     # optional: footprint edges facing north (moss side)
              'avoid_colors': ['#97a585']}  # optional: body colours of the nearest neighbours
     texture_dna(house, months=0) -> {'seed', 'palette', 'colors', 'surfaces': {...}, 'why': {...}}
+
+Buildings that are not houses (place-dna/1, design/nonhouse-exteriors.md) add 'use' (shop, office,
+school, civic, portable) and 'roof_shape' ('flat' or 'pitched'; build_exterior.apply fills both from
+the DNA). Their walls and roof come from 'era_rules_kind', their paint from 'palettes_kind', and they
+get two more surfaces: 'sign' (blank sign band) and 'awning'. Houses do not change.
 """
 import hashlib
 import json
@@ -21,7 +26,9 @@ import random
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTRACT = os.path.join(HERE, '..', 'art', 'textures', 'dna-materials.json')
 GAME_YEAR = 2026
-SURFACES = ('wall_primary', 'wall_accent', 'roof', 'trim', 'door', 'garage_door', 'foundation', 'porch', 'chimney')
+SURFACES = ('wall_primary', 'wall_accent', 'roof', 'trim', 'door', 'garage_door', 'foundation', 'porch', 'chimney',
+            'sign', 'awning')  # sign and awning: only buildings that are not houses
+FLAT_BY_DEFAULT = ('shop', 'office', 'school')  # roof shape when the DNA does not say
 PORCH_CONCRETE_FROM = 1940  # concrete stoops from the 1940s; older porches are painted wood
 PORCH_PAINT = '#6f726c'      # grey porch-floor paint
 
@@ -58,6 +65,37 @@ def era_rule(year):
         if r['from'] <= year <= r['to']:
             return r
     return contract()['era_rules'][0 if year < 1900 else -1]
+
+
+def use_of(house):
+    """'shop', 'office', 'school', 'civic' or 'portable' for a building that is not a house; else None."""
+    u = house.get('use')
+    return u if u != 'about' and u in contract().get('era_rules_kind', {}) else None
+
+
+def era_rule_kind(use, year):
+    """Walls and roof weights for a building that is not a house. A string entry names another use."""
+    rules = contract()['era_rules_kind'][use]
+    while isinstance(rules, str):
+        rules = contract()['era_rules_kind'][rules]
+    for r in rules:
+        if r['from'] <= year <= r['to']:
+            return r
+    return rules[0 if year < rules[0]['from'] else -1]
+
+
+def palette_kind(use):
+    """(name, palette) from 'palettes_kind' for a use."""
+    for name, p in sorted(contract()['palettes_kind'].items()):
+        if isinstance(p, dict) and use in p.get('for', ()):
+            return name, p
+    raise KeyError(use)
+
+
+def roof_is_flat(roof):
+    """True for a flat roof (behind a parapet) in a DNA 'exterior.roof' block."""
+    t = str(roof.get('type', '')).lower()
+    return 'flat' in t or 'parapet' in t or float(roof.get('pitch_deg', 30)) < 5
 
 
 def palette_for(year, wall_key):
@@ -105,6 +143,9 @@ def surface(key, rnd, weathering, dirt, moss, exposure, tint=None, rough_var=.08
 
 def texture_dna(house, months=0):
     """Texture DNA for one house. months = months survived after the collapse (adds moss, dirt)."""
+    use = use_of(house)
+    if use:
+        return texture_dna_kind(house, months, use)
     hid = house['id']
     rnd = random.Random(seed_of('texture', hid))
     year = int(house.get('year', 1978))
@@ -173,3 +214,100 @@ def texture_dna(house, months=0):
     return {'id': hid, 'seed': seed_of('texture', hid), 'year': year, 'palette': fam,
             'colors': {'body': body, 'trim': trim, 'door': door, 'roof': roof_col},
             'roof_age': roof_age, 'months': months, 'surfaces': surf, 'why': why}
+
+
+def texture_dna_kind(house, months, use):
+    """Texture DNA for a building that is not a house (design/nonhouse-exteriors.md 1).
+    Same fields as texture_dna, plus 'use', and the surfaces 'sign' and 'awning'."""
+    hid = house['id']
+    rnd = random.Random(seed_of('texture', hid))
+    year = int(house.get('year', 1978))
+    rule = era_rule_kind(use, year)
+    why = {'use': use}
+    walls = dict(house.get('walls') or {})
+    if walls.get('primary'):
+        why['wall_primary'] = 'from DNA'
+    else:
+        walls['primary'] = weighted(rnd, rule['walls'])
+        why['wall_primary'] = f"{use} {rule['from']}-{rule['to']} weights"
+    for rv in sorted(house.get('renovations', []), key=lambda r: r['year']):
+        if rv.get('what') == 'reside' and rv.get('material'):
+            walls['primary'] = rv['material']
+            why['wall_primary'] = f"re-sided in {rv['year']}"
+    shape = house.get('roof_shape') or ('flat' if use in FLAT_BY_DEFAULT else 'pitched')
+    # Last new roof: from renovations, else every 18-28 years since it was built.
+    reroofs = [r['year'] for r in house.get('renovations', []) if r.get('what') == 'reroof']
+    lo, hi = contract()['renovation']['reroof_every_years']
+    last_roof = max(reroofs) if reroofs else year
+    while not reroofs and last_roof + hi < GAME_YEAR:
+        last_roof += rnd.randint(lo, hi)
+    roof_age = max(0, GAME_YEAR - last_roof)
+    given = (house.get('roof') or {}).get('material')
+    if given:
+        roof_key = given
+        why['roof'] = 'from DNA'
+    elif shape == 'flat':  # a flat roof is replaced, often with a newer membrane: rule of the last new roof
+        r2 = era_rule_kind(use, last_roof)
+        roof_key = weighted(rnd, r2['roof_flat'])
+        why['roof'] = f"flat roof, last new roof {last_roof}"
+    else:
+        roof_key = weighted(rnd, rule['roof_pitched'])
+        why['roof'] = f"pitched roof, {rule['from']}-{rule['to']} weights"
+
+    cond = float(house.get('condition', .3))
+    collapse = min(1.0, months / 24.0)
+    paint_w = min(1.0, cond * .8 + collapse * .5)
+    roof_w = min(1.0, roof_age / 30.0 + collapse * .3)
+
+    fam, pal = palette_kind(use)
+    avoid = set(c.lower() for c in house.get('avoid_colors', []))
+    body = rnd.choice([c for c in pal['body'] if c.lower() not in avoid] or pal['body'])
+    block = rnd.choice(pal['block'])
+    trim = rnd.choice(pal['trim'])
+    door = rnd.choice(pal['door'])
+    sign = rnd.choice(pal['sign'])
+    awning = rnd.choice(pal['awning'])
+    rollup = rnd.choice(pal['rollup'])
+    roof_col = (house.get('roof') or {}).get('colour') or rnd.choice(contract()['roof_colors'].get(roof_key, ['#4c4e52']))
+    why['colors'] = f"family {fam} ({use})" + (', avoids neighbour colours' if avoid else '')
+
+    shade_sides = [f for f in house.get('north_faces', []) if isinstance(f, str)]
+    moss = min(1.0, (.15 if roof_age > 12 else 0) + contract()['weathering']['moss_per_month'] * months)
+    dirt = min(1.0, .1 + .5 * cond + .3 * collapse)
+    store = use in ('shop', 'office')
+    wood = walls['primary'].startswith('siding')
+    wall_col = block if walls['primary'] in ('cmu_split', 'cmu_block') else body
+    alu_w = paint_w * .4  # anodised aluminium fades much less than paint
+    surf = {}
+    surf['wall_primary'] = surface(walls['primary'], rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(wall_col), paint_w))
+    if walls.get('accent') or walls.get('secondary'):
+        k = walls.get('accent') or walls.get('secondary')
+        col = block if k in ('cmu_split', 'cmu_block') else body
+        surf['wall_accent'] = surface(k, rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(col), paint_w))
+    surf['roof'] = surface(roof_key, rnd, roof_w, 0, moss, 'roof', weather_rgb(hex_rgb(roof_col), roof_w * .6))
+    surf['roof']['moss_sides'] = shade_sides or ['north']
+    if wood:  # wood-sided civic buildings and portables: painted wood trim
+        surf['trim'] = surface('trim_paint', rnd, paint_w, dirt * .5, 0, 'walls', weather_rgb(hex_rgb(trim), paint_w))
+    else:     # storefront frames, mullions and parapet caps
+        surf['trim'] = surface('alu_anodized', rnd, alu_w, dirt * .5, 0, 'walls', weather_rgb(hex_rgb(trim), alu_w))
+    # Painted hollow metal doors (a shop's glass front door is in 'glass' and 'trim'; its 'door'
+    # is the service door at the back, painted like the wall).
+    surf['door'] = surface('door_metal', rnd, paint_w * .7, dirt * .3, 0, 'covered',
+                           weather_rgb(hex_rgb(wall_col if store else door), paint_w * .7))
+    surf['garage_door'] = surface('rollup_door', rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(rollup), paint_w))
+    surf['foundation'] = surface('concrete_found', rnd, min(1, cond + collapse * .3), min(1, dirt + .2), moss * .5, 'ground')
+    if use == 'portable':  # wood ramp and landing
+        surf['porch'] = surface('trim_paint', rnd, paint_w, min(1, dirt + .2), moss * .5, 'ground',
+                                weather_rgb(hex_rgb(PORCH_PAINT), paint_w))
+    else:
+        surf['porch'] = surface('concrete_sidewalk', rnd, min(1, cond + collapse * .3), min(1, dirt + .2), moss * .5, 'ground')
+    surf['chimney'] = surface('brick_veneer', rnd, roof_w, dirt * .5, moss * .5, 'walls')
+    surf['sign'] = surface('sign_panel', rnd, paint_w, dirt * .5, 0, 'walls', weather_rgb(hex_rgb(sign), paint_w))
+    fabric = store and rnd.random() < .5
+    aw_w = min(1.0, paint_w * 1.3) if fabric else roof_w  # canvas fades and stains fast
+    surf['awning'] = surface('awning_canvas' if fabric else 'roof_standing_seam', rnd, aw_w, dirt * .5, moss * .3,
+                             'roof', weather_rgb(hex_rgb(awning), aw_w))
+    return {'id': hid, 'seed': seed_of('texture', hid), 'year': year, 'use': use, 'palette': fam,
+            'colors': {'body': body, 'block': block, 'trim': trim, 'door': door, 'roof': roof_col,
+                       'sign': sign, 'awning': awning, 'rollup': rollup},
+            'roof_shape': shape, 'roof_age': roof_age, 'months': months, 'surfaces': surf, 'why': why}
