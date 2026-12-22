@@ -90,17 +90,20 @@ necessary.
   (cell origin at cx * 256, cz * 256 m). Kind 0 = broadleaf (bare in winter), 1 = fir. A cell
   with no file gives no points.
 - For each tree point (h = tree height), an island of a `props` object is a tree part when:
-  - centre part: the middle of its plan box is 0.6 m or less from the point, and its plan size
-    is 0.7 h + 1 m or less (trunk, root flare, crown, fir cones). The plan box, not the base:
-    the drape moves big parts (over 8 m) per corner, so the base ring of a big fir cone on a
-    slope is not level. y0 = the lowest corner of the centre parts;
+  - centre part: the plan mean of its face corners is 0.15 m or less from the point, and its
+    plan size is 0.7 h + 1 m or less (trunk, root flare, crown, fir cones: all are made round
+    the point, so the mean is on the point). Not the base: the drape moves big parts (over 8 m)
+    per corner, so the base ring of a big fir cone on a slope is not level. y0 = the lowest
+    corner of the centre parts;
   - off-centre part: its base mean is 0.45 h + 1 m or less from the point, it has 16 triangles
     (branch or twig: three.js CylinderGeometry with 4 sides) or 20 triangles (crown lobe:
     IcosahedronGeometry(1, 0)), and its lowest corner is 0.2 h or more above y0.
 - A point with no centre part (for example a tree that the yard step cut) is left out.
-- Other props near trees stay: lamp heads, cars, fences, bins, posts at ground level.
+- Other props near trees stay: lamp heads, cars, fences, bins, posts at ground level. On cell
+  1,-1, four small props (posts and boxes) stand 0.2 to 0.6 m from tree points; they stay.
 - Cell 0,0 (winter look): 70 tree points, 602 islands go (70 trunks, 112 fir cones, 420
-  branches and twigs), and no island of another colour goes.
+  branches and twigs), and no island of another colour goes. The 9 home cells: 603 points,
+  5,073 islands (11 per broadleaf, 5 per fir), no tree colour left.
 - Returns `{'islands', 'faces'}`. The new trees at the points inside the 44 lots are not
   necessary: the yards have their own trees.
 

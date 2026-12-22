@@ -196,7 +196,8 @@ class Trees(unittest.TestCase):
             box(12, 1, 9, 16, 2.5, 11),             # car under the tree
             cyl(12, 10, 1, 2, .08, 4),              # post at ground level (16 triangles)
             cyl(18, 10, 6.5, 9, .08, 4, dx=1),      # branch-like part 8 m out (past 0.45 h + 1)
-            box(0, 1, 9.9, 20, 2, 10.1)]            # fence through the tree point (too long)
+            box(0, 1, 9.9, 20, 2, 10.1),            # fence through the tree point (too long)
+            box(10.1, 1, 10.1, 10.5, 2.2, 10.5)]    # post box 0.4 m from the trunk axis (seen on cell 1,-1)
         co, flat, sizes = soup(*go, *stay)
         trees = [(0, 10.0, 10.0, 10.0), (1, 30.0, 10.0, 12.0), (0, 60.0, 60.0, 8.0)]  # last: no tree there
         gone, n = G.tree_faces(co, flat, sizes, trees)
