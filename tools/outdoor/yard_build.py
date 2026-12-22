@@ -379,32 +379,43 @@ def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=No
     return report, houses, gfn
 
 
-def clear_eye(sc, eyes, aim, reach=45.0):
-    """First eye point that sees the aim point: no tree or wall on the line of sight (or on four
-    lines 1 m round it). Else the first one. One BVH of the meshes near the aim (Scene.ray_cast
-    builds every object's tree on each call: far too slow with hundreds of plants)."""
+def clear_eye(sc, eyes, target, reach=45.0):
+    """The eye point (of `eyes`) that sees `target` (a point just in front of the building) best:
+    fewest blocked lines of sight (to the target and to four points 1 m round it). One BVH of
+    the meshes near the target, old street props too (Scene.ray_cast builds every object's
+    tree on each call: far too slow with hundreds of plants)."""
     from mathutils.bvhtree import BVHTree
     verts, polys = [], []
     for o in sc.objects:
-        if o.type != 'MESH' or o.name.startswith(('ground', 'props')):
+        if o.type != 'MESH' or o.name.startswith('ground'):
             continue
-        c = o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
-        if (c.xy - aim.xy).length > reach:
-            continue
-        M, n = o.matrix_world, len(verts)
-        verts += [M @ v.co for v in o.data.vertices]
-        polys += [[n + i for i in p.vertices] for p in o.data.polygons]
+        M, me = o.matrix_world, o.data
+        big = o.name.startswith('props')
+        if not big:
+            c = M @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+            if (c.xy - target.xy).length > reach:
+                continue
+        co = [M @ v.co for v in me.vertices]
+        for p in me.polygons:
+            if big and (co[p.vertices[0]].xy - target.xy).length > reach:
+                continue
+            n = len(verts)
+            verts += [co[i] for i in p.vertices]
+            polys.append(list(range(n, n + len(p.vertices))))
     tree = BVHTree.FromPolygons(verts, polys) if polys else None
+    best, eye_best = None, eyes[0]
     for eye in eyes:
-        ok = True
+        near = 1e9  # nearest thing on the lines of sight; a branch at the lens is the worst
         for off in (Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))):
-            d = aim + off - eye
-            if tree and tree.ray_cast(eye, d.normalized(), d.length * .85)[0] is not None:
-                ok = False
-                break
-        if ok:
+            d = target + off - eye
+            hit = tree.ray_cast(eye, d.normalized(), d.length - .3) if tree else (None,)
+            if hit[0] is not None:
+                near = min(near, hit[3])
+        if near == 1e9:
             return eye
-    return eyes[0]
+        if best is None or near > best:
+            best, eye_best = near, eye
+    return eye_best
 
 
 def main():
@@ -458,10 +469,12 @@ def main():
         aim = to_world(pl, 1, -3)
         at = Vector((aim[0], -aim[1], gfn(*aim) + 2.2))
         eyes = []
-        for ex, ez in ((-7, fz), (7, fz), (0, fz + 3), (-11, fz + 6), (11, fz + 6), (0, fz + 10)):
-            e = to_world(pl, ex, ez)
-            eyes.append(Vector((e[0], -e[1], gfn(*e) + 1.7)))
-        eye = clear_eye(sc, eyes, at)
+        for up in (1.7, 5.0):  # eye height; 5 m sees over hedges and low branches
+            for ex, ez in ((-7, fz), (7, fz), (0, fz + 3), (-11, fz + 6), (11, fz + 6), (0, fz + 10), (-16, 6), (16, 6)):
+                e = to_world(pl, ex, ez)
+                eyes.append(Vector((e[0], -e[1], gfn(*e) + up)))
+        front = to_world(pl, 1, .8)  # just in front of the front wall: the lines of sight end here
+        eye = clear_eye(sc, eyes, Vector((front[0], -front[1], gfn(*front) + 2.2)))
         shots.append((f"house_{h['id']}", camera(sc, 'cam_' + h['id'], tuple(eye), tuple(at), 26)))
     for name, cam in shots:
         sc.camera = cam
