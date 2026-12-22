@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { footprintOf, toWorld, generateArea, generateAreaFull, similarity, validate, pointInPoly } from '../src/engine/housedna.js';
+import { footprintOf, toWorld, generateArea, generateAreaFull, similarity, validate, pointInPoly, reviseRooms } from '../src/engine/housedna.js';
 import { STYLES, MATERIALS, ROOFS } from '../src/data/housegen.js';
 
 const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/houses-ring1.json', import.meta.url), 'utf8'));
@@ -183,6 +183,43 @@ test('no strip rooms: rooms keep sizes that real houses have', () => {
     if (LONG[r.kind] && L > LONG[r.kind] + 1e-6 && L / S > 2) strips.push({ kind: r.kind, what: `${d.id} ${r.name} ${a.toFixed(2)} x ${b.toFixed(2)}` });
   }
   assert.deepEqual(strips.map((q) => q.what), []);
+});
+
+// A bedroom needs a window. The planner gives bedrooms the windowed end of a long room (a short
+// hall leads to it) and a windowed office trades places with a bedroom that has none. Extra
+// offices and family rooms get the names of rooms that real houses have (den, study, bonus room).
+test('bedrooms get windowed rooms; extra rooms get real names', () => {
+  const want = (A) => (A < 62 ? 1 : A < 95 ? 2 : A < 260 ? 3 : A < 400 ? 4 : 5);
+  let short = 0;
+  for (const d of all) {
+    let beds = 0;
+    for (const f of d.plan.floors) for (const r of f.rooms) {
+      const a = r.rect[2] - r.rect[0], b = r.rect[3] - r.rect[1];
+      if (r.kind === 'bedroom') { beds++; assert.ok(f.windows.some((w) => w.room === r.id), `${d.id} ${r.name}: no window`); }
+      assert.ok(!/^(office|family room) \d+$/.test(r.name), `${d.id}: ${r.name}`);
+      assert.ok(r.name !== 'walk-in closet' || a * b < 12 || Math.min(a, b) < 2.4, `${d.id}: walk-in closet ${a.toFixed(1)} x ${b.toFixed(1)}`);
+    }
+    if (want(d.arch.floor_area_m2) - beds >= 2) short++;
+  }
+  assert.ok(short <= all.length * 0.12, `${short} of ${all.length} houses have 2 bedrooms or more fewer than their size asks`);
+});
+
+// dna.mjs --revise brings saved plans up to these room rules with no change outside (the shells,
+// textures and yards stay right). A second run changes nothing.
+test('reviseRooms changes room kinds and names only, and only once', () => {
+  const dir = new URL('../game/interiors/dna/', import.meta.url);
+  const out = (d) => JSON.stringify([d.exterior, d.arch.footprint, d.arch.roof, d.texture, d.yard, d.plan.floors.map((f) => [f.doors, f.windows, f.rooms.map((r) => [r.id, r.rect])])]);
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter((q) => /^[0-9a-f]+\.json$/.test(q))) {
+    const d = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'));
+    if (d.schema !== 'house-dna/1') continue;
+    const was = out(d);
+    reviseRooms(d);
+    assert.equal(out(d), was, d.id);
+    assert.equal(reviseRooms(d), false, d.id);
+    n++;
+  }
+  assert.ok(n >= 44);
 });
 
 // Ring 2 has houses the planner could not fit: a 45 m2 box, an eight-sided house with a small

@@ -116,9 +116,22 @@ id) and 2 civic buildings (kind 5). No door has a place id.
   bedroom next to it, a short hall leads to the bathroom at the far end. Ring 1 keeps its plans
   (frozen). Inside doors sit 0.15 m from a corner when the wall is long enough, not in the
   middle, so furniture fits.
+- **Bedrooms need windows** (QA of batches 1 and 2: 118 bedrooms in 101 houses had no outside
+  wall and became offices, so a 260 m2 house could have 1 bedroom and 7 offices). When a long
+  bedroom is cut and the end with its way in has no outside wall, the bedroom takes the far,
+  windowed end: a short hall leads to it, with its walk-in closet or ensuite beside the hall. A
+  bedroom with no window trades places with a windowed office that has one way in (an office
+  off a hall first); only with none does it become an office. Over the 354 ring 2 houses this
+  cut the dark bedrooms from 241 to 166 and the houses with 2 or more bedrooms too few from 60
+  to 33. Batches 1 and 2 were made again with these rules (2026-12-22).
+- **Room names.** Offices after the first are den, study, hobby room, library and craft room.
+  An office of 16 m2 or more is a family room (sofa and TV); family rooms after the first are a
+  bonus room and a game room. A walk-in closet of 12 m2 or more is a sitting room. Ring 1 keeps
+  its plans: `node tools/interiors/dna.mjs --revise` changes only the room kinds and names of
+  saved DNA (`reviseRooms`), never the outside, so the shells, textures and yards stay right.
 - **Key furniture.** When a bed, fridge, counter, sofa, desk, toilet, sink, washer or dryer fits nowhere, it may come to
   0.55 m of a door gap (not 0.9 m); the path between the doors stays clear. A bed can stand
-  with its long side to the wall.
+  with its long side to the wall. A narrow half bath gets a small wall sink, 0.32 m deep.
 - **Insides.** `layout.mjs` makes `game/interiors/houses/<id>.json` for every door with a DNA
   file (`dnadress.mjs`, the same as ring 1) and sets its stage to detail.
 - **Stream index.** `game/interiors/cells/<cx>_<cz>.json`, one per cell: the doors (id, cat,

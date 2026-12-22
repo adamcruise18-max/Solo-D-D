@@ -1,6 +1,6 @@
 // House DNA files for the houses round home (design/house-generation.md, schema
 // design/house-dna-schema.md). Same input, same files.
-//   node tools/interiors/dna.mjs [--ring 2] [--cell <cx,cz>]... [--remake <id,id...>] [--doors /mnt/project-files/blender/streets/doors.json]
+//   node tools/interiors/dna.mjs [--ring 2] [--cell <cx,cz>]... [--remake <id,id...>] [--revise] [--doors /mnt/project-files/blender/streets/doors.json]
 // Makes DNA for the house doors (map kind 0 or 3, no place id) of rings 1..ring that have no
 // DNA file yet, in the cells given (all cells when there is no --cell). A door that has a DNA
 // file is frozen: the run does not change it, but new houses are scored against it and keep
@@ -8,12 +8,14 @@
 // batches by cell, nearest first; the same batches in the same order give the same files.
 // --remake: make these houses again (a plan the dress step cannot furnish); tell the shell and
 // yard threads, because their outside can change.
+// --revise: bring the rooms of every DNA file up to the current room rules (reviseRooms: room
+// kinds and names only, no change outside), then stop.
 // Writes game/interiors/dna/<door id>.json, neighbourhoods.json and variety.json.
 // Ring 0 (home) keeps its fixed plan (home projects need it) and gets no DNA file yet.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generateAreaFull } from '../../src/engine/housedna.js';
+import { generateAreaFull, reviseRooms } from '../../src/engine/housedna.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -40,6 +42,12 @@ fs.mkdirSync(OUT, { recursive: true });
 // every house that has DNA already: frozen, in id order (the folder order is not fixed)
 const frozen = fs.readdirSync(OUT).filter((f) => /^[0-9a-f]+\.json$/.test(f)).sort()
   .map((f) => readJson(path.join(OUT, f))).filter((d) => d.schema === 'house-dna/1' && !remake.includes(d.id));
+if (args.includes('--revise')) {
+  const changed = frozen.filter((d) => reviseRooms(d));
+  for (const d of changed) writeAtomic(path.join(OUT, `${d.id}.json`), `${JSON.stringify(d, null, 1)}\n`);
+  console.log(`revised rooms: ${changed.length} of ${frozen.length} DNA files changed`);
+  process.exit(0);
+}
 const have = new Set(frozen.map((d) => d.id));
 const at = (f, d) => (fs.existsSync(path.join(OUT, f)) ? readJson(path.join(OUT, f)) : d);
 const cells = {};

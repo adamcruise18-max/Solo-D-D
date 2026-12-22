@@ -389,7 +389,9 @@ function dressRoom(r, ctx) {
     const corners = [[inner[0], inner[1]], [inner[2], inner[1]], [inner[0], inner[3]], [inner[2], inner[3]]];
     const far = corners.map((c) => [Math.min(...doors.map((o) => Math.hypot(c[0] - o.x, c[1] - o.z)), 99), c]).sort((a, b) => b[0] - a[0])[0][1];
     const t = must(() => wall('fixture', 'toilet', { prefer: far }));
-    return must(() => wall('fixture', 'sink', { widths: [0.76, 0.6, 0.5], prefer: t ? [t.x, t.z] : far }));
+    const near = t ? [t.x, t.z] : far;
+    // a narrow room (a 1 m half bath) gets a small wall sink, 0.32 m deep, clear of the door
+    return must(() => wall('fixture', 'sink', { widths: [0.76, 0.6, 0.5], prefer: near })) ?? must(() => wall('fixture', 'sink', { widths: [0.5, 0.45], depth: 0.32, prefer: near }));
   };
   // a key piece that fits nowhere: try again with the small door zones (the path stays clear)
   const must = (f) => {
@@ -403,8 +405,9 @@ function dressRoom(r, ctx) {
     const [w0, h, d0] = sizeOf(group === 'fixture' ? 'fixtures' : 'props', kind);
     const nat = o.nat || FRONT[kind] || '+z'; // o.nat '+z' on a bed: its long side to the wall
     for (const W of o.widths || [nat === '+x' ? d0 : w0]) {
-      const D = nat === '+x' ? w0 : d0;
-      const w = nat === '+x' ? w0 : W, d = nat === '+x' ? W : d0;
+      // o.depth: a shallower piece than the model (the model is scaled to fit)
+      const D = o.depth ?? (nat === '+x' ? w0 : d0);
+      const w = nat === '+x' ? D : W, d = nat === '+x' ? W : D;
       if (o.prefer) {
         // o.prefer [x, z]: the free spot nearest that point, on any side (a sink next to the
         // toilet, the dryer next to the washer, a toilet far from the door)
