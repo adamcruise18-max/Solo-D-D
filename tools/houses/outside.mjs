@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { edge, inside, planToWorld } from './shell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const THIN = 1.3; // m: no window where the building is thinner than this behind it (README: Outside files)
 const KIND = { house: 0, shed: 1, commercial: 2, apartments: 3, school: 4, civic: 5, industrial: 6 };
 const PARAPET = 0.6, END = 0.6, NEAR_DOOR = 0.4, EDGE_MIN = 0.3;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -136,7 +137,10 @@ export function outsideFor(doors, recs, cell, bis = null) {
       if (floor === 0 && b.doors.some((d) => d.wall === i && Math.abs(d.at - at) < d.w / 2 + w / 2 + NEAR_DOOR)) return false;
       if (k === 0 && floor === 0 && noWin && noWin.wall === i && at + w / 2 > noWin.s0 && at - w / 2 < noWin.s1) return false;
       const e = edge(b.footprint, i), x = e.A[0] + e.a[0] * at + e.n[0] * 0.5, z = e.A[1] + e.a[1] * at + e.n[1] * 0.5;
-      return !others.some((o) => inside(o.footprint, x, z));
+      if (others.some((o) => inside(o.footprint, x, z))) return false;
+      // a part thinner than THIN behind the window: no room fits there
+      const xi = e.A[0] + e.a[0] * at - e.n[0] * THIN, zi = e.A[1] + e.a[1] * at - e.n[1] * THIN;
+      return blocks.some((o) => inside(o.footprint, xi, zi));
     };
     for (let f = 0; f < b.stories; f++) {
       b.footprint.forEach((_, i) => {

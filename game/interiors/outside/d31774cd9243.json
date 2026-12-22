@@ -295,60 +295,6 @@
     "style": "picture"
    },
    {
-    "wall": 8,
-    "at": 2.1,
-    "floor": 0,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 8,
-    "at": 5.6,
-    "floor": 0,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 8,
-    "at": 9.1,
-    "floor": 0,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 11,
-    "at": 2.16,
-    "floor": 0,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 11,
-    "at": 5.66,
-    "floor": 0,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 11,
-    "at": 9.16,
-    "floor": 0,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
     "wall": 11,
     "at": 12.66,
     "floor": 0,
@@ -666,60 +612,6 @@
    {
     "wall": 4,
     "at": 58.27,
-    "floor": 1,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 8,
-    "at": 2.1,
-    "floor": 1,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 8,
-    "at": 5.6,
-    "floor": 1,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 8,
-    "at": 9.1,
-    "floor": 1,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 11,
-    "at": 2.16,
-    "floor": 1,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 11,
-    "at": 5.66,
-    "floor": 1,
-    "w": 1,
-    "h": 2.23,
-    "sill": 0.9,
-    "style": "picture"
-   },
-   {
-    "wall": 11,
-    "at": 9.16,
     "floor": 1,
     "w": 1,
     "h": 2.23,
