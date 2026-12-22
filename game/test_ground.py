@@ -494,13 +494,17 @@ class Blender(unittest.TestCase):
         oc, of = box(-3, 1, -7, 3, 4, -1)            # old house under the shell
         sc, sf = box(-3, 1, 1.0, 3, 3.5, 4)          # old shed 1.0 m in front of the door, corners outside the zone
         far, ff = box(12, 1, 12, 14, 3, 14)          # old shed far away: stays
-        walls = self.mesh_obj('wallsPlain_0_0', oc + sc + far, of + [tuple(i + 8 for i in f) for f in sf] + [tuple(i + 16 for i in f) for f in ff])
+        nb, nbf = box(3.5, 1, 2, 6, 3.5, 4)           # shed next to the shed in front: stays, so its coping stays
+        walls = self.mesh_obj('wallsPlain_0_0', oc + sc + far + nb, of + [tuple(i + 8 for i in f) for f in sf]
+                              + [tuple(i + 16 for i in f) for f in ff] + [tuple(i + 24 for i in f) for f in nbf])
         pc, pf = box(1, 1, -4, 1.5, 2, -3.5)          # prop in the footprint
         cc, cf = box(-3, 3.5, 3.89, 3, 3.74, 4.11)    # coping on the far edge of the shed in front: goes with the shed
         bc, bf = box(12, 1, 8, 12.5, 2, 8.5)          # bin 3.5 m from the far shed: stays
         nc, nf = box(-4.8, 1, -5, -4.6, 1.5, -3)      # bench on the ground beside the house: stays, goes down with the cut
-        props = self.mesh_obj('props_0_0', pc + cc + bc + nc, pf + [tuple(i + 8 for i in f) for f in cf]
-                              + [tuple(i + 16 for i in f) for f in bf] + [tuple(i + 24 for i in f) for f in nf])
+        kc, kf = box(3.39, 3.5, 2, 3.61, 3.74, 4)     # coping of the shed next door, 0.4 m from the shed that goes: stays
+        props = self.mesh_obj('props_0_0', pc + cc + bc + nc + kc, pf + [tuple(i + 8 for i in f) for f in cf]
+                              + [tuple(i + 16 for i in f) for f in bf] + [tuple(i + 24 for i in f) for f in nf]
+                              + [tuple(i + 32 for i in f) for f in kf])
         place = {'x': 0.0, 'z': 0.0, 'yaw_deg': 0.0, 'ground_y': 0.5}
         ex = {'footprint': [(-4, 0), (4, 0), (4, -8), (-4, -8)], 'foundation_h': 0.45,
               'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'}]}
@@ -510,8 +514,8 @@ class Blender(unittest.TestCase):
         self.assertEqual(out['doors']['islands'], 1)
         self.assertEqual(out['props']['islands'], 1)
         self.assertEqual(out['parts']['islands'], 1)
-        self.assertEqual(len(walls.data.polygons), 6, 'only the far shed stays')
-        self.assertEqual(len(props.data.polygons), 12, 'only the bin and the bench stay')
+        self.assertEqual(len(walls.data.polygons), 12, 'the far shed and the shed next door stay')
+        self.assertEqual(len(props.data.polygons), 18, 'the bin, the bench and the coping next door stay')
         self.assertAlmostEqual(out['grade']['max_cut'], 1.0 - (0.5 + 0.45 - 0.2), places=5)
         self.assertEqual(out['sink']['islands'], 1)
         zs = sorted((props.matrix_world @ v.co).z for v in props.data.vertices)

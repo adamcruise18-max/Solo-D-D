@@ -188,7 +188,8 @@ One call for a build that places shells (ring 1, ring 2, non-house), in this ord
 4. `clear(objs, outlines, pad=0.7, long_m=None)`: the parts of the old buildings that went in steps
    1 and 2 (`outlines` = the plan convex hull of each island taken there): roof copings, chimneys,
    awnings, door frames, steps and lamps of the street builder are props, so without this step
-   they stay in the air where the old building stood (a coping makes a frame shadow on the lawn).
+   they stay in the air where the old building stood (all shells: 57 such parts). A prop whose
+   base mean is within 0.5 m of an old building that stays (the coping of a shed next door) stays.
 5. `grade(ground objects, building_sites)`: ground under the floors.
 6. `sink(objs, before, after, prefix=('props',) + OLD_HOUSES)`: every island that stays goes down by
    the cut of the ground under the mean of its base (lowest face over that point, before minus
