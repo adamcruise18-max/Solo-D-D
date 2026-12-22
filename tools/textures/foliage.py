@@ -161,42 +161,45 @@ def path(p, ang, length, n, rnd, wobble=.08, droop=0.0):
 
 # --- conifer sprays ---
 def fir_spray(size, rnd):
-    """Douglas fir: flat spray, side twigs with their own twigs; needles 2-3 cm in two rows."""
+    """Douglas fir: one flat branch spray (a cell is about 80 cm). Main shoot with alternate side
+    shoots and twiglets; needles 2-3 cm in two flat rows that point forward, with gaps between."""
     card = Card(size)
-    greens = [(34, 60, 30), (40, 68, 33), (30, 54, 28), (44, 72, 35)]
+    greens = [(36, 62, 30), (42, 70, 34), (32, 56, 28), (48, 76, 38)]
     for i in range(4):
         ox, oy, s = card.cell(i)
-        mm = s / 400  # cell is about 40 cm
+        cm = s / 80
         g = rnd.choice(greens)
         twigs = []
 
         def grow(p, ang, length, level):
-            pts, _ = path(p, ang, length, 8, rnd, .05, .1)
+            n = 10 if level == 0 else 4
+            pts, _ = path(p, ang, length, n, rnd, .04, .05)
             twigs.append((pts, level))
             if level < 2:
-                for j in range(1, len(pts) - 1):
-                    side = 1 if (j + level) % 2 else -1
-                    f = 1 - j / (len(pts) + 1)
-                    grow(pts[j], ang + side * rnd.uniform(.9, 1.2), length * rnd.uniform(.38, .5) * (.5 + .5 * f), level + 1)
+                for k in range(1, len(pts) - 1):
+                    side = 1 if (k + level) % 2 else -1
+                    f = 1 - k / (len(pts) - 1)
+                    grow(pts[k], ang + side * rnd.uniform(.95, 1.2), length * (.56 if level == 0 else .5) * (.4 + .6 * f), level + 1)
 
-        grow((ox + s * .5, oy + s * .98), rnd.uniform(-.12, .12), s * .9, 0)
+        grow((ox + s * .5, oy + s * .98), rnd.uniform(-.1, .1), s * .9, 0)
         for pts, level in twigs:
-            stem(card, pts, (96, 78, 54), s * (.012 if level == 0 else .006), s * .004)
+            stem(card, pts, (100, 80, 56), cm * (.6 if level == 0 else .3), cm * .2)
         for pts, level in twigs:
             for k in range(len(pts) - 1):
                 a, b = pts[k], pts[k + 1]
                 ang = math.atan2(b[0] - a[0], -(b[1] - a[1]))
-                for q in range(9):
-                    t = q / 9
+                nq = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / (cm * .38)))
+                for q in range(nq):
+                    t = q / nq
                     c = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
                     for side in (-1, 1):
-                        na = ang + side * rnd.uniform(.75, 1.25)
-                        ln = rnd.uniform(18, 28) * mm
+                        na = ang + side * rnd.uniform(.85, 1.3)
+                        ln = cm * rnd.uniform(2.0, 3.0) * (.75 if level == 2 else 1)
                         e = (c[0] + math.sin(na) * ln, c[1] - math.cos(na) * ln)
                         col = jitter(rnd, g, .14)
-                        card.line(c, e, col, max(1.5, 1.3 * mm), 150 + rnd.uniform(-20, 30))
-                        card.line(((c[0] * .3 + e[0] * .7), (c[1] * .3 + e[1] * .7)), e,
-                                  tuple(min(255, int(v * 1.2)) for v in col), max(1, mm), 170)
+                        card.line(c, e, col, max(1.6, cm * .16), 150 + rnd.uniform(-20, 30))
+                        card.line(((c[0] * .4 + e[0] * .6), (c[1] * .4 + e[1] * .6)), e,
+                                  tuple(min(255, int(v * 1.25)) for v in col), max(1.2, cm * .1), 170)
     return card.done(.62, size)
 
 
@@ -207,7 +210,7 @@ def scale_spray(size, rnd, greens, droop=.9, prickly=False):
     for i in range(4):
         ox, oy, s = card.cell(i)
         g = rnd.choice(greens)
-        lens, widths = (.85, .36, .16, .065), (.014, .011, .008, .006)
+        lens, widths = (.8, .33, .16, .075), (.016, .013, .010, .008)
 
         def branch(p, ang, level):
             pts, _ = path(p, ang, s * lens[level] * rnd.uniform(.85, 1.1), 7, rnd, .05, droop * .12)
@@ -433,7 +436,7 @@ def atlas(made, size):
 
 SETS = [  # key, id, maker, normal strength
     ('foliage', 'FirSpray_LL', fir_spray, 3),
-    ('foliage', 'CedarSpray_LL', lambda n, r: scale_spray(n, r, [(62, 92, 34), (70, 100, 38), (56, 86, 32)]), 3),
+    ('foliage', 'CedarSpray_LL', lambda n, r: scale_spray(n, r, [(48, 78, 30), (56, 86, 34), (44, 70, 28)]), 3),
     ('foliage', 'JuniperSpray_LL', lambda n, r: scale_spray(n, r, [(62, 92, 82), (56, 84, 74), (70, 98, 86)], .4, True), 3),
     ('foliage', 'RhodoLeaves_LL', rhodo_leaves, 4),
     ('foliage', 'LaurelLeaves_LL', laurel_leaves, 4),
