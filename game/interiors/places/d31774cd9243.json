@@ -1,0 +1,3354 @@
+{
+ "schema": "place-dna/1",
+ "id": "d31774cd9243",
+ "use": "civic",
+ "cell": "1,0",
+ "seed": 79200013,
+ "spec": "design/interiors-pass-plan.md",
+ "outside_hash": "6b83ec4a",
+ "place": {
+  "x": 262.9,
+  "z": 104,
+  "yaw_deg": 24.7,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "civic",
+  "stories": 2,
+  "floor_h": 3.325,
+  "foundation_h": 0.15,
+  "roof": {
+   "type": "flat",
+   "parapet_m": 0.6
+  },
+  "footprint": [
+   [
+    -30.78,
+    -12.59
+   ],
+   [
+    -32.57,
+    -12.65
+   ],
+   [
+    -32.58,
+    -13.63
+   ],
+   [
+    -32.6,
+    -14.4
+   ],
+   [
+    -30.67,
+    -14.51
+   ],
+   [
+    29.87,
+    -14.51
+   ],
+   [
+    31.75,
+    -14.49
+   ],
+   [
+    31.68,
+    -13.69
+   ],
+   [
+    31.77,
+    -12.52
+   ],
+   [
+    42.96,
+    -12.61
+   ],
+   [
+    42.99,
+    -12.07
+   ],
+   [
+    42.88,
+    -11.58
+   ],
+   [
+    28.07,
+    -11.48
+   ],
+   [
+    28.08,
+    -3.56
+   ],
+   [
+    20.38,
+    -3.54
+   ],
+   [
+    20.4,
+    -2.56
+   ],
+   [
+    20.42,
+    -1.8
+   ],
+   [
+    15.1,
+    -1.88
+   ],
+   [
+    15.13,
+    -3
+   ],
+   [
+    6.54,
+    -3.01
+   ],
+   [
+    5.51,
+    -3.09
+   ],
+   [
+    5.48,
+    -1.97
+   ],
+   [
+    5.5,
+    0
+   ],
+   [
+    -5.5,
+    0
+   ],
+   [
+    -5.55,
+    -2.73
+   ],
+   [
+    -6.31,
+    -2.71
+   ],
+   [
+    -6.43,
+    -3.21
+   ],
+   [
+    -30.19,
+    -3.18
+   ],
+   [
+    -30.73,
+    -3.15
+   ],
+   [
+    -30.82,
+    -5.75
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 4,
+    "at": 2.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 5.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 9.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 12.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 16.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 19.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 23.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 26.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 30.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 33.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 37.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 40.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 44.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 47.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 51.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 54.77,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 58.27,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 8,
+    "at": 2.1,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 8,
+    "at": 5.6,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 8,
+    "at": 9.1,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 2.16,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 5.66,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 9.16,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 12.66,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 12,
+    "at": 2.21,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 12,
+    "at": 5.71,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 13,
+    "at": 2.1,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 13,
+    "at": 5.6,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 16,
+    "at": 2.66,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 18,
+    "at": 2.55,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 18,
+    "at": 6.05,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 22,
+    "at": 2,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 22,
+    "at": 9,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 1.38,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 4.88,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 8.38,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 11.88,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 15.38,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 18.88,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 22.38,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 29,
+    "at": 1.67,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 29,
+    "at": 5.17,
+    "floor": 0,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 2.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 5.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 9.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 12.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 16.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 19.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 23.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 26.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 30.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 33.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 37.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 40.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 44.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 47.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 51.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 54.77,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 4,
+    "at": 58.27,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 8,
+    "at": 2.1,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 8,
+    "at": 5.6,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 8,
+    "at": 9.1,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 2.16,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 5.66,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 9.16,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 11,
+    "at": 12.66,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 12,
+    "at": 2.21,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 12,
+    "at": 5.71,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 13,
+    "at": 2.1,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 13,
+    "at": 5.6,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 16,
+    "at": 2.66,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 18,
+    "at": 2.55,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 18,
+    "at": 6.05,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 22,
+    "at": 2,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 22,
+    "at": 5.5,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 22,
+    "at": 9,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 1.38,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 4.88,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 8.38,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 11.88,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 15.38,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 18.88,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 26,
+    "at": 22.38,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 29,
+    "at": 1.67,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   },
+   {
+    "wall": 29,
+    "at": 5.17,
+    "floor": 1,
+    "w": 1,
+    "h": 2.23,
+    "sill": 0.9,
+    "style": "picture"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 22,
+    "at": 5.5,
+    "w": 1.8,
+    "h": 2.2,
+    "kind": "double",
+    "map": 0
+   }
+  ],
+  "sign": {
+   "wall": 22,
+   "from": 3.5,
+   "to": 7.5,
+   "y": 2.75,
+   "h": 0.6
+  }
+ },
+ "plan": {
+  "floors": [
+   {
+    "level": 0,
+    "y": 0,
+    "h": 3.03,
+    "rooms": [
+     {
+      "id": "r0",
+      "name": "hall",
+      "kind": "hall",
+      "rect": [
+       -18.95,
+       -8.61,
+       27.92,
+       -6.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r1",
+      "name": "lobby",
+      "kind": "lobby",
+      "rect": [
+       -2.7,
+       -6.61,
+       2.8,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r2",
+      "name": "assembly hall",
+      "kind": "assembly",
+      "rect": [
+       -30.45,
+       -14.36,
+       -18.95,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r3",
+      "name": "stairs",
+      "kind": "stairs",
+      "rect": [
+       -9.59,
+       -6.61,
+       -4.47,
+       -5.21
+      ],
+      "block": 0
+     },
+     {
+      "id": "r4",
+      "name": "stair hall",
+      "kind": "hall",
+      "rect": [
+       -4.47,
+       -6.61,
+       -2.7,
+       -5.21
+      ],
+      "block": 0
+     },
+     {
+      "id": "r5",
+      "name": "storage",
+      "kind": "storage",
+      "rect": [
+       -9.59,
+       -5.21,
+       -2.7,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r6",
+      "name": "stairs 2",
+      "kind": "stairs",
+      "rect": [
+       22.68,
+       -10.01,
+       27.8,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r7",
+      "name": "stair hall 2",
+      "kind": "hall",
+      "rect": [
+       21.48,
+       -10.01,
+       22.68,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r8",
+      "name": "storage 2",
+      "kind": "storage",
+      "rect": [
+       21.48,
+       -14.36,
+       26.58,
+       -10.01
+      ],
+      "block": 0
+     },
+     {
+      "id": "r9",
+      "name": "men's restroom",
+      "kind": "restroom",
+      "rect": [
+       2.8,
+       -3.86,
+       5.33,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r10",
+      "name": "women's restroom",
+      "kind": "restroom",
+      "rect": [
+       -5.36,
+       -3.36,
+       -2.7,
+       -0.33
+      ],
+      "block": 0
+     },
+     {
+      "id": "r11",
+      "name": "kitchen",
+      "kind": "kitchen",
+      "rect": [
+       -18.95,
+       -14.36,
+       -15.06,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r12",
+      "name": "meeting room",
+      "kind": "meeting",
+      "rect": [
+       20.23,
+       -6.61,
+       27.93,
+       -3.71
+      ],
+      "block": 0
+     },
+     {
+      "id": "r13",
+      "name": "reception office",
+      "kind": "office",
+      "rect": [
+       2.8,
+       -6.61,
+       6.69,
+       -3.86
+      ],
+      "block": 0
+     },
+     {
+      "id": "r14",
+      "name": "office",
+      "kind": "office",
+      "rect": [
+       -2.78,
+       -14.36,
+       1.27,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r15",
+      "name": "office 2",
+      "kind": "office",
+      "rect": [
+       1.27,
+       -14.36,
+       5.31,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r16",
+      "name": "office 3",
+      "kind": "office",
+      "rect": [
+       6.69,
+       -6.61,
+       11.18,
+       -3.16
+      ],
+      "block": 0
+     },
+     {
+      "id": "r17",
+      "name": "office 4",
+      "kind": "office",
+      "rect": [
+       -6.77,
+       -14.36,
+       -2.78,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r18",
+      "name": "file room",
+      "kind": "storage",
+      "rect": [
+       5.31,
+       -14.36,
+       9.35,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r19",
+      "name": "office 5",
+      "kind": "office",
+      "rect": [
+       -10.26,
+       -14.36,
+       -6.77,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r20",
+      "name": "office 6",
+      "kind": "office",
+      "rect": [
+       -14.17,
+       -6.61,
+       -9.59,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r21",
+      "name": "office 7",
+      "kind": "office",
+      "rect": [
+       11.18,
+       -6.61,
+       15.28,
+       -3.16
+      ],
+      "block": 0
+     },
+     {
+      "id": "r22",
+      "name": "office 8",
+      "kind": "office",
+      "rect": [
+       9.35,
+       -14.36,
+       12.94,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r23",
+      "name": "break room",
+      "kind": "kitchen",
+      "rect": [
+       -15.06,
+       -14.36,
+       -10.26,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r24",
+      "name": "office 9",
+      "kind": "office",
+      "rect": [
+       -18.95,
+       -6.61,
+       -14.17,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r25",
+      "name": "office 10",
+      "kind": "office",
+      "rect": [
+       12.94,
+       -14.36,
+       17.74,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r27",
+      "name": "office 11",
+      "kind": "office",
+      "rect": [
+       15.28,
+       -6.61,
+       20.23,
+       -2.03
+      ],
+      "block": 0
+     },
+     {
+      "id": "r28",
+      "name": "small meeting room",
+      "kind": "meeting",
+      "rect": [
+       17.74,
+       -14.36,
+       21.48,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r29",
+      "name": "office 12",
+      "kind": "office",
+      "rect": [
+       26.58,
+       -14.34,
+       31.53,
+       -11.65
+      ],
+      "block": 0
+     },
+     {
+      "id": "r30",
+      "name": "janitor's closet",
+      "kind": "closet",
+      "rect": [
+       -32.42,
+       -14.26,
+       -30.45,
+       -12.8
+      ],
+      "block": 0
+     },
+     {
+      "id": "r68",
+      "name": "closet",
+      "kind": "closet",
+      "rect": [
+       26.58,
+       -11.65,
+       27.92,
+       -10.01
+      ],
+      "block": 0
+     }
+    ],
+    "doors": [
+     {
+      "a": "out",
+      "b": "r1",
+      "x": 0,
+      "z": -0.15,
+      "w": 1.8,
+      "wall": "z",
+      "kind": "front",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "a": "r2",
+      "b": "r0",
+      "x": -18.95,
+      "z": -7.61,
+      "w": 1.6,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r3",
+      "b": "r0",
+      "x": -5.12,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r4",
+      "b": "r0",
+      "x": -3.58,
+      "z": -6.61,
+      "w": 0.8999999999999999,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r5",
+      "b": "r4",
+      "x": -3.58,
+      "z": -5.21,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r6",
+      "b": "r0",
+      "x": 23.33,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r7",
+      "b": "r0",
+      "x": 22.08,
+      "z": -8.61,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r8",
+      "b": "r7",
+      "x": 22.08,
+      "z": -10.01,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r9",
+      "b": "r1",
+      "x": 2.8,
+      "z": -2,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r10",
+      "b": "r1",
+      "x": -2.7,
+      "z": -1.84,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r11",
+      "b": "r0",
+      "x": -17,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r12",
+      "b": "r0",
+      "x": 24.08,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r13",
+      "b": "r0",
+      "x": 4.75,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r14",
+      "b": "r0",
+      "x": -0.75,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r15",
+      "b": "r0",
+      "x": 3.29,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r16",
+      "b": "r0",
+      "x": 8.94,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r17",
+      "b": "r0",
+      "x": -4.77,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r18",
+      "b": "r0",
+      "x": 7.33,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r19",
+      "b": "r0",
+      "x": -8.51,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r20",
+      "b": "r0",
+      "x": -11.88,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r21",
+      "b": "r0",
+      "x": 13.23,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r22",
+      "b": "r0",
+      "x": 11.15,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r23",
+      "b": "r0",
+      "x": -12.66,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r24",
+      "b": "r0",
+      "x": -16.56,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r25",
+      "b": "r0",
+      "x": 15.34,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r27",
+      "b": "r0",
+      "x": 17.76,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r28",
+      "b": "r0",
+      "x": 19.61,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r68",
+      "b": "r8",
+      "x": 26.58,
+      "z": -10.83,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r0",
+      "b": "r1",
+      "x": 0.05,
+      "z": -6.61,
+      "w": 5.1,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r29",
+      "b": "r8",
+      "x": 26.58,
+      "z": -12.99,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r30",
+      "b": "r2",
+      "x": -30.45,
+      "z": -13.53,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r2",
+      "x": -28.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "room": "r2",
+      "x": -24.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 1
+     },
+     {
+      "room": "r2",
+      "x": -21.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 2
+     },
+     {
+      "room": "r11",
+      "x": -17.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 3
+     },
+     {
+      "room": "r23",
+      "x": -14.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 4
+     },
+     {
+      "room": "r23",
+      "x": -10.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 5
+     },
+     {
+      "room": "r19",
+      "x": -7.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 6
+     },
+     {
+      "room": "r17",
+      "x": -3.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 7
+     },
+     {
+      "room": "r14",
+      "x": -0.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 8
+     },
+     {
+      "room": "r15",
+      "x": 3.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 9
+     },
+     {
+      "room": "r18",
+      "x": 6.6,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 10
+     },
+     {
+      "room": "r22",
+      "x": 10.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 11
+     },
+     {
+      "room": "r25",
+      "x": 13.6,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 12
+     },
+     {
+      "room": "r25",
+      "x": 17.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 13
+     },
+     {
+      "room": "r28",
+      "x": 20.6,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 14
+     },
+     {
+      "room": "r8",
+      "x": 24.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 15
+     },
+     {
+      "room": "r29",
+      "x": 27.6,
+      "z": -14.34,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 16
+     },
+     {
+      "room": "r29",
+      "x": 30.22,
+      "z": -11.65,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 23
+     },
+     {
+      "room": "r6",
+      "x": 27.8,
+      "z": -9.27,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 24
+     },
+     {
+      "room": "r12",
+      "x": 27.93,
+      "z": -5.77,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 25
+     },
+     {
+      "room": "r12",
+      "x": 25.98,
+      "z": -3.71,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 26
+     },
+     {
+      "room": "r12",
+      "x": 22.48,
+      "z": -3.71,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 27
+     },
+     {
+      "room": "r27",
+      "x": 17.76,
+      "z": -2.03,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 28
+     },
+     {
+      "room": "r21",
+      "x": 12.58,
+      "z": -3.16,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 29
+     },
+     {
+      "room": "r16",
+      "x": 9.08,
+      "z": -3.16,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 30
+     },
+     {
+      "room": "r9",
+      "x": 3.5,
+      "z": -0.15,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 31
+     },
+     {
+      "room": "r10",
+      "x": -3.5,
+      "z": -0.33,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 32
+     },
+     {
+      "room": "r5",
+      "x": -7.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 33
+     },
+     {
+      "room": "r20",
+      "x": -11.31,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 34
+     },
+     {
+      "room": "r24",
+      "x": -14.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 35
+     },
+     {
+      "room": "r24",
+      "x": -18.31,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 36
+     },
+     {
+      "room": "r2",
+      "x": -21.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 37
+     },
+     {
+      "room": "r2",
+      "x": -25.31,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 38
+     },
+     {
+      "room": "r2",
+      "x": -28.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 39
+     },
+     {
+      "room": "r2",
+      "x": -30.45,
+      "z": -7.42,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 40
+     },
+     {
+      "room": "r2",
+      "x": -30.45,
+      "z": -10.92,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 41
+     }
+    ]
+   },
+   {
+    "level": 1,
+    "y": 3.33,
+    "h": 3.03,
+    "rooms": [
+     {
+      "id": "r31",
+      "name": "hall 2",
+      "kind": "hall",
+      "rect": [
+       -30.65,
+       -8.61,
+       27.92,
+       -6.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r32",
+      "name": "stairs 3",
+      "kind": "stairs",
+      "rect": [
+       -9.59,
+       -6.61,
+       -4.47,
+       -5.21
+      ],
+      "block": 0
+     },
+     {
+      "id": "r33",
+      "name": "stair hall 3",
+      "kind": "hall",
+      "rect": [
+       -4.47,
+       -6.61,
+       -3.27,
+       -5.21
+      ],
+      "block": 0
+     },
+     {
+      "id": "r34",
+      "name": "storage 3",
+      "kind": "storage",
+      "rect": [
+       -9.59,
+       -5.21,
+       -3.27,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r35",
+      "name": "stairs 4",
+      "kind": "stairs",
+      "rect": [
+       22.68,
+       -10.01,
+       27.8,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r36",
+      "name": "stair hall 4",
+      "kind": "hall",
+      "rect": [
+       21.48,
+       -10.01,
+       22.68,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r37",
+      "name": "storage 4",
+      "kind": "storage",
+      "rect": [
+       21.48,
+       -14.36,
+       26.58,
+       -10.01
+      ],
+      "block": 0
+     },
+     {
+      "id": "r38",
+      "name": "men's restroom 2",
+      "kind": "restroom",
+      "rect": [
+       -1.8,
+       -3.36,
+       1.77,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r39",
+      "name": "women's restroom 2",
+      "kind": "restroom",
+      "rect": [
+       1.77,
+       -3.36,
+       5.33,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r40",
+      "name": "conference room",
+      "kind": "meeting",
+      "rect": [
+       -30.45,
+       -14.36,
+       -22.04,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r41",
+      "name": "records room",
+      "kind": "storage",
+      "rect": [
+       -5.36,
+       -3.36,
+       -1.8,
+       -0.33
+      ],
+      "block": 0
+     },
+     {
+      "id": "r42",
+      "name": "office 13",
+      "kind": "office",
+      "rect": [
+       -3.27,
+       -6.61,
+       0.62,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r43",
+      "name": "office 14",
+      "kind": "office",
+      "rect": [
+       0.62,
+       -6.61,
+       5.33,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r44",
+      "name": "office 15",
+      "kind": "office",
+      "rect": [
+       5.33,
+       -6.61,
+       8.39,
+       -3.24
+      ],
+      "block": 0
+     },
+     {
+      "id": "r45",
+      "name": "office 16",
+      "kind": "office",
+      "rect": [
+       8.39,
+       -6.61,
+       11.93,
+       -3.16
+      ],
+      "block": 0
+     },
+     {
+      "id": "r46",
+      "name": "file room 2",
+      "kind": "storage",
+      "rect": [
+       -4.54,
+       -14.36,
+       0.24,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r47",
+      "name": "office 17",
+      "kind": "office",
+      "rect": [
+       0.24,
+       -14.36,
+       4.17,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r48",
+      "name": "office 18",
+      "kind": "office",
+      "rect": [
+       -13.79,
+       -6.61,
+       -9.59,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r49",
+      "name": "office 19",
+      "kind": "office",
+      "rect": [
+       4.17,
+       -14.36,
+       8.5,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r50",
+      "name": "office 20",
+      "kind": "office",
+      "rect": [
+       -8.81,
+       -14.36,
+       -4.54,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r51",
+      "name": "break room 2",
+      "kind": "kitchen",
+      "rect": [
+       11.93,
+       -6.61,
+       15.28,
+       -3.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r52",
+      "name": "office 21",
+      "kind": "office",
+      "rect": [
+       8.5,
+       -14.36,
+       12.83,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r53",
+      "name": "office 22",
+      "kind": "office",
+      "rect": [
+       -13.14,
+       -14.36,
+       -8.81,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r54",
+      "name": "office 23",
+      "kind": "office",
+      "rect": [
+       -17.64,
+       -6.61,
+       -13.79,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r55",
+      "name": "storage room",
+      "kind": "storage",
+      "rect": [
+       15.28,
+       -3.36,
+       20.23,
+       -2.03
+      ],
+      "block": 0
+     },
+     {
+      "id": "r56",
+      "name": "office 24",
+      "kind": "office",
+      "rect": [
+       15.28,
+       -6.61,
+       20.05,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r57",
+      "name": "small meeting room 2",
+      "kind": "meeting",
+      "rect": [
+       -17.27,
+       -14.36,
+       -13.14,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r58",
+      "name": "office 25",
+      "kind": "office",
+      "rect": [
+       12.83,
+       -14.36,
+       17.75,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r59",
+      "name": "office 26",
+      "kind": "office",
+      "rect": [
+       -22.44,
+       -6.61,
+       -17.64,
+       -3.36
+      ],
+      "block": 0
+     },
+     {
+      "id": "r60",
+      "name": "office 27",
+      "kind": "office",
+      "rect": [
+       20.05,
+       -6.61,
+       23.99,
+       -3.71
+      ],
+      "block": 0
+     },
+     {
+      "id": "r61",
+      "name": "office 28",
+      "kind": "office",
+      "rect": [
+       17.75,
+       -14.36,
+       21.48,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r62",
+      "name": "copy room",
+      "kind": "storage",
+      "rect": [
+       -22.04,
+       -14.36,
+       -17.27,
+       -8.61
+      ],
+      "block": 0
+     },
+     {
+      "id": "r63",
+      "name": "office 29",
+      "kind": "office",
+      "rect": [
+       -26.39,
+       -6.61,
+       -22.44,
+       -3.34
+      ],
+      "block": 0
+     },
+     {
+      "id": "r64",
+      "name": "office 30",
+      "kind": "office",
+      "rect": [
+       23.99,
+       -6.61,
+       27.93,
+       -3.71
+      ],
+      "block": 0
+     },
+     {
+      "id": "r65",
+      "name": "office 31",
+      "kind": "office",
+      "rect": [
+       -30.59,
+       -6.61,
+       -26.39,
+       -3.34
+      ],
+      "block": 0
+     },
+     {
+      "id": "r66",
+      "name": "office 32",
+      "kind": "office",
+      "rect": [
+       26.58,
+       -14.34,
+       31.53,
+       -11.65
+      ],
+      "block": 0
+     },
+     {
+      "id": "r67",
+      "name": "janitor's closet 2",
+      "kind": "closet",
+      "rect": [
+       -32.42,
+       -14.26,
+       -30.45,
+       -12.8
+      ],
+      "block": 0
+     },
+     {
+      "id": "r69",
+      "name": "closet 2",
+      "kind": "closet",
+      "rect": [
+       26.58,
+       -11.65,
+       27.92,
+       -10.01
+      ],
+      "block": 0
+     }
+    ],
+    "doors": [
+     {
+      "a": "r32",
+      "b": "r31",
+      "x": -8.94,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r33",
+      "b": "r31",
+      "x": -3.87,
+      "z": -6.61,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r34",
+      "b": "r33",
+      "x": -3.87,
+      "z": -5.21,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r35",
+      "b": "r31",
+      "x": 27.15,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r36",
+      "b": "r31",
+      "x": 22.08,
+      "z": -8.61,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r37",
+      "b": "r36",
+      "x": 22.08,
+      "z": -10.01,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r40",
+      "b": "r31",
+      "x": -26.24,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r42",
+      "b": "r31",
+      "x": -1.32,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r43",
+      "b": "r31",
+      "x": 2.97,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r44",
+      "b": "r31",
+      "x": 6.86,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r45",
+      "b": "r31",
+      "x": 10.16,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r46",
+      "b": "r31",
+      "x": -2.15,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r47",
+      "b": "r31",
+      "x": 2.2,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r48",
+      "b": "r31",
+      "x": -11.69,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r49",
+      "b": "r31",
+      "x": 6.34,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r50",
+      "b": "r31",
+      "x": -6.68,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r51",
+      "b": "r31",
+      "x": 13.61,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r52",
+      "b": "r31",
+      "x": 10.67,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r53",
+      "b": "r31",
+      "x": -10.98,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r54",
+      "b": "r31",
+      "x": -15.71,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r56",
+      "b": "r31",
+      "x": 17.67,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r57",
+      "b": "r31",
+      "x": -15.2,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r58",
+      "b": "r31",
+      "x": 15.29,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r59",
+      "b": "r31",
+      "x": -20.04,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r60",
+      "b": "r31",
+      "x": 22.02,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r61",
+      "b": "r31",
+      "x": 19.62,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r62",
+      "b": "r31",
+      "x": -19.65,
+      "z": -8.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r63",
+      "b": "r31",
+      "x": -24.41,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r64",
+      "b": "r31",
+      "x": 25.96,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r65",
+      "b": "r31",
+      "x": -28.49,
+      "z": -6.61,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r69",
+      "b": "r37",
+      "x": 26.58,
+      "z": -10.83,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r38",
+      "b": "r42",
+      "x": -0.59,
+      "z": -3.36,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r39",
+      "b": "r43",
+      "x": 3.55,
+      "z": -3.36,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r41",
+      "b": "r34",
+      "x": -4.32,
+      "z": -3.36,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r55",
+      "b": "r56",
+      "x": 17.67,
+      "z": -3.36,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r66",
+      "b": "r37",
+      "x": 26.58,
+      "z": -12.99,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r67",
+      "b": "r40",
+      "x": -30.45,
+      "z": -13.53,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r40",
+      "x": -28.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 42
+     },
+     {
+      "room": "r40",
+      "x": -24.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 43
+     },
+     {
+      "room": "r62",
+      "x": -21.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 44
+     },
+     {
+      "room": "r62",
+      "x": -17.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 45
+     },
+     {
+      "room": "r57",
+      "x": -14.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 46
+     },
+     {
+      "room": "r53",
+      "x": -10.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 47
+     },
+     {
+      "room": "r50",
+      "x": -7.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 48
+     },
+     {
+      "room": "r46",
+      "x": -3.9,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 49
+     },
+     {
+      "room": "r46",
+      "x": -0.4,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 50
+     },
+     {
+      "room": "r47",
+      "x": 3.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 51
+     },
+     {
+      "room": "r49",
+      "x": 6.6,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 52
+     },
+     {
+      "room": "r52",
+      "x": 10.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 53
+     },
+     {
+      "room": "r58",
+      "x": 13.6,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 54
+     },
+     {
+      "room": "r58",
+      "x": 17.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 55
+     },
+     {
+      "room": "r61",
+      "x": 20.6,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 56
+     },
+     {
+      "room": "r37",
+      "x": 24.1,
+      "z": -14.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 57
+     },
+     {
+      "room": "r66",
+      "x": 27.6,
+      "z": -14.34,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 58
+     },
+     {
+      "room": "r66",
+      "x": 30.22,
+      "z": -11.65,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 65
+     },
+     {
+      "room": "r35",
+      "x": 27.8,
+      "z": -9.27,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 66
+     },
+     {
+      "room": "r64",
+      "x": 27.93,
+      "z": -5.77,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 67
+     },
+     {
+      "room": "r64",
+      "x": 25.98,
+      "z": -3.71,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 68
+     },
+     {
+      "room": "r60",
+      "x": 22.48,
+      "z": -3.71,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 69
+     },
+     {
+      "room": "r55",
+      "x": 17.76,
+      "z": -2.03,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 70
+     },
+     {
+      "room": "r51",
+      "x": 12.58,
+      "z": -3.15,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 71
+     },
+     {
+      "room": "r45",
+      "x": 9.08,
+      "z": -3.16,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 72
+     },
+     {
+      "room": "r39",
+      "x": 3.5,
+      "z": -0.15,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 73
+     },
+     {
+      "room": "r38",
+      "x": 0,
+      "z": -0.15,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 74
+     },
+     {
+      "room": "r41",
+      "x": -3.5,
+      "z": -0.33,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 75
+     },
+     {
+      "room": "r34",
+      "x": -7.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 76
+     },
+     {
+      "room": "r48",
+      "x": -11.31,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 77
+     },
+     {
+      "room": "r54",
+      "x": -14.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 78
+     },
+     {
+      "room": "r59",
+      "x": -18.31,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 79
+     },
+     {
+      "room": "r59",
+      "x": -21.81,
+      "z": -3.36,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 80
+     },
+     {
+      "room": "r63",
+      "x": -25.31,
+      "z": -3.34,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 81
+     },
+     {
+      "room": "r65",
+      "x": -28.81,
+      "z": -3.34,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "z",
+      "block": 0,
+      "ext": 82
+     },
+     {
+      "room": "r31",
+      "x": -30.65,
+      "z": -7.42,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 83
+     },
+     {
+      "room": "r40",
+      "x": -30.45,
+      "z": -10.92,
+      "w": 1,
+      "h": 2.23,
+      "sill": 0.9,
+      "kind": "picture",
+      "wall": "x",
+      "block": 0,
+      "ext": 84
+     }
+    ]
+   }
+  ],
+  "stairs": [
+   {
+    "from": 0,
+    "to": 1,
+    "rect": [
+     -9.59,
+     -6.61,
+     -4.47,
+     -5.21
+    ],
+    "rooms": [
+     "r3",
+     "r32"
+    ],
+    "rise": 3.325,
+    "up": "-x",
+    "landing": 1.04,
+    "risers": 18
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "rect": [
+     22.68,
+     -10.01,
+     27.8,
+     -8.61
+    ],
+    "rooms": [
+     "r6",
+     "r35"
+    ],
+    "rise": 3.325,
+    "up": "+x",
+    "landing": 1.04,
+    "risers": 18
+   }
+  ]
+ },
+ "search_rooms": [
+  "lobby",
+  "office",
+  "office 2",
+  "break room",
+  "kitchen",
+  "meeting room",
+  "small meeting room",
+  "file room",
+  "storage",
+  "assembly hall",
+  "men's restroom",
+  "women's restroom"
+ ],
+ "texture": {
+  "id": "d31774cd9243",
+  "year": 1983,
+  "condition": 0.7,
+  "walls": null,
+  "roof": null,
+  "renovations": [],
+  "use": "civic",
+  "roof_shape": "flat"
+ },
+ "validation": {
+  "problems": [],
+  "thin_windows": [
+   "0/17",
+   "0/18",
+   "0/19",
+   "0/20",
+   "0/21",
+   "0/22",
+   "0/59",
+   "0/60",
+   "0/61",
+   "0/62",
+   "0/63",
+   "0/64"
+  ]
+ }
+}

@@ -14,9 +14,9 @@ const docs = files.map((f) => JSON.parse(fs.readFileSync(new URL(f, DIR), 'utf8'
 
 // A plain box shop, w x d m, main door in the middle of the front (z = 0), service door at the back.
 function boxShop(w = 12, d = 16, stories = 1) {
-  const hw = w / 2;
-  const front = [{ wall: 1, at: hw - 3.2, floor: 0, w: 2.4, h: 2.6, sill: 0.3, style: 'storefront' },
-    { wall: 1, at: hw + 3.2, floor: 0, w: 2.4, h: 2.6, sill: 0.3, style: 'storefront' }];
+  const hw = w / 2, o = Math.min(3.2, hw - 1.6); // window edges at least 0.4 m from the corners
+  const front = [{ wall: 1, at: hw - o, floor: 0, w: 2.4, h: 2.6, sill: 0.3, style: 'storefront' },
+    { wall: 1, at: hw + o, floor: 0, w: 2.4, h: 2.6, sill: 0.3, style: 'storefront' }];
   const up = stories > 1 ? [{ wall: 1, at: hw - 3, floor: 1, w: 1.2, h: 1.4, sill: 0.8, style: 'double_hung' },
     { wall: 1, at: hw + 3, floor: 1, w: 1.2, h: 1.4, sill: 0.8, style: 'double_hung' }] : [];
   return {
@@ -49,6 +49,24 @@ function wallPoint(fp, i, at) {
   return [a[0] + ((b[0] - a[0]) * at) / L, a[1] + ((b[1] - a[1]) * at) / L, L];
 }
 
+// how deep the building is behind a wall point (to the next wall along the inward normal)
+function depthAt(fp, i, at) {
+  const [px, pz, L] = wallPoint(fp, i, at);
+  const a = fp[i], b = fp[(i + 1) % fp.length];
+  let nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+  if (!inPoly(fp, px + nx * 0.3, pz + nz * 0.3)) { nx = -nx; nz = -nz; }
+  let best = Infinity;
+  fp.forEach((p, k) => {
+    if (k === i) return;
+    const q = fp[(k + 1) % fp.length], ex = q[0] - p[0], ez = q[1] - p[1], den = nx * ez - nz * ex;
+    if (Math.abs(den) < 1e-9) return;
+    const s = ((p[0] - px) * ez - (p[1] - pz) * ex) / den, u = ((p[0] - px) * nz - (p[1] - pz) * nx) / den;
+    if (s > 0.01 && u >= 0 && u <= 1) best = Math.min(best, s);
+  });
+  return best;
+}
+const THIN = 1.3; // a window on a part of the building thinner than this has no room behind it
+
 function problems(d) {
   const out = [];
   const say = (s) => out.push(`${d.id}: ${s}`);
@@ -69,23 +87,40 @@ function problems(d) {
       if (overlap(f.rooms[i].rect, f.rooms[j].rect) > 0.01) say(`floor ${f.level}: ${f.rooms[i].id} overlaps ${f.rooms[j].id}`);
     }
   }
-  // every outside window is one plan window, of a room on its floor, and no inner wall cuts it
+  // every outside window is one plan window, of a room on its floor, and no inner wall cuts it.
+  // A wide window (2 m or more) may be two parts that meet at its middle, one in each of two rooms.
+  // A window on a part thinner than THIN has no room.
   blocks.forEach((b, bi) => {
     for (let fl = 0; fl < b.stories; fl++) {
-      const want = b.windows.map((w, i) => ({ w, i })).filter((q) => q.w.floor === fl);
+      const want = b.windows.map((w, i) => ({ w, i })).filter((q) => q.w.floor === fl && depthAt(b.footprint, q.w.wall, q.w.at) >= THIN);
       const f = d.plan.floors.find((q) => q.level === fl);
       const got = (f?.windows || []).filter((w) => w.block === bi);
-      if (got.length !== want.length) say(`block ${bi} floor ${fl}: ${got.length} plan windows for ${want.length} outside windows`);
+      const exts = new Set(got.map((q) => q.ext));
+      if (exts.size !== want.length) say(`block ${bi} floor ${fl}: ${exts.size} plan windows for ${want.length} outside windows`);
       for (const { w, i } of want) {
-        const p = got.find((q) => q.ext === i);
-        if (!p) { say(`block ${bi} floor ${fl}: outside window ${i} has no plan window`); continue; }
+        const parts = got.filter((q) => q.ext === i);
+        if (!parts.length) { say(`block ${bi} floor ${fl}: outside window ${i} has no plan window`); continue; }
+        if (parts.length > 2) say(`window ${bi}/${i} has ${parts.length} parts`);
+        if (parts.length === 2) {
+          const sum = parts[0].w + parts[1].w;
+          if (w.w < 2 || Math.abs(sum - w.w) > 0.05 || parts[0].room === parts[1].room) say(`window ${bi}/${i}: bad parts`);
+          const tm = (p) => (p.wall === 'x' ? p.z : p.x);
+          const meet = parts.map((p) => [tm(p) - p.w / 2, tm(p) + p.w / 2]).sort((p, q) => p[0] - q[0]);
+          const mid = (meet[0][0] + meet[1][1]) / 2;
+          if (Math.abs(meet[0][1] - meet[1][0]) > 0.05 || Math.abs(meet[0][1] - mid) > 0.2) say(`window ${bi}/${i}: parts do not meet at the middle`);
+        }
         const [x, z] = wallPoint(b.footprint, w.wall, w.at);
-        if (Math.hypot(p.x - x, p.z - z) > 0.45) say(`window ${bi}/${i} is ${Math.hypot(p.x - x, p.z - z).toFixed(2)} m from its wall`);
-        const r = byId.get(p.room);
-        if (!r || r.level !== fl) { say(`window ${bi}/${i} is in no room of floor ${fl}`); continue; }
-        const [a, c] = p.wall === 'x' ? [r.rect[1], r.rect[3]] : [r.rect[0], r.rect[2]];
-        const t = p.wall === 'x' ? p.z : p.x;
-        if (t - p.w / 2 < a - 0.05 || t + p.w / 2 > c + 0.05) say(`window ${bi}/${i} (${p.w} m) runs past the side of ${r.name}: an inner wall cuts it`);
+        const W2 = parts.reduce((s, p) => s + p.w, 0);
+        const cx = parts.reduce((s, p) => s + p.x * p.w, 0) / W2, cz = parts.reduce((s, p) => s + p.z * p.w, 0) / W2;
+        // up to 0.6 m: a room wall a little behind the outer wall (at a step in it) is a deep reveal
+        if (Math.hypot(cx - x, cz - z) > 0.6) say(`window ${bi}/${i} is ${Math.hypot(cx - x, cz - z).toFixed(2)} m from its wall`);
+        for (const p of parts) {
+          const r = byId.get(p.room);
+          if (!r || r.level !== fl) { say(`window ${bi}/${i} is in no room of floor ${fl}`); continue; }
+          const [a, c] = p.wall === 'x' ? [r.rect[1], r.rect[3]] : [r.rect[0], r.rect[2]];
+          const t = p.wall === 'x' ? p.z : p.x;
+          if (t - p.w / 2 < a - 0.05 || t + p.w / 2 > c + 0.05) say(`window ${bi}/${i} (${p.w} m) runs past the side of ${r.name}: an inner wall cuts it`);
+        }
       }
     }
   });
