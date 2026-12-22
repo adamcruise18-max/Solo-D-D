@@ -82,6 +82,33 @@ def rules_index(room, i, rules_rooms):
     return i if 0 <= i < len(rules_rooms) else None
 
 
+def group_of(name, keys):
+    """Layout key of the inside an object belongs to (build_interior names: parts
+    '<key>_<i>_<kind>', model meshes '<part>_<j>', lights 'Interior <key>_light<i>'), else None."""
+    if name.startswith('Interior ') and '_light' in name:
+        k = name[len('Interior '):].rsplit('_light', 1)[0]
+    else:
+        k = name.split('_', 1)[0]
+    return k if k in keys else None
+
+
+def search_prompt(layout, o, pos, rs):
+    """(prompt text, rules room index to search on E) for the player at pos = (x, y, feet z).
+    rs = rules rooms() ({'rooms', 'done'}) or None outside a house."""
+    if not rs:
+        return None, None
+    hit = room_at(layout, o, *pos)
+    if not hit:
+        return None, None
+    idx = rules_index(hit[1], hit[0], rs['rooms'])
+    if idx is None:
+        return None, None
+    name = rs['rooms'][idx]
+    if idx in rs['done']:
+        return 'The %s is searched' % name, None
+    return 'E  Search the %s' % name, idx
+
+
 class Plugins:
     """Optional modules of other threads (game/sky.py, game/look.py). call(fn, *args) runs fn in
     each module that has it. A module that raises is printed once and turned off."""
