@@ -174,3 +174,19 @@ No `bpy.ops`, so it can also run in UPBGE.
 Make `StoneVeneer_LL`, `CedarShake_LL` and `PineNeedles_LL` in `tools/textures/procedural.py`
 (seamless, same style as the other made sets). Then remove `missing: true` from `stone_veneer`
 and `roof_shake`, and add the `needles` ground key.
+
+## Status (2026-12-22)
+
+- Done (section 6): `build_exterior.apply` puts the Texture DNA materials on the 44 white-box
+  shells (tests in `game/test_build_exterior.py`). `game/build_yard.py` and
+  `tools/outdoor/yard_build.py` put the 44 yards on the world ground mesh. 24 lot fronts come from
+  the map street edge; 20 houses have no street straight out from the door and use the typical
+  setback. The world check dropped 22 yard parts (fences, plants, sheds) that were in another
+  house or on a road (`ring1_yards_check.json`).
+- New made sets: `StoneVeneer_LL`, `CedarShake_LL`, `PineNeedles_LL`. The contract has no
+  stand-ins now. Fir and cedar drop needle patches.
+- QA: `production/qa/evidence/yards/ring1_*.jpg`. Scene: `houses_ring1.blend` in
+  `/mnt/project-files/blender/outdoor/qa/ring1/` (texture paths point to the cloud library).
+- Open: (1) the world ground is plain green, so the lawn edge shows. (2) The world cells have
+  their own trees and props, which can stand in a yard. (3) A siding accent shows only on gables,
+  so a hip roof house shows none. (4) In UPBGE the plant meshes must come from a library file.

@@ -8,7 +8,7 @@
    "accent": null,
    "front_m": 14.25,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 22,
+   "parts": 23,
    "dropped": []
   },
   {
@@ -18,7 +18,7 @@
    "accent": "siding_shingle",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 25,
+   "parts": 28,
    "dropped": []
   },
   {
@@ -28,7 +28,7 @@
    "accent": null,
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 17,
+   "parts": 18,
    "dropped": []
   },
   {
@@ -38,7 +38,7 @@
    "accent": null,
    "front_m": 12.75,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 29,
+   "parts": 31,
    "dropped": []
   },
   {
@@ -48,7 +48,7 @@
    "accent": null,
    "front_m": 9.5,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 22,
+   "parts": 23,
    "dropped": []
   },
   {
@@ -78,7 +78,7 @@
    "accent": "siding_shingle",
    "front_m": 13.5,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 31,
+   "parts": 33,
    "dropped": []
   },
   {
@@ -88,7 +88,7 @@
    "accent": "brick_veneer",
    "front_m": 13.75,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 32,
+   "parts": 34,
    "dropped": []
   },
   {
@@ -98,7 +98,7 @@
    "accent": null,
    "front_m": 17.5,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 24,
+   "parts": 25,
    "dropped": []
   },
   {
@@ -108,7 +108,7 @@
    "accent": null,
    "front_m": 12.25,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 18,
+   "parts": 19,
    "dropped": []
   },
   {
@@ -118,7 +118,7 @@
    "accent": null,
    "front_m": 14.0,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 14,
+   "parts": 15,
    "dropped": [
     {
      "kind": "plant",
@@ -144,7 +144,7 @@
    "accent": null,
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 12,
+   "parts": 13,
    "dropped": []
   },
   {
@@ -154,7 +154,7 @@
    "accent": "stone_veneer",
    "front_m": 16.75,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 21,
+   "parts": 23,
    "dropped": []
   },
   {
@@ -205,7 +205,7 @@
    "accent": "stone_veneer",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 21,
+   "parts": 23,
    "dropped": []
   },
   {
@@ -215,7 +215,7 @@
    "accent": "siding_shingle",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 12,
+   "parts": 15,
    "dropped": []
   },
   {
@@ -241,7 +241,7 @@
    "accent": null,
    "front_m": 14.5,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 21,
+   "parts": 22,
    "dropped": []
   },
   {
@@ -251,7 +251,7 @@
    "accent": "siding_batten",
    "front_m": 14.0,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 18,
+   "parts": 19,
    "dropped": []
   },
   {
@@ -271,7 +271,7 @@
    "accent": "siding_shingle",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 24,
+   "parts": 26,
    "dropped": []
   },
   {
@@ -281,7 +281,7 @@
    "accent": null,
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 18,
+   "parts": 19,
    "dropped": [
     {
      "kind": "plant",
@@ -297,7 +297,7 @@
    "accent": null,
    "front_m": 15.0,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 25,
+   "parts": 26,
    "dropped": [
     {
      "kind": "fence",
@@ -313,7 +313,7 @@
    "accent": "stone_veneer",
    "front_m": 14.25,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 13,
+   "parts": 15,
    "dropped": [
     {
      "kind": "fence",
@@ -334,7 +334,7 @@
    "accent": "brick_veneer",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 15,
+   "parts": 16,
    "dropped": []
   },
   {
@@ -354,7 +354,7 @@
    "accent": null,
    "front_m": 26.0,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 22,
+   "parts": 24,
    "dropped": []
   },
   {
@@ -364,7 +364,7 @@
    "accent": "siding_batten",
    "front_m": 25.25,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 19,
+   "parts": 21,
    "dropped": []
   },
   {
@@ -374,7 +374,7 @@
    "accent": "brick_veneer",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 24,
+   "parts": 25,
    "dropped": []
   },
   {
@@ -394,7 +394,7 @@
    "accent": null,
    "front_m": 12.75,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 22,
+   "parts": 24,
    "dropped": []
   },
   {
@@ -404,7 +404,7 @@
    "accent": null,
    "front_m": 12.75,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 17,
+   "parts": 19,
    "dropped": []
   },
   {
@@ -414,7 +414,7 @@
    "accent": "siding_batten",
    "front_m": 7.75,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 29,
+   "parts": 30,
    "dropped": []
   },
   {
@@ -424,7 +424,7 @@
    "accent": "brick_veneer",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 19,
+   "parts": 20,
    "dropped": []
   },
   {
@@ -471,7 +471,7 @@
    "accent": "brick_veneer",
    "front_m": 20.25,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 22,
+   "parts": 23,
    "dropped": []
   },
   {
@@ -481,7 +481,7 @@
    "accent": "siding_shingle",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 31,
+   "parts": 32,
    "dropped": []
   },
   {
@@ -501,7 +501,7 @@
    "accent": null,
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 17,
+   "parts": 18,
    "dropped": []
   },
   {
@@ -511,7 +511,7 @@
    "accent": null,
    "front_m": 9.5,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 23,
+   "parts": 24,
    "dropped": []
   },
   {
@@ -521,7 +521,7 @@
    "accent": "brick_veneer",
    "front_m": null,
    "front": "typical Aloha setback (no street edge)",
-   "parts": 17,
+   "parts": 19,
    "dropped": [
     {
      "kind": "plant",
@@ -547,7 +547,7 @@
    "accent": "siding_shingle",
    "front_m": 20.0,
    "front": "street edge from the map, less the sidewalk",
-   "parts": 11,
+   "parts": 12,
    "dropped": [
     {
      "kind": "fence",
