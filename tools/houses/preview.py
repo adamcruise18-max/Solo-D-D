@@ -3,7 +3,7 @@
 #   [--grade DNA_DIR] [--only id,id]
 # --grade: cut the old street buildings (and props, 0.5 m out) under the shells and grade the ground under them
 # (game/build_ground.py clear() and grade(); DNA_DIR holds <id>.json with the exterior); prints the
-# highest ground under each block, from the floor. --only: these shells only.
+# highest ground under each block, from the floor. --only: views of these shells only (all are placed and graded).
 # --each: a top view and an eye view of every shell (OUT_PREFIX-<id>-top.png, -<id>-eye.png), for
 # shells outside cell 0,0. --sink M: the red street buildings go M metres down (flat roofs with a
 # parapet: the old roof is at the parapet top, so only a footprint the shell does not cover shows).
@@ -11,7 +11,7 @@
 # a top view (street buildings red under the shells: red that shows = the shell does not cover the
 # real footprint, or the old street roof is higher) and two eye views without the street buildings.
 import bpy, json, math, os, sys
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SH, WD, OUT = args[:3]
 EACH = '--each' in args
@@ -34,7 +34,6 @@ for f in sorted(os.listdir(WD)):
             o.data.materials.clear(); o.data.materials.append(red); street_blds.append(o)
             o.location.z -= SINK
 m = json.load(open(os.path.join(SH, 'manifest.json')))
-if ONLY: m['houses'] = [h for h in m['houses'] if h['id'] in ONLY]
 for h in m['houses']:
     p = h['place']
     if not p: continue
@@ -88,23 +87,34 @@ def ground_at(x, y):
 def eye(name, p, back=22, side=8):
     y = math.radians(p['yaw_deg'])
     dx, dz = -math.sin(y), math.cos(y)  # plan +z (out of the door) in game x, z
-    cx, cz = p['x'] + dx * back + dz * side, p['z'] + dz * back - dx * side
-    vx, vy = p['x'] - cx, -(p['z'] - cz)  # Blender x, y of the view direction
-    g = ground_at(cx, -cz)  # the eye stays over the ground where the street climbs
-    ez = max((p['ground_y'] or 0) + 2.5, -1e9 if g is None else g + 1.7)
+    door = Vector((p['x'], -p['z'], (p['ground_y'] or 0) + 1.5))
+    dg, spots = bpy.context.evaluated_depsgraph_get(), []
+    # The first spot with nothing in the way to the door (a house across the street can stand on
+    # the first spot); else the first spot.
+    for b, sd in ((back, side), (back, -side), (back * .7, side), (back * .7, -side), (back * .5, 0), (back * 1.4, side)):
+        cx, cz = p['x'] + dx * b + dz * sd, p['z'] + dz * b - dx * sd
+        g = ground_at(cx, -cz)  # the eye stays over the ground where the street climbs
+        e = Vector((cx, -cz, max((p['ground_y'] or 0) + 2.5, -1e9 if g is None else g + 1.7)))
+        spots.append(e)
+        d = door - e
+        if not sc.ray_cast(dg, e, d.normalized(), distance=max(0.0, d.length - 2.0))[0]:
+            break
+    else:
+        e = spots[0]
+    vx, vy = door.x - e.x, door.y - e.y  # Blender x, y of the view direction
     # A camera turned by t about Z (and 90 degrees about X) looks along (-sin t, cos t).
-    shot(name, (cx, -cz, ez), (math.radians(85), 0, math.atan2(-vx, vy)), lens=24)
+    shot(name, tuple(e), (math.radians(85), 0, math.atan2(-vx, vy)), lens=24)
 if EACH:
     bpy.context.view_layer.update()
     for h in m['houses']:
-        if not h.get('objs'): continue
+        if not h.get('objs') or (ONLY and h['id'] not in ONLY): continue
         pts = [o.matrix_world @ v.co for o in h['objs'] if o.type == 'MESH' for v in o.data.vertices]
         x0, x1 = min(q.x for q in pts), max(q.x for q in pts); y0, y1 = min(q.y for q in pts), max(q.y for q in pts)
         size = h['size'] = max(x1 - x0, y1 - y0) * 1.25 + 10
         shot(f"-{h['id']}-top.png", ((x0 + x1) / 2, (y0 + y1) / 2, 300), (0, 0, 0), ortho=size, w=1000, h=1000)
     for o in street_blds: o.hide_render = True
     for h in m['houses']:
-        if h.get('objs'): eye(f"-{h['id']}-eye.png", h['place'], back=min(80, max(22, 0.4 * h['size'])))
+        if h.get('objs') and h.get('size'): eye(f"-{h['id']}-eye.png", h['place'], back=min(80, max(22, 0.4 * h['size'])))
     sys.exit(0)
 shot('-top.png', (128, -128, 300), (0, 0, 0), ortho=270, w=1400, h=1400)
 # Eye views without the street buildings (the shells replace them; both at once z-fight).
