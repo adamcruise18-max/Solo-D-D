@@ -9,6 +9,7 @@ compiles again. The world is also the environment light: metal reflects this sky
 import math, os, time
 import bpy
 import skymath as sm
+import precip
 
 KINDS = ('fair', 'broken', 'overcast')
 RIM = 1.02                # tools/sky/clouds.py
@@ -18,7 +19,7 @@ MIN_PER_S = 12 / 60       # game minutes in one real second (main.py TIME_SCALE)
 CLOUD_TURN = 0.0016       # radians the clouds turn in one game minute, for wind 1
 INSIDE = 0.01             # sky light in a building: the rooms are under the ground, with no real shade
 STATE = {}
-_s = {'t': None, 'look': None, 'turn': 0.0, 'last': None, 'next': 0.0, 'inside': False}
+_s = {'t': None, 'look': None, 'turn': 0.0, 'last': None, 'next': 0.0, 'inside': False, 'wind': 0.0}
 
 
 # ---------- shader ----------
@@ -264,6 +265,7 @@ def build(scene):
     if hasattr(w, 'sun_threshold'):
         w.sun_threshold = 0.0           # the lamp is the sun: Eevee must not make a second one
     _shader(w)
+    precip.build(scene)
     set_time(scene, 8 * 60)
     for im in bpy.data.images:
         if im.filepath and 'sky_data' in im.filepath:
@@ -289,12 +291,16 @@ def frame(scene, view, inside=None):
         # same speed for all parts: about WEATHER_S from one weather to the next
         _s['look'] = sm.blend(_s['look'], goal, 1 - math.exp(-3 * dt / WEATHER_S))
         _s['turn'] += CLOUD_TURN * step * _s['look']['wind']
+    wind = float((view.get('weather') or {}).get('wind') or 0)
+    _s['wind'] = wind if first else _s['wind'] + (wind - _s['wind']) * min(1.0, dt / 5)
+    precip.frame(scene, _s['look'], _s['wind'], inside, dt)
     if bool(inside) != _s['inside']:                    # through a door: change at once
         _s['inside'], _s['next'] = bool(inside), 0.0
     if now < _s['next']:
         return STATE
     _s['next'] = now + UPDATE_S
     st = sm.sky_state(_s['t'], _s['look'])
+    precip.colours(st)
     light = INSIDE if inside else 1.0
     if inside:                                          # no sun, no fog in the rooms
         st.update(sun_str=0.0, fog=0.0, horizon=tuple(c * light for c in st['horizon']))
