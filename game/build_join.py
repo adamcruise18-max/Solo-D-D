@@ -38,8 +38,10 @@ def join_houses(sc, log=print):
     before = sum(1 for _ in sc.objects)
     for r in roots:
         parts = [o for o in r.children_recursive if o.type == 'MESH']
-        for kind, phys in (('solid', 'STATIC'), ('soft', 'NO_COLLISION')):
-            ob = join([o for o in parts if (_phys(o) == 'NO_COLLISION') == (phys == 'NO_COLLISION')], '%s_%s' % (r.name, kind))
+        soft = [o for o in parts if _phys(o) == 'NO_COLLISION']  # both lists before a join removes objects
+        groups = (('solid', 'STATIC', [o for o in parts if o not in soft]), ('soft', 'NO_COLLISION', soft))
+        for kind, phys, objs in groups:
+            ob = join(objs, '%s_%s' % (r.name, kind))
             if ob is not None and hasattr(ob, 'game'):
                 ob.game.physics_type = phys
     log('join: %d houses, objects %d -> %d' % (len(roots), before, sum(1 for _ in sc.objects)))
