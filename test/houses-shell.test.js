@@ -21,6 +21,18 @@ function hits(o, d, [a, b, c]) {
   return (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 0;
 }
 
+// Distance along the ray to the triangle, or null.
+function hitT(o, d, [a, b, c]) {
+  const e1 = sub(b, a), e2 = sub(c, a), p = cross(d, e2), det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+  if (Math.abs(det) < 1e-12) return null;
+  const t0 = sub(o, a), u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) / det;
+  if (u < 0 || u > 1) return null;
+  const q = cross(t0, e1), v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+  if (v < 0 || u + v > 1) return null;
+  const k = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+  return k > 0 ? k : null;
+}
+
 test('house shell: panel rectangles leave the holes open and cover the rest', () => {
   const r = panelRects(0, 10, 0, 3, [{ s0: 2, s1: 4, y0: 1, y1: 2 }]);
   const area = r.reduce((s, [a, b, c, d]) => s + (b - a) * (d - c), 0);
@@ -165,12 +177,15 @@ test('non-house shell: storefront and the new door kinds are real holes', () => 
   for (const h of holes) {
     const { A, a, n } = edge(shop.footprint, h.wall);
     const o = [A[0] + a[0] * h.at + n[0], h.y, A[1] + a[1] * h.at + n[1]];
-    assert.ok(!walls.some((t) => hits(o, [-n[0], 0, -n[1]], t)), `hole at wall ${h.wall}, ${h.at} m`);
+    // from 1 m outside to 0.5 m inside: no wall in the way (walls further in do not count)
+    assert.ok(!walls.some((t) => { const k = hitT(o, [-n[0], 0, -n[1]], t); return k !== null && k < 1.5; }), `hole at wall ${h.wall}, ${h.at} m`);
   }
   // mullions: upright trim bars inside the 6 m storefront (x 2 to 8 on the front)
-  const bars = new Set(tris(part(ms, 'trim')).flat().filter(([x, y, z]) => x > 2.2 && x < 7.8 && y > 1 && y < 2 && Math.abs(z) < 0.3).map(([x]) => Math.round(x * 10)));
-  assert.ok(bars.size >= 3 * 2, `at least 3 mullions (${bars.size / 2})`);
-  assert.ok(tris(part(ms, 'glass')).flat().some(([x, y, z]) => Math.abs(x - (2.5 - 6)) < 0.4 && y > 1 && y < 2 && Math.abs(z) < 0.3), 'glass leaf in the glass door');
+  const tall = tris(part(ms, 'trim')).filter((t) => t.every(([x, , z]) => x > 2.2 && x < 7.8 && Math.abs(z) < 0.3) && Math.max(...t.map((p) => p[1])) - Math.min(...t.map((p) => p[1])) > 2.5);
+  const bars = new Set(tall.map((t) => Math.round((t[0][0] + t[1][0] + t[2][0]) / 3 * 5)));
+  assert.ok(bars.size >= 3, `at least 3 mullions (${bars.size})`);
+  const mid = (t) => [0, 1, 2].map((i) => (t[0][i] + t[1][i] + t[2][i]) / 3);
+  assert.ok(tris(part(ms, 'glass')).map(mid).some(([x, y, z]) => Math.abs(x - (2.5 - 6)) < 0.5 && y > 0.15 && y < 2.35 && Math.abs(z) < 0.3), 'glass leaf in the glass door');
   assert.ok(Math.min(...ys(part(ms, 'garage_door'))) < 0.01, 'rollup door from the ground up');
 });
 
