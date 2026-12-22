@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, SAVE_VERSION } from '../src/engine/state.js';
-import { enterHouse, leaveHouse, searchRoom, listActions, houseRooms } from '../src/engine/actions.js';
+import { enterHouse, leaveHouse, searchRoom, listActions, houseRooms, houseSearch } from '../src/engine/actions.js';
 import { buildInterior } from '../src/engine/interior.js';
 import { parseSave } from '../src/engine/save.js';
 import { HOUSE_ROOMS } from '../src/data/places.js';
@@ -78,4 +78,16 @@ test('the body lies in the first bedroom, whatever the case or number of the nam
   assert.equal(bodies(['kitchen', 'office', 'garage']), 0, 'no bedroom: no body');
   assert.equal(buildInterior('house', 'b:r1', 6, { body: true }).bodies.length, 1, 'six rooms: one body');
   assert.equal(buildInterior('house', 'b:r1', 3, { rooms: ['Kitchen', 'Bedroom', 'Bath'] }).bodies.length, 0, 'no body flag: no body');
+});
+
+test('houseSearch: the rooms of the house you are in and which are searched (game rooms)', () => {
+  const s = newGame(12);
+  assert.equal(houseSearch(s), null, 'at home: none');
+  enterHouse(s, 'b:r1', 'House', null, { rooms: ROOMS });
+  if (s.dead) return;
+  assert.deepEqual(houseSearch(s), { rooms: ROOMS, done: [] });
+  searchRoom(s, 2);
+  assert.deepEqual(houseSearch(s).done, [2]);
+  leaveHouse(s);
+  assert.equal(houseSearch(s), null);
 });
