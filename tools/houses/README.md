@@ -129,3 +129,7 @@ real DNA file, so the test does not change when the interiors thread makes new f
 `preview.py` QA pictures: `-top.png` (street buildings of `game/world` in red under the shells:
 red that shows = a shell does not cover the real footprint, or the old street roof is higher)
 and `-street1.png`, `-street2.png` (eye views without the street buildings).
+`--each` gives a top view and an eye view of every shell. `--grade DNA_DIR` first cuts the old
+street buildings (1 m out) and props (0.5 m out) under the shells and grades the ground under them
+(`game/build_ground.py`, spec `design/world-ground.md`), and prints the highest ground under each
+block, from the floor, before and after. `--only id,id` limits the shells.

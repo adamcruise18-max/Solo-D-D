@@ -1,5 +1,9 @@
 # QA pictures of house shells on the game world cells. Spec: tools/houses/README.md
 #   python tools/houses/preview.py SHELL_DIR WORLD_DIR OUT_PREFIX [--each] [--sink M]   (bpy 5.3, CPU Cycles)
+#   [--grade DNA_DIR] [--only id,id]
+# --grade: cut the old street buildings (and props, 0.5 m out) under the shells and grade the ground under them
+# (game/build_ground.py clear() and grade(); DNA_DIR holds <id>.json with the exterior); prints the
+# highest ground under each block, from the floor. --only: these shells only.
 # --each: a top view and an eye view of every shell (OUT_PREFIX-<id>-top.png, -<id>-eye.png), for
 # shells outside cell 0,0. --sink M: the red street buildings go M metres down (flat roofs with a
 # parapet: the old roof is at the parapet top, so only a footprint the shell does not cover shows).
@@ -12,6 +16,8 @@ args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 SH, WD, OUT = args[:3]
 EACH = '--each' in args
 SINK = float(args[args.index('--sink') + 1]) if '--sink' in args else 0.0
+GRADE = args[args.index('--grade') + 1] if '--grade' in args else None
+ONLY = set(args[args.index('--only') + 1].split(',')) if '--only' in args else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 def imp(path):
@@ -28,6 +34,7 @@ for f in sorted(os.listdir(WD)):
             o.data.materials.clear(); o.data.materials.append(red); street_blds.append(o)
             o.location.z -= SINK
 m = json.load(open(os.path.join(SH, 'manifest.json')))
+if ONLY: m['houses'] = [h for h in m['houses'] if h['id'] in ONLY]
 for h in m['houses']:
     p = h['place']
     if not p: continue
@@ -37,6 +44,26 @@ for h in m['houses']:
     for o in objs:
         if o.parent is None: o.matrix_world = M @ o.matrix_world
     h['objs'] = objs
+if GRADE:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game'))
+    import numpy as np
+    import build_ground as G
+    from groundlook import _inside_many
+    bpy.context.view_layer.update()
+    sites = {h['id']: G.building_sites(h['place'], json.load(open(os.path.join(GRADE, h['id'] + '.json')))['exterior'])
+             for h in m['houses'] if h.get('place')}
+    allsites = [s for v in sites.values() for s in v]
+    world = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(('ground', 'props', 'walls', 'roofs'))]
+    gobjs = [o for o in world if o.name.startswith('ground')]
+    print('old buildings cut', G.clear(world, [q for q, _ in allsites], prefix=G.OLD_HOUSES, pad=1.0))
+    print('props in the buildings cut', G.clear(world, [q for q, _ in allsites], pad=0.5))
+    def top_ground():
+        co = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in gobjs])
+        return {i: [round(float(max([z for z in co[_inside_many(np.array(q), co[:, 0], -co[:, 1]), 2]] or [-99])) - f, 2)
+                    for q, f in v] for i, v in sites.items()}
+    print('highest ground under each block, from the floor, before:', json.dumps(top_ground()))
+    print('ground graded', G.grade(gobjs, allsites))
+    print('highest ground under each block, from the floor, after:', json.dumps(top_ground()))
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False
 sc.world = bpy.data.worlds.new('w'); sc.world.color = (0.55, 0.6, 0.68)
 sun = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); sun.data.energy = 3; sun.rotation_euler = (0.7, 0.2, 0.9); sc.collection.objects.link(sun)
