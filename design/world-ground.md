@@ -119,9 +119,11 @@ the ground shows through the floor. This step cuts the ground down; it never fil
   cap = floor_y - 0.2 for d up to `apron` (4 m = one step of the drape grid, so no ground
   triangle that crosses a wall rises over the floor), then + `bank` x (d - apron) (a 1:2 bank).
   The lowest cap of all buildings counts.
-- Corners at the same x, z (within 1 cm: the layers of roads, walks and lawns over the grass base)
-  move down by the same amount: the base corner (lowest) minus the cap, if that is more than 0.
-  So the layers keep their order.
+- Every corner moves down by the cut of the base under it: the height of the lowest ground face
+  at its x, z (the grass base) minus the cap, if that is more than 0. So the layers of roads,
+  walks and lawns keep their small lift over the base (no z-fight), also where their corners are
+  not over base corners. `lowest_under(points, triangles)` finds that height. Without faces
+  (`grade_heights(..., base=None)`), corners at the same x, z (within 1 cm) share the lowest one.
 - Returns `{'corners': n moved, 'max_cut': m}`. Run it before the yards: the yards follow the
   ground mesh.
 - `building_sites(place, exterior)` gives the list for one shell: the main block and each annex

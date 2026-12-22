@@ -241,6 +241,20 @@ class Grade(unittest.TestCase):
         out = G.grade_heights(xz, y, [(self.sq, 1.0)])
         np.testing.assert_allclose(out, [0.8, 0.82, 0.8])
 
+    def test_layer_keeps_its_lift(self):
+        # a road corner 3 cm over the base, with no base corner at the same place: the cut comes from
+        # the base under it, so the road stays 3 cm over the cut base (no z-fight)
+        xz = np.array([(5, 5), (5.5, 5.5)], float)
+        out = G.grade_heights(xz, np.array([2.0, 2.03]), [(self.sq, 1.0)], base=lambda i: np.array([2.0, 2.0])[i])
+        np.testing.assert_allclose(out, [0.8, 0.83])
+
+    def test_lowest_under(self):
+        tris = np.array([[(0, 1, 0), (10, 1, 0), (0, 1, 10)], [(0, 3, 0), (4, 3, 0), (0, 3, 4)],
+                         [(0, 0, 0), (0, 5, 0), (0, 0, 9)]], float)  # game x, y, z; the last is a wall
+        out = G.lowest_under(np.array([(1, 1), (8, 1), (20, 20)], float), tris)
+        np.testing.assert_allclose(out[:2], [1, 1])
+        self.assertTrue(np.isnan(out[2]))
+
     def test_building_sites(self):
         place = {'x': 100.0, 'z': 50.0, 'yaw_deg': 90.0, 'ground_y': 3.0}
         ex = {'footprint': [(0, 0), (4, 0), (4, -6), (0, -6)], 'foundation_h': 0.6,
@@ -367,6 +381,16 @@ class Blender(unittest.TestCase):
         self.assertAlmostEqual(out['max_cut'], 1.2, places=5)
         for v in ob.data.vertices:
             self.assertAlmostEqual((ob.matrix_world @ v.co).z, 0.8, places=5)
+
+    def test_grade_keeps_layers(self):
+        g = G.linear(G.PALETTE['ground'][0])
+        ob = self.mesh_obj('ground_2_0', [(0, 2, 0), (8, 2, 0), (8, 2, 8), (0, 2, 8),
+                                          (3, 2.03, 3), (5, 2.03, 3), (5, 2.03, 5), (3, 2.03, 5)],
+                           [(0, 3, 2, 1), (4, 7, 6, 5)], [g, g])
+        bpy.context.view_layer.update()
+        BG.grade([ob], [([(2, 2), (6, 2), (6, 6), (2, 6)], 1.0)])
+        ys = [round((ob.matrix_world @ v.co).z, 4) for v in ob.data.vertices]
+        self.assertEqual(ys, [0.8] * 4 + [0.83] * 4)
 
     def test_clear(self):
         lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
