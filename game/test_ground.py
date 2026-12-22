@@ -205,6 +205,16 @@ class Trees(unittest.TestCase):
         self.assertTrue(gone[:k].all())
         self.assertFalse(gone[k:].any())
 
+    def test_draped_fir_cone_on_a_slope(self):
+        # the drape moves big parts (over 8 m) per corner: the skirt cone of a big fir follows the slope
+        trunk = cyl(30, 10, 0, 7, .3, 6)
+        cco, cf = cyl(30, 10, 3, 9, 4.6, 7, top=0)
+        cco = [(x, y + .4 * (x - 30), z) for x, y, z in cco]
+        co, flat, sizes = soup(trunk, (cco, cf))
+        gone, n = G.tree_faces(co, flat, sizes, [(1, 30.0, 10.0, 20.0)])
+        self.assertEqual(n, 2)
+        self.assertTrue(gone.all())
+
     def test_tree_points(self):
         with tempfile.TemporaryDirectory() as d:
             for name, t in (('0_0', [[0, 100, 200, 150]]), ('-1_1', [[1, 10, 2550, 300]])):

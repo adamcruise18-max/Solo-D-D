@@ -90,9 +90,10 @@ necessary.
   (cell origin at cx * 256, cz * 256 m). Kind 0 = broadleaf (bare in winter), 1 = fir. A cell
   with no file gives no points.
 - For each tree point (h = tree height), an island of a `props` object is a tree part when:
-  - centre part: its base mean is 0.6 m or less from the point, and its plan size is
-    0.7 h + 1 m or less (trunk, root flare, crown, fir cones). y0 = the lowest corner of the
-    centre parts (the foot of the trunk);
+  - centre part: the middle of its plan box is 0.6 m or less from the point, and its plan size
+    is 0.7 h + 1 m or less (trunk, root flare, crown, fir cones). The plan box, not the base:
+    the drape moves big parts (over 8 m) per corner, so the base ring of a big fir cone on a
+    slope is not level. y0 = the lowest corner of the centre parts;
   - off-centre part: its base mean is 0.45 h + 1 m or less from the point, it has 16 triangles
     (branch or twig: three.js CylinderGeometry with 4 sides) or 20 triangles (crown lobe:
     IcosahedronGeometry(1, 0)), and its lowest corner is 0.2 h or more above y0.
