@@ -407,8 +407,13 @@ export function houseGround(dna, hf) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dir, out] = process.argv.slice(2);
+  const [dir, out, ...more] = process.argv.slice(2);
   fs.mkdirSync(out, { recursive: true });
+  // --cell CX_CZ: only the doors of game/interiors/cells/<CX_CZ>.json (a ring 2 batch); --ids a,b: only these.
+  const opt = (k) => (more.includes(k) ? more[more.indexOf(k) + 1] : null);
+  const cellFile = opt('--cell') && path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'game', 'interiors', 'cells', `${opt('--cell')}.json`);
+  const only = opt('--ids') ? new Set(opt('--ids').split(','))
+    : cellFile ? new Set(JSON.parse(fs.readFileSync(cellFile, 'utf8')).doors.map((d) => d.id)) : null;
   // Ground: 1 m lidar of the 6 km area (as game/world), else the 10 m DEM, minus the home ground.
   const { loadHeight } = await import('../whitebox/terrain.mjs');
   const { ZERO_M } = await import('../whitebox/whitebox.mjs');
@@ -419,7 +424,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // A 3 x 3 m mean takes out single bumps (game/world smooths the lidar by 3 m).
   const hf = raw && ((x, z) => { let s = 0; for (const dx of [-1, 0, 1]) for (const dz of [-1, 0, 1]) s += raw(x + dx, z + dz); return s / 9; });
   const manifest = { made: 'tools/houses/shell.mjs', spec: 'tools/houses/README.md', frame: 'plan frame: front door at 0,0, house toward -z; world = place + turn(yaw_deg) (design/house-dna-schema.md); y = ground_y + local y', ground: lidar ? 'USGS 1 m lidar, 3 m mean, minus zero_m' : dem ? 'USGS 10 m DEM minus zero_m' : 'none', houses: [] };
-  for (const f of fs.readdirSync(dir).filter((q) => q.endsWith('.json'))) {
+  for (const f of fs.readdirSync(dir).filter((q) => q.endsWith('.json') && (!only || only.has(q.replace(/\.json$/, ''))))) {
     const dna = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     if (!dna.exterior) continue;
     const id = dna.id ?? f.replace(/\.json$/, '');

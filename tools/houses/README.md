@@ -8,12 +8,14 @@ blocks of those files and makes the outside of the house: walls with real openin
 windows, doors, garage door, porch, chimney, dormers. No floor plans and no textures here (other
 threads).
 
-    node tools/houses/shell.mjs game/interiors/dna OUT_DIR
+    node tools/houses/shell.mjs game/interiors/dna OUT_DIR [--cell CX_CZ | --ids id,id]
     python tools/houses/preview.py OUT_DIR game/world OUT_DIR/qa    (bpy 5.3, CPU Cycles)
 
 One `.glb` per house, `OUT_DIR/<door id>.glb`, in the plan frame of the house, plus
 `manifest.json`. Last full run: 44 houses of ring 1, 1.2 MB, in
-`/mnt/project-files/blender/houses/ring1/` (with the QA pictures).
+`/mnt/project-files/blender/houses/ring1/` (with the QA pictures). `--cell` takes the door ids of
+`game/interiors/cells/<CX_CZ>.json` (one ring 2 batch of the interiors thread). Ring 2 shells:
+`/mnt/project-files/blender/houses/ring2/<CX_CZ>/` per batch and `ring2/nonhouse/`.
 
 ## Frame
 Metres, glTF Y-up. Plan frame = the interiors frame: front door at x 0, z 0, the house toward -z.
