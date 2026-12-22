@@ -178,17 +178,18 @@ def lot_polygon(place, lot):
 LONG_H = 2.5  # m: a long island this tall or less is a fence, rail or low wall (cut at the lot edge)
 
 
-def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=None):
+def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=None, meet=False):
     """Faces of the islands to take out (spec: design/world-ground.md) -> (bool per face, islands).
 
     long_m: islands longer than this in plan and at most LONG_H tall that do not go whole lose
     only their faces with the centre in a polygon. None: islands go whole or stay.
+    meet: an island goes when its base outline meets a polygon (pad, mean and corner rules not used).
     """
     sizes = np.asarray(sizes)
     if not len(sizes) or not polys:
         return np.zeros(len(sizes), bool), 0
-    gone, n, isl, hit = _cut_islands(co, flat, sizes, polys, keep, pad)
-    if long_m is None:
+    gone, n, isl, hit = _cut_islands(co, flat, sizes, polys, keep, pad, meet)
+    if long_m is None or meet:
         return gone, n
     co, flat = np.asarray(co, float), np.asarray(flat)
     fi = np.nonzero(_long_low(co, flat, sizes, isl, hit, long_m)[isl])[0]
@@ -252,11 +253,97 @@ def long_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=8.0, near=25.0
     return fi[ok]
 
 
-def _cut_islands(co, flat, sizes, polys, keep, pad):
+def hull(pts):
+    """Convex hull of plan points (k, 2), counter-clockwise, no repeat (monotone chain)."""
+    p = sorted(set(map(tuple, np.round(np.asarray(pts, float), 6))))
+    if len(p) < 3:
+        return np.array(p, float)
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])  # noqa: E731
+    lo, up = [], []
+    for q in p:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(p):
+        while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0:
+            up.pop()
+        up.append(q)
+    return np.array(lo[:-1] + up[:-1], float)
+
+
+MEET_STEP = 0.1  # m: hull edges are tested at points this far apart
+
+
+def _outline(h, step=MEET_STEP):
+    """Points along the closed outline of a hull (a line or a point too), every step metres."""
+    if len(h) < 2:
+        return h
+    out = []
+    for i in range(len(h) if len(h) > 2 else 1):
+        a, b = h[i], h[(i + 1) % len(h)]
+        k = max(1, int(math.ceil(np.hypot(*(b - a)) / step)))
+        t = np.arange(k + 1)[:, None] / k
+        out.append(a + (b - a) * t)
+    return np.concatenate(out)
+
+
+def meets(poly, h):
+    """A polygon and a convex hull (or a line) meet: an outline point of the hull is inside the
+    polygon, or a polygon corner is inside the hull."""
+    q = np.asarray(poly, float)
+    o = _outline(h)
+    if len(o) and _inside_many(q, o[:, 0], o[:, 1]).any():
+        return True
+    return len(h) > 2 and bool(_inside_many(h, q[:, 0], q[:, 1]).any())
+
+
+def door_zones(place, exterior, depth=1.5, side=0.3):
+    """World rectangles [(x, z)] in front of every door of a shell (spec: design/world-ground.md)."""
+    out = []
+    for b in [exterior] + list(exterior.get('annexes') or []):
+        fp = [tuple(map(float, p)) for p in b['footprint']]
+        doors = list(b.get('doors') or [])
+        g = b.get('garage')
+        if g and not any(d.get('kind') == 'garage' for d in doors):
+            doors.append(g.get('door') or g)
+        for d in doors:
+            if d.get('wall') is None:
+                continue
+            (xa, za), (xb, zb) = fp[d['wall']], fp[(d['wall'] + 1) % len(fp)]
+            L = math.hypot(xb - xa, zb - za)
+            ax, az = (xb - xa) / L, (zb - za) / L
+            nx, nz = az, -ax
+            mx, mz = xa + ax * d['at'], za + az * d['at']
+            if inside(fp, mx + nx * 0.05, mz + nz * 0.05):
+                nx, nz = -nx, -nz
+            hw = d['w'] / 2 + side
+            pts = [(mx + ax * u + nx * t, mz + az * u + nz * t) for u, t in ((-hw, 0), (hw, 0), (hw, depth), (-hw, depth))]
+            out.append(plan_polygon(place, pts))
+    return out
+
+
+def _cut_islands(co, flat, sizes, polys, keep, pad, meet=False):
     """Whole islands: -> (bool per face, islands taken, island of each face, taken per island)."""
     isl = islands(co, flat, sizes)
     B = bases(co, flat, sizes, isl)
     n = len(B)
+    if meet:
+        hit = np.zeros(n, bool)
+        lo = np.array([b['pts'].min(0) for b in B]) if n else np.zeros((0, 2))
+        hi = np.array([b['pts'].max(0) for b in B]) if n else np.zeros((0, 2))
+        hulls = {}
+        for poly in polys:
+            q = np.asarray(poly, float)
+            qlo, qhi = q.min(0), q.max(0)
+            for k in np.nonzero((lo[:, 0] <= qhi[0]) & (hi[:, 0] >= qlo[0]) & (lo[:, 1] <= qhi[1]) & (hi[:, 1] >= qlo[1]) & ~hit)[0]:
+                if k not in hulls:
+                    hulls[k] = hull(B[k]['pts'])
+                hit[k] = meets(q, hulls[k])
+        if keep is not None:
+            for k in np.nonzero(hit)[0]:
+                if keep(*B[k]['mean']):
+                    hit[k] = False
+        return hit[isl], int(hit.sum()), isl, hit
     npts = np.array([len(b['pts']) for b in B])
     owner = np.repeat(np.arange(n), npts)
     P = np.concatenate([b['pts'] for b in B])

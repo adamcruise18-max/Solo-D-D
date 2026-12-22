@@ -17,7 +17,7 @@ import bpy
 import numpy as np
 
 import build_yard
-from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, grade_heights, grass_at,  # noqa: F401
+from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, door_zones, grade_heights, grass_at,  # noqa: F401
                         keys_for, linear, long_faces, lot_polygon, lowest_under, plan_polygon, sill_windows,
                         tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
@@ -186,11 +186,12 @@ def _split_long(ob, faces, step=SPLIT_M):
     return done
 
 
-def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto'):
-    """Take out the islands of the named objects that stand in the polygons (game x, z)."""
+def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=False):
+    """Take out the islands of the named objects that stand in the polygons (game x, z).
+    meet=True: the islands whose base outline meets a polygon (door zones, spec: design/world-ground.md)."""
     pre = (prefix,) if isinstance(prefix, str) else tuple(prefix)
     if long_m == 'auto':
-        long_m = LONG_M if pre == ('props',) else None
+        long_m = LONG_M if pre == ('props',) and not meet else None
     tot = {'islands': 0, 'faces': 0}
     for ob in objs:
         if ob.type != 'MESH' or not ob.name.startswith(pre) or not len(ob.data.polygons):
@@ -198,7 +199,7 @@ def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto'):
         co, flat, sizes = _game_arrays(ob)
         if long_m and _split_long(ob, long_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m)):
             co, flat, sizes = _game_arrays(ob)
-        _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m), tot)
+        _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m, meet=meet), tot)
     return tot
 
 
