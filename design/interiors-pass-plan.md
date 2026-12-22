@@ -233,6 +233,30 @@ outside file, `game/interiors/outside/<door id>.json` (`outside/1`, PR 99). Civi
     (`game/interiors/places/parts.json`). `game/interiors.py built()` gives each id once and can
     take `rings`.
 
+## House fixes from the shell check (2026-12-22)
+
+The white-box thread checked the ring 2 shells (`/mnt/project-files/blender/houses/ring2/qa/door-check.md`):
+12 pairs of houses stand so close that a door or window faces the other house, and 50 houses (46
+in ring 2, 4 in ring 1) have a front wall of 4 m or more with only the front door. Rules, in
+`src/engine/housefix.js` (pure), applied by `tools/interiors/dnafix.mjs` to the DNA files:
+
+- **Close buildings.** In front of a door, no other building within 1.5 m; in front of a window,
+  none within 0.6 m (house DNA and place outsides, in map coordinates). Such a window goes. Such a
+  back, side or patio door moves along the walls of its room to the nearest place that is clear;
+  if there is none, it goes when every room can still be reached. A front door or a garage door
+  stays and is listed (the street door and the drive are map data).
+- **Front windows.** A front wall (the wall with the front door) of 4 m or more with no window
+  gets a window in each room along it that is not a closet or stairs: in the middle of the
+  longest clear part of the room's side (0.35 m from its ends, 0.3 m from doors). Size by room:
+  living rooms and bedrooms 1.8 m (or what fits, at least 0.9 m), kitchens 1.2 m, halls 0.9 m,
+  store rooms and garages a small high window (0.9 x 0.6 m, sill 1.4 m), bathrooms 0.6 x 0.6 m.
+  The style is the house's most used window style.
+- A fix changes the outside of a house: the tool prints the changed ids for the shell and yard
+  threads. Room kinds, names and the rest of the plan do not change. Fixing a fixed file changes
+  nothing.
+- **QA**: `test/housefix.test.js` checks both rules on every DNA file, and that every outside
+  window and door still has its plan window or door.
+
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
 - Same seed, same rooms: no `Math.random()`, no `random` in Python.
