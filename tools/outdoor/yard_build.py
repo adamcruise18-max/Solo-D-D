@@ -37,6 +37,7 @@ TOPO = '/mnt/project-files/topo/aloha-6km-1m'
 ZERO_M = 59.965774583790726  # home ground (tools/whitebox/whitebox.mjs)
 STREETS = os.path.join(REPO, 'docs', 'data', 'streets')
 OUTSIDE = os.path.join(REPO, 'game', 'interiors', 'outside')  # outside files of non-house buildings
+PLACES = os.path.join(REPO, 'game', 'interiors', 'places')  # place-dna/1 of buildings that are not houses
 PUBLIC = {0, 1, 2, 3, 4, 5, 6, 7, 20}  # streets a house faces (src/data/streets.js ROAD)
 CAR = PUBLIC | {8, 10}                  # no yard part on these (service roads, parking aisles)
 VARIANTS = 3                            # plant meshes per species
@@ -147,11 +148,14 @@ def plant_lib():
     return mesh
 
 
-def load_building(h, dna_dir, outside_dir=None):
+def load_building(h, dna_dir, outside_dir=None, places_dir=None):
     """DNA of one shell. A house: its DNA file. A building that is not a house (manifest use):
     its outside file (shells thread, game/interiors/outside/<id>.json), with the texture block
-    of its DNA file when there is one (else texture_dna uses its defaults)."""
+    of its DNA file (dna_dir, else the place DNA in game/interiors/places/<id>.json) when there
+    is one (else texture_dna uses its defaults)."""
     p = os.path.join(dna_dir, f"{h['id']}.json")
+    if h.get('use', 'house') != 'house' and not os.path.exists(p):
+        p = os.path.join(places_dir or PLACES, f"{h['id']}.json")
     d = json.load(open(p)) if os.path.exists(p) else None
     if h.get('use', 'house') == 'house':
         return d

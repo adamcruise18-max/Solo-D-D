@@ -37,5 +37,25 @@ class Footprints(unittest.TestCase):
         self.assertAlmostEqual(sum(p[1] for p in fps[1]) / len(fps[1]), 20, places=3)
 
 
+class LoadBuilding(unittest.TestCase):
+    def test_place_dna_gives_the_texture_block(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            dna, places, outside = (os.path.join(root, k) for k in ('dna', 'places', 'outside'))
+            for d in (dna, places, outside):
+                os.makedirs(d)
+            ex = {'use': 'shop', 'footprint': [[-5, -10], [5, -10], [5, 0], [-5, 0]], 'roof': {'type': 'flat'}}
+            json.dump({'id': 's1', 'exterior': ex}, open(os.path.join(outside, 's1.json'), 'w'))
+            tex = {'id': 's1', 'year': 1989, 'condition': .39, 'walls': None, 'roof': None,
+                   'renovations': [], 'use': 'shop', 'roof_shape': 'flat'}
+            json.dump({'schema': 'place-dna/1', 'id': 's1', 'texture': tex}, open(os.path.join(places, 's1.json'), 'w'))
+            b = YB.load_building({'id': 's1', 'use': 'shop'}, dna, outside, places)
+            self.assertEqual(b['exterior'], ex)
+            self.assertEqual((b['texture']['year'], b['texture']['condition'], b['texture']['use']), (1989, .39, 'shop'))
+            b = YB.load_building({'id': 's1', 'use': 'shop'}, dna, outside, os.path.join(root, 'none'))
+            self.assertEqual(b['texture'], {'id': 's1', 'use': 'shop'})
+
+
 if __name__ == '__main__':
     unittest.main()
