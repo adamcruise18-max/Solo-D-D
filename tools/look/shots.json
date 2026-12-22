@@ -9,5 +9,7 @@
   {"name": "house-dawn", "pos": [66, -131, 4.6], "yaw": -25, "hour": 7.6, "weather": "cloudy"},
   {"name": "room-noon", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db", "hour": 12, "weather": "clear"},
   {"name": "room-night", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db", "hour": 23, "weather": "clear"},
-  {"name": "street-snow", "pos": [60, -128, 4.6], "yaw": -82, "hour": 12, "weather": "snow"}
+  {"name": "street-snow", "pos": [60, -128, 4.6], "yaw": -82, "hour": 12, "weather": "snow"},
+  {"name": "yard-rain", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 9.5, "weather": "heavy_rain"},
+  {"name": "yard-noon", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 12, "weather": "clear"}
 ]

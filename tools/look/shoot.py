@@ -28,6 +28,9 @@ def frame(cont):
             b.view_settings.look, b.eevee.use_raytracing = 'None', False
         else:
             look.build(bpy.context.scene)  # also for an old .blend
+    if s['pos'][2] is None:  # stand on the ground here
+        x, y = s['pos'][:2]
+        s['pos'][2] = cam.rayCast((x, y, -20), (x, y, 40))[1].z + 1.65
     cam.worldPosition = s['pos']
     cam.worldOrientation = Euler((math.pi / 2 + math.radians(s.get('pitch', 0)), 0, math.radians(s['yaw']))).to_matrix()
     grass.frame(sc, tuple(s['pos'][:2]))  # only the near grass, as in main.py

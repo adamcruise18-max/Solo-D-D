@@ -17,7 +17,7 @@ for ob in bpy.data.objects:
     elif ob.name.startswith('street'):
         near = any(math.hypot(p.x - s['pos'][0], p.y - s['pos'][1]) < 90 for s in shots if not s.get('inside'))
     elif p.z < -20:
-        near = any(math.hypot(p.x - s['pos'][0], p.y - s['pos'][1]) < 25 and abs(p.z - s['pos'][2]) < 8 for s in shots)
+        near = any(math.hypot(p.x - s['pos'][0], p.y - s['pos'][1]) < 25 and abs(p.z - s['pos'][2]) < 8 for s in shots if s.get('inside'))
     else:
         continue
     if not near:

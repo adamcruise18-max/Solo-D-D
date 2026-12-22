@@ -15,6 +15,17 @@ uniform vec4 u_sun;     // direction to the sun in view space, glow strength
 uniform vec4 u_glow;    // sun colour, saturation
 uniform float u_gain;   // brightness: the eye opens in the dark
 uniform vec4 u_up;      // world up in view space, camera height over the fog floor
+// the part of an object's own colour that is left at depth z on this ray (1 m of ray depth = ray)
+float clear_at(float z, vec3 ray, out float len)
+{
+  float n = u_lens.z, f = u_lens.w;
+  vec3 p = ray * (2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n)));
+  len = length(p);
+  // more fog near the ground: mean of exp(-h / 25 m) along the ray
+  float h0 = max(u_up.w, 0.0) / 25.0, dh = dot(p, u_up.xyz) / 25.0;
+  float low = exp(-h0) * (abs(dh) < 0.001 ? 1.0 : (1.0 - exp(-dh)) / dh);
+  return exp(-u_fog.w * len * clamp(low, 0.0, 2.0));
+}
 void main(void)
 {
   vec2 uv = bgl_TexCoord.xy;
@@ -29,15 +40,21 @@ void main(void)
     }
   }
   if (z < 1.0 && u_fog.w > 0.0) {
-    float n = u_lens.z, f = u_lens.w;
-    float d = 2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n));
-    vec3 p = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0) * d;
-    float len = length(p);
-    vec3 dir = p / len;
-    // more fog near the ground: mean of exp(-h / 25 m) along the ray
-    float h0 = max(u_up.w, 0.0) / 25.0, dh = dot(p, u_up.xyz) / 25.0;
-    float low = exp(-h0) * (abs(dh) < 0.001 ? 1.0 : (1.0 - exp(-dh)) / dh);
-    float t = exp(-u_fog.w * len * clamp(low, 0.0, 2.0));
+    vec3 ray = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0);
+    float len, other;
+    float t = clear_at(z, ray, len);
+    if (t < 0.8) {
+      // The depth is one sample but the colour is a mean. In a small hole between leaves the depth is
+      // far and the colour is leaf: use no more fog than the mean of the pixels round it.
+      vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
+      float sum = 0.0, count = 0.0;
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        float q = texture(bgl_DepthTexture, uv + vec2(x, y) * px).x;
+        if (q < 1.0) { sum += clear_at(q, ray, other); count += 1.0; }
+      }
+      if (count > 0.5) t = max(t, sum / count);
+    }
+    vec3 dir = normalize(ray);
     float s = pow(max(dot(dir, u_sun.xyz), 0.0), 8.0) * u_sun.w;
     c = mix(u_fog.rgb + u_glow.rgb * s, c, t);
   }
