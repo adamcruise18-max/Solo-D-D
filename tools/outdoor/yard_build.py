@@ -1,14 +1,18 @@
 """Ring 1 houses with materials and yards, on the real ground (design/yards-and-exteriors.md 6.2).
 
     python tools/outdoor/yard_build.py SHELL_DIR DNA_DIR OUT_DIR [--months 0] [--samples 24]
-        [--size 1400] [--only id,id] [--views id,id] [--no-render] [--world game/world]
+        [--size 1400] [--only id,id] [--views id,id] [--no-render] [--world game/world] [--blend name]
+        [--outside game/interiors/outside] [--game-look [--grass]]
 
 SHELL_DIR: white-box shells (/mnt/project-files/blender/houses/ring1: <id>.glb + manifest.json).
+Buildings that are not houses (manifest 'use' shop, office, school, portable, civic) read their
+outside file (--outside) and get a lot (landscape.lot) instead of a yard.
 DNA_DIR: house DNA (game/interiors/dna). For each house: import the shell, put it at its place,
 apply the Texture DNA materials (game/build_exterior.apply), make the yard (game/landscape.py)
 with the lot front at the map street edge, drop yard parts that land in another house or on a
 road, and build it on the lidar ground (game/build_yard.py). Writes houses_ring1.blend,
-yards_check.json and QA renders (overview + close views, overcast, CPU Cycles).
+yards_check.json and QA renders (overview + close views, overcast, CPU Cycles). --game-look: ground
+library materials and new street trees as in the game (game/build_homeblock.py); --grass adds 3D grass.
 """
 import json
 import math
@@ -31,6 +35,7 @@ import build_yard as B  # noqa: E402
 TOPO = '/mnt/project-files/topo/aloha-6km-1m'
 ZERO_M = 59.965774583790726  # home ground (tools/whitebox/whitebox.mjs)
 STREETS = os.path.join(REPO, 'docs', 'data', 'streets')
+OUTSIDE = os.path.join(REPO, 'game', 'interiors', 'outside')  # outside files of non-house buildings
 PUBLIC = {0, 1, 2, 3, 4, 5, 6, 7, 20}  # streets a house faces (src/data/streets.js ROAD)
 CAR = PUBLIC | {8, 10}                  # no yard part on these (service roads, parking aisles)
 VARIANTS = 3                            # plant meshes per species
@@ -141,6 +146,41 @@ def plant_lib():
     return mesh
 
 
+def load_building(h, dna_dir, outside_dir=None):
+    """DNA of one shell. A house: its DNA file. A building that is not a house (manifest use):
+    its outside file (shells thread, game/interiors/outside/<id>.json), with the texture block
+    of its DNA file when there is one (else texture_dna uses its defaults)."""
+    p = os.path.join(dna_dir, f"{h['id']}.json")
+    d = json.load(open(p)) if os.path.exists(p) else None
+    if h.get('use', 'house') == 'house':
+        return d
+    q = os.path.join(outside_dir or OUTSIDE, f"{h['id']}.json")
+    if not os.path.exists(q):
+        return d
+    out = json.load(open(q))
+    tex = dict((d or {}).get('texture') or {'id': h['id']})
+    tex['use'] = out['exterior'].get('use') or h['use']
+    out['texture'] = tex
+    return out
+
+
+def polys_of(d):
+    """Footprints of a building: the main block and its annexes (plan frame)."""
+    ex = d['exterior']
+    return [ex['footprint']] + [a['footprint'] for a in ex.get('annexes') or []]
+
+
+def lot_input(d, fm):
+    """landscape.lot() input of a building that is not a house."""
+    ex, tex = d['exterior'], d.get('texture') or {}
+    b = dict(ex, id=d['id'], use=ex.get('use') or tex.get('use'), front_m=fm)
+    if tex.get('year'):
+        b['year'] = tex['year']
+    if tex.get('condition') is not None:
+        b['upkeep'] = tex['condition']
+    return b
+
+
 def check_parts(y, me, roads, near):
     """Drop yard parts in another house or on a car road. Returns (kept parts, dropped list)."""
     keep, drop = [], []
@@ -148,7 +188,7 @@ def check_parts(y, me, roads, near):
         if p['kind'] == 'ground':
             keep.append(p)
             continue
-        if p['kind'] == 'fence':
+        if p['kind'] in ('fence', 'wall'):
             n = max(1, math.ceil(math.hypot(p['x1'] - p['x0'], p['z1'] - p['z0'])))
             pts = [(p['x0'] + (p['x1'] - p['x0']) * k / n, p['z0'] + (p['z1'] - p['z0']) * k / n) for k in range(n + 1)]
             pad = 0.0
@@ -202,32 +242,11 @@ def camera(sc, name, at, look, lens):
     return cam
 
 
-def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=None, log=print):
-    """Shells at their places with materials and yards, in the open scene. Used by main() and by
-    game/build_homeblock.py (the game build). world: folder of the world cells to import (their
-    old street buildings removed), or None with wobjs = world objects already in the scene.
-    hf(x, z): ground height where the world ground mesh has none (None: 0).
-    Returns (report, houses, gfn)."""
-    hf = hf or (lambda x, z: 0.0)
-    sc = bpy.context.scene
-    man = json.load(open(os.path.join(shell_dir, 'manifest.json')))
-    houses = [h for h in man['houses'] if h.get('place') and (not only or h['id'] in only)]
-    dna = {h['id']: json.load(open(os.path.join(dna_dir, f"{h['id']}.json"))) for h in houses}
-    # Every house of the manifest is an obstacle for its neighbours' yards.
-    allh = []
-    for h in man['houses']:
-        p = os.path.join(dna_dir, f"{h['id']}.json")
-        if h.get('place') and os.path.exists(p):
-            fp = json.load(open(p))['exterior']['footprint']
-            allh.append({'id': h['id'], 'place': h['place'], 'poly': [to_world(h['place'], x, z) for x, z in fp]})
-    cells = sorted({(math.floor(h['place']['x'] / 256) + dx, math.floor(h['place']['z'] / 256) + dz)
-                    for h in houses for dx in (-1, 0, 1) for dz in (-1, 0, 1)})
-    roads = load_roads(cells)
-    # The white-box world cells (ground and props), without the old street buildings. Yards follow
-    # their ground mesh (what the player walks on); the lidar is the fallback.
-    if wobjs is None:
-        wobjs = []
-    for cx, cz in [] if world is None else sorted({(math.floor(h['place']['x'] / 256), math.floor(h['place']['z'] / 256)) for h in houses}):
+def import_world(world, houses):
+    """Import the world cells under the buildings (game/world/cell_<cx>_<cz>.glb) without their
+    old street buildings. Returns the new objects."""
+    wobjs = []
+    for cx, cz in sorted({(math.floor(h['place']['x'] / 256), math.floor(h['place']['z'] / 256)) for h in houses}):
         p = os.path.join(world, f'cell_{cx}_{cz}.glb')
         if os.path.exists(p):
             before = set(bpy.data.objects)
@@ -237,6 +256,82 @@ def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=No
                     bpy.data.objects.remove(o)
                 else:
                     wobjs.append(o)
+    return wobjs
+
+
+def game_ground(wobjs, sites, log=print):
+    """Library ground materials, and (when build_ground has grade()) the ground cut under the
+    buildings, before the yards are built so they follow the cut ground. sites: [(world polygon,
+    floor_y)] from build_ground.building_sites()."""
+    import build_ground as G
+    grounds = [o for o in wobjs if o.type == 'MESH' and o.name.startswith('ground')]
+    G.texture(grounds)
+    if sites and hasattr(G, 'grade'):
+        log('ground graded', G.grade(grounds, sites))
+
+
+def sites_of(houses, dna_dir, outside_dir=None):
+    """[(world polygon, floor_y)] of every building (build_ground.building_sites), or [] without it."""
+    import build_ground as G
+    if not hasattr(G, 'building_sites'):
+        return []
+    out = []
+    for h in houses:
+        d = load_building(h, dna_dir, outside_dir)
+        if d and h.get('place') and h['place'].get('ground_y') is not None:
+            out += G.building_sites(h['place'], d['exterior'])
+    return out
+
+
+def game_look(report, wobjs, gfn, grass_too=False, log=print, sites=()):
+    """QA as the game shows it (game/build_homeblock.py), after the buildings: old street props in
+    the lots out, new street trees on the map tree points (none in a lot or a building), and 3D
+    grass if asked."""
+    import build_ground as G
+    hs = report['houses']
+    roads = load_roads(sorted({(math.floor(h['place']['x'] / 256) + dx, math.floor(h['place']['z'] / 256) + dz)
+                               for h in hs for dx in (-1, 0, 1) for dz in (-1, 0, 1)}))
+    every = {r[0] for r in roads}
+    lots = [G.lot_polygon(r['place'], r['lot']) for r in hs if r.get('lot')]
+    props = [o for o in wobjs if o.name in bpy.data.objects]
+    log('lot props cut', G.clear(props, lots, keep=lambda x, z: on_road(roads, (x, z), every, 0.5)))
+    cells = sorted({(math.floor(h['place']['x'] / 256), math.floor(h['place']['z'] / 256)) for h in hs})
+    pts = G.tree_points(cells)
+    G.drop_trees([o for o in wobjs if o.name in bpy.data.objects], pts)
+    plants.place_trees(pts, gfn, lots + [poly for poly, _y in sites], lod=1)
+    log('street trees', len(pts))
+    if grass_too:
+        import grass
+        gs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and (o.name.startswith('ground') or '_ground' in o.name)]
+        log('grass', grass.build(bpy.context.scene, gs, lots, log=log))
+
+
+def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=None, log=print, outside_dir=None):
+    """Shells at their places with materials and yards, in the open scene. Used by main() and by
+    game/build_homeblock.py (the game build). world: folder of the world cells to import (their
+    old street buildings removed), or None with wobjs = world objects already in the scene.
+    hf(x, z): ground height where the world ground mesh has none (None: 0).
+    Returns (report, houses, gfn)."""
+    hf = hf or (lambda x, z: 0.0)
+    sc = bpy.context.scene
+    man = json.load(open(os.path.join(shell_dir, 'manifest.json')))
+    houses = [h for h in man['houses'] if h.get('place') and (not only or h['id'] in only)]
+    dna = {h['id']: load_building(h, dna_dir, outside_dir) for h in houses}
+    houses = [h for h in houses if dna[h['id']]]
+    # Every building of the manifest is an obstacle for its neighbours' yards.
+    allh = []
+    for h in man['houses']:
+        d = dna.get(h['id']) or (load_building(h, dna_dir, outside_dir) if h.get('place') else None)
+        if h.get('place') and d:
+            for fp in polys_of(d):
+                allh.append({'id': h['id'], 'place': h['place'], 'poly': [to_world(h['place'], x, z) for x, z in fp]})
+    cells = sorted({(math.floor(h['place']['x'] / 256) + dx, math.floor(h['place']['z'] / 256) + dz)
+                    for h in houses for dx in (-1, 0, 1) for dz in (-1, 0, 1)})
+    roads = load_roads(cells)
+    # The white-box world cells (ground and props), without the old street buildings. Yards follow
+    # their ground mesh (what the player walks on); the lidar is the fallback.
+    if wobjs is None:
+        wobjs = import_world(world, houses) if world else []
     wg = mesh_ground([o for o in wobjs if o.type == 'MESH' and o.name.startswith('ground')])
     gfn = (lambda x, z: wg(x, z, hf)) if wg else hf
     mesh = plant_lib()
@@ -250,8 +345,11 @@ def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=No
         here = (pl['x'], pl['z'])
         hroads = [r for r in roads if any(seg_d(here, a, b) < 90 for a, b in zip(r[2], r[2][1:]))]
         fm = front_m(pl, hroads)
-        yb = dict(d['yard'], front_m=fm) if fm is not None else dict(d['yard'])
-        y, dropped = check_parts(Y.yard(yb, months), h, hroads, near)
+        if h.get('use', 'house') != 'house':
+            y = Y.lot(lot_input(d, fm), months)
+        else:
+            y = Y.yard(dict(d['yard'], front_m=fm) if fm is not None else dict(d['yard']), months)
+        y, dropped = check_parts(y, h, hroads, near)
         # Shell at its place; yard under the same empty.
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=os.path.join(shell_dir, h['file']))
@@ -262,18 +360,19 @@ def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=No
         for o in objs:
             o.parent = root
         tdna = X.apply(objs, d, months)
-        own = d['exterior']['footprint']
+        owns = polys_of(d)
         ground = lambda x, z: gfn(*to_world(pl, x, z)) - gy  # noqa: E731,B023
 
-        def cut(x, z, own=own, pl=pl, near=near, hroads=hroads):
-            if inside(own, x, z):
+        def cut(x, z, owns=owns, pl=pl, near=near, hroads=hroads):
+            if any(inside(own, x, z) for own in owns):
                 return True
             w = to_world(pl, x, z)
             return on_road(hroads, w, CAR) or any(inside(o['poly'], *w) for o in near(w))
         B.build(y, root, mesh, ground=ground, cut=cut)
         report['houses'].append({'id': h['id'], 'year': tdna['year'], 'walls': tdna['surfaces']['wall_primary']['material'],
                                  'accent': (tdna['surfaces'].get('wall_accent') or {}).get('material'),
-                                 'front_m': fm, 'front': y['dna']['front']['why'], 'parts': len(y['parts']), 'dropped': dropped,
+                                 'use': h.get('use', 'house'), 'roof': tdna['surfaces']['roof']['material'],
+                                 'front_m': fm, 'front': (y['dna'].get('front') or {}).get('why'), 'parts': len(y['parts']), 'dropped': dropped,
                                  'place': pl, 'lot': y.get('lot')})
         log(h['id'], 'front', fm, 'parts', len(y['parts']), 'dropped', len(dropped), flush=True)
 
@@ -289,11 +388,22 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     world = arg('--world', os.path.join(REPO, 'game', 'world'))
-    report, houses, gfn = build_houses(shell_dir, dna_dir, world, months, only, height_fn())
+    look = '--game-look' in sys.argv
+    outside = arg('--outside', OUTSIDE)
+    if look:  # import the world here, so it gets the game ground before the yards go on it
+        man = json.load(open(os.path.join(shell_dir, 'manifest.json')))
+        wobjs = import_world(world, [h for h in man['houses'] if h.get('place') and (not only or h['id'] in only)])
+        sites = sites_of([h for h in man['houses'] if h.get('place')], dna_dir, outside)
+        game_ground(wobjs, sites)
+    report, houses, gfn = build_houses(shell_dir, dna_dir, None if look else world, months, only, height_fn(),
+                                       wobjs=wobjs if look else None, outside_dir=outside)
+    if look:
+        game_look(report, wobjs, gfn, '--grass' in sys.argv, sites=sites)
+    dna = {h['id']: load_building(h, dna_dir, outside) for h in houses}
     report['dropped'] = sum(len(r['dropped']) for r in report['houses'])
     json.dump(report, open(os.path.join(out, 'yards_check.json'), 'w'), indent=1)
 
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, 'houses_ring1.blend'))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, arg('--blend', 'houses_ring1.blend')))
     if '--no-render' in sys.argv:
         return
 
@@ -311,11 +421,11 @@ def main():
     span = max(40.0, max(xs) - min(xs), max(zs) - min(zs))
     g0 = gfn(cx, cz)
     shots = [('overview', camera(sc, 'cam_over', (cx, -(cz + span * .75), g0 + span * .55), (cx, -cz, g0), 24))]
-    pick = sorted(houses, key=lambda h: dna[h['id']]['texture']['year'])
+    pick = sorted(houses, key=lambda h: (dna[h['id']].get('texture') or {}).get('year') or 1978)
     views = [h for h in houses if h['id'] in set(arg('--views', '').split(','))]
     for h in views or ([pick[0], pick[len(pick) // 2], pick[-1]] if len(pick) > 2 else pick):
         pl = h['place']
-        fz = (dna[h['id']]['yard'].get('z_front') or 0) + 9
+        fz = (dna[h['id']].get('yard', {}).get('z_front') or 0) + (9 if h.get('use', 'house') == 'house' else 16)
         eye, aim = to_world(pl, -7, fz), to_world(pl, 1, -3)
         ge, ga = gfn(*eye), gfn(*aim)
         shots.append((f"house_{h['id']}", camera(sc, 'cam_' + h['id'], (eye[0], -eye[1], ge + 1.7), (aim[0], -aim[1], ga + 2.2), 26)))
