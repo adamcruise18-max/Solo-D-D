@@ -1,0 +1,118 @@
+{
+ "schema": "outside/1",
+ "id": "ac33a6b2e3fd",
+ "made": "tools/houses/outside.mjs",
+ "spec": "tools/houses/README.md",
+ "place": {
+  "x": 418.5,
+  "z": -107.95,
+  "yaw_deg": -179.23,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "portable",
+  "stories": 1,
+  "floor_h": 2.3,
+  "foundation_h": 0.6,
+  "roof": {
+   "type": "gable",
+   "pitch_deg": 25.35,
+   "ridge_deg": 90.22,
+   "overhang_m": 0.3
+  },
+  "footprint": [
+   [
+    3.84,
+    -12.3
+   ],
+   [
+    3.86,
+    -10.4
+   ],
+   [
+    3.78,
+    -1.5
+   ],
+   [
+    3.7,
+    0
+   ],
+   [
+    -3.7,
+    0
+   ],
+   [
+    -3.67,
+    -12.3
+   ],
+   [
+    -0.16,
+    -12.25
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 1,
+    "at": 2.97,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 1,
+    "at": 5.93,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 4,
+    "at": 4.1,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 4,
+    "at": 8.2,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 3,
+    "at": 3.7,
+    "w": 0.9,
+    "h": 2,
+    "kind": "service",
+    "map": 0
+   }
+  ]
+ },
+ "source": {
+  "cell": "1,-1",
+  "records": [
+   2
+  ],
+  "kind": 4,
+  "h": [
+   4.6
+  ],
+  "rise": [
+   1.8
+  ],
+  "roof": [
+   1
+  ]
+ }
+}

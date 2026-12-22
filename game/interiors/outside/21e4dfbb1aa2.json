@@ -1,0 +1,153 @@
+{
+ "schema": "outside/1",
+ "id": "21e4dfbb1aa2",
+ "made": "tools/houses/outside.mjs",
+ "spec": "tools/houses/README.md",
+ "place": {
+  "x": -182.25,
+  "z": 22.9,
+  "yaw_deg": 2.54,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "shop",
+  "stories": 2,
+  "floor_h": 3.325,
+  "foundation_h": 0.15,
+  "roof": {
+   "type": "flat",
+   "parapet_m": 0.6
+  },
+  "footprint": [
+   [
+    -6.76,
+    0
+   ],
+   [
+    -6.9,
+    -12.21
+   ],
+   [
+    0.4,
+    -12.33
+   ],
+   [
+    0.43,
+    -9.53
+   ],
+   [
+    6.73,
+    -9.61
+   ],
+   [
+    6.76,
+    0
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 5,
+    "at": 3.23,
+    "floor": 0,
+    "w": 5.26,
+    "h": 2.83,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 5,
+    "at": 10.29,
+    "floor": 0,
+    "w": 5.26,
+    "h": 2.83,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 5,
+    "at": 2.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 5,
+    "at": 5.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 5,
+    "at": 8.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 5,
+    "at": 11.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 5,
+    "at": 6.76,
+    "w": 1,
+    "h": 2.2,
+    "kind": "glass",
+    "map": 0
+   },
+   {
+    "wall": 1,
+    "at": 3.65,
+    "w": 0.9,
+    "h": 2.1,
+    "kind": "service"
+   }
+  ],
+  "sign": {
+   "wall": 5,
+   "from": 0.5,
+   "to": 13.02,
+   "y": 3.43,
+   "h": 0.6
+  },
+  "awning": [
+   {
+    "wall": 5,
+    "from": 5.56,
+    "to": 7.96,
+    "y": 3.05,
+    "depth": 1.2
+   }
+  ]
+ },
+ "source": {
+  "cell": "-1,0",
+  "records": [
+   62
+  ],
+  "kind": 2,
+  "h": [
+   7.4
+  ],
+  "rise": [
+   0
+  ],
+  "roof": [
+   0
+  ]
+ }
+}
