@@ -190,10 +190,17 @@ One call for a build that places shells (ring 1, ring 2, non-house), in this ord
    awnings, door frames, steps and lamps of the street builder are props, so without this step
    they stay in the air where the old building stood (a coping makes a frame shadow on the lawn).
 5. `grade(ground objects, building_sites)`: ground under the floors.
+6. `sink(objs, before, after, prefix=('props',) + OLD_HOUSES)`: every island that stays goes down by
+   the cut of the ground under the mean of its base (lowest face over that point, before minus
+   after; `before` and `after` are the ground triangles). So benches, racks, cars, trunks with
+   their crowns and old sheds on cut ground stay on the ground (before this step: 11 props near
+   the school floated up to 1.15 m). Islands longer than 10 m in plan do not move (wires, long
+   fences).
 
 - `objs`: the world cell objects (`ground*`, `props*`, `walls*`, `roofs*`). `shells`: a list of
   `(place, exterior)` (DNA or outside file `exterior`; files with `part_of` have no shell).
-- Returns `{'old': .., 'doors': .., 'props': .., 'parts': .., 'grade': ..}` (the results of the steps).
+- Returns `{'old': .., 'doors': .., 'props': .., 'parts': .., 'grade': .., 'sink': ..}` (the results of the steps;
+  `sink`: `{'islands': n, 'max': m}`).
 - `clear(..., taken=list)` adds the plan convex hull of every island it takes to the list.
 - Call `old_windows(objs)` once before it (one time only: it adds windows each time), and yards
   (lot props with `keep=on_road`, plants) after it.

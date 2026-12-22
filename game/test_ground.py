@@ -498,7 +498,9 @@ class Blender(unittest.TestCase):
         pc, pf = box(1, 1, -4, 1.5, 2, -3.5)          # prop in the footprint
         cc, cf = box(-3, 3.5, 3.89, 3, 3.74, 4.11)    # coping on the far edge of the shed in front: goes with the shed
         bc, bf = box(12, 1, 8, 12.5, 2, 8.5)          # bin 3.5 m from the far shed: stays
-        props = self.mesh_obj('props_0_0', pc + cc + bc, pf + [tuple(i + 8 for i in f) for f in cf] + [tuple(i + 16 for i in f) for f in bf])
+        nc, nf = box(-4.8, 1, -5, -4.6, 1.5, -3)      # bench on the ground beside the house: stays, goes down with the cut
+        props = self.mesh_obj('props_0_0', pc + cc + bc + nc, pf + [tuple(i + 8 for i in f) for f in cf]
+                              + [tuple(i + 16 for i in f) for f in bf] + [tuple(i + 24 for i in f) for f in nf])
         place = {'x': 0.0, 'z': 0.0, 'yaw_deg': 0.0, 'ground_y': 0.5}
         ex = {'footprint': [(-4, 0), (4, 0), (4, -8), (-4, -8)], 'foundation_h': 0.45,
               'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'}]}
@@ -509,8 +511,12 @@ class Blender(unittest.TestCase):
         self.assertEqual(out['props']['islands'], 1)
         self.assertEqual(out['parts']['islands'], 1)
         self.assertEqual(len(walls.data.polygons), 6, 'only the far shed stays')
-        self.assertEqual(len(props.data.polygons), 6, 'only the bin stays')
+        self.assertEqual(len(props.data.polygons), 12, 'only the bin and the bench stay')
         self.assertAlmostEqual(out['grade']['max_cut'], 1.0 - (0.5 + 0.45 - 0.2), places=5)
+        self.assertEqual(out['sink']['islands'], 1)
+        zs = sorted((props.matrix_world @ v.co).z for v in props.data.vertices)
+        self.assertAlmostEqual(zs[0], 0.75, places=4)   # the bench stands on the cut ground
+        self.assertAlmostEqual(zs[-1], 2.0, places=4)   # the bin has no ground under it here: it does not move
 
     def test_old_windows(self):
         co, tris = sill(10, 5)
