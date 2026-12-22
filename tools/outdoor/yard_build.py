@@ -379,15 +379,27 @@ def build_houses(shell_dir, dna_dir, world, months=0, only=(), hf=None, wobjs=No
     return report, houses, gfn
 
 
-def clear_eye(sc, eyes, aim):
+def clear_eye(sc, eyes, aim, reach=45.0):
     """First eye point that sees the aim point: no tree or wall on the line of sight (or on four
-    lines 1 m round it). Else the first one."""
-    dg = bpy.context.evaluated_depsgraph_get()
+    lines 1 m round it). Else the first one. One BVH of the meshes near the aim (Scene.ray_cast
+    builds every object's tree on each call: far too slow with hundreds of plants)."""
+    from mathutils.bvhtree import BVHTree
+    verts, polys = [], []
+    for o in sc.objects:
+        if o.type != 'MESH' or o.name.startswith(('ground', 'props')):
+            continue
+        c = o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+        if (c.xy - aim.xy).length > reach:
+            continue
+        M, n = o.matrix_world, len(verts)
+        verts += [M @ v.co for v in o.data.vertices]
+        polys += [[n + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(verts, polys) if polys else None
     for eye in eyes:
         ok = True
         for off in (Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))):
             d = aim + off - eye
-            if sc.ray_cast(dg, eye, d.normalized(), distance=d.length * .85)[0]:
+            if tree and tree.ray_cast(eye, d.normalized(), d.length * .85)[0] is not None:
                 ok = False
                 break
         if ok:
