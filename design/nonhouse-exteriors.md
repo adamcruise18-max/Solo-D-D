@@ -23,28 +23,35 @@ No ring 2 door has a game place (`placeId`). The houses use the ring 1 steps wit
 
 ### Walls and roofs by kind and era
 
-A new contract block `era_rules_kind` in `art/textures/dna-materials.json` gives the shares.
+A new contract block `era_rules_kind[use]` in `art/textures/dna-materials.json` gives the
+shares, in the same shape as `era_rules`. The interiors thread picks `texture.walls` and
+`texture.roof` from it; if they are null, `texture_dna.py` picks them with the DNA seed.
 Suburban Washington County buildings, 1960-2020:
 
 | Kind | Walls | Roof |
 |---|---|---|
-| commercial (strip shops, small offices) | split-face block, brick, stucco (EIFS), tilt-up concrete | flat behind a parapet: gravel (before 1985) or TPO membrane; a mansard band (cedar shake or standing seam) on some 1975-1995 shops |
+| shop, office | split-face block, brick, stucco (EIFS), tilt-up concrete | flat behind a parapet: gravel (before 1985) or TPO membrane; a mansard band (cedar shake or standing seam) on some 1975-1995 shops |
 | school | brick, split-face block | flat (gravel or TPO), standing seam on newer wings |
 | civic (church, hall) | brick, stucco, lap siding | composition shingle, standing seam |
+| portable (school classroom) | T1-11, metal panel | standing seam or corrugated metal |
 
-### New parts (to agree with the shells thread)
+### Parts (agreed with the shells thread, 2026-12-22)
 
-The house names stay (`foundation`, `walls`, `roof`, `trim`, `glass`, `door`, `porch`). New:
+The shells thread gives each non-house shell `exterior.use`: shop, office, civic, school or
+portable. Ring 2 has 13: 5 small shops, 2 civic buildings, the school main building (19,361 m2,
+flat roof) and 5 portables. The mesh names are the house names plus `sign` and `awning`:
 
 | Part | What | Material |
 |---|---|---|
-| `parapet` | wall top round a flat roof | wall material; coping in the trim colour |
-| `storefront` | aluminium frames round the shop glass | dark bronze or clear anodised aluminium |
-| `sign_band` | flat band over the storefront | paint (commercial palette) |
-| `awning` | canopy over the entrance | standing seam metal or fabric |
-| `rollup` | service door at the back | rolling steel door |
-| `canopy` | large flat canopy (school entrance) | painted metal panel |
-| `roof_unit` | boxes on a flat roof | galvanised metal |
+| `walls` | walls, parapets too | by use and year (`era_rules_kind`) |
+| `roof` | flat roof (shops, school) | gravel built-up roof (before 1985) or TPO membrane |
+| `trim` | mullions, parapet caps, frames | anodised aluminium (dark bronze or clear); houses keep paint |
+| `glass` | storefront glass | glass, as houses |
+| `garage_door` | loading doors | rolling steel door |
+| `sign` | blank sign band over a shop front | paint (commercial palette) |
+| `awning` | canopy over a shop front | standing seam metal or fabric |
+
+Portables: T1-11 or metal panel walls and a metal roof.
 
 ### New texture sets (made in code, `tools/textures/procedural.py`)
 
