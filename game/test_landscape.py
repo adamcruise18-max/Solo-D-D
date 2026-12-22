@@ -76,5 +76,25 @@ class Yard(unittest.TestCase):
         self.assertGreater(len(sig), 30)
 
 
+class StreetEdge(unittest.TestCase):
+    H = {'id': 'b:edge', 'w': 12, 'd': 9, 'year': 1976, 'garage': 'right', 'garage_w': 5.5, 'door_x': 0}
+
+    def test_front_m_sets_the_lot_front(self):
+        y = Y.yard(dict(self.H, front_m=14.0))
+        self.assertAlmostEqual(y['lot']['z1'], 14.0 - Y.SIDEWALK)
+        walk = [p for p in y['parts'] if p['kind'] == 'ground' and p['material'] == 'concrete_sidewalk' and p['d'] == Y.SIDEWALK]
+        self.assertAlmostEqual(walk[0]['z'] + Y.SIDEWALK / 2, 14.0)  # sidewalk ends at the street edge
+        self.assertIn('map', y['dna']['front']['why'])
+
+    def test_too_close_street_is_ignored(self):
+        y = Y.yard(dict(self.H, front_m=3.0))
+        self.assertGreaterEqual(y['lot']['z1'], 6.0)
+
+    def test_other_values_do_not_change(self):
+        a, b = Y.yard(self.H), Y.yard(dict(self.H, front_m=14.0))
+        self.assertEqual(a['lot']['x0'], b['lot']['x0'])
+        self.assertEqual(a['lot']['z0'], b['lot']['z0'])
+
+
 if __name__ == '__main__':
     unittest.main()
