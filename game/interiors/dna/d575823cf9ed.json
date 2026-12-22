@@ -41,7 +41,7 @@
    "source": "inferred"
   },
   "size_class": "medium",
-  "floor_area_m2": 114,
+  "floor_area_m2": 113,
   "stories": 2,
   "split_level": false,
   "footprint": {
@@ -152,7 +152,7 @@
    "style": "contemporary: follows the street template (contemporary); fits two storeys and a gabled roof",
    "era": "no year-built data: cul-de-sac street name: built 1981-1999 (no year-built data yet); this house about 1990",
    "materials": "siding lap wood: common for contemporary in 1981-1999; stone veneer lower band",
-   "size": "114 m2 (1227 ft2) heated: medium, 1 bedroom",
+   "size": "113 m2 (1216 ft2) heated: medium, 1 bedroom",
    "roof": "map roof gabled: gable; pitch 25 deg from rise 1.4 m over 5.9 m",
    "garage": "contemporary would have a garage, but the footprint has no room for one: driveway parking"
   }
@@ -193,7 +193,7 @@
       "kind": "stairs",
       "rect": [
        1.6,
-       -3.75,
+       -4.55,
        2.7,
        -0.15
       ],
@@ -207,7 +207,7 @@
        1.6,
        -9.5,
        2.7,
-       -3.75
+       -4.55
       ]
      }
     ],
@@ -232,20 +232,20 @@
      },
      {
       "a": "r1",
-      "b": "r3",
+      "b": "r4",
       "x": 1.6,
-      "z": -1.95,
-      "w": 1,
+      "z": -5.8,
+      "w": 0.8,
       "wall": "x",
-      "kind": "opening"
+      "kind": "door"
      },
      {
-      "a": "r3",
-      "b": "r4",
-      "x": 2.15,
-      "z": -3.75,
-      "w": 1,
-      "wall": "z",
+      "a": "r1",
+      "b": "r3",
+      "x": 1.6,
+      "z": -0.67,
+      "w": 0.94,
+      "wall": "x",
       "kind": "opening"
      },
      {
@@ -336,7 +336,7 @@
       "kind": "stairs",
       "rect": [
        1.6,
-       -3.75,
+       -4.55,
        2.7,
        -0.15
       ],
@@ -350,7 +350,7 @@
        1.6,
        -6.45,
        2.8,
-       -3.75
+       -4.55
       ]
      }
     ],
@@ -359,7 +359,7 @@
       "a": "r7",
       "b": "r8",
       "x": 2.15,
-      "z": -3.75,
+      "z": -4.55,
       "w": 1,
       "wall": "z",
       "kind": "opening"
@@ -368,7 +368,7 @@
       "a": "r8",
       "b": "r6",
       "x": 1.6,
-      "z": -5.1,
+      "z": -5.5,
       "w": 0.7,
       "wall": "x",
       "kind": "door"
@@ -442,7 +442,7 @@
     "to": 1,
     "rect": [
      1.6,
-     -3.75,
+     -4.55,
      2.7,
      -0.15
     ],
@@ -450,7 +450,10 @@
      "r3",
      "r7"
     ],
-    "rise": 2.7
+    "rise": 2.7,
+    "up": "-z",
+    "landing": 1.04,
+    "risers": 15
    }
   ]
  },
@@ -598,7 +601,7 @@
   "main bathroom"
  ],
  "scores": {
-  "max_similarity": 0.591,
+  "max_similarity": 0.59,
   "nearest": [
    {
     "id": "fd70adaf2e25",
@@ -610,15 +613,15 @@
    },
    {
     "id": "9f597336d4e4",
-    "score": 0.451
+    "score": 0.45
    },
    {
     "id": "64b495c6e366",
-    "score": 0.328
+    "score": 0.327
    },
    {
     "id": "0ebcd3ab325a",
-    "score": 0.591
+    "score": 0.59
    },
    {
     "id": "4aaf55585a60",
@@ -626,11 +629,11 @@
    },
    {
     "id": "b3c242694f6a",
-    "score": 0.311
+    "score": 0.312
    },
    {
     "id": "01d9d57fc1db",
-    "score": 0.352
+    "score": 0.351
    },
    {
     "id": "9fb7db09828a",
@@ -667,7 +670,7 @@
    "openings": 0.475,
    "details": 0.931,
    "materials": 0,
-   "proportions": 0.59,
+   "proportions": 0.586,
    "colours": 1
   }
  },

@@ -35,6 +35,7 @@ def to_world(o, x, y, z):
 def parts(layout, o, stage):
     """Blender parts to build: dicts with name, model (None = grey box), loc (base centre),
     rot (Z radians), dims (x, y, z size), color, solid, ghost.
+    A part with 'poly' (a floor outline in the plan) also gets 'poly' in Blender x, y.
     whitebox: every part a grey box. basic and up: fixtures, props and built home projects use
     their .glb model; shell parts stay boxes (room shells have no model yet). detail and qa:
     floor finishes per room and wall paint (the layout's colours)."""
@@ -58,10 +59,11 @@ def parts(layout, o, stage):
         if stage in ('detail', 'qa'):
             if p.get('color'):
                 color = tuple(p['color'])
-            if g != 'finish' and y == 0 and g != 'shell':
-                y = FINISH_TOP  # stand on the floor finish, not in it
+            base = p.get('base', 0)  # the floor the piece stands on (upper floors: > 0)
+            if g not in ('finish', 'shell') and y == base:
+                y = base + FINISH_TOP  # stand on the floor finish, not in it
 
-        out.append({
+        item = {
             'name': f"{layout['key']}_{i:03d}_{p.get('kind', g)}",
             'group': g, 'kind': p.get('kind'), 'room': p.get('room'),
             'model': model,
@@ -71,7 +73,10 @@ def parts(layout, o, stage):
             'color': color,
             'solid': g in ('shell', 'fixture') or (g == 'proj' and not ghost and y < 0.5),
             'ghost': ghost,
-        })
+        }
+        if p.get('poly'):  # a floor of any shape: the outline in Blender x, y (loc z is its base)
+            item['poly'] = [to_world(o, x, 0, z)[:2] for x, z in p['poly']]
+        out.append(item)
     return out
 
 

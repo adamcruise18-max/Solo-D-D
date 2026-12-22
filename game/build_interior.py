@@ -38,6 +38,23 @@ def _box(name, loc, dims, rot, color, coll):
     return ob
 
 
+def _prism(name, pts, z0, h, color, coll):
+    """A flat prism: the outline pts (Blender x, y) from z0 up h (a floor of any shape)."""
+    me = bpy.data.meshes.new(name)
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    ring = list(range(n)) if area > 0 else list(range(n))[::-1]  # counter-clockwise from above
+    v = [(x, y, 0.0) for x, y in pts] + [(x, y, h) for x, y in pts]
+    f = [tuple(n + i for i in ring), tuple(reversed(ring))]
+    f += [(ring[i], ring[(i + 1) % n], n + ring[(i + 1) % n], n + ring[i]) for i in range(n)]
+    me.from_pydata(v, [], f)
+    me.materials.append(_grey(color))
+    ob = bpy.data.objects.new(name, me)
+    ob.location = (0, 0, z0)
+    coll.objects.link(ob)
+    return ob
+
+
 def load_library(here, names, coll_name='Interior models'):
     """Import each model .glb once (uses bpy.ops: call at build time, e.g. in make_blend.py, not
     at game runtime). Returns {model: [(mesh data, matrix in model space)]} and keeps the
@@ -116,19 +133,27 @@ def build(here, stage=None, coll_name=None, lights=True, origin=None, library=No
             root, meshes = _model(p['name'], library[p['model']], p, coll)
             if p['solid']:
                 solid += meshes
+        elif p.get('poly'):
+            ob = _prism(p['name'], p['poly'], p['loc'][2], p['dims'][2], p['color'], coll)
+            if p['solid']:
+                solid.append(ob)
         else:
             ob = _box(p['name'], p['loc'], p['dims'], p['rot'], p['color'], coll)
             if p['solid']:
                 solid.append(ob)
-    if lights:  # one ceiling light per room and three in the hall (the inside is under ground)
-        pts = [((r['area']['x1'] + r['area']['x2']) / 2, (r['area']['z1'] + r['area']['z2']) / 2) for r in lay['rooms']]
-        D = lay['size']['d']
-        pts += [(0, -1.2), (0, -D / 2), (0, -D + 1.2)]  # the hall: entry, middle, back
-        for i, (x, z) in enumerate(pts):
+    if lights:  # one ceiling light per room (the inside is under ground)
+        mid = lambda r: ((r['area']['x1'] + r['area']['x2']) / 2, (r['area']['z1'] + r['area']['z2']) / 2)
+        if lay.get('source') == 'dna':  # each room under its own ceiling, on its own floor
+            pts = [(mid(r)[0], r['y'] + r['h'] - 0.4, mid(r)[1]) for r in lay['rooms']]
+        else:  # the six-room plans: room lights and three in the hall (entry, middle, back)
+            H, D = lay['size']['h'] - 0.4, lay['size']['d']
+            pts = [(mid(r)[0], H, mid(r)[1]) for r in lay['rooms']]
+            pts += [(0, H, -1.2), (0, H, -D / 2), (0, H, -D + 1.2)]
+        for i, (x, y, z) in enumerate(pts):
             ld = bpy.data.lights.new(f'{coll_name}_light{i}', 'POINT')
             ld.energy = 60; ld.shadow_soft_size = 0.5; ld.color = (1.0, 0.93, 0.82)
             lo = bpy.data.objects.new(ld.name, ld)
-            lo.location = I.to_world(o, x, lay['size']['h'] - 0.4, z)
+            lo.location = I.to_world(o, x, y, z)
             coll.objects.link(lo)
     info = {'origin': o, 'start': I.inside_start(lay, o), 'exit': I.inside_exit(lay, o),
             'street_door': (door['x'], -door['z'], spawn['z']), 'stage': stage, 'layout': lay}
