@@ -106,6 +106,7 @@ def text(name, body, x, y, z, width, material, coll, size=0.09):
 
 def material_parts(objs):
     """One dict per material: which PBR inputs are textures, and the texture sizes."""
+    from devmaterials import feeds_texture
     out, seen = [], set()
     for o in objs:
         for slot in getattr(o, 'material_slots', []):
@@ -117,15 +118,8 @@ def material_parts(objs):
             b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
 
             def tex(inp):
-                # a texture feeds this input (directly or through mix, separate, normal map nodes)
-                todo = [l.from_node for l in inp.links] if inp else []
-                while todo:
-                    n = todo.pop()
-                    if n.type == 'TEX_IMAGE':
-                        return True
-                    if n.type != 'VERTEX_COLOR':
-                        todo += [l.from_node for i in n.inputs for l in i.links]
-                return False
+                # a texture feeds this input (through links and node groups: devmaterials)
+                return feeds_texture([l.from_node for l in inp.links]) if inp else False
             g = lambda k: b.inputs.get(k) if b else None
             # the glTF importer keeps occlusion in its own output group ("glTF Material Output"),
             # which by design feeds nothing; only that group counts
@@ -173,6 +167,7 @@ def import_asset(path, coll):
 def make(logic):
     import math
     from devlayout import plan, PEDESTAL_H
+    from devmaterials import sun_rotation
     from blendutil import add_player, add_logic, player_view_and_save
     sc = bpy.context.scene
     for o in list(sc.objects):
@@ -231,9 +226,11 @@ def make(logic):
                          ('WallN', (x0 - 0.2, y1, 0), (x1 + 0.2, y1 + 0.2, 4)),
                          ('WallW', (x0 - 0.2, y0, 0), (x0, y1, 4)),
                          ('WallE', (x1, y0, 0), (x1 + 0.2, y1, 4))):
-        phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
+        wall = phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
+        if hasattr(wall, 'visible_shadow'):
+            wall.visible_shadow = False  # a low sun must not put the whole room in shade
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
-    sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = (math.radians(35), 0, math.radians(20))
+    sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = sun_rotation('sun')
     # ceiling lights for the "interior" light preset (key 5), off at start
     yy = y0 + 4
     while yy < y1:
@@ -269,6 +266,11 @@ def preview(out):
     cam = bpy.data.objects.new('Preview', bpy.data.cameras.new('Preview')); sc.collection.objects.link(cam)
     cam.location = (0, y0 + 0.5, 4.5); cam.rotation_euler = (math.radians(62), 0, 0); cam.data.lens = 18
     sc.camera = cam
+    light = os.environ.get('DEVROOM_LIGHT')  # sun, overcast, sunset, night or interior
+    if light:
+        import devlight
+        devlight.apply(light)
+        out = out.replace('.png', '-%s.png' % light)
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24
     sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     sc.render.filepath = out
