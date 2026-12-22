@@ -121,13 +121,20 @@ test('stairs go from a room on the lower floor up to the upper hall (a straight 
     const bottom = sign > 0 ? lo : hi, top = sign > 0 ? hi : lo;
     // enough run for steps of 0.19 m or less with treads of 0.24 m or more
     const risers = Math.ceil(st.rise / 0.19 - 1e-9);
-    assert.ok(hi - lo >= (risers - 1) * 0.24 - 0.01, `${d.id} stairs ${(hi - lo).toFixed(2)} m for ${risers} steps`);
+    assert.equal(st.risers, risers, d.id);
+    assert.ok(hi - lo - st.landing >= (risers - 1) * 0.24 - 0.01, `${d.id} stairs ${(hi - lo).toFixed(2)} m for ${risers} steps`);
     const at = (o) => (ax === 0 ? o.x : o.z);
+    const endWall = ax === 0 ? 'x' : 'z';
     const d0 = f0.doors.filter((o) => o.a === s0.id || o.b === s0.id);
     const d1 = f1.doors.filter((o) => o.a === s1.id || o.b === s1.id);
     assert.ok(d0.length && d1.length, `${d.id} stairs with no door`);
-    for (const o of d0) assert.ok(Math.abs(at(o) - bottom) <= 1.2 + 0.01, `${d.id} lower stairs door is not at the bottom`);
-    for (const o of d1) assert.ok(Math.abs(at(o) - top) <= 1.2 + 0.01, `${d.id} upper stairs door is not at the top`);
+    // lower floor: in at the bottom end, or from the side onto the flat landing before the first step
+    for (const o of d0) {
+      if (o.wall === endWall) assert.ok(Math.abs(at(o) - bottom) < 0.01, `${d.id} lower stairs door is not at the bottom`);
+      else assert.ok(Math.abs(at(o) - bottom) + o.w / 2 <= st.landing + 0.01, `${d.id} side door to the stairs is not on the landing`);
+    }
+    // upper floor: out at the top end only
+    for (const o of d1) assert.ok(o.wall === endWall && Math.abs(at(o) - top) < 0.01, `${d.id} upper stairs door is not at the top`);
   }
   assert.ok(n >= 4, `only ${n} houses with two floors`);
 });

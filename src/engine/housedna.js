@@ -14,6 +14,10 @@ const WALL = 0.15;          // rooms stop this far inside the outer wall line
 const G = LIMITS.grid;      // plan grid (m)
 const DOOR_OUT = 0.9;       // doors.json points are this far outside the wall
 const HALL = LIMITS.hall;
+// Stairs: one straight flight. A side door at the bottom needs a flat landing before the first step.
+const STAIR = { riser: 0.19, tread: 0.24, landing: 1.04 };
+const risersFor = (rise) => Math.ceil(rise / STAIR.riser - 1e-9);
+const flightLen = (rise, landing) => (risersFor(rise) - 1) * STAIR.tread + landing;
 const r2 = (v) => Math.round(v * 100) / 100;
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -481,7 +485,7 @@ const SRC_PRIO = { hall: 9, entry: 8, stairs: 7, living: 6, family: 5, dining: 4
 function canEnter(s, d) {
   if (d.ensuiteOfId) return s.id === d.ensuiteOfId;
   if (s.kind === 'stairs') return d.kind === 'hall' || d.kind === 'entry' || d.kind === 'stairs';
-  if (d.kind === 'stairs') return ['hall', 'entry', 'living', 'family', 'stairs'].includes(s.kind);
+  if (d.kind === 'stairs') return ['hall', 'entry', 'living', 'family', 'dining', 'kitchen', 'stairs'].includes(s.kind);
   if (CIRC.has(s.kind)) return true;
   if (s.kind === 'bedroom') return d.kind === 'closet';
   if (['garage', 'laundry', 'utility'].includes(s.kind)) return ['garage', 'laundry', 'mudroom', 'utility', 'storage'].includes(d.kind);
@@ -495,6 +499,34 @@ function doorWidth(a, b, len) {
   if (a.kind === 'garage' || b.kind === 'garage') return { w: 0.9, kind: 'door' };
   return { w: 0.8, kind: 'door' };
 }
+// The flight in a stairs room: long axis (0 x, 1 z), the bottom and top ends (plan coordinates on
+// that axis). The top is the end where the upper floor joins (its hall, else another way-through
+// room); the bottom is the other end.
+function flightOf(R, upperRooms) {
+  const ax = W(R) >= Dp(R) ? 0 : 1, ends = [R[ax], R[ax + 2]], endWall = ax === 0 ? 'x' : 'z';
+  const touches = (q, e) => { const s = shared(R, q.rect); return s && s.wall === endWall && Math.abs(s.at - e) < 0.06 && s.len >= 0.95; };
+  let top = null;
+  for (const kinds of [['hall'], [...CIRC]]) for (const e of ends) if (top === null && upperRooms.some((q) => q.kind !== 'stairs' && kinds.includes(q.kind) && touches(q, e))) top = e;
+  if (top === null) return null;
+  const bottom = ends[0] === top ? ends[1] : ends[0];
+  return { ax, top, bottom, up: `${top > bottom ? '+' : '-'}${ax === 0 ? 'x' : 'z'}` };
+}
+// Where a door to the stairs may go: on the lower floor (level 0 of the flight) at the bottom end,
+// or on a side within the landing; on the upper floor only at the top end. Returns the shared
+// edge cut to that part, or null.
+function stairDoor(s, fl, upper, R) {
+  if (!s || !fl) return null;
+  const endWall = fl.ax === 0 ? 'x' : 'z';
+  const end = upper ? fl.top : fl.bottom;
+  if (s.wall === endWall) return Math.abs(s.at - end) < 0.06 && s.len >= 0.95 ? s : null;
+  if (upper) return null;
+  const landing = Math.abs(fl.top - fl.bottom) - (risersFor(fl.rise ?? LIMITS.floorH) - 1) * STAIR.tread;
+  if (landing < 0.95) return null;
+  const lo = end === R[fl.ax] ? end : end - landing, hi = end === R[fl.ax] ? end + landing : end;
+  const from = Math.max(s.from, lo), to = Math.min(s.to, hi);
+  return to - from >= 0.95 ? { ...s, from, to, len: to - from } : null;
+}
+
 // Doors: a tree from the front room, circulation rooms first; then wide openings in the open plan.
 function connect(floors, frontId, repairs) {
   const all = floors.flatMap((f) => f.rooms.map((r) => ({ r, f })));
@@ -504,7 +536,9 @@ function connect(floors, frontId, repairs) {
     if (i === j) continue;
     const A = all[i], B = all[j];
     if (A.f === B.f) {
-      const s = shared(A.r.rect, B.r.rect);
+      let s = shared(A.r.rect, B.r.rect);
+      const st = A.r.kind === 'stairs' ? A.r : B.r.kind === 'stairs' ? B.r : null;
+      if (st && st.flight && !(A.r.kind === 'stairs' && B.r.kind === 'stairs')) s = stairDoor(s, st.flight, st.flightLevel > 0, st.rect);
       if (s && s.len >= 0.95) pairs.push({ A, B, s });
     } else if (A.r.kind === 'stairs' && B.r.kind === 'stairs' && A.r.stairId === B.r.stairId) pairs.push({ A, B, s: null });
   }
@@ -712,11 +746,15 @@ function planHouse(g, a, rng, opt) {
     let ground = null, from = null, st = null;
     for (const t of tries) {
       const rowsPub = t.anc?.row === 1 ? [bk, fr] : [fr, bk];
-      const s0 = { len: 3.6, at: t.stAt };
+      const s0 = { len: r2(flightLen(LIMITS.floorH, STAIR.landing)), at: t.stAt };
       const gl = bandLayout(C, { axis: ax, from: t.from, rows: rowsPub, stairs: { ...s0, level: 0 }, anchor: t.anc, end: null, hallSide: 1, fixedHall: t.hallAt != null ? [t.hallAt, t.hallAt + HALL] : null });
       if (!gl || !gl.hallV || !gl.rooms.some((r) => r.kind === 'stairs')) continue;
       if (fi === ci && !atDoor(gl.rooms)) continue;
       if (gl.dropped.some((i) => i.kind === 'living' || i.kind === 'kitchen')) continue;
+      // a way-through room must open on the landing at the bottom of the flight
+      const sr = gl.rooms.find((r) => r.kind === 'stairs'), hr = gl.rooms.find((r) => r.kind === 'hall');
+      const fl = sr && hr && flightOf(sr.rect, [hr]);
+      if (!fl || !gl.rooms.some((r) => r !== sr && CIRC.has(r.kind) && r.kind !== 'hall' && stairDoor(shared(sr.rect, r.rect), fl, 0, sr.rect))) continue;
       ground = gl; from = t.from; st = s0;
       break;
     }
@@ -812,6 +850,16 @@ function planHouse(g, a, rng, opt) {
     if (r.kind === 'stairs') r.stairId = 's0';
   }
   for (const f of floors) snapToWalls(poly, f.rooms);
+  // a two-level plan must use its upper level (a split-level that did not split is a failed plan)
+  if (floors[1] && !floors[1].rooms.some((r) => r.kind !== 'stairs')) return null;
+  const sts = floors.map((f) => f.rooms.find((r) => r.kind === 'stairs'));
+  if (sts[0] && sts[1]) {
+    const fl = flightOf(sts[0].rect, floors[1].rooms.filter((r) => r !== sts[1]));
+    if (!fl) return null;
+    fl.rise = floors[1].y;
+    sts[0].flight = fl; sts[0].flightLevel = 0;
+    sts[1].flight = fl; sts[1].flightLevel = 1;
+  }
   return { floors, doorX, garage, garageWhy, repairs, leftover, prog, frontRect: fi };
 }
 
@@ -825,6 +873,7 @@ function finishPlan(g, a, P, rng) {
   P.front = front;
   F0.doors.push({ a: 'out', b: front.id, x: P.doorX, z: front.rect[3], w: 0.9, wall: 'z', kind: 'front' });
   const lost = connect(P.floors, front.id, P.repairs);
+  if (lost.some((r) => r.kind === 'stairs' || P.floors.indexOf(P.floors.find((f) => f.rooms.includes(r))) > 0)) return false;
   for (const r of lost) {
     for (const f of P.floors) f.rooms = f.rooms.filter((q) => q !== r);
     P.repairs.push(`${r.name}: no way in, left out`);
@@ -1048,16 +1097,27 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
   const L = lookFor(g, attempt, neighbourhood(g, nbs, meanArea), memory);
   const { rng, reasons } = L;
   const nb = nbs[`nb:${g.h.door.cell}:${slug(g.h.door.street)}`];
-  const S = STYLES[L.style];
+  let S = STYLES[L.style];
   const garageWant = wpick(rng, S.garage);
   const a = { stories: L.stories, split_level: L.split, garageWant, windows: L.windows };
   let P = null;
   for (let k = 0; k < 4 && !P; k++) {
     P = planHouse(g, a, rngFor(`plan:${g.id}:${attempt}:${k}`), { flip: (attempt + k) % 2 === 1 });
     if (P && !finishPlan(g, L, P, rng)) P = null;
-    if (!P && k === 1 && a.stories === 2) { a.stories = 1; a.split_level = false; reasons.stories += '; the footprint is too small for a stair, so one storey'; }
+    if (!P && k === 1 && a.stories === 2) {
+      a.stories = 1; a.split_level = false; reasons.stories += '; the footprint is too small for a stair, so one storey';
+      if (!STYLES[L.style].stories.includes(1)) {
+        // a split-level, cape cod or colonial needs two levels: take the era's most common one-storey style
+        const E = ERAS[nb.period].styles;
+        const one = Object.keys(E).filter((k2) => STYLES[k2].stories.includes(1) && STYLES[k2].roofs.some((r) => ROOFS[r].data === g.fp.roofCode)).sort((p2, q2) => E[q2] - E[p2] || (p2 < q2 ? -1 : 1));
+        const was = L.style;
+        L.style = one[0] ?? 'ranch';
+        reasons.style = `${L.style}: one storey in the end, so not a ${was.replace('_', ' ')}; the most common one-storey style of ${nb.period}`;
+      }
+    }
   }
   if (!P) throw new Error(`no plan for ${g.id}`);
+  S = STYLES[L.style];   // the style can change when the plan falls back to one storey
   // repairs: bedrooms with no window become offices; small houses keep 2 bedrooms
   const rooms = P.floors.flatMap((f) => f.rooms);
   for (const f of P.floors) for (const r of f.rooms) {
@@ -1140,7 +1200,13 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
   const floors = P.floors.filter((f) => f.rooms.length).map((f) => ({ level: f.level, y: f.y, h: f.h, rooms: f.rooms.map(roomOut), doors: f.doors, windows: f.windows }));
   const stairs = [];
   const sts = floors.flatMap((f) => f.rooms.filter((r) => r.kind === 'stairs').map((r) => ({ f: f.level, r })));
-  if (sts.length >= 2) stairs.push({ from: sts[0].f, to: sts[1].f, rect: sts[0].r.rect, rooms: [sts[0].r.id, sts[1].r.id], rise: floors[1].y });
+  if (sts.length >= 2) {
+    const fl = P.floors[0].rooms.find((r) => r.kind === 'stairs').flight;
+    const R = sts[0].r.rect, L = R[fl.ax + 2] - R[fl.ax];
+    const side = floors[0].doors.some((o) => (o.a === sts[0].r.id || o.b === sts[0].r.id) && o.wall !== (fl.ax === 0 ? 'x' : 'z'));
+    const landing = side ? r2(L - (risersFor(floors[1].y) - 1) * STAIR.tread) : 0;
+    stairs.push({ from: sts[0].f, to: sts[1].f, rect: R, rooms: [sts[0].r.id, sts[1].r.id], rise: floors[1].y, up: fl.up, landing, risers: risersFor(floors[1].y) });
+  }
   const search = searchRooms(floors);
   const d = {
     schema: 'house-dna/1', id: g.id, building: g.h.building[10] ?? g.id, cell: g.h.door.cell, seed: hashString(`house:${g.id}:${attempt}`), attempt,
