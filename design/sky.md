@@ -62,3 +62,15 @@ Coordinator plan for the overnight run. Choices by Claude, all easy to change:
 - Not in this step: splashes, wet ground, snow on the ground, sound. Rain also falls under a roof that is open at the side (a porch).
 - Acceptance: `python game/test_sky.py` (drops stay in the world, the block always covers the eye); pictures in
   UPBGE; less than 0.2 ms of Python in a frame; frame time on Adam's PC with the home block test.
+
+## Speed and low sun (2026-12-22, third step)
+
+- Adam's PC (RX 7600S, 1920 x 1061): the sky cost 2 to 3 ms in the middle frame, but each change of the world made
+  one frame 20 to 25 ms longer, 4 times a second.
+- The sky now changes only when you can see it (`skymath.step_due`): each 0.6 game minutes (3 s), each 0.15 game
+  minutes near sunrise and sunset, when the clouds turn 0.0012 rad, or when the weather changes 1 %. That is about 20 changes
+  a minute in calm weather and 64 in a windstorm (it was 240).
+- The lamp changes one tick after the world, so one frame does not get both costs. The window panes change only
+  while the player is inside.
+- With a low sun, the fog and the clouds have one colour for all directions. It is now mixed to grey, more with broken cloud,
+  because a cloudy dawn made the whole street red. The brightness stays the same.

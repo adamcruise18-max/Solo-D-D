@@ -190,12 +190,18 @@ def sky_state(t, look):
     grey_k = 0.85 * min(1.0, look['overcast'] + 0.25 * look['broken'])   # thick cloud mixes all light to grey
     c_sun, c_amb = (_mix(c, (lum(c) * 0.94, lum(c), lum(c) * 1.07), grey_k) for c in (c_sun, c_amb))
 
+    # low sun: only the sky near the sun is deep red, but the fog and the clouds have one colour for all
+    # directions. So mix them to grey of the same brightness, more with broken cloud
+    pale = (1 - smooth(2, 9, alt)) * min(0.62, 0.15 + 0.5 * look['broken'])
+    c_sun = _mix(c_sun, (lum(c_sun),) * 3, pale)
+
     # horizon: clear air, or the grey under the clouds
     clear_h = tuple(h * gain + n * 1.5 for h, n in zip(_table('horizon', alt), dark_sky))
     top_l = max(sun[2], 0.0)
     grey = tuple((a * 0.55 + s * (0.10 + 0.25 * top_l)) for a, s in zip(c_amb, c_sun))
     under = min(1.0, look['overcast'] + 0.35 * look['broken'])
     hor = _mix(tuple(h * d for h, d in zip(clear_h, tint)), grey, under)
+    hor = _mix(hor, (lum(hor),) * 3, pale)
     if look['sun'] < 0.5 and look['tint_b'] < 0.8:      # smoke
         hor = tuple(h * look['dark'] for h in hor)
 
@@ -212,3 +218,12 @@ def sky_state(t, look):
         'moon_gain': 0.30 + 0.75 * night,
         'cloud_dir': sun if alt > -4 else mo['dir'],
     }
+
+
+def step_due(old, new):
+    """True when the sky changed enough to see. old, new = (game minute, cloud turn, look, height of the
+    sun as a sine). Each change of the world costs a slow frame in the game (25 ms on Adam's PC)."""
+    (t0, turn0, look0, _), (t, turn, look, up) = old, new
+    low = -0.21 < up < 0.09                       # sun near the horizon: the light changes fast
+    return (abs(t - t0) >= (0.15 if low else 0.6) or abs(turn - turn0) >= 0.0012
+            or any(abs(look[k] - look0[k]) > 0.01 * max(1.0, abs(look0[k])) for k in look))

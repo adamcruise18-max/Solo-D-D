@@ -13,13 +13,13 @@ import precip
 
 KINDS = ('fair', 'broken', 'overcast')
 RIM = 1.02                # tools/sky/clouds.py
-UPDATE_S = 0.25           # real seconds between changes of the sky
+UPDATE_S = 0.25           # shortest real time between changes of the sky; see skymath.step_due
 WEATHER_S = 20.0          # real seconds to blend to a new weather
 MIN_PER_S = 12 / 60       # game minutes in one real second (main.py TIME_SCALE)
 CLOUD_TURN = 0.0016       # radians the clouds turn in one game minute, for wind 1
 INSIDE = 0.01             # sky light in a building: the rooms are under the ground, with no real shade
 STATE = {}
-_s = {'t': None, 'look': None, 'turn': 0.0, 'last': None, 'next': 0.0, 'inside': False, 'wind': 0.0}
+_s = {'t': None, 'look': None, 'turn': 0.0, 'last': None, 'next': 0.0, 'shown': None, 'lamp': None, 'inside': False, 'wind': 0.0}
 
 
 # ---------- shader ----------
@@ -273,6 +273,12 @@ def build(scene):
 
 
 # ---------- in the game ----------
+def _turn_lamp(scene, st, look):
+    q = _lamp(st, look)
+    if 'Sun' in scene.objects:
+        scene.objects['Sun'].worldOrientation = q.to_matrix()
+
+
 def frame(scene, view, inside=None):
     """Every tick. Smooths the whole minutes of the rules, blends the weather. Returns STATE."""
     now = time.perf_counter()
@@ -296,17 +302,28 @@ def frame(scene, view, inside=None):
     precip.frame(scene, _s['look'], _s['wind'], inside, dt)
     if bool(inside) != _s['inside']:                    # through a door: change at once
         _s['inside'], _s['next'] = bool(inside), 0.0
+    if _s['lamp'] and _s['next']:                       # the lamp follows one tick after the world
+        q, _s['lamp'] = _s['lamp'], None
+        _turn_lamp(scene, *q)
+        return STATE
     if now < _s['next']:
         return STATE
+    at_once = not _s['next']
     _s['next'] = now + UPDATE_S
+    new = (_s['t'], _s['turn'], _s['look'], sm.sun_dir(_s['t'])[2])
+    if not at_once and not sm.step_due(_s['shown'], new):
+        return STATE
+    _s['shown'] = new
     st = sm.sky_state(_s['t'], _s['look'])
-    precip.colours(st)
+    precip.colours(st, inside)
     light = INSIDE if inside else 1.0
     if inside:                                          # no sun, no fog in the rooms
         st.update(sun_str=0.0, fog=0.0, horizon=tuple(c * light for c in st['horizon']))
     _apply(bpy.context.scene.world, st, _s['look'], _s['turn'], light)
-    q = _lamp(st, _s['look'])
-    if 'Sun' in scene.objects:
-        scene.objects['Sun'].worldOrientation = q.to_matrix()
+    if at_once:
+        _s['lamp'] = None
+        _turn_lamp(scene, st, _s['look'])
+    else:
+        _s['lamp'] = (st, _s['look'])
     _share(st)
     return STATE

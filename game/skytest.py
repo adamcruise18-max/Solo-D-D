@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 SHOTS = [  # name, day, hour, weather, yaw (deg from north), pitch
     ('noon', 27, 12, 'clear', 200, 14), ('sunset', 27, 16.1, 'clear', 230, 12), ('afterglow', 27, 16.85, 'clear', 235, 14),
-    ('dawn', 27, 7.6, 'cloudy', 125, 14), ('cloudy', 27, 14, 'cloudy', 20, 16), ('rain', 27, 12, 'rain', 180, 4),
+    ('dawn', 27, 7.6, 'cloudy', 125, 14), ('cloudy', 27, 14, 'cloudy', 20, 16), ('dusk', 27, 16.4, 'cloudy', 60, 8), ('rain', 27, 12, 'rain', 180, 4),
     ('storm', 27, 13, 'windstorm', 200, 14), ('snow', 27, 12, 'snow', 180, 14), ('fullmoon', 29, 21, 'clear', 95, 35),
     ('orion', 14, 23, 'clear', 150, 38),
     ('heavyrain', 27, 12, 'heavy_rain', 180, 4), ('snowfall', 27, 12, 'snow', 180, 4),

@@ -88,4 +88,17 @@ for eye in ((0, 0, 0), (412.3, -77.7, 5.1), (-3.01, 2.99, 1.65)):
         r = pm.block(eye, fell + 0.1, L)
         k = (p[2] - 0.1 - r[2]) / L
         assert abs(k - round(k)) < 1e-6 and abs((p[0] - r[0]) / L - round((p[0] - r[0]) / L)) < 1e-6
+# the sky changes only when you can see it: about each 3 s by day, faster at sunset and in a weather change
+clear, snow = sm.look_of('clear'), sm.look_of('snow')
+assert not sm.step_due((600, 0.0, clear, .5), (600.4, 0.0005, clear, .5))
+assert sm.step_due((600, 0.0, clear, .5), (600.6, 0.0, clear, .5))
+assert sm.step_due((600, 0.0, clear, 0.0), (600.2, 0.0, clear, 0.0))
+assert sm.step_due((600, 0.0, clear, .5), (600, 0.002, clear, .5))
+assert sm.step_due((600, 0.0, clear, .5), (600, 0.0, sm.blend(clear, snow, 0.05), .5))
+# a cloudy dawn is warm, not deep red, and as bright as before (game/look.py uses the brightness)
+for h in (7.6, 8.0, 16.4):
+    st = sm.sky_state(27 * 1440 + h * 60, sm.look_of('cloudy'))
+    for k in ('horizon', 'c_sun'):
+        r, _g, b = st[k]
+        assert r / sm.lum(st[k]) < 2.0, (h, k, st[k])
 print('sky: ok')

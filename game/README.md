@@ -110,7 +110,8 @@ for Aloha. There is no city glow.
 - **Trap:** the game player cannot read custom properties of materials (`m.get('x')` gives None). Find a
   material by its name or its nodes.
 - **Speed:** write shader numbers with `foreach_set`, then one plain write. A plain write for each number
-  costs 0.5 ms each. The sky changes 4 times a second (`UPDATE_S`).
+  costs 0.5 ms each. Each change of the world costs a slow frame, so
+  the sky changes only when you can see it (`skymath.step_due`).
 - **Tests:** `python game/test_sky.py`; `game/skytest.py` (real UPBGE: pictures or speed);
   `tools/sky/preview.py` (Eevee with `bpy`).
 

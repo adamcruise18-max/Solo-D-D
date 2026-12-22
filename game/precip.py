@@ -117,7 +117,7 @@ def _put(m, light=1.0, **nums):
     m.node_tree.nodes['LL light'].inputs['Strength'].default_value = light   # Blender sees the changes
 
 
-def colours(st):
+def colours(st, inside):
     """Once for each change of the sky: the light on the drops and in the panes."""
     hor, amb = st['horizon'], st['c_amb']
     drop = tuple(1.15 * h + 0.25 * a + 0.004 for h, a in zip(hor, amb))
@@ -129,7 +129,7 @@ def colours(st):
                 grey = sum(drop) / 3
                 c = tuple(0.5 * d + 0.5 * grey for d in drop)
                 _put(m, color=c, alpha=(alpha, k * 1.08 - 0.04, size * 1.4))
-    m = bpy.data.materials.get(GLASS)
+    m = bpy.data.materials.get(GLASS) if inside else None   # nobody sees the panes from the street
     if m and m.node_tree and 'LL horizon' in m.node_tree.nodes:   # the game player cannot read custom properties
         g = sum(hor) / 3
         _put(m, horizon=hor, top=tuple(0.55 * h + 0.45 * a for h, a in zip(hor, amb)), ground=(g * .10, g * .115, g * .08))
