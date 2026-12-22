@@ -60,11 +60,16 @@ assert res['inside'] and r.view()['location']['kind'] == 'home'
 # a house with its own rooms (house DNA search_rooms)
 r.new_game(8)
 res = r.door({'id': 'dna1', 'kind': 0, 'street': 'Elm', 'home': False, 'rooms': ['kitchen', 'living room', 'office']})
-if res['inside']:
-    v = r.view()
-    act = next(a for a in v['actions'] if a['id'] == 'room')
-    assert act['label'] == 'Search the kitchen' and act['note'] == '0/3 rooms', act
-    small = r.room()
-    assert small['size']['d'] < room['size']['d'], 'three rooms: a smaller plan than six'
-print('doors and rooms ok: home room', len(home_room['boxes']), 'boxes, house room', len(room['boxes']), 'boxes')
+assert res['inside'], res
+v = r.view()
+act = next(a for a in v['actions'] if a['id'] == 'room')
+assert act['label'] == 'Search the kitchen' and act['note'] == '0/3 rooms', act
+small = r.room()
+r.leave()
+res = r.door({'id': 'six1', 'kind': 0, 'street': 'Elm', 'home': False})
+assert res['inside'], res
+six = r.room()
+assert six['size']['d'] > small['size']['d'], 'three rooms: a smaller plan than six (same game)'
+print('doors and rooms ok: home room', len(home_room['boxes']), 'boxes, house room', len(room['boxes']),
+      'boxes, 3-room house', len(small['boxes']), 'boxes')
 sys.exit(1 if bad else 0)
