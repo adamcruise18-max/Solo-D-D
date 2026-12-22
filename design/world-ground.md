@@ -185,11 +185,16 @@ One call for a build that places shells (ring 1, ring 2, non-house), in this ord
 1. `clear(objs, footprints, prefix=OLD_HOUSES, pad=1.0)`: old street buildings under the shells.
 2. `clear(objs, door_zones, prefix=OLD_HOUSES, meet=True)`: old buildings in front of their doors.
 3. `clear(objs, footprints, pad=0.5)`: props in the footprints (long low props cut at the edge).
-4. `grade(ground objects, building_sites)`: ground under the floors.
+4. `clear(objs, outlines, pad=0.7, long_m=None)`: the parts of the old buildings that went in steps
+   1 and 2 (`outlines` = the plan convex hull of each island taken there): roof copings, chimneys,
+   awnings, door frames, steps and lamps of the street builder are props, so without this step
+   they stay in the air where the old building stood (a coping makes a frame shadow on the lawn).
+5. `grade(ground objects, building_sites)`: ground under the floors.
 
 - `objs`: the world cell objects (`ground*`, `props*`, `walls*`, `roofs*`). `shells`: a list of
   `(place, exterior)` (DNA or outside file `exterior`; files with `part_of` have no shell).
-- Returns `{'old': .., 'doors': .., 'props': .., 'grade': ..}` (the results of the four steps).
+- Returns `{'old': .., 'doors': .., 'props': .., 'parts': .., 'grade': ..}` (the results of the steps).
+- `clear(..., taken=list)` adds the plan convex hull of every island it takes to the list.
 - Call `old_windows(objs)` once before it (one time only: it adds windows each time), and yards
   (lot props with `keep=on_road`, plants) after it.
 

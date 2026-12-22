@@ -496,7 +496,9 @@ class Blender(unittest.TestCase):
         far, ff = box(12, 1, 12, 14, 3, 14)          # old shed far away: stays
         walls = self.mesh_obj('wallsPlain_0_0', oc + sc + far, of + [tuple(i + 8 for i in f) for f in sf] + [tuple(i + 16 for i in f) for f in ff])
         pc, pf = box(1, 1, -4, 1.5, 2, -3.5)          # prop in the footprint
-        props = self.mesh_obj('props_0_0', pc, pf)
+        cc, cf = box(-3, 3.5, 3.89, 3, 3.74, 4.11)    # coping on the far edge of the shed in front: goes with the shed
+        bc, bf = box(12, 1, 8, 12.5, 2, 8.5)          # bin 3.5 m from the far shed: stays
+        props = self.mesh_obj('props_0_0', pc + cc + bc, pf + [tuple(i + 8 for i in f) for f in cf] + [tuple(i + 16 for i in f) for f in bf])
         place = {'x': 0.0, 'z': 0.0, 'yaw_deg': 0.0, 'ground_y': 0.5}
         ex = {'footprint': [(-4, 0), (4, 0), (4, -8), (-4, -8)], 'foundation_h': 0.45,
               'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'}]}
@@ -505,8 +507,9 @@ class Blender(unittest.TestCase):
         self.assertEqual(out['old']['islands'], 1)
         self.assertEqual(out['doors']['islands'], 1)
         self.assertEqual(out['props']['islands'], 1)
+        self.assertEqual(out['parts']['islands'], 1)
         self.assertEqual(len(walls.data.polygons), 6, 'only the far shed stays')
-        self.assertEqual(len(props.data.polygons), 0)
+        self.assertEqual(len(props.data.polygons), 6, 'only the bin stays')
         self.assertAlmostEqual(out['grade']['max_cut'], 1.0 - (0.5 + 0.45 - 0.2), places=5)
 
     def test_old_windows(self):
