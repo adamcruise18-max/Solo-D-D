@@ -564,5 +564,29 @@
    "cul-de-sac street name: built 1965-1980 (no year-built data yet)",
    "template traditional: the most common style of that time here"
   ]
+ },
+ "nb:1,-1:no-street": {
+  "id": "nb:1,-1:no-street",
+  "cell": "1,-1",
+  "street": null,
+  "pattern": "none",
+  "period": "1965-1980",
+  "base_year": 1973,
+  "template": {
+   "style": "contemporary",
+   "material": "stucco",
+   "colours": "earth"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.5,
+  "mean_footprint_m2": 204,
+  "reasons": [
+   "no street name: built 1965-1980 (no year-built data yet)",
+   "template contemporary: the most common style of that time here"
+  ]
  }
 }
