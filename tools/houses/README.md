@@ -138,7 +138,9 @@ real DNA file, so the test does not change when the interiors thread makes new f
 
 `preview.py` QA pictures: `-top.png` (street buildings of `game/world` in red under the shells:
 red that shows = a shell does not cover the real footprint, or the old street roof is higher)
-and `-street1.png`, `-street2.png` (eye views without the street buildings).
+and `-street1.png`, `-street2.png` (eye views without the street buildings; with `--grade` the
+street buildings that stay show in their own colours, so their copings and chimneys do not seem
+to float).
 `--each` gives a top view and an eye view of every shell. `--grade DNA_DIR` first runs all ground
 steps for the shells (`shell_ground()` in `game/build_ground.py`, spec `design/world-ground.md`: old
 street buildings under them and in front of their doors, props in them, parts of the old buildings

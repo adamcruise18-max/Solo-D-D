@@ -28,10 +28,12 @@ def imp(path):
 red = bpy.data.materials.new('street_bld'); red.diffuse_color = (0.8, 0.05, 0.05, 1)
 red.use_nodes = True; red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.8, 0.05, 0.05, 1)
 street_blds = []
+orig = {}  # street building materials, back on for the eye views after --grade
 for f in sorted(os.listdir(WD)):
     if not f.endswith('.glb'): continue
     for o in imp(os.path.join(WD, f)):
         if o.type == 'MESH' and any(k in o.name.lower() for k in ('wall', 'roof', 'build')):
+            orig[o.name] = list(o.data.materials)
             o.data.materials.clear(); o.data.materials.append(red); street_blds.append(o)
             o.location.z -= SINK
 m = json.load(open(os.path.join(SH, 'manifest.json')))
@@ -107,6 +109,17 @@ def eye(name, p, back=22, side=8):
     vx, vy = door.x - e.x, door.y - e.y  # Blender x, y of the view direction
     # A camera turned by t about Z (and 90 degrees about X) looks along (-sin t, cos t).
     shot(name, tuple(e), (math.radians(85), 0, math.atan2(-vx, vy)), lens=24)
+def show_old():
+    """Eye views: with --grade the old buildings under the shells are gone, so the ones that stay show
+    with their own colours (hiding them all made their copings and chimneys float in the pictures);
+    without --grade they are hidden (old and new buildings in one place z-fight)."""
+    for o in street_blds:
+        if GRADE:
+            o.data.materials.clear()
+            for mt in orig[o.name]:
+                o.data.materials.append(mt)
+        else:
+            o.hide_render = True
 if EACH:
     bpy.context.view_layer.update()
     for h in m['houses']:
@@ -115,13 +128,13 @@ if EACH:
         x0, x1 = min(q.x for q in pts), max(q.x for q in pts); y0, y1 = min(q.y for q in pts), max(q.y for q in pts)
         size = h['size'] = max(x1 - x0, y1 - y0) * 1.25 + 10
         shot(f"-{h['id']}-top.png", ((x0 + x1) / 2, (y0 + y1) / 2, 300), (0, 0, 0), ortho=size, w=1000, h=1000)
-    for o in street_blds: o.hide_render = True
+    show_old()
     for h in m['houses']:
         if h.get('objs') and h.get('size'): eye(f"-{h['id']}-eye.png", h['place'], back=min(80, max(22, 0.4 * h['size'])))
     sys.exit(0)
 shot('-top.png', (128, -128, 300), (0, 0, 0), ortho=270, w=1400, h=1400)
-# Eye views without the street buildings (the shells replace them; both at once z-fight).
-for o in street_blds: o.hide_render = True
+# Eye views: the street buildings hidden, or with --grade only the ones that stay, in their colours.
+show_old()
 # Eye views: 22 m out from the first two houses' doors and 8 m to the side, looking at the door.
 for k, h in enumerate(m['houses'][:2]):
     p = h['place']; y = math.radians(p['yaw_deg'])
