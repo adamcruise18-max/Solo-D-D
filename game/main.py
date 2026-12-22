@@ -153,10 +153,12 @@ def _on_load(pid, objs):
     b, o = _bld[pid]
     p = _pre[pid] = {'b': b, 'o': o, 'objs': objs, 'stream': True}
     _show(p, False)
+    _plugins.call('refresh', bge.logic.getCurrentScene())  # look.refresh: read the lamps again (PR 97)
 
 
 def _on_free(pid):
     _pre.pop(pid, None)
+    _plugins.call('refresh', bge.logic.getCurrentScene())
 
 
 def _has_inside(pid):
@@ -179,7 +181,10 @@ def _show(p, on):
     """Show or hide one prebuilt inside. A hidden object is not drawn, but a hidden light may
     still shine in EEVEE, so lights also go to energy 0 (and back), unless game/look.py is on:
     it switches the room lamps itself (only the ones near the eye)."""
-    lamps = 'look' not in _plugins.mods or p.get('stream')  # look.py knows only the lamps of the first frame
+    look = _plugins.mods.get('look')
+    # look.py switches the lamps (it reads streamed ones again in refresh(), PR 97); an older
+    # look.py knows only the lamps of the first frame, so main.py switches streamed ones
+    lamps = look is None or (p.get('stream') and not hasattr(look, 'refresh'))
     for ob in p['objs']:
         ob.visible = on
         if lamps and hasattr(ob, 'energy'):
