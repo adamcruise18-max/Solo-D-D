@@ -65,7 +65,7 @@ def parts(layout, o, stage):
 
         item = {
             'name': f"{layout['key']}_{i:03d}_{p.get('kind', g)}",
-            'group': g, 'kind': p.get('kind'), 'room': p.get('room'),
+            'group': g, 'kind': p.get('kind'), 'room': p.get('room'), 'finish': p.get('finish'),
             'model': model,
             'loc': to_world(o, p['x'], y, p['z']),
             'rot': p.get('rot', 0.0),
@@ -153,7 +153,12 @@ def stage_of(door):
     return door.get('stage', 'none')
 
 
-def built(here):
-    """Door ids of every building that has a layout, nearest first."""
+def built(here, rings=None):
+    """Door ids of every building that has a layout, nearest first, each id once (the school has
+    two doors with one id). rings: only these rings, e.g. (0, 1) for home and its cell."""
     order = load(os.path.join(here, 'interiors', 'order.json'))
-    return [d['id'] for d in order if stage_of(d) != 'none']
+    out = []
+    for d in order:
+        if stage_of(d) != 'none' and d['id'] not in out and (rings is None or d['ring'] in rings):
+            out.append(d['id'])
+    return out

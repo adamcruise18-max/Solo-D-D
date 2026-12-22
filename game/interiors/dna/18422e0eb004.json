@@ -219,7 +219,7 @@
    "style": "ranch: follows the street template (ranch); fits one storey and a hipped roof",
    "era": "no year-built data: cul-de-sac street name: built 1965-1980 (no year-built data yet); this house about 1970",
    "materials": "siding lap vinyl: common for ranch in 1965-1980",
-   "size": "226 m2 (2433 ft2) heated: medium, 3 bedrooms",
+   "size": "226 m2 (2433 ft2) heated: medium, 4 bedrooms",
    "roof": "map roof hipped, irregular footprint with wings: cross hip; pitch 19 deg from rise 1.5 m over 8.8 m",
    "garage": "the 7.5 x 3.0 m wing at the front is the size of a garage"
   }
@@ -278,8 +278,8 @@
      },
      {
       "id": "r4",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        -3.6,
        -7.99,
@@ -334,7 +334,7 @@
      },
      {
       "id": "r9",
-      "name": "bedroom 2",
+      "name": "bedroom 3",
       "kind": "bedroom",
       "rect": [
        2.71,
@@ -345,7 +345,7 @@
      },
      {
       "id": "r10",
-      "name": "bedroom 3",
+      "name": "bedroom 4",
       "kind": "bedroom",
       "rect": [
        6,
@@ -356,8 +356,8 @@
      },
      {
       "id": "r11",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        9.3,
        -8.88,
@@ -1022,13 +1022,13 @@
   "bedroom",
   "bedroom 2",
   "bedroom 3",
+  "bedroom 4",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "family room",
-  "office"
+  "bonus room"
  ],
  "scores": {
   "max_similarity": 0.686,
@@ -1111,7 +1111,7 @@
   "repairs": [
    "no hall to r1 (garage): door from r11 (bedroom)",
    "no hall to r3 (family): door from r8 (bathroom)",
-   "r11 (bedroom) has no outside wall: made it a office"
+   "r11 (bedroom) has no outside wall: it trades places with r4 (office), which has a window"
   ]
  },
  "texture": {

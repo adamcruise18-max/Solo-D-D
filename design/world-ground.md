@@ -39,7 +39,7 @@ For every mesh object whose name starts with `ground`:
 | concrete, plaza, paved | concrete | `concrete_sidewalk` |
 | sand, track, water, pool, stream, rail, white, line | (none) | keeps the vertex colour |
 
-## Cut props and old houses: `clear(objs, polys, keep=None, prefix='props', pad=0.0)`
+## Cut props and old houses: `clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=False)`
 
 For every mesh object whose name starts with `prefix` (a string or a tuple):
 
@@ -53,9 +53,18 @@ For every mesh object whose name starts with `prefix` (a string or a tuple):
   trees whose crowns touch, and fences that run past many yards).
 - An island goes when the mean of its base, or more than half of its base corners, is inside a
   polygon of `polys` or within `pad` metres of it, and `keep(x, z)` is not true at the mean.
+- Long low props (fences, rails, low walls): an island that does not go whole, is longer than
+  `long_m` in plan (x or z extent) and at most 2.5 m tall loses only its faces whose centre (mean of
+  its corners) is in a polygon or within `pad`, and not where `keep` is true at that centre. So an
+  old fence that runs past many yards ends at the lot edge. A tall wide crown over a lot is not cut.
+  Some old rails are one face 12 to 20 m long, so first `clear()` splits the edges longer than 1 m
+  of these islands (only faces near a polygon) into pieces of at most 1 m: the rail ends within
+  0.5 m of the lot edge.
+  `long_m='auto'` (default) is 8 m for the prefix `props` and off for other prefixes (old house
+  walls go whole or stay).
 - `polys`: polygons `[(x, z), ...]` in game metres (x east, z south). `keep`: for example "on a
   road or walk", so cars and street furniture stay.
-- Returns `{'islands': n, 'faces': n}` (what was taken out).
+- Returns `{'islands': n, 'faces': n}` (what was taken out; a long island cut in part counts as one).
 
 Uses:
 - Yards: `clear(objs, lots, keep=on_road)`, lots from `lot_polygon(place, lot)` (the lot box of
@@ -64,6 +73,24 @@ Uses:
   (`OLD_HOUSES` = wallsHouse, wallsPlain, wallsShop, roofs; pad for the roof overhang), with
   footprints from `plan_polygon(place, dna['exterior']['footprint'])`. Other buildings stay.
 - `plan_polygon(place, pts)`: house plan points to world (formula: `tools/houses/README.md`).
+- Old buildings in front of a door: `clear(objs, zones, prefix=OLD_HOUSES, meet=True)` with
+  `zones` from `door_zones(place, exterior)` (below).
+
+### Old buildings in front of doors: `door_zones(place, exterior, depth=1.5, side=0.3)`
+
+The map has sheds and garages that stand close to a house. Some stand in front of a door of the
+new shell (ring 2: 4 doors, a shed 0.9 to 1.4 m in front; the porch landing is 1.0 m deep), so
+the player cannot walk out and the landing goes into the shed.
+
+- `door_zones()` gives one rectangle in world x, z for every door of the shell (main block and
+  annexes, doors of all kinds, and the `garage` door when there is no door of kind `garage`): the
+  door width plus `side` on each end, from the wall out to `depth` metres (outward = away from
+  the footprint).
+- `meet=True` in `clear()`: an island goes when its base (the convex hull of its base corners in
+  plan) overlaps a polygon of `polys` by more than 1 cm; `pad` and the mean and corner rules are
+  not used. So a shed goes when any part of it is in a zone, also when its corners are outside.
+- Only for `OLD_HOUSES`. Other shells are not cut: a shell door that faces another shell is a
+  fault of the house plan (interiors thread), not of the ground.
 
 ## Grass map: `grass_map(ob, res=0.5)`
 
@@ -107,11 +134,90 @@ necessary.
 - Returns `{'islands', 'faces'}`. The new trees at the points inside the 44 lots are not
   necessary: the yards have their own trees.
 
+## Grade the ground under buildings: `grade(objs, buildings, apron=4.0, bank=0.5)`
+
+The shells stand at the ground of their main door (`place.ground_y`). On a slope the ground can
+be higher than the floor: two ring 1 houses by up to 0.12 m, the ring 2 school by up to 3 m. Then
+the ground shows through the floor. This step cuts the ground down; it never fills.
+
+- `buildings`: `[(polygon, floor_y)]` in game world metres: the plan footprint of each block
+  (`plan_polygon(place, footprint)`, annexes too) and `place.ground_y + foundation_h`.
+- For every corner of the `ground` objects, d = plan distance to the polygon (0 inside).
+  cap = floor_y - 0.2 for d up to `apron` (4 m = one step of the drape grid, so no ground
+  triangle that crosses a wall rises over the floor), then + `bank` x (d - apron) (a 1:2 bank).
+  The lowest cap of all buildings counts.
+- Every corner moves down by the cut of the base under it: the height of the lowest ground face
+  at its x, z (the grass base) minus the cap, if that is more than 0. So the layers of roads,
+  walks and lawns keep their small lift over the base (no z-fight), also where their corners are
+  not over base corners. `lowest_under(points, triangles)` finds that height. Without faces
+  (`grade_heights(..., base=None)`), corners at the same x, z (within 1 cm) share the lowest one.
+- Returns `{'corners': n moved, 'max_cut': m}`. Run it before the yards: the yards follow the
+  ground mesh.
+- `building_sites(place, exterior)` gives the list for one shell: the main block and each annex
+  (an annex with no `foundation_h` takes the one of the main block; default 0.45 m).
+
+## Windows on old street houses: `old_windows(objs, prefix='props')`
+
+The old street houses (the home, and houses that no shell has replaced yet) had their windows
+painted on the wall texture of the web game (`src/render/streets/textures.js`, one window per
+3 m tile). The Blender cells do not carry that texture, so only the sills (props islands from
+`buildingFine`, 1.4 m by 0.1 m by 0.06 m) show: a sill with no window. This step puts the
+window of the old texture back over every sill, as faces of the same props object:
+
+- Sill: an island of 6 corners in 4 triangles (or 2 quads), 1.3 to 1.5 m long, at most 0.15 m
+  deep and 0.1 m tall. Its back edge (the 2 corners of the top face that the front face does not
+  share) is on the wall; the front edge gives the outward normal.
+- Window over the sill top (y): frame 1.31 m wide, y to y + 1.10, 5 mm out from the wall, colour
+  `#fbf8f0`; glass 1.125 m wide, y + 0.09 to y + 1.01, 10 mm out, colour `#3c4a55`; a centre
+  bar 0.07 m wide over the glass, 15 mm out, frame colour. Sizes from the old texture (128 px =
+  3 m wide, 2.8 m tall).
+- The new faces join the sill's object, so `clear()` takes them with the sill (lots, footprints).
+- Run it once, before the clear steps. Returns `{'windows': n}`.
+
+The DNA shells are not affected: every shell window has its hole, glass, frame and sill
+(checked on 4,278 windows of ring 1, ring 2 and the non-house buildings: none above the wall
+top, off the wall or over another opening).
+
+## All ground steps for a list of shells: `shell_ground(objs, shells)`
+
+One call for a build that places shells (ring 1, ring 2, non-house), in this order:
+
+1. `clear(objs, footprints, prefix=OLD_HOUSES, pad=1.0)`: old street buildings under the shells.
+2. `clear(objs, door_zones, prefix=OLD_HOUSES, meet=True)`: old buildings in front of their doors.
+3. `clear(objs, footprints, pad=0.5)`: props in the footprints (long low props cut at the edge).
+4. `clear(objs, outlines, pad=0.7, long_m=None)`: the parts of the old buildings that went in steps
+   1 and 2 (`outlines` = the plan convex hull of each island taken there): roof copings, chimneys,
+   awnings, door frames, steps and lamps of the street builder are props, so without this step
+   they stay in the air where the old building stood (all shells: 57 such parts). A prop whose
+   base mean is within 0.5 m of an old building that stays (the coping of a shed next door) stays.
+5. `grade(ground objects, building_sites)`: ground under the floors.
+6. `sink(objs, before, after, prefix=('props',) + OLD_HOUSES)`: every island that stays goes down by
+   the cut of the ground under the mean of its base (lowest face over that point, before minus
+   after; `before` and `after` are the ground triangles). So benches, racks, cars, trunks with
+   their crowns and old sheds on cut ground stay on the ground (before this step: 11 props near
+   the school floated up to 1.15 m). Islands longer than 10 m in plan do not move (wires, long
+   fences).
+
+- `objs`: the world cell objects (`ground*`, `props*`, `walls*`, `roofs*`). `shells`: a list of
+  `(place, exterior)` (DNA or outside file `exterior`; files with `part_of` have no shell).
+- Returns `{'old': .., 'doors': .., 'props': .., 'parts': .., 'grade': .., 'sink': ..}` (the results of the steps;
+  `sink`: `{'islands': n, 'max': m}`).
+- `clear(..., taken=list)` adds the plan convex hull of every island it takes to the list.
+- Call `old_windows(objs)` once before it (one time only: it adds windows each time), and yards
+  (lot props with `keep=on_road`, plants) after it.
+
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.
 - Props outside the 44 lots stay. Old street houses outside ring 1 keep their walls and details.
+- Ring 2: the same steps work for any shell list (`preview.py --grade` runs clear and grade for a
+  shell folder). The home block build calls them for ring 1 only; the plants thread puts new trees
+  on the old tree points, so it must skip points in building footprints too.
+- The grade cuts the hill. A house on a steep lot does not get a raised floor with steps (real
+  houses often do). Largest cut in ring 2 so far: the school, 3.06 m.
 
 ## QA
 `tools/ground/qa.py` builds the yard scene of `tools/outdoor/yard_build.py`, then runs both
 steps and renders the same views. Pictures: `production/qa/evidence/ground/`.
+`tools/houses/preview.py SHELLS game/world OUT --grade DNA_DIR --each` shows the grade on any
+shell list. Pictures of ring 2: `production/qa/evidence/ring2/`.

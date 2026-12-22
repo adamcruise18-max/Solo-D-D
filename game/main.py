@@ -28,12 +28,16 @@ _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
 _rooms = None           # rules rooms() of the house you are in (cache)
+_bld = {}               # door id -> (building, inside origin), for insides that load later
+_stream = None          # game/stream.py: insides from game/stream/ (LL_STREAM builds)
+STREAM_INDEX = os.path.join(HERE, 'stream', 'index.json')
 try:
     import grass        # 3D grass chunks near the player (plants thread)
 except ImportError:
     grass = None
 MSG_SECONDS = 5.0
 AUTOPLAY = os.environ.get('LL_AUTOPLAY')
+WEATHER = os.environ.get('LL_WEATHER')  # speed tests: the sky and look plug-ins see this weather type
 SAVE = os.environ.get('LL_SAVE') or os.path.join(HERE, 'save.json')  # F5 and load at start
 DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
 
@@ -57,7 +61,10 @@ def frame(cont):
         with open(os.path.join(world, 'spawn.json'), encoding='utf8') as f:
             sp = json.load(f)
         _home_id, _spawn_z = sp['door'], sp['z']
+        if os.environ.get('LL_CUT'):
+            _cut(bge.logic.getCurrentScene(), os.environ['LL_CUT'])
         _prebuilt(bge.logic.getCurrentScene())
+        _start_stream(bge.logic.getCurrentScene())
         _resume_inside(v)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
@@ -72,11 +79,17 @@ def frame(cont):
         _view = _rules.view()  # items used in the inventory change the needs
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
+    if _stream is not None:
+        p = sc.objects['Player'].worldPosition
+        _stream.tick(p.x, p.y, _inside['door']['id'] if _inside else None)
+        if bge.logic.keyboard.inputs[bge.events.ESCKEY].activated and not ui_open:
+            stream.quit_game()  # the engine's own exit crashes after streaming (game/stream.py)
     if grass is not None and not _inside:
         p = sc.objects['Player'].worldPosition
         grass.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
-    _plugins.frame(sc, _view, _inside['door']['id'] if _inside else None)
+    pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
+    _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
     hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
         save()
@@ -112,6 +125,7 @@ def _prebuilt(sc):
     O = H.origins(blds, _spawn_z)
     by_key = {}
     for b in blds:
+        _bld[b['id']] = (b, O[b['id']])
         _pre[b['id']] = by_key[b['layout']['key']] = {'b': b, 'o': O[b['id']], 'objs': []}
     keys = set(by_key)
     for ob in sc.objects:
@@ -125,11 +139,54 @@ def _prebuilt(sc):
     print('Last Light: %d prebuilt insides, %d objects' % (len(_pre), sum(len(p['objs']) for p in _pre.values())), flush=True)
 
 
+def _start_stream(sc):
+    """Streamed build (game/stream/index.json): insides load near their doors and go again."""
+    global _stream
+    if not os.path.exists(STREAM_INDEX):
+        return
+    import stream as S
+    globals()['stream'] = S
+    _stream = S.Stream(sc, STREAM_INDEX, on_load=_on_load, on_free=_on_free)
+    bge.logic.setExitKey(bge.events.PAUSEKEY)  # ESC is handled in frame()
+    print('Last Light: streaming %d insides' % len(_stream.pieces), flush=True)
+
+
+def _on_load(pid, objs):
+    b, o = _bld[pid]
+    p = _pre[pid] = {'b': b, 'o': o, 'objs': objs, 'stream': True}
+    _show(p, False)
+    _plugins.call('refresh', bge.logic.getCurrentScene())  # look.refresh: read the lamps again (PR 97)
+
+
+def _on_free(pid):
+    _pre.pop(pid, None)
+    _plugins.call('refresh', bge.logic.getCurrentScene())
+
+
+def _has_inside(pid):
+    return pid in _pre or (_stream is not None and _stream.has(pid))
+
+
+def _cut(sc, spec):
+    """Speed tests only (LL_CUT="Interior ,Grass"): end every object whose collection name
+    starts with one of the comma-separated prefixes, to measure what each part costs."""
+    pre = tuple(x for x in spec.split(',') if x)
+    n = 0
+    for ob in list(sc.objects):
+        bo = ob.blenderObject
+        if bo is not None and any(c.name.startswith(pre) for c in bo.users_collection):
+            ob.endObject(); n += 1
+    print('Last Light: LL_CUT %r ended %d objects' % (spec, n), flush=True)
+
+
 def _show(p, on):
     """Show or hide one prebuilt inside. A hidden object is not drawn, but a hidden light may
     still shine in EEVEE, so lights also go to energy 0 (and back), unless game/look.py is on:
     it switches the room lamps itself (only the ones near the eye)."""
-    lamps = 'look' not in _plugins.mods
+    look = _plugins.mods.get('look')
+    # look.py switches the lamps (it reads streamed ones again in refresh(), PR 97); an older
+    # look.py knows only the lamps of the first frame, so main.py switches streamed ones
+    lamps = look is None or (p.get('stream') and not hasattr(look, 'refresh'))
     for ob in p['objs']:
         ob.visible = on
         if lamps and hasattr(ob, 'energy'):
@@ -143,6 +200,8 @@ def _go_in(sc, d, z_out):
     put the player at its start, looking in."""
     global _inside, _rooms
     _rooms = _rules.rooms()
+    if d['id'] not in _pre and _stream is not None and _stream.has(d['id']):
+        _stream.load(d['id'])  # not near enough yet: load it now (this frame waits)
     p = _pre.get(d['id'])
     if p:
         _show(p, True)
@@ -224,7 +283,7 @@ def _doors_frame(sc):
 def _as_house(d):
     """A door with a prebuilt house inside (home block) opens as a house, also when the map
     calls it a shop door (some ring 1 houses have kind 2 doors and no place)."""
-    if d['id'] in _pre and d['id'] != _home_id and not opens(d) and not d.get('place') and not d.get('name'):
+    if _has_inside(d['id']) and d['id'] != _home_id and not opens(d) and not d.get('place') and not d.get('name'):
         return dict(d, kind=0)
     return d
 

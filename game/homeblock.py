@@ -5,6 +5,8 @@ Buildings with a prebuilt inside are home (ring 0) and every door of game/interi
 with a stage. Each inside is built at an origin under its street door (game/interiors.py frame:
 plan (x, y, z) -> Blender (ox + x, oy - z, oz + y)). Two insides that would touch get other
 depths, so no wall of one house shows in another."""
+import os
+
 import interiors as I
 
 GAP = 1.0     # metres kept free between two insides
@@ -12,13 +14,24 @@ TIER = 4.0    # metres between two depths, on top of the inside height
 PLUGINS = ('sky', 'look')  # game/sky.py, game/look.py (sky and render look threads)
 
 
+MAX_RING = int(os.environ.get('LL_RINGS', '1'))  # insides built into the game: home (0) and ring 1
+
+
 def buildings(here):
-    """[{'id', 'door', 'layout', 'stage'}] for home and every door with a layout, nearest first."""
+    """[{'id', 'door', 'layout', 'stage', 'ring'}] for home and every door with a layout, nearest
+    first. origins() takes them all, so an inside keeps its place whatever rings are built."""
+    ring = {d['id']: d.get('ring', 0) for d in I.load(os.path.join(here, 'interiors', 'order.json'))}
     out = []
     for door_id in I.built(here):
         lay, door, _spawn, stage = I.building_files(here, door_id)
-        out.append({'id': door_id, 'door': door, 'layout': lay, 'stage': stage})
+        out.append({'id': door_id, 'door': door, 'layout': lay, 'stage': stage, 'ring': ring.get(door_id, 0)})
     return out
+
+
+def in_game(blds, max_ring=None):
+    """The buildings whose insides are built (ring <= max_ring, default LL_RINGS or 1)."""
+    m = MAX_RING if max_ring is None else max_ring
+    return [b for b in blds if b['ring'] <= m]
 
 
 def box(layout):
@@ -113,7 +126,10 @@ class Plugins:
     """Optional modules of other threads (game/sky.py, game/look.py). call(fn, *args) runs fn in
     each module that has it. A module that raises is printed once and turned off."""
 
-    def __init__(self, names=PLUGINS):
+    def __init__(self, names=None):
+        if names is None:  # LL_PLUGINS=sky,look (default), 'sky', or 'none' (speed tests)
+            env = os.environ.get('LL_PLUGINS')
+            names = PLUGINS if env is None else tuple(n for n in env.split(',') if n and n != 'none')
         self.mods = {}
         for n in names:
             try:

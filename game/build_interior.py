@@ -119,6 +119,7 @@ def build(here, stage=None, coll_name=None, lights=True, origin=None, library=No
     origin: Blender point of the plan's door (default: DEPTH under the street door).
     library: from load_library(); without it the models are imported here (bpy.ops, so not
     at UPBGE runtime). No file writes."""
+    import inside_look  # here, not at the top: the top imports are shared with the look thread
     lay, door, spawn, st = I.building_files(here, door_id)
     coll_name = coll_name or f"Interior {lay['key']}"
     stage = stage or st
@@ -139,6 +140,8 @@ def build(here, stage=None, coll_name=None, lights=True, origin=None, library=No
                 solid.append(ob)
         else:
             ob = _box(p['name'], p['loc'], p['dims'], p['rot'], p['color'], coll)
+            if stage in ('detail', 'qa'):  # paint, plaster, wood, carpet, tile (game/inside_look.py)
+                inside_look.dress(ob, p)
             if p['solid']:
                 solid.append(ob)
     if lights:  # one ceiling light per room (the inside is under ground)

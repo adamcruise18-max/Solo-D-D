@@ -36,7 +36,8 @@ DIRT_RGB = (0.16, 0.12, 0.08)
 _lum = None
 # Shell mesh name (tools/houses/README.md) -> Texture DNA surface. 'glass' has its own shader.
 SURFACE_OF = {'walls': 'wall_primary', 'roof': 'roof', 'trim': 'trim', 'porch': 'porch', 'door': 'door',
-              'garage_door': 'garage_door', 'foundation': 'foundation', 'chimney': 'chimney'}
+              'garage_door': 'garage_door', 'foundation': 'foundation', 'chimney': 'chimney',
+              'sign': 'sign', 'awning': 'awning'}  # sign, awning: shells of buildings that are not houses
 MASONRY = ('brick', 'stone', 'concrete')  # accent categories that go in a band at the base
 BAND_M = 0.9  # masonry accent: from the base of the wall up to this height above the floor
 
@@ -268,6 +269,48 @@ def box_uv(obj, scale=1.0):
             uv[li].uv = (u * scale, v * scale)
 
 
+def fit_uv(obj):
+    """One-piece parts (tile_m None: doors, roll-up doors): after box_uv, scale each connected
+    piece so its largest face side spans UV 0..1, so one texture = one door at any size."""
+    me = obj.data
+    uv = me.uv_layers.active.data
+    root = list(range(len(me.vertices)))
+
+    def find(a):
+        while root[a] != a:
+            root[a] = root[root[a]]
+            a = root[a]
+        return a
+
+    for p in me.polygons:
+        for v in p.vertices[1:]:
+            ra, rb = find(p.vertices[0]), find(v)
+            if ra != rb:
+                root[rb] = ra
+    pieces = {}
+    for p in me.polygons:
+        pieces.setdefault(find(p.vertices[0]), []).append(p)
+
+    def side(p):
+        n = p.normal
+        ax = max((abs(n.x), 0), (abs(n.y), 1), (abs(n.z), 2))[1]
+        return ax, n[ax] > 0
+
+    for faces in pieces.values():
+        area = {}
+        for p in faces:
+            area[side(p)] = area.get(side(p), 0) + p.area
+        main = max(sorted(area), key=area.get)
+        pts = [tuple(uv[li].uv) for p in faces if side(p) == main for li in p.loop_indices]
+        u0, v0 = min(a for a, _ in pts), min(b for _, b in pts)
+        su = 1 / max(max(a for a, _ in pts) - u0, 1e-6)
+        sv = 1 / max(max(b for _, b in pts) - v0, 1e-6)
+        for p in faces:
+            for li in p.loop_indices:
+                a, b = uv[li].uv
+                uv[li].uv = ((a - u0) * su, (b - v0) * sv)
+
+
 def part_of(obj):
     """Shell part name of an object: 'walls.003' -> 'walls'."""
     return obj.name.split('.')[0]
@@ -280,6 +323,12 @@ def apply(objs, house, months=0, root=None, dna=None):
     import texture_dna  # game/, pure
     tex = dict(house.get('texture') or house)
     tex.setdefault('id', house.get('id'))
+    ex = house.get('exterior') or {}
+    use = tex.get('use') or house.get('use') or ex.get('use')  # buildings that are not houses
+    if use:
+        tex['use'] = use
+        if 'roof_shape' not in tex and ex.get('roof'):
+            tex['roof_shape'] = 'flat' if texture_dna.roof_is_flat(ex['roof']) else 'pitched'
     dna = dna or texture_dna.texture_dna(tex, months)
     surf = dna['surfaces']
     made = {}
@@ -305,6 +354,8 @@ def apply(objs, house, months=0, root=None, dna=None):
             _accent(me, surf['wall_accent'], house.get('exterior') or {})
         if key != 'glass':
             box_uv(o)
+            if surf[key].get('tile_m') is None:
+                fit_uv(o)
     return dna
 
 

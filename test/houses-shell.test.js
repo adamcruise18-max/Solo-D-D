@@ -21,6 +21,18 @@ function hits(o, d, [a, b, c]) {
   return (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 0;
 }
 
+// Distance along the ray to the triangle, or null.
+function hitT(o, d, [a, b, c]) {
+  const e1 = sub(b, a), e2 = sub(c, a), p = cross(d, e2), det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+  if (Math.abs(det) < 1e-12) return null;
+  const t0 = sub(o, a), u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) / det;
+  if (u < 0 || u > 1) return null;
+  const q = cross(t0, e1), v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+  if (v < 0 || u + v > 1) return null;
+  const k = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+  return k > 0 ? k : null;
+}
+
 test('house shell: panel rectangles leave the holes open and cover the rest', () => {
   const r = panelRects(0, 10, 0, 3, [{ s0: 2, s1: 4, y0: 1, y1: 2 }]);
   const area = r.reduce((s, [a, b, c, d]) => s + (b - a) * (d - c), 0);
@@ -121,4 +133,87 @@ test('house shell: a real DNA file (interiors schema): rect roof parts, garage d
   const gr = houseGround(real, hf);
   assert.ok(gr.low <= 0);
   assert.ok(A && a && n);
+});
+
+// ---- Non-house buildings (ring 2): spec tools/houses/README.md "Non-house buildings" ----
+const shop = {
+  use: 'shop',
+  // L shape in the plan frame; edge 0 runs along z = 0 (the street front), door at x 0
+  footprint: [[-6, 0], [10, 0], [10, -12], [2, -12], [2, -20], [-6, -20]],
+  stories: 1, floor_h: 4.2, foundation_h: 0.15,
+  roof: { type: 'flat', parapet_m: 0.9 },
+  windows: [{ wall: 0, at: 11, floor: 0, w: 6, h: 3.2, sill: 0.3, style: 'storefront' }],
+  doors: [
+    { wall: 0, at: 6, w: 1.8, h: 2.2, kind: 'double' },
+    { wall: 0, at: 2.5, w: 1.0, h: 2.2, kind: 'glass' },
+    { wall: 3, at: 4, w: 0.9, h: 2.1, kind: 'service' },
+    { wall: 1, at: 6, w: 3.0, h: 3.0, kind: 'rollup' },
+  ],
+  sign: { wall: 0, from: 1, to: 15, y: 3.7, h: 0.6 },
+  awning: [{ wall: 0, from: 7.5, to: 14.5, y: 3.6, depth: 1.5 }],
+};
+const shopM = () => buildShell(shop).meshes();
+const part = (ms, name) => ms.find((m) => m.name === name);
+const down = (ms, name, x, z) => tris(part(ms, name)).some((t) => hits([x, 50, z], [0, -1, 0], t));
+const ys = (m) => { const out = []; for (let k = 1; k < m.positions.length; k += 3) out.push(m.positions[k]); return out; };
+
+test('non-house shell: a flat roof with a parapet follows the real footprint', () => {
+  const ms = shopM();
+  assert.ok(down(ms, 'roof', 0, -10) && down(ms, 'roof', -2, -18), 'roof inside the L');
+  assert.ok(!down(ms, 'roof', 6, -16), 'no roof over the empty corner of the L');
+  const top = 0.15 + 4.2;
+  assert.ok(Math.abs(Math.max(...ys(part(ms, 'roof'))) - top) < 0.11, 'roof slab at the wall top');
+  assert.ok(Math.abs(Math.max(...ys(part(ms, 'walls'))) - (top + 0.9)) < 1e-6, 'walls go up to the parapet top');
+  assert.ok(Math.max(...ys(part(ms, 'trim'))) > top + 0.9, 'a cap on the parapet');
+});
+
+test('non-house shell: storefront and the new door kinds are real holes', () => {
+  const ms = shopM();
+  const walls = tris(part(ms, 'walls'));
+  const holes = [
+    { wall: 0, at: 11, y: 0.15 + 0.3 + 1.6 }, { wall: 0, at: 6.45, y: 1.2 }, { wall: 0, at: 2.5, y: 1.2 },
+    { wall: 3, at: 4, y: 1.2 }, { wall: 1, at: 6, y: 1.5 },
+  ];
+  for (const h of holes) {
+    const { A, a, n } = edge(shop.footprint, h.wall);
+    const o = [A[0] + a[0] * h.at + n[0], h.y, A[1] + a[1] * h.at + n[1]];
+    // from 1 m outside to 0.5 m inside: no wall in the way (walls further in do not count)
+    assert.ok(!walls.some((t) => { const k = hitT(o, [-n[0], 0, -n[1]], t); return k !== null && k < 1.5; }), `hole at wall ${h.wall}, ${h.at} m`);
+  }
+  // mullions: upright trim bars inside the 6 m storefront (x 2 to 8 on the front)
+  const tall = tris(part(ms, 'trim')).filter((t) => t.every(([x, , z]) => x > 2.2 && x < 7.8 && Math.abs(z) < 0.3) && Math.max(...t.map((p) => p[1])) - Math.min(...t.map((p) => p[1])) > 2.5);
+  const bars = new Set(tall.map((t) => Math.round((t[0][0] + t[1][0] + t[2][0]) / 3 * 5)));
+  assert.ok(bars.size >= 3, `at least 3 mullions (${bars.size})`);
+  const mid = (t) => [0, 1, 2].map((i) => (t[0][i] + t[1][i] + t[2][i]) / 3);
+  assert.ok(tris(part(ms, 'glass')).map(mid).some(([x, y, z]) => Math.abs(x - (2.5 - 6)) < 0.5 && y > 0.15 && y < 2.35 && Math.abs(z) < 0.3), 'glass leaf in the glass door');
+  assert.ok(Math.min(...ys(part(ms, 'garage_door'))) < 0.01, 'rollup door from the ground up');
+});
+
+test('non-house shell: sign band and awning on the wall face', () => {
+  const ms = shopM();
+  const sp = tris(part(ms, 'sign')).flat();
+  assert.ok(sp.every(([x, y, z]) => x >= -5.01 && x <= 9.01 && y >= 3.69 && y <= 4.31 && z >= -0.01 && z <= 0.13), 'sign on the front, 0.12 m out');
+  const ap = tris(part(ms, 'awning')).flat();
+  const far = Math.max(...ap.map((p) => p[2]));
+  assert.ok(Math.abs(far - 1.5) < 0.01, 'awning reaches its depth');
+  assert.ok(Math.min(...ap.map((p) => p[1])) < 3.6 - 0.4, 'awning slopes down and has a front drop');
+});
+
+test('non-house shell: a big footprint with many corners builds, and the glb names the new parts', () => {
+  const n = 160, fp = [];
+  for (let i = 0; i < n; i++) { const t = (2 * Math.PI * i) / n, r = i % 2 ? 60 : 64; fp.push([r * Math.cos(t), -64 + r * Math.sin(t)]); }
+  const big = { use: 'school', footprint: fp.reverse(), stories: 1, floor_h: 4, foundation_h: 0.15, roof: { type: 'flat', parapet_m: 0.6 }, windows: [], doors: [] };
+  const t0 = Date.now();
+  const ms = buildShell(big).meshes();
+  assert.ok(Date.now() - t0 < 3000, 'fast');
+  assert.ok(down(ms, 'roof', 0, -64) && down(ms, 'roof', 50, -64) && !down(ms, 'roof', 70, -64));
+  const { parts } = houseGlb({ id: 'shop', exterior: shop });
+  for (const name of ['sign', 'awning', 'roof', 'walls', 'trim', 'glass', 'door', 'garage_door']) assert.ok(parts.includes(name), name);
+});
+
+test('non-house shell: an annex is built in the same plan frame', () => {
+  const two = { ...shop, annexes: [{ footprint: [[10, 0], [30, 0], [30, -10], [10, -10]], stories: 2, floor_h: 3.5, foundation_h: 0.15, roof: { type: 'flat', parapet_m: 0.6 }, windows: [], doors: [{ wall: 1, at: 5, w: 1.8, h: 2.2, kind: 'double' }] }] };
+  const ms = buildShell(two).meshes();
+  assert.ok(down(ms, 'roof', 20, -5) && down(ms, 'roof', 0, -10));
+  assert.ok(Math.abs(Math.max(...ys(part(ms, 'walls'))) - (0.15 + 7 + 0.6)) < 1e-6, 'the annex walls are higher');
 });

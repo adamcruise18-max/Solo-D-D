@@ -50,6 +50,12 @@ class Pure(unittest.TestCase):
         self.assertTrue((z <= 8).all())                     # inside the area
         self.assertTrue((P[:, 2] == 3).all())               # at the map height
 
+    def test_covered(self):
+        T = [[(0, 0, 0), (2, 0, 0), (2, 1, 0)], [(0, 0, 0), (2, 1, 0), (0, 1, 0)]]  # a 2 x 1 m walk
+        P = np.array([(1, .5, 0), (.3, .2, 0), (1, 1.6, 0), (-1, .5, 0), (5, 5, 0)])
+        self.assertEqual(G.covered(P, T).tolist(), [True, True, False, False, False])
+        self.assertEqual(G.covered(P, np.zeros((0, 3, 3))).tolist(), [False] * 5)
+
     def test_tufts(self):
         P = np.zeros((50, 3))
         V, Q, UV, R = G.tufts(P, 'lawn', np.random.default_rng(3))
@@ -106,7 +112,8 @@ class Build(unittest.TestCase):
         rep = G.build(bpy.context.scene, [ob], log=lambda *a: None)
         chunks = [o for o in bpy.data.objects if G.parse_name(o.name)]
         self.assertEqual(rep['chunks'], len(chunks))
-        self.assertLess(abs(rep['tufts'] - 600 * 11), 4 * (600 * 11) ** .5)
+        n = 600 * G.KINDS['lawn']['density']
+        self.assertLess(abs(rep['tufts'] - n), 4 * n ** .5)
         self.assertEqual(rep['tris'], 4 * rep['tufts'])
         self.assertEqual(sum(len(o.data.polygons) for o in chunks) * 2, rep['tris'])
         for o in chunks:
@@ -114,6 +121,96 @@ class Build(unittest.TestCase):
             self.assertEqual({u.name for u in o.data.uv_layers}, {'UVMap', 'tuft'})
             zs = [v.co.z + o.location.z for v in o.data.vertices]
             self.assertGreaterEqual(min(zs), 1 - G.SINK - 1e-5)
+
+    def test_build_reads_world_place_of_parented_yards(self):
+        """Yards hang under a house empty; the tufts must stand on the lawn in the world, not at
+        the lawn's local place (bug: no blades in the ring 1 front yards)."""
+        try:
+            import bpy
+        except ImportError:
+            self.skipTest('no bpy')
+        for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+            bpy.data.objects.remove(o)
+        root = bpy.data.objects.new('house_x', None)
+        bpy.context.scene.collection.objects.link(root)
+        root.location = (200.0, -120.0, 3.0)
+        me = bpy.data.meshes.new('lawn2')
+        me.from_pydata([(-5, -5, 0), (5, -5, 0), (5, 5, 0), (-5, 5, 0)], [], [(0, 1, 2, 3)])
+        mat = bpy.data.materials.new('yard_grass_winter')
+        me.materials.append(mat)
+        ob = bpy.data.objects.new('x_ground0', me)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = root  # no depsgraph update after this, as in yard_build.build_houses
+        try:
+            rep = G.build(bpy.context.scene, [ob], log=lambda *a: None)
+            self.assertGreater(rep['tufts'], 500)
+            for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+                xs = [v.co.x + o.location.x for v in o.data.vertices]
+                ys = [v.co.y + o.location.y for v in o.data.vertices]
+                self.assertGreater(min(xs), 194)
+                self.assertLess(max(ys), -114)
+        finally:  # leave bpy as it was for the other tests
+            for o in [o for o in bpy.data.objects if G.parse_name(o.name)] + [ob, root]:
+                bpy.data.objects.remove(o)
+            bpy.data.meshes.remove(me)
+            bpy.data.materials.remove(mat)
+
+    def test_no_tufts_under_walks(self):
+        try:
+            import bpy
+        except ImportError:
+            self.skipTest('no bpy')
+        made = []
+        def flat(name, mat, x0, y0, x1, y1, z):
+            me = bpy.data.meshes.new(name)
+            me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)])
+            m = bpy.data.materials.get(mat)
+            own = m is None
+            m = m or bpy.data.materials.new(mat)
+            me.materials.append(m)
+            ob = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(ob)
+            made.append((ob, me, m if own else None))
+            return ob
+        for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+            bpy.data.objects.remove(o)
+        lawn = flat('w_ground0', 'yard_grass_winter', 500, 500, 520, 510, 0)
+        walk = flat('w_ground1', 'yard_concrete_sidewalk', 508, 500, 510, 510, .02)
+        try:
+            G.build(bpy.context.scene, [lawn, walk], log=lambda *a: None)
+            xs = []
+            for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+                co = np.array([v.co for v in o.data.vertices])[::8] + np.array(o.location)
+                xs += co[:, 0].tolist()
+            xs = np.array(xs)
+            self.assertGreater(len(xs), 1000)
+            self.assertEqual(int(((xs > 508.4) & (xs < 509.6)).sum()), 0)
+        finally:
+            for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+                bpy.data.objects.remove(o)
+            for ob, me, m in made:
+                bpy.data.objects.remove(ob)
+                bpy.data.meshes.remove(me)
+                if m is not None:
+                    bpy.data.materials.remove(m)
+
+    def test_material_lights_cards_as_ground(self):
+        try:
+            import bpy
+        except ImportError:
+            self.skipTest('no bpy')
+        m = G.material()
+        b = m.node_tree.nodes['Principled BSDF']
+        if not b.inputs['Base Color'].is_linked:
+            self.skipTest('no grass card texture here')
+        up = b.inputs['Normal'].links[0].from_node
+        self.assertEqual(up.bl_idname, 'ShaderNodeCombineXYZ')
+        self.assertEqual(tuple(round(up.inputs[k].default_value, 3) for k in 'XYZ'), (0, 0, 1))
+        self.assertEqual(b.inputs['Base Color'].links[0].from_node.operation, 'MULTIPLY')
+
+    def test_tufts_are_short(self):
+        for k in ('lawn', 'world'):
+            self.assertLessEqual(G.KINDS[k]['height'][1], .25)
 
 
 if __name__ == '__main__':

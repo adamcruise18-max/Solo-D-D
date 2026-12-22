@@ -231,7 +231,7 @@
    "style": "ranch: 1965-1980 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: cul-de-sac street name: built 1965-1980 (no year-built data yet); this house about 1975",
    "materials": "brick veneer: common for ranch in 1965-1980",
-   "size": "195 m2 (2099 ft2) heated: medium, 2 bedrooms",
+   "size": "195 m2 (2099 ft2) heated: medium, 3 bedrooms",
    "roof": "map roof gabled, irregular footprint with wings: cross gable; pitch 24 deg from rise 1.8 m over 8.0 m",
    "garage": "the 4.8 x 6.6 m wing at the front is the size of a garage"
   }
@@ -267,8 +267,8 @@
      },
      {
       "id": "r2",
-      "name": "office",
-      "kind": "office",
+      "name": "bedroom 2",
+      "kind": "bedroom",
       "rect": [
        -6.38,
        -10.9,
@@ -323,8 +323,8 @@
      },
      {
       "id": "r7",
-      "name": "office 2",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -10.5,
        -5,
@@ -334,7 +334,7 @@
      },
      {
       "id": "r8",
-      "name": "bedroom 2",
+      "name": "bedroom 3",
       "kind": "bedroom",
       "rect": [
        -14.61,
@@ -900,13 +900,13 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
+  "family room",
   "hall closet"
  ],
  "scores": {
@@ -988,7 +988,7 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "r7 (bedroom) has no outside wall: made it a office"
+   "r7 (bedroom) has no outside wall: it trades places with r2 (office), which has a window"
   ]
  },
  "texture": {

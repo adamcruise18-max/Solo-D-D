@@ -157,6 +157,71 @@ class Islands(unittest.TestCase):
         self.assertEqual(n, 1)
 
 
+    def test_meet_takes_a_shed_in_front_of_a_door(self):
+        zone = [(0, 0), (1.5, 0), (1.5, 1.5), (0, 1.5)]     # in front of a door at x 0..1.5
+        shed = box(-3, 0, 1.2, 4, 3, 6)                      # its front wall crosses the zone, corners outside
+        side = box(2.0, 0, 0, 5, 3, 1.4)                     # beside the zone, 0.5 m away
+        co, flat, sizes = soup(shed, side)
+        self.assertEqual(G.cut_faces(co, flat, sizes, [zone], pad=0.3)[1], 0)
+        gone, n = G.cut_faces(co, flat, sizes, [zone], meet=True)
+        self.assertEqual(n, 1)
+        self.assertTrue(gone[:6].all() and not gone[6:].any())
+
+    def test_long_fence_ends_at_the_lot_edge(self):
+        # a fence of 20 welded 2 m panels, x -3.5..36.5, crosses the lot: most of it is outside, so it
+        # does not go whole; with long_m only the faces whose centre is in the lot go
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        co, flat, sizes = soup(*[box(-3.5 + 2 * k, 0, 5, -1.5 + 2 * k, 1.2, 5.1) for k in range(20)])
+        gone, n = G.cut_faces(co, flat, sizes, [lot])
+        self.assertEqual(n, 0)
+        gone, n = G.cut_faces(co, flat, sizes, [lot], long_m=8.0)
+        self.assertEqual(n, 1)
+        self.assertEqual(int(gone.sum()), 30)  # 4 panels in the lot, 5 faces of the next, 1 end face
+        self.assertFalse(gone[:6].any())
+        gone, n = G.cut_faces(co, flat, sizes, [lot], keep=lambda x, z: x < 5, long_m=8.0)
+        self.assertEqual(int(gone.sum()), 16)  # faces with the centre at x < 5 stay
+
+    def test_wide_crown_is_not_sliced(self):
+        # a tree outside the lot whose wide crown hangs over it: tall, so not a long low island
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        co, flat, sizes = soup(box(14, 0, 4.7, 14.6, 3, 5.3), box(5, 3, -1, 24, 9, 11))
+        gone, n = G.cut_faces(co, flat, sizes, [lot], long_m=8.0)
+        self.assertEqual(n, 0)
+        self.assertFalse(gone.any())
+
+
+
+def sill(x0, z, y=1.0, out=-1):
+    """A sill as the old street builder makes it: wall along x at z, front 0.1 m toward z + out*0.1."""
+    L0, R0 = (x0, y, z), (x0 + 1.4, y, z)
+    L1, R1 = (x0, y, z + out * 0.1), (x0 + 1.4, y, z + out * 0.1)
+    Lb, Rb = (x0, y - 0.06, z + out * 0.1), (x0 + 1.4, y - 0.06, z + out * 0.1)
+    return [L1, R1, R0, L0, Rb, Lb], [(0, 1, 2), (0, 2, 3), (4, 5, 0), (4, 0, 1)]
+
+
+class OldWindows(unittest.TestCase):
+    def test_window_over_a_sill(self):
+        co, flat, sizes = soup(sill(10, 5), box(20, 0, 20, 21, 2, 21))
+        quads, keys = G.sill_windows(co, flat, sizes)
+        self.assertEqual(keys, ['frame', 'glass', 'frame'])
+        q = np.asarray(quads)
+        frame, glass, bar = q
+        np.testing.assert_allclose(sorted(set(frame[:, 0].round(3))), [10.045, 11.355])
+        np.testing.assert_allclose(sorted(set(frame[:, 1].round(3))), [1.0, 2.1])
+        np.testing.assert_allclose(frame[:, 2], 5 - 0.005)  # 5 mm out, toward the sill front (-z)
+        np.testing.assert_allclose(sorted(set(glass[:, 1].round(3))), [1.09, 2.01])
+        np.testing.assert_allclose(glass[:, 2], 5 - 0.01)
+        np.testing.assert_allclose(sorted(set(bar[:, 0].round(3))), [10.665, 10.735])
+        # faces look out of the wall (-z here): right-hand normal of the quad
+        n = np.cross(frame[1] - frame[0], frame[2] - frame[0])
+        self.assertLess(n[2], 0)
+
+    def test_no_window_for_other_parts(self):
+        co, flat, sizes = soup(box(0, 0, 0, 1.4, 0.06, 0.1), box(5, 0, 5, 6, 1, 6))
+        quads, keys = G.sill_windows(co, flat, sizes)
+        self.assertEqual(len(quads), 0)
+
+
 class Polygons(unittest.TestCase):
     def test_plan_polygon(self):
         place = {'x': 100, 'z': 50, 'yaw_deg': 90}
@@ -223,6 +288,72 @@ class Trees(unittest.TestCase):
                     json.dump({'t': t}, f)
             pts = G.tree_points([(0, 0), (-1, 1), (5, 5)], d)
         self.assertEqual(pts, [(0, 10.0, 20.0, 15.0), (1, -255.0, 511.0, 30.0)])
+
+
+class Grade(unittest.TestCase):
+    """Cut the ground under buildings down to below the floor (spec: Grade the ground under buildings)."""
+    sq = [(0, 0), (10, 0), (10, 10), (0, 10)]
+
+    def test_inside_apron_bank_and_far(self):
+        xz = np.array([(5, 5), (12, 5), (16, 5), (30, 5), (5, -3)], float)
+        y = np.array([2.0, 2.0, 2.0, 2.0, 0.5])
+        out = G.grade_heights(xz, y, [(self.sq, 1.0)])
+        np.testing.assert_allclose(out, [0.8, 0.8, 0.8 + 0.5 * 2, 2.0, 0.5])  # far: under the bank; last: lower, stays
+
+    def test_layers_move_together(self):
+        xz = np.array([(5, 5), (5.004, 5), (8, 8)], float)
+        y = np.array([2.0, 2.02, 1.9])
+        out = G.grade_heights(xz, y, [(self.sq, 1.0)])
+        np.testing.assert_allclose(out, [0.8, 0.82, 0.8])
+
+    def test_layer_keeps_its_lift(self):
+        # a road corner 3 cm over the base, with no base corner at the same place: the cut comes from
+        # the base under it, so the road stays 3 cm over the cut base (no z-fight)
+        xz = np.array([(5, 5), (5.5, 5.5)], float)
+        out = G.grade_heights(xz, np.array([2.0, 2.03]), [(self.sq, 1.0)], base=lambda i: np.array([2.0, 2.0])[i])
+        np.testing.assert_allclose(out, [0.8, 0.83])
+
+    def test_lowest_under(self):
+        tris = np.array([[(0, 1, 0), (10, 1, 0), (0, 1, 10)], [(0, 3, 0), (4, 3, 0), (0, 3, 4)],
+                         [(0, 0, 0), (0, 5, 0), (0, 0, 9)]], float)  # game x, y, z; the last is a wall
+        out = G.lowest_under(np.array([(1, 1), (8, 1), (20, 20)], float), tris)
+        np.testing.assert_allclose(out[:2], [1, 1])
+        self.assertTrue(np.isnan(out[2]))
+
+    def test_building_sites(self):
+        place = {'x': 100.0, 'z': 50.0, 'yaw_deg': 90.0, 'ground_y': 3.0}
+        ex = {'footprint': [(0, 0), (4, 0), (4, -6), (0, -6)], 'foundation_h': 0.6,
+              'annexes': [{'footprint': [(4, 0), (9, 0), (9, -3), (4, -3)]}]}
+        sites = G.building_sites(place, ex)
+        self.assertEqual(len(sites), 2)
+        np.testing.assert_allclose(sites[0][0][1], (100.0, 54.0), atol=1e-9)  # plan x 4 -> world +z (yaw 90)
+        self.assertAlmostEqual(sites[0][1], 3.6)
+        self.assertAlmostEqual(sites[1][1], 3.6)  # annex takes the main foundation when it has none
+        self.assertAlmostEqual(G.building_sites(place, {'footprint': ex['footprint']})[0][1], 3.45)
+
+    def test_door_zones(self):
+        place = {'x': 10.0, 'z': 20.0, 'yaw_deg': 0.0, 'ground_y': 0.0}
+        fp = [(-4, 0), (4, 0), (4, -8), (-4, -8)]           # front wall 0 on z = 0, house toward -z
+        ex = {'footprint': fp, 'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'},
+                                         {'wall': 2, 'at': 2.0, 'w': 0.9, 'kind': 'back'}],
+              'annexes': [{'footprint': [(4, 0), (8, 0), (8, -4), (4, -4)],
+                           'doors': [{'wall': 0, 'at': 2.0, 'w': 2.4, 'kind': 'garage'}]}]}
+        z = G.door_zones(place, ex)
+        self.assertEqual(len(z), 3)
+        xs, zs = [p[0] for p in z[0]], [p[1] for p in z[0]]
+        self.assertAlmostEqual(min(xs), 10.0 - 0.75)
+        self.assertAlmostEqual(max(xs), 10.0 + 0.75)
+        self.assertAlmostEqual(min(zs), 20.0)
+        self.assertAlmostEqual(max(zs), 21.5)                # out = +z (away from the house)
+        self.assertAlmostEqual(min(p[1] for p in z[1]), 20.0 - 8 - 1.5)  # back door: out = -z
+        self.assertAlmostEqual(max(p[0] for p in z[2]) - min(p[0] for p in z[2]), 3.0)
+        old = {'footprint': fp, 'doors': [], 'garage': {'wall': 0, 'at': 1.0, 'w': 2.4}}
+        self.assertEqual(len(G.door_zones(place, old)), 1)
+
+    def test_lowest_cap_counts(self):
+        xz = np.array([(12, 5)], float)
+        out = G.grade_heights(xz, np.array([3.0]), [(self.sq, 1.0), ([(14, 0), (20, 0), (20, 10), (14, 10)], 2.5)])
+        np.testing.assert_allclose(out, [0.8])
 
 
 class GrassMap(unittest.TestCase):
@@ -324,6 +455,27 @@ class Blender(unittest.TestCase):
         self.assertEqual(out, {'islands': 1, 'faces': len(f1)})
         self.assertEqual(len(ob.data.polygons), 6, 'the lamp head stays')
 
+    def test_grade(self):
+        g = G.linear(G.PALETTE['ground'][0])
+        ob = self.mesh_obj('ground_1_0', [(0, 2, 0), (8, 2, 0), (8, 2, 8), (0, 2, 8)], [(0, 3, 2, 1)], [g])
+        ob.location = (256, 0, 0)
+        bpy.context.view_layer.update()
+        out = BG.grade([ob], [([(258, 2), (262, 2), (262, 6), (258, 6)], 1.0)])
+        self.assertEqual(out['corners'], 4)
+        self.assertAlmostEqual(out['max_cut'], 1.2, places=5)
+        for v in ob.data.vertices:
+            self.assertAlmostEqual((ob.matrix_world @ v.co).z, 0.8, places=5)
+
+    def test_grade_keeps_layers(self):
+        g = G.linear(G.PALETTE['ground'][0])
+        ob = self.mesh_obj('ground_2_0', [(0, 2, 0), (8, 2, 0), (8, 2, 8), (0, 2, 8),
+                                          (3, 2.03, 3), (5, 2.03, 3), (5, 2.03, 5), (3, 2.03, 5)],
+                           [(0, 3, 2, 1), (4, 7, 6, 5)], [g, g])
+        bpy.context.view_layer.update()
+        BG.grade([ob], [([(2, 2), (6, 2), (6, 6), (2, 6)], 1.0)])
+        ys = [round((ob.matrix_world @ v.co).z, 4) for v in ob.data.vertices]
+        self.assertEqual(ys, [0.8] * 4 + [0.83] * 4)
+
     def test_clear(self):
         lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
         (c1, f1), (c2, f2) = box(2, 0, 2, 3, 2, 3), box(20, 0, 2, 21, 2, 3)
@@ -335,6 +487,64 @@ class Blender(unittest.TestCase):
         self.assertEqual(len(walls.data.polygons), 6, 'only names that start with the prefix')
         out = BG.clear([ob, walls], [lot], prefix=BG.OLD_HOUSES)
         self.assertEqual(len(walls.data.polygons), 0)
+
+    def test_shell_ground(self):
+        g = G.linear(G.PALETTE['ground'][0])
+        gr = self.mesh_obj('ground_0_0', [(-5, 1.0, -9), (5, 1.0, -9), (5, 1.0, 2), (-5, 1.0, 2)], [(0, 3, 2, 1)], [g])  # in the apron
+        oc, of = box(-3, 1, -7, 3, 4, -1)            # old house under the shell
+        sc, sf = box(-3, 1, 1.0, 3, 3.5, 4)          # old shed 1.0 m in front of the door, corners outside the zone
+        far, ff = box(12, 1, 12, 14, 3, 14)          # old shed far away: stays
+        nb, nbf = box(3.5, 1, 2, 6, 3.5, 4)           # shed next to the shed in front: stays, so its coping stays
+        walls = self.mesh_obj('wallsPlain_0_0', oc + sc + far + nb, of + [tuple(i + 8 for i in f) for f in sf]
+                              + [tuple(i + 16 for i in f) for f in ff] + [tuple(i + 24 for i in f) for f in nbf])
+        pc, pf = box(1, 1, -4, 1.5, 2, -3.5)          # prop in the footprint
+        cc, cf = box(-3, 3.5, 3.89, 3, 3.74, 4.11)    # coping on the far edge of the shed in front: goes with the shed
+        bc, bf = box(12, 1, 8, 12.5, 2, 8.5)          # bin 3.5 m from the far shed: stays
+        nc, nf = box(-4.8, 1, -5, -4.6, 1.5, -3)      # bench on the ground beside the house: stays, goes down with the cut
+        kc, kf = box(3.39, 3.5, 2, 3.61, 3.74, 4)     # coping of the shed next door, 0.4 m from the shed that goes: stays
+        props = self.mesh_obj('props_0_0', pc + cc + bc + nc + kc, pf + [tuple(i + 8 for i in f) for f in cf]
+                              + [tuple(i + 16 for i in f) for f in bf] + [tuple(i + 24 for i in f) for f in nf]
+                              + [tuple(i + 32 for i in f) for f in kf])
+        place = {'x': 0.0, 'z': 0.0, 'yaw_deg': 0.0, 'ground_y': 0.5}
+        ex = {'footprint': [(-4, 0), (4, 0), (4, -8), (-4, -8)], 'foundation_h': 0.45,
+              'doors': [{'wall': 0, 'at': 4.0, 'w': 0.9, 'kind': 'front'}]}
+        bpy.context.view_layer.update()
+        out = BG.shell_ground([gr, walls, props], [(place, ex)])
+        self.assertEqual(out['old']['islands'], 1)
+        self.assertEqual(out['doors']['islands'], 1)
+        self.assertEqual(out['props']['islands'], 1)
+        self.assertEqual(out['parts']['islands'], 1)
+        self.assertEqual(len(walls.data.polygons), 12, 'the far shed and the shed next door stay')
+        self.assertEqual(len(props.data.polygons), 18, 'the bin, the bench and the coping next door stay')
+        self.assertAlmostEqual(out['grade']['max_cut'], 1.0 - (0.5 + 0.45 - 0.2), places=5)
+        self.assertEqual(out['sink']['islands'], 1)
+        vs = [props.matrix_world @ v.co for v in props.data.vertices]
+        self.assertAlmostEqual(min(v.z for v in vs), 0.75, places=4)              # the bench stands on the cut ground
+        self.assertAlmostEqual(max(v.z for v in vs if v.x > 11.9), 2.0, places=4)  # the bin has no ground under it: it stays
+
+    def test_old_windows(self):
+        co, tris = sill(10, 5)
+        ob = self.mesh_obj('props_0_0', co, tris, [G.linear(0xece6da)] * 4)
+        out = BG.old_windows([ob])
+        self.assertEqual(out, {'windows': 1})
+        self.assertEqual(len(ob.data.polygons), 4 + 3)
+        ca = ob.data.color_attributes['Color']
+        last = ob.data.polygons[5]  # the glass
+        c = ca.data[last.loop_indices[0]].color
+        np.testing.assert_allclose(c[:3], G.linear(0x3c4a55), atol=0.01)
+
+    def test_clear_splits_a_long_rail_face(self):
+        # one 24 m rail face (x -1..23) across the lot: its centre is outside, so face by face it
+        # would stay; clear() first splits it into pieces of at most 1 m, then the lot pieces go
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        ob = self.mesh_obj('props_1_0', [(-1, 0.9, 5), (23, 0.9, 5), (23, 1.0, 5), (-1, 1.0, 5)], [(0, 1, 2, 3)])
+        out = BG.clear([ob], [lot])
+        self.assertEqual(out['islands'], 1)
+        xs = [sum((ob.matrix_world @ ob.data.vertices[i].co).x for i in p.vertices) / len(p.vertices)
+              for p in ob.data.polygons]
+        self.assertFalse([x for x in xs if 0 < x < 10])
+        self.assertTrue(any(x < 0 for x in xs) and any(x > 10 for x in xs))
+        self.assertAlmostEqual(min(x for x in xs if x > 10), 10.5, places=3)
 
 
 if __name__ == '__main__':

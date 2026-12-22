@@ -1,0 +1,798 @@
+{
+ "schema": "house-dna/1",
+ "id": "1d3ae3605c11",
+ "building": "1d3ae3605c11",
+ "cell": "-1,-1",
+ "seed": 465546644,
+ "attempt": 0,
+ "world": {
+  "ref": "portland-metro/1",
+  "door": [
+   -11.592,
+   -49.051
+  ],
+  "normal": [
+   -0.046,
+   0.999
+  ],
+  "ground_m": null
+ },
+ "place": {
+  "x": -11.55,
+  "z": -49.95,
+  "yaw_deg": 2.6542,
+  "ground_y": null
+ },
+ "neighbourhood": "nb:-1,-1:southwest-jaylee-street",
+ "property": {
+  "lot": {
+   "w": 21.15,
+   "d": 23.31
+  },
+  "slope_pct": null,
+  "street_side": "front",
+  "driveway_side": "left"
+ },
+ "arch": {
+  "style": "split_level",
+  "era": {
+   "built": 1972,
+   "period": "1965-1980",
+   "source": "inferred"
+  },
+  "size_class": "medium",
+  "floor_area_m2": 111,
+  "stories": 2,
+  "split_level": true,
+  "footprint": {
+   "shape": "rect",
+   "poly": [
+    [
+     7.558,
+     0
+    ],
+    [
+     7.527,
+     -9.309
+    ],
+    [
+     -7.589,
+     -9.309
+    ],
+    [
+     -7.558,
+     0
+    ]
+   ],
+   "main": [
+    -7.41,
+    -9.15,
+    7.34,
+    -0.15
+   ],
+   "wings": [],
+   "area_m2": 140.71,
+   "aspect": 1.64
+  },
+  "roof": {
+   "type": "gable",
+   "pitch_deg": 25,
+   "ridge": "x",
+   "overhang_m": 0.55,
+   "material": "roof_comp",
+   "colour": "#3b3b3a",
+   "dormers": 0,
+   "chimney": null,
+   "skylights": 0,
+   "gutters": true,
+   "solar": false
+  },
+  "symmetry": "asymmetric",
+  "materials": {
+   "primary": "siding_t111",
+   "secondary": null,
+   "accent": null
+  },
+  "colours": {
+   "family": "blue",
+   "wall": "#5f7385",
+   "trim": "#f6f4ee",
+   "door": "#d0a23f"
+  },
+  "windows": {
+   "style": "single_hung",
+   "frame": "aluminium",
+   "shutters": false,
+   "grids": "none"
+  },
+  "entrance": {
+   "type": "stoop",
+   "door_style": "six_panel",
+   "covered": false,
+   "x": 0,
+   "z": 0,
+   "w": 0.9,
+   "steps": 3,
+   "porch": [
+    6.26,
+    1.2
+   ]
+  },
+  "garage": {
+   "type": "attached",
+   "bays": 1,
+   "rect": [
+    -7.41,
+    -6.75,
+    -3.81,
+    -0.15
+   ],
+   "door_wall": 3
+  },
+  "decoration": 0.28,
+  "renovations": [
+   {
+    "year": 2012,
+    "what": "roof",
+    "to": "roof_comp"
+   }
+  ],
+  "condition": {
+   "maintenance": 0.47,
+   "weathering": 0.66
+  },
+  "value": "economical",
+  "landscape": {
+   "lawn": "front_back",
+   "trees": 4,
+   "shrubs": 3,
+   "beds": 0,
+   "fence": "back",
+   "driveway": "concrete",
+   "path": "front"
+  },
+  "reasons": {
+   "stories": "map height 6.5 m less roof rise 2.2 m: walls 4.3 m, two storeys",
+   "style": "split_level: 1965-1980 mix, less of what the street has already; fits two storeys and a gabled roof",
+   "era": "no year-built data: through street: built 1965-1980 (no year-built data yet); this house about 1972",
+   "materials": "siding t111: common for split_level in 1965-1980",
+   "size": "111 m2 (1195 ft2) heated: medium, 2 bedrooms",
+   "roof": "map roof gabled: gable; pitch 25 deg from rise 2.2 m over 9.3 m",
+   "garage": "no garage wing: a 1-car bay at the end of the main block, away from the door"
+  }
+ },
+ "plan": {
+  "floors": [
+   {
+    "level": 0,
+    "y": 0,
+    "h": 2.44,
+    "rooms": [
+     {
+      "id": "r1",
+      "name": "garage",
+      "kind": "garage",
+      "rect": [
+       -7.41,
+       -6.75,
+       -3.81,
+       -0.15
+      ]
+     },
+     {
+      "id": "r2",
+      "name": "living room",
+      "kind": "living",
+      "rect": [
+       -3.81,
+       -6.59,
+       1.04,
+       -0.15
+      ]
+     },
+     {
+      "id": "r3",
+      "name": "kitchen",
+      "kind": "kitchen",
+      "rect": [
+       -3.81,
+       -9.15,
+       1.04,
+       -6.59
+      ]
+     },
+     {
+      "id": "r4",
+      "name": "stairs",
+      "kind": "stairs",
+      "rect": [
+       1.04,
+       -6.62,
+       3.04,
+       -5.52
+      ],
+      "stair": "s0"
+     }
+    ],
+    "doors": [
+     {
+      "a": "out",
+      "b": "r2",
+      "x": 0,
+      "z": -0.15,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "front"
+     },
+     {
+      "a": "r2",
+      "b": "r1",
+      "x": -3.81,
+      "z": -5.99,
+      "w": 0.9,
+      "wall": "x",
+      "kind": "door"
+     },
+     {
+      "a": "r2",
+      "b": "r3",
+      "x": 0.49,
+      "z": -6.59,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r2",
+      "b": "r4",
+      "x": 1.04,
+      "z": -6.05,
+      "w": 0.97,
+      "wall": "x",
+      "kind": "opening"
+     },
+     {
+      "a": "out",
+      "b": "r1",
+      "x": -5.61,
+      "z": -0.15,
+      "w": 2.7,
+      "wall": "z",
+      "kind": "garage"
+     },
+     {
+      "a": "out",
+      "b": "r3",
+      "x": -1.41,
+      "z": -9.15,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "back"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r1",
+      "x": -7.41,
+      "z": -3.45,
+      "w": 0.8,
+      "h": 0.5,
+      "sill": 1.5,
+      "kind": "single_hung",
+      "wall": "x"
+     },
+     {
+      "room": "r2",
+      "x": -2.25,
+      "z": -0.15,
+      "w": 1.8,
+      "h": 1.3,
+      "sill": 0.75,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r3",
+      "x": 0.14,
+      "z": -9.15,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1.05,
+      "kind": "single_hung",
+      "wall": "z"
+     }
+    ]
+   },
+   {
+    "level": 1,
+    "y": 1.35,
+    "h": 2.44,
+    "rooms": [
+     {
+      "id": "r0",
+      "name": "bedroom",
+      "kind": "bedroom",
+      "rect": [
+       4.19,
+       -5.52,
+       7.39,
+       -0.15
+      ]
+     },
+     {
+      "id": "r5",
+      "name": "bathroom",
+      "kind": "bathroom",
+      "rect": [
+       1.04,
+       -5.52,
+       4.19,
+       -0.15
+      ]
+     },
+     {
+      "id": "r6",
+      "name": "bedroom 2",
+      "kind": "bedroom",
+      "rect": [
+       1.04,
+       -9.15,
+       5.17,
+       -6.62
+      ]
+     },
+     {
+      "id": "r7",
+      "name": "laundry room",
+      "kind": "laundry",
+      "rect": [
+       5.17,
+       -9.15,
+       7.34,
+       -6.62
+      ]
+     },
+     {
+      "id": "r8",
+      "name": "stairs 2",
+      "kind": "stairs",
+      "rect": [
+       1.04,
+       -6.62,
+       3.04,
+       -5.52
+      ],
+      "stair": "s0"
+     },
+     {
+      "id": "r9",
+      "name": "hall",
+      "kind": "hall",
+      "rect": [
+       3.04,
+       -6.62,
+       7.39,
+       -5.52
+      ]
+     }
+    ],
+    "doors": [
+     {
+      "a": "r8",
+      "b": "r9",
+      "x": 3.04,
+      "z": -6.07,
+      "w": 1,
+      "wall": "x",
+      "kind": "opening"
+     },
+     {
+      "a": "r9",
+      "b": "r0",
+      "x": 4.74,
+      "z": -5.52,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r9",
+      "b": "r7",
+      "x": 5.72,
+      "z": -6.62,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r9",
+      "b": "r6",
+      "x": 4.62,
+      "z": -6.62,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r9",
+      "b": "r5",
+      "x": 3.62,
+      "z": -5.52,
+      "w": 0.7,
+      "wall": "z",
+      "kind": "door"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r0",
+      "x": 7.39,
+      "z": -2.87,
+      "w": 1.2,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "x"
+     },
+     {
+      "room": "r0",
+      "x": 5.79,
+      "z": -0.15,
+      "w": 1.2,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r5",
+      "x": 2.59,
+      "z": -0.15,
+      "w": 0.6,
+      "h": 0.6,
+      "sill": 1.4,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r6",
+      "x": 3.09,
+      "z": -9.15,
+      "w": 1.2,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r7",
+      "x": 7.34,
+      "z": -7.9,
+      "w": 0.6,
+      "h": 0.6,
+      "sill": 1.3,
+      "kind": "single_hung",
+      "wall": "x"
+     }
+    ]
+   }
+  ],
+  "stairs": [
+   {
+    "from": 0,
+    "to": 1,
+    "rect": [
+     1.04,
+     -6.62,
+     3.04,
+     -5.52
+    ],
+    "rooms": [
+     "r4",
+     "r8"
+    ],
+    "rise": 1.35,
+    "up": "+x",
+    "landing": 0,
+    "risers": 8
+   }
+  ]
+ },
+ "exterior": {
+  "footprint": [
+   [
+    7.558,
+    0
+   ],
+   [
+    7.527,
+    -9.309
+   ],
+   [
+    -7.589,
+    -9.309
+   ],
+   [
+    -7.558,
+    0
+   ]
+  ],
+  "stories": 2,
+  "floor_h": 2.7,
+  "foundation_h": 0.45,
+  "split_level": true,
+  "roof": {
+   "type": "gable",
+   "pitch_deg": 25,
+   "ridge_deg": 0,
+   "overhang_m": 0.55,
+   "material": "roof_comp",
+   "colour": "#3b3b3a",
+   "parts": [
+    {
+     "rect": [
+      -7.41,
+      -9.15,
+      7.34,
+      -0.15
+     ],
+     "type": "gable",
+     "ridge_deg": 0
+    }
+   ]
+  },
+  "windows": [
+   {
+    "wall": 2,
+    "at": 5.86,
+    "floor": 0,
+    "w": 0.8,
+    "h": 0.5,
+    "sill": 1.5,
+    "style": "single_hung"
+   },
+   {
+    "wall": 3,
+    "at": 5.3,
+    "floor": 0,
+    "w": 1.8,
+    "h": 1.3,
+    "sill": 0.75,
+    "style": "single_hung"
+   },
+   {
+    "wall": 1,
+    "at": 7.39,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1.05,
+    "style": "single_hung"
+   },
+   {
+    "wall": 0,
+    "at": 2.87,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
+    "wall": 3,
+    "at": 13.35,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
+    "wall": 3,
+    "at": 10.15,
+    "floor": 1,
+    "w": 0.6,
+    "h": 0.6,
+    "sill": 1.4,
+    "style": "single_hung"
+   },
+   {
+    "wall": 1,
+    "at": 4.44,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
+    "wall": 0,
+    "at": 7.9,
+    "floor": 1,
+    "w": 0.6,
+    "h": 0.6,
+    "sill": 1.3,
+    "style": "single_hung"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 3,
+    "at": 7.56,
+    "w": 0.9,
+    "h": 2.03,
+    "kind": "front"
+   },
+   {
+    "wall": 3,
+    "at": 1.95,
+    "w": 2.7,
+    "h": 2.13,
+    "kind": "garage"
+   },
+   {
+    "wall": 1,
+    "at": 8.94,
+    "w": 0.9,
+    "h": 2.03,
+    "kind": "back"
+   }
+  ],
+  "garage": {
+   "type": "attached",
+   "bays": 1,
+   "rect": [
+    -7.41,
+    -6.75,
+    -3.81,
+    -0.15
+   ],
+   "door": {
+    "wall": 3,
+    "at": 1.95,
+    "w": 2.7,
+    "h": 2.13,
+    "kind": "garage"
+   }
+  },
+  "porch": {
+   "wall": 3,
+   "from": 6.26,
+   "to": 8.86,
+   "depth": 1.2,
+   "roof": false,
+   "steps": 3
+  },
+  "chimney": null,
+  "dormers": []
+ },
+ "search_rooms": [
+  "kitchen",
+  "living room",
+  "bedroom",
+  "bedroom 2",
+  "bathroom",
+  "garage",
+  "laundry room"
+ ],
+ "scores": {
+  "max_similarity": 0.653,
+  "nearest": [
+   {
+    "id": "0879657f9126",
+    "score": 0.653
+   },
+   {
+    "id": "6d1a428ccbdc",
+    "score": 0.648
+   },
+   {
+    "id": "73173379bdd9",
+    "score": 0.521
+   },
+   {
+    "id": "ae9933078fba",
+    "score": 0.373
+   },
+   {
+    "id": "52f9c221ba71",
+    "score": 0.551
+   },
+   {
+    "id": "ca55ece46189",
+    "score": 0.396
+   },
+   {
+    "id": "c365365378af",
+    "score": 0.385
+   },
+   {
+    "id": "401d343634d4",
+    "score": 0.464
+   },
+   {
+    "id": "61ed5a89a324",
+    "score": 0.399
+   },
+   {
+    "id": "de9f534b1bfd",
+    "score": 0.444
+   },
+   {
+    "id": "2f3d80e4e722",
+    "score": 0.378
+   },
+   {
+    "id": "77a68850dbaa",
+    "score": 0.368
+   },
+   {
+    "id": "c7967f36a514",
+    "score": 0.348
+   },
+   {
+    "id": "1fca29adf11c",
+    "score": 0.55
+   },
+   {
+    "id": "fd70adaf2e25",
+    "score": 0.346
+   }
+  ],
+  "by_part": {
+   "silhouette": 0.418,
+   "roof": 0.95,
+   "openings": 0.45,
+   "details": 0.847,
+   "materials": 0.75,
+   "proportions": 0.886,
+   "colours": 0
+  }
+ },
+ "validation": {
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "repairs": []
+ },
+ "texture": {
+  "id": "1d3ae3605c11",
+  "year": 1972,
+  "condition": 0.47,
+  "walls": {
+   "primary": "siding_t111",
+   "accent": null
+  },
+  "roof": {
+   "material": "roof_comp",
+   "colour": "#3b3b3a"
+  },
+  "renovations": [
+   {
+    "year": 2012,
+    "what": "reroof",
+    "material": "roof_comp"
+   }
+  ],
+  "north_faces": [
+   1
+  ],
+  "avoid_colors": [
+   "#8a4b3c",
+   "#4f5d4a"
+  ]
+ },
+ "yard": {
+  "id": "1d3ae3605c11",
+  "w": 15.15,
+  "d": 9.31,
+  "x1": -7.59,
+  "x2": 7.56,
+  "year": 1972,
+  "z_front": 0,
+  "garage": "left",
+  "garage_w": 3.6,
+  "door_x": 0,
+  "upkeep": 0.47
+ }
+}

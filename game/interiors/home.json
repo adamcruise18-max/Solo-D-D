@@ -527,6 +527,7 @@
    "h": 0.004,
    "d": 4.2,
    "room": "kitchen",
+   "finish": "kitchen",
    "color": [
     0.62,
     0.6,
@@ -545,6 +546,7 @@
    "h": 0.004,
    "d": 4.2,
    "room": "living room",
+   "finish": "living room",
    "color": [
     0.42,
     0.27,
@@ -563,6 +565,7 @@
    "h": 0.004,
    "d": 4.2,
    "room": "bedroom",
+   "finish": "bedroom",
    "color": [
     0.45,
     0.42,
@@ -581,6 +584,7 @@
    "h": 0.004,
    "d": 4.2,
    "room": "bathroom",
+   "finish": "bathroom",
    "color": [
     0.7,
     0.72,
@@ -599,6 +603,7 @@
    "h": 0.004,
    "d": 4.2,
    "room": "second bedroom",
+   "finish": "second bedroom",
    "color": [
     0.5,
     0.44,
@@ -617,6 +622,7 @@
    "h": 0.004,
    "d": 4.2,
    "room": "garage",
+   "finish": "garage",
    "color": [
     0.38,
     0.38,
@@ -635,6 +641,7 @@
    "h": 0.004,
    "d": 14.8,
    "room": "hall",
+   "finish": "hall",
    "color": [
     0.4,
     0.26,
