@@ -45,6 +45,18 @@ def _remove(col):
     bpy.data.collections.remove(col)
 
 
+def flatten(col):
+    """No parents and no empties in a stream file: convertBlenderCollection does not convert
+    children ("Object's children are not converted during runtime"), and empties only cost time."""
+    for o in list(col.all_objects):
+        if o.parent is not None:
+            m = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = m
+    for o in [o for o in col.all_objects if o.type == 'EMPTY' and o.instance_type == 'NONE']:
+        bpy.data.objects.remove(o)
+
+
 def export_insides(blds, origins, log=print):
     """Write each building's inside to its own file and take it out of the main file.
     blds: homeblock.buildings(); origins: homeblock.origins(). Returns the index dict."""
@@ -57,6 +69,7 @@ def export_insides(blds, origins, log=print):
         col = bpy.data.collections.get(name)
         if col is None or name in KEEP:
             continue
+        flatten(col)
         f = 'in_%s.blend' % safe(b['layout']['key'])
         path = os.path.join(STREAM, f)
         bpy.data.libraries.write(path, {col}, path_remap='RELATIVE_ALL', compress=True)

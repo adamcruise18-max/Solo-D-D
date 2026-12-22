@@ -64,6 +64,7 @@ def _shot(name):
 
 
 _dt = []  # frame times (s) of the measure now running
+SHOTS = bool(os.environ.get('LL_SPEED_SHOTS'))  # speed mode: a picture inside each house (cloud checks)
 
 
 def _speed_plan(ring1):
@@ -71,7 +72,7 @@ def _speed_plan(ring1):
     for did in ring1[:5]:
         P += [('door', did), ('wait_s', 3), ('measure', 'street ' + did)]
     for did in ring1[:3]:
-        P += [('door', did), ('enter', did), ('wait_s', 3), ('measure', 'inside ' + did),
+        P += [('door', did), ('enter', did), ('wait_s', 3)] + ([('shot', 'inside_' + did)] if SHOTS else []) + [('measure', 'inside ' + did),
               ('room', 0), ('wait_s', 2), ('measure', 'room ' + did), ('leave', None)]
     return P + [('end', None)]
 
