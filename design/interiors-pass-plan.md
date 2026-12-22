@@ -153,6 +153,32 @@ id) and 2 civic buildings (kind 5). No door has a place id.
   `python3 game/test_interiors.py` (every built door, and the stream index), the plan sheet
   and top renders of some houses.
 
+## Inside textures (2026-12-22)
+
+The visual quality thread found that walls, ceilings and floors inside had one plain colour, and
+that paint, wood and carpet textures are the largest visual gain for the rooms. The coordinator
+asked for them after ring 2, reusing the texture library (PR 81).
+
+- **Data**: `game/interiors/finishes.json`. Walls: painted plaster (`stucco/PaintedPlaster017`,
+  smooth normal). Ceilings: plaster (`stucco/Plaster001`). Floors by finish key (the keys of
+  `sets.json` finish.floor): wood planks for the living room, hall and stairs, carpet for
+  bedrooms and offices, tile for kitchens, bathrooms and laundry rooms, concrete for garages
+  and utility rooms. The part colour of the layout stays the tint, so the house paint and the
+  floor colours do not change; the texture adds the grain.
+- **Carpet and tile** are made in the shader (noise and a tile grid), because the library has
+  no carpet or floor tile set and this session cannot download one. A photo set can replace
+  them later in the data file only.
+- **Code**: `game/inside_look.py`. `surface_for(part)` (pure: part to surface, tested in
+  `game/test_inside_look.py`) and `dress(obj, part)` (bpy: material and box UVs, from
+  `game/build_exterior.py` `material()` and `box_uv()`, no bpy.ops, so it runs in UPBGE).
+  `build_interior.build()` calls it for floor finishes, walls, ceilings and steps at the detail
+  and qa stages. With no texture library (env `LL_TEXTURES` or the project files), the plain
+  colours stay.
+- **Layouts**: a floor finish part has `finish` (its key). `dnadress.mjs` and `layout.mjs`
+  write it; for an older layout the key comes from the colour.
+- **QA**: room renders before and after (`tools/interiors/render.py`, CPU Cycles) in
+  `production/qa/evidence/interiors/`.
+
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
 - Same seed, same rooms: no `Math.random()`, no `random` in Python.
