@@ -92,6 +92,18 @@ test('each room kind gets its furniture', () => {
   });
 });
 
+test('no two walls overlap (two faces in one plane flicker in the game and show black in renders)', () => {
+  lays.forEach((lay, i) => {
+    const B = lay.parts.filter((p) => p.kind === 'wall').map((p) => [p.x - p.w / 2, p.x + p.w / 2, p.y, p.y + p.h, p.z - p.d / 2, p.z + p.d / 2]);
+    for (let a = 0; a < B.length; a++) {
+      for (let b = a + 1; b < B.length; b++) {
+        const ov = [0, 2, 4].every((k) => Math.min(B[a][k + 1], B[b][k + 1]) - Math.max(B[a][k], B[b][k]) > 0.002);
+        assert.ok(!ov, `${dnas[i].id}: walls ${a} and ${b} overlap`);
+      }
+    }
+  });
+});
+
 test('stairs: steps climb from the lower floor to the upper floor', () => {
   let n = 0;
   dnas.forEach((d, i) => {

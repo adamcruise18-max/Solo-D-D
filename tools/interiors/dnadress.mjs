@@ -131,6 +131,7 @@ function walls(dna, R, add) {
   }
 
   const where = new Map(); // line key -> runs, to put panes in the middle of their wall
+  const boxes = []; // wall boxes { x1, x2, y1, y2, z1, z2 } before the corner cuts
   for (const [key, L] of lines) {
     const ts = [...new Set(L.segs.flatMap((g) => [g.t0, g.t1]))].sort((a, b) => a - b);
     const runs = [];
@@ -164,13 +165,24 @@ function walls(dna, R, add) {
       const holes = L.holes.filter((h) => h.t1 > run.a && h.t0 < run.b);
       for (const p of solid(run.a - ext[0], run.b + ext[1], run.y0, run.y1, holes)) {
         for (const [y0, y1] of p.ranges) {
-          const mid = (p.a + p.b) / 2, len = p.b - p.a;
-          add(L.ax === 'x'
-            ? { group: 'shell', model: null, kind: 'wall', x: L.c + off, y: y0, z: mid, w: thick, h: y1 - y0, d: len, color: COLOR.wall }
-            : { group: 'shell', model: null, kind: 'wall', x: mid, y: y0, z: L.c + off, w: len, h: y1 - y0, d: thick, color: COLOR.wall });
+          const [c0, c1] = [L.c + off - thick / 2, L.c + off + thick / 2];
+          boxes.push(L.ax === 'x' ? { x1: c0, x2: c1, z1: p.a, z2: p.b, y1: y0, y2: y1, outer: !!run.dir }
+            : { x1: p.a, x2: p.b, z1: c0, z2: c1, y1: y0, y2: y1, outer: !!run.dir });
         }
       }
     }
+  }
+  // Walls that meet overlap at the corners. Cut each wall by the walls before it, so that no two
+  // faces lie in one plane (such faces flicker in the game and show black lines in renders).
+  boxes.sort((a, b) => b.outer - a.outer);
+  const done = [];
+  for (const b of boxes) {
+    let pieces = [b];
+    for (const q of done) pieces = pieces.flatMap((p) => minus(p, q));
+    done.push(...pieces);
+  }
+  for (const b of done) {
+    add({ group: 'shell', model: null, kind: 'wall', x: (b.x1 + b.x2) / 2, y: b.y1, z: (b.z1 + b.z2) / 2, w: b.x2 - b.x1, h: b.y2 - b.y1, d: b.z2 - b.z1, color: COLOR.wall });
   }
 
   // glass in each window, a closed panel in each outside door (in the middle of the wall)
@@ -183,10 +195,24 @@ function walls(dna, R, add) {
     const thin = q.kind === 'glass' || q.type === 'patio' ? SHELL.glass : SHELL.panel;
     const color = q.kind === 'glass' || q.type === 'patio' ? COLOR.glass : q.type === 'garage' ? trim : door;
     const c = snap[q.ax](q.c) + off;
+    const e = 0.002; // a little smaller than the hole: no face in the plane of the hole's sides
     add(q.ax === 'x'
-      ? { group: 'shell', model: null, kind: q.kind, x: c, y: q.y0, z: q.t, w: thin, h: q.y1 - q.y0, d: q.w, color, room: q.room }
-      : { group: 'shell', model: null, kind: q.kind, x: q.t, y: q.y0, z: c, w: q.w, h: q.y1 - q.y0, d: thin, color, room: q.room });
+      ? { group: 'shell', model: null, kind: q.kind, x: c, y: q.y0 + e, z: q.t, w: thin, h: q.y1 - q.y0 - 2 * e, d: q.w - 2 * e, color, room: q.room }
+      : { group: 'shell', model: null, kind: q.kind, x: q.t, y: q.y0 + e, z: c, w: q.w - 2 * e, h: q.y1 - q.y0 - 2 * e, d: thin, color, room: q.room });
   }
+}
+
+// box a minus box b ({ x1, x2, y1, y2, z1, z2 }): the parts of a outside b (at most 6 boxes)
+function minus(a, b) {
+  const E = 1e-6;
+  if (a.x1 >= b.x2 - E || b.x1 >= a.x2 - E || a.y1 >= b.y2 - E || b.y1 >= a.y2 - E || a.z1 >= b.z2 - E || b.z1 >= a.z2 - E) return [a];
+  const out = [];
+  const r = { ...a };
+  for (const [lo, hi] of [['x1', 'x2'], ['z1', 'z2'], ['y1', 'y2']]) {
+    if (r[lo] < b[lo]) { out.push({ ...r, [hi]: b[lo] }); r[lo] = b[lo]; }
+    if (r[hi] > b[hi]) { out.push({ ...r, [lo]: b[hi] }); r[hi] = b[hi]; }
+  }
+  return out.filter((q) => q.x2 - q.x1 > 1e-3 && q.y2 - q.y1 > 1e-3 && q.z2 - q.z1 > 1e-3);
 }
 
 // [a, b] x [y0, y1] minus the holes: vertical strips, each with its solid height ranges
