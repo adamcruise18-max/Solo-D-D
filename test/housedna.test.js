@@ -154,8 +154,9 @@ test('a later batch keeps the frozen houses as they are and scores new houses ag
   assert.ok(res.houses.some((d) => d.scores.nearest.some((q) => ids.has(q.id))), 'new houses do not see the frozen ones');
   for (const d of frozen) assert.deepEqual(res.neighbourhoods[d.neighbourhood], full.neighbourhoods[d.neighbourhood]);
   for (const d of res.houses) assert.ok(res.neighbourhoods[d.neighbourhood], `${d.id}: no neighbourhood`);
-  const counts = generateAreaFull(houses).variety.counts;
-  assert.deepEqual(res.variety.counts, counts, 'variety counts must cover frozen and new houses');
+  const styles = {};
+  for (const d of [...frozen, ...res.houses]) styles[d.arch.style] = (styles[d.arch.style] ?? 0) + 1;
+  for (const [st, n] of Object.entries(styles)) assert.equal(res.variety.counts[`area|style:${st}`], n, `variety must count frozen and new ${st} houses`);
 });
 
 test('a street that crosses a cell line stays one development', () => {

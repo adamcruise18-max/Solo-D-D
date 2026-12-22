@@ -1023,6 +1023,17 @@ const slug = (s) => String(s ?? 'no street').toLowerCase().replace(/[^a-z0-9]+/g
 function neighbourhood(g, nbs, mean) {
   const key = `nb:${g.h.door.cell}:${slug(g.h.door.street)}`;
   if (nbs[key]) return nbs[key];
+  // A street that crosses a cell line is one development: copy the look of its first part.
+  const street = g.h.door.street;
+  const root = street ? Object.values(nbs).find((n) => n.street === street && !n.inherited_from) : null;
+  if (root) {
+    nbs[key] = {
+      ...root, id: key, cell: g.h.door.cell, template: { ...root.template }, mix: { ...root.mix },
+      mean_footprint_m2: Math.round(mean), reasons: [...root.reasons, `same street as ${root.id}: one development`],
+      inherited_from: root.id,
+    };
+    return nbs[key];
+  }
   const rng = rngFor(key);
   const pattern = !g.h.door.street ? 'none' : CULDESAC.test(g.h.door.street) ? 'culdesac' : 'grid';
   const period = wpick(rng, STREET_ERAS[pattern]);
@@ -1306,36 +1317,46 @@ function scoreOne(d, list, byId) {
 }
 
 /** Make DNA for a list of houses: { houses, neighbourhoods, variety }. */
+// opts.frozen: DNA of houses made in an earlier batch. They are not changed and not returned,
+// but new houses are scored against them and count them for variety. opts.neighbourhoods: the
+// neighbourhoods of the earlier batches (neighbourhoods.json); a street there keeps its look.
 export function generateAreaFull(houses, opts = {}) {
   const fix = opts.fix ?? { D: 0.1, cell_m: 256 };
   const memory = { counts: {}, regenerated: [] };
-  const nbs = {};
+  const old = opts.neighbourhoods ?? {};
+  const nbs = { ...old };
+  const frozen = opts.frozen ?? [];
+  for (const d of frozen) memoryAdd(memory, d, 1);
   const geo = houses.map((h) => prepare(h, fix));
-  // mean footprint per street, for value
+  // mean footprint per street, for value (a street from an earlier batch keeps its mean)
   const means = {};
-  for (const g of geo) { const k = `nb:${g.h.door.cell}:${slug(g.h.door.street)}`; (means[k] ??= []).push(g.fp.area); }
-  const meanOf = (g) => { const l = means[`nb:${g.h.door.cell}:${slug(g.h.door.street)}`]; return sum(l) / l.length; };
-  const out = [];
+  const keyOf = (g) => `nb:${g.h.door.cell}:${slug(g.h.door.street)}`;
+  for (const g of geo) (means[keyOf(g)] ??= []).push(g.fp.area);
+  const meanOf = (g) => { const k = keyOf(g); return old[k] ? old[k].mean_footprint_m2 : sum(means[k]) / means[k].length; };
+  const n0 = frozen.length;
+  const out = [...frozen];
   for (const g of geo) { const d = makeHouse(g, 0, nbs, memory, meanOf(g)); memoryAdd(memory, d, 1); out.push(d); }
   for (let round = 0; round < LIMITS.maxAttempts; round++) {
-    const bad = out.map((d, i) => ({ d, i, s: scoreOne(d, out) })).filter((q) => q.s.max_similarity > LIMITS.similar);
+    const bad = [];
+    for (let i = n0; i < out.length; i++) { const s = scoreOne(out[i], out); if (s.max_similarity > LIMITS.similar) bad.push({ d: out[i], i }); }
     if (!bad.length) break;
     for (const { d, i } of bad) {
       memoryAdd(memory, d, -1);
-      const nd = makeHouse(geo[i], d.attempt + 1, nbs, memory, meanOf(geo[i]));
+      const nd = makeHouse(geo[i - n0], d.attempt + 1, nbs, memory, meanOf(geo[i - n0]));
       memoryAdd(memory, nd, 1);
       memory.regenerated.push({ id: d.id, attempt: nd.attempt });
       out[i] = nd;
     }
   }
-  for (const d of out) {
+  const made = out.slice(n0);
+  for (const d of made) {
     d.scores = scoreOne(d, out);
     // the two nearest houses' wall colours, so the textures step does not repeat them
     d.texture.avoid_colors = d.scores.nearest.slice(0, 2).map((q) => out.find((o) => o.id === q.id).arch.colours.wall);
     if (d.scores.max_similarity > LIMITS.similar) d.validation.similarity_exception = `kept after ${d.attempt + 1} tries: tract houses on one street`;
   }
   const variety = { counts: Object.fromEntries(Object.entries(memory.counts).filter(([, v]) => v > 0).sort()), regenerated: memory.regenerated };
-  return { houses: out, neighbourhoods: nbs, variety };
+  return { houses: made, neighbourhoods: nbs, variety };
 }
 
 /** DNA for each house (see generateAreaFull). */
