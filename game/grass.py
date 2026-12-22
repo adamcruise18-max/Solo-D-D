@@ -292,6 +292,8 @@ def build(scene, ground_objs=None, lots=(), area=None, chunk_m=CHUNK_M, seed=1, 
     Returns {'chunks', 'tufts', 'tris', 'max_tris', 'max_chunks', 'mean_tris', 'mean_chunks'}."""
     import bpy
     rng = np.random.default_rng(seed)
+    for vl in scene.view_layers:  # a child's matrix_world follows a new parent only after this
+        vl.update()
     if ground_objs is None:
         ground_objs = [o for o in scene.objects if o.type == 'MESH' and any(
             m and m.name in MAT_KIND for m in o.data.materials)]

@@ -115,6 +115,39 @@ class Build(unittest.TestCase):
             zs = [v.co.z + o.location.z for v in o.data.vertices]
             self.assertGreaterEqual(min(zs), 1 - G.SINK - 1e-5)
 
+    def test_build_reads_world_place_of_parented_yards(self):
+        """Yards hang under a house empty; the tufts must stand on the lawn in the world, not at
+        the lawn's local place (bug: no blades in the ring 1 front yards)."""
+        try:
+            import bpy
+        except ImportError:
+            self.skipTest('no bpy')
+        for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+            bpy.data.objects.remove(o)
+        root = bpy.data.objects.new('house_x', None)
+        bpy.context.scene.collection.objects.link(root)
+        root.location = (200.0, -120.0, 3.0)
+        me = bpy.data.meshes.new('lawn2')
+        me.from_pydata([(-5, -5, 0), (5, -5, 0), (5, 5, 0), (-5, 5, 0)], [], [(0, 1, 2, 3)])
+        mat = bpy.data.materials.new('yard_grass_winter')
+        me.materials.append(mat)
+        ob = bpy.data.objects.new('x_ground0', me)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = root  # no depsgraph update after this, as in yard_build.build_houses
+        try:
+            rep = G.build(bpy.context.scene, [ob], log=lambda *a: None)
+            self.assertGreater(rep['tufts'], 500)
+            for o in [o for o in bpy.data.objects if G.parse_name(o.name)]:
+                xs = [v.co.x + o.location.x for v in o.data.vertices]
+                ys = [v.co.y + o.location.y for v in o.data.vertices]
+                self.assertGreater(min(xs), 194)
+                self.assertLess(max(ys), -114)
+        finally:  # leave bpy as it was for the other tests
+            for o in [o for o in bpy.data.objects if G.parse_name(o.name)] + [ob, root]:
+                bpy.data.objects.remove(o)
+            bpy.data.meshes.remove(me)
+            bpy.data.materials.remove(mat)
+
 
 if __name__ == '__main__':
     unittest.main()
