@@ -1036,5 +1036,231 @@
    "through street: built 1981-1999 (no year-built data yet)",
    "template craftsman: the most common style of that time here"
   ]
+ },
+ "nb:1,1:southwest-deline-street": {
+  "id": "nb:1,1:southwest-deline-street",
+  "cell": "1,1",
+  "street": "Southwest Deline Street",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1955,
+  "template": {
+   "style": "cape_cod",
+   "material": "siding_lap_vinyl",
+   "colours": "grey"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.71,
+  "mean_footprint_m2": 177,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template cape_cod: the most common style of that time here",
+   "same street as nb:0,1:southwest-deline-street: one development"
+  ],
+  "inherited_from": "nb:0,1:southwest-deline-street"
+ },
+ "nb:1,1:southwest-187th-avenue": {
+  "id": "nb:1,1:southwest-187th-avenue",
+  "cell": "1,1",
+  "street": "Southwest 187th Avenue",
+  "pattern": "grid",
+  "period": "1965-1980",
+  "base_year": 1969,
+  "template": {
+   "style": "split_level",
+   "material": "siding_lap_wood",
+   "colours": "earth"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.71,
+  "mean_footprint_m2": 320,
+  "reasons": [
+   "through street: built 1965-1980 (no year-built data yet)",
+   "template split_level: the most common style of that time here",
+   "same street as nb:1,0:southwest-187th-avenue: one development"
+  ],
+  "inherited_from": "nb:1,0:southwest-187th-avenue"
+ },
+ "nb:1,1:southwest-rosa-road": {
+  "id": "nb:1,1:southwest-rosa-road",
+  "cell": "1,1",
+  "street": "Southwest Rosa Road",
+  "pattern": "grid",
+  "period": "2000-2025",
+  "base_year": 2014,
+  "template": {
+   "style": "farmhouse",
+   "material": "siding_lap_wood",
+   "colours": "white"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.78,
+  "mean_footprint_m2": 215,
+  "reasons": [
+   "through street: built 2000-2025 (no year-built data yet)",
+   "template farmhouse: the most common style of that time here",
+   "same street as nb:0,1:southwest-rosa-road: one development"
+  ],
+  "inherited_from": "nb:0,1:southwest-rosa-road"
+ },
+ "nb:1,1:no-street": {
+  "id": "nb:1,1:no-street",
+  "cell": "1,1",
+  "street": null,
+  "pattern": "none",
+  "period": "1965-1980",
+  "base_year": 1975,
+  "template": {
+   "style": "traditional",
+   "material": "brick_veneer",
+   "colours": "blue"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.74,
+  "mean_footprint_m2": 123,
+  "reasons": [
+   "no street name: built 1965-1980 (no year-built data yet)",
+   "template traditional: the most common style of that time here"
+  ]
+ },
+ "nb:1,1:southwest-hawkeye-lane": {
+  "id": "nb:1,1:southwest-hawkeye-lane",
+  "cell": "1,1",
+  "street": "Southwest Hawkeye Lane",
+  "pattern": "culdesac",
+  "period": "1965-1980",
+  "base_year": 1976,
+  "template": {
+   "style": "mid_century",
+   "material": "siding_lap_wood",
+   "colours": "grey"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.65,
+  "mean_footprint_m2": 130,
+  "reasons": [
+   "cul-de-sac street name: built 1965-1980 (no year-built data yet)",
+   "template mid_century: the most common style of that time here"
+  ]
+ },
+ "nb:1,1:southwest-186th-place": {
+  "id": "nb:1,1:southwest-186th-place",
+  "cell": "1,1",
+  "street": "Southwest 186th Place",
+  "pattern": "culdesac",
+  "period": "1965-1980",
+  "base_year": 1971,
+  "template": {
+   "style": "ranch",
+   "material": "brick_veneer",
+   "colours": "cream"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.77,
+  "mean_footprint_m2": 124,
+  "reasons": [
+   "cul-de-sac street name: built 1965-1980 (no year-built data yet)",
+   "template ranch: the most common style of that time here",
+   "same street as nb:1,0:southwest-186th-place: one development"
+  ],
+  "inherited_from": "nb:1,0:southwest-186th-place"
+ },
+ "nb:1,1:southwest-185th-avenue": {
+  "id": "nb:1,1:southwest-185th-avenue",
+  "cell": "1,1",
+  "street": "Southwest 185th Avenue",
+  "pattern": "grid",
+  "period": "1965-1980",
+  "base_year": 1970,
+  "template": {
+   "style": "split_level",
+   "material": "siding_t111",
+   "colours": "grey"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.75,
+  "mean_footprint_m2": 191,
+  "reasons": [
+   "through street: built 1965-1980 (no year-built data yet)",
+   "template split_level: the most common style of that time here",
+   "same street as nb:1,0:southwest-185th-avenue: one development"
+  ],
+  "inherited_from": "nb:1,0:southwest-185th-avenue"
+ },
+ "nb:1,1:southwest-187th-place": {
+  "id": "nb:1,1:southwest-187th-place",
+  "cell": "1,1",
+  "street": "Southwest 187th Place",
+  "pattern": "culdesac",
+  "period": "1946-1964",
+  "base_year": 1950,
+  "template": {
+   "style": "ranch",
+   "material": "siding_t111",
+   "colours": "green"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.69,
+  "mean_footprint_m2": 194,
+  "reasons": [
+   "cul-de-sac street name: built 1946-1964 (no year-built data yet)",
+   "template ranch: the most common style of that time here"
+  ]
+ },
+ "nb:1,1:southwest-tara-meadows-court": {
+  "id": "nb:1,1:southwest-tara-meadows-court",
+  "cell": "1,1",
+  "street": "Southwest Tara Meadows Court",
+  "pattern": "culdesac",
+  "period": "1981-1999",
+  "base_year": 1991,
+  "template": {
+   "style": "traditional",
+   "material": "brick_veneer",
+   "colours": "grey"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.53,
+  "mean_footprint_m2": 99,
+  "reasons": [
+   "cul-de-sac street name: built 1981-1999 (no year-built data yet)",
+   "template traditional: the most common style of that time here"
+  ]
  }
 }
