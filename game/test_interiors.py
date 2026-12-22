@@ -130,7 +130,8 @@ def check_dna(lay, did, o):
                 assert not overlap(foot(f), foot(w)), ('in a wall', f['kind'], f['room'])
     for i, a in enumerate(furn):
         for b in furn[i + 1:]:
-            assert a['base'] != b['base'] or not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
+            stacked = abs(b['y'] - (a['y'] + a['h'])) < 1e-6 or abs(a['y'] - (b['y'] + b['h'])) < 1e-6  # a dryer on the washer
+            assert a['base'] != b['base'] or stacked or not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
     ex = lay['start']['x']  # the 1.6 x 2 m inside the front door is clear
     for p in [f for f in furn if f['base'] == 0] + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == q['base'] == 0 and q['kind'] not in ('rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter', 'mail_pile')]:  # flat things may lie there
         assert not overlap(foot(p), (ex - 0.8, ex + 0.8, -2.0, 0.0), 0.0), ('blocks the door', p['kind'])
@@ -138,7 +139,7 @@ def check_dna(lay, did, o):
     assert len(det) == len(lay['parts'])
     floor = [p for p in det if p.get('poly')]  # the ground floor: the footprint in Blender x, y
     assert len(floor) == 1 and len(floor[0]['poly']) == len(dna['exterior']['footprint'])
-    up = [(p, q) for p, q in zip(lay['parts'], det) if p['group'] == 'fixture' and p['base'] > 0]
+    up = [(p, q) for p, q in zip(lay['parts'], det) if p['group'] == 'fixture' and p['base'] > 0 and p['y'] == p['base']]  # not a dryer on a washer
     assert all(abs(q['loc'][2] - (o[2] + p['base'] + I.FINISH_TOP)) < 1e-6 for p, q in up)  # on the upper floor
     assert len(I.parts(lay, o, 'whitebox')) == len([p for p in lay['parts'] if p['group'] != 'finish'])
     st = lay['start']  # E at the start point goes back out
@@ -146,13 +147,39 @@ def check_dna(lay, did, o):
     assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
 
 
+def check_place(lay, did, o):
+    """A shop, the school, a portable or a civic building from its place DNA plan
+    (tools/interiors/placedna.mjs, dnadress.mjs; test/placedna.test.js checks the layout itself).
+    Here: the same layout through the Python part list."""
+    dna = I.load(os.path.join(HERE, 'interiors', 'places', did + '.json'))
+    assert lay['cat'] == dna['use'] and lay['source'] == 'place-dna'
+    names = sorted(r['name'] for f in dna['plan']['floors'] for r in f['rooms'])
+    assert sorted(r['label'] for r in lay['rooms']) == names
+    root = I.asset_root(HERE)
+    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
+    assert not missing, (root, missing)
+    blocks = [dna['exterior']] + dna['exterior'].get('annexes', [])
+    assert len(lay['entries']) == sum(len(b['doors']) for b in blocks) and lay['entries'][0]['kind'] == 'front'
+    det = I.parts(lay, o, 'detail')
+    assert len(det) == len(lay['parts'])
+    floor = [p for p in det if p.get('poly')]  # a ground floor for every block
+    assert len(floor) == len(blocks)
+    st = lay['start']  # E at the start point goes back out (the front door)
+    pos = I.to_world(o, st['x'], 0, st['z'])
+    assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
+
+
 ids = I.built(HERE)
-assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses)
-n_dna = 0
+assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses) + ring 2 batches
+n_dna = n_place = 0
 for did in ids[1:]:
     hl, hd, _, hst = I.building_files(HERE, did)
     assert hl['key'] == 'b:' + did and hl['door'] == did and hst in I.STAGES
     try:
+        if hl.get('source') == 'place-dna':
+            n_place += 1
+            check_place(hl, did, I.origin(hd, spawn))
+            continue
         if hl.get('source') == 'dna':
             n_dna += 1
             check_dna(hl, did, I.origin(hd, spawn))
@@ -172,4 +199,35 @@ assert I.door_action((street[0] - 1.5, street[1], street[2]), False, street, ex)
 assert I.door_action(pos, True, street, ex) == 'leave'  # the start point is next to the inside door
 assert I.door_action((pos[0], pos[1] + 6, pos[2]), True, street, ex) is None
 assert yaw == 0.0
-print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', len(ids) - 1, 'ring 1 houses,', n_dna, 'from their DNA plans')
+# 7. stream index (design/interiors-pass-plan.md, "Ring 2"): one file per cell lists every built
+# door of the cell, nearest first, with the size of its layout file
+order = I.load(os.path.join(HERE, 'interiors', 'order.json'))
+cell_of = {}
+for d in order:
+    cell_of.setdefault(d['id'], d['cell'])
+cdir = os.path.join(HERE, 'interiors', 'cells')
+listed = []
+for name in sorted(os.listdir(cdir)):
+    idx = I.load(os.path.join(cdir, name))
+    assert name == idx['cell'].replace(',', '_') + '.json', name
+    want = [i for i in ids if cell_of[i] == idx['cell']]
+    assert [e['id'] for e in idx['doors']] == want, (name, 'doors')
+    t = {'doors': 0, 'bytes': 0, 'parts': 0}
+    for e in idx['doors']:
+        f = os.path.join(HERE, 'interiors', e['file'])
+        assert os.path.getsize(f) == e['bytes'], (name, e['id'], 'bytes')
+        assert len(I.load(f)['parts']) == e['parts'], (name, e['id'], 'parts')
+        t['doors'] += 1
+        t['bytes'] += e['bytes']
+        t['parts'] += e['parts']
+    assert all(idx['totals'][k] == v for k, v in t.items()), (name, 'totals')
+    listed += want
+assert sorted(listed) == sorted(ids), 'a built door is in no cell index'
+rings = {}
+for d in order:
+    if d['id'] in ids and d['id'] not in rings:
+        rings[d['id']] = d['ring']
+n1 = sum(1 for r in rings.values() if r == 1)
+n2 = sum(1 for r in rings.values() if r == 2)
+print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', n1, 'ring 1 and', n2, 'ring 2 buildings,',
+      n_dna, 'houses from their DNA plans,', n_place, 'shops, school and civic buildings |', len(os.listdir(cdir)), 'cell indexes')

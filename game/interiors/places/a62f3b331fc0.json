@@ -1,0 +1,321 @@
+{
+ "schema": "place-dna/1",
+ "id": "a62f3b331fc0",
+ "use": "shop",
+ "cell": "1,0",
+ "seed": 615362838,
+ "spec": "design/interiors-pass-plan.md",
+ "outside_hash": "140829f7",
+ "place": {
+  "x": 269.1,
+  "z": 154.5,
+  "yaw_deg": -178.53,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "shop",
+  "stories": 1,
+  "floor_h": 3.45,
+  "foundation_h": 0.15,
+  "roof": {
+   "type": "flat",
+   "parapet_m": 0.6
+  },
+  "footprint": [
+   [
+    3.41,
+    -11.49
+   ],
+   [
+    3.26,
+    -1.78
+   ],
+   [
+    3.86,
+    -1.7
+   ],
+   [
+    3.9,
+    0
+   ],
+   [
+    -3.9,
+    0
+   ],
+   [
+    -3.93,
+    -1
+   ],
+   [
+    -9.73,
+    -0.95
+   ],
+   [
+    -9.67,
+    -2.55
+   ],
+   [
+    -16.67,
+    -2.47
+   ],
+   [
+    -16.5,
+    -11.58
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 3,
+    "at": 1.8,
+    "floor": 0,
+    "w": 2.4,
+    "h": 2.95,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 3,
+    "at": 6,
+    "floor": 0,
+    "w": 2.4,
+    "h": 2.95,
+    "sill": 0.3,
+    "style": "storefront"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 3,
+    "at": 3.9,
+    "w": 1,
+    "h": 2.2,
+    "kind": "glass",
+    "map": 0
+   },
+   {
+    "wall": 9,
+    "at": 9.96,
+    "w": 0.9,
+    "h": 2.1,
+    "kind": "service"
+   }
+  ],
+  "sign": {
+   "wall": 3,
+   "from": 0.5,
+   "to": 7.3,
+   "y": 3.55,
+   "h": 0.6
+  },
+  "awning": [
+   {
+    "wall": 3,
+    "from": 2.7,
+    "to": 5.1,
+    "y": 3.05,
+    "depth": 1.2
+   }
+  ]
+ },
+ "plan": {
+  "floors": [
+   {
+    "level": 0,
+    "y": 0,
+    "h": 3.15,
+    "rooms": [
+     {
+      "id": "r0",
+      "name": "sales floor",
+      "kind": "sales",
+      "rect": [
+       -16.36,
+       -7.93,
+       3.13,
+       -2.93
+      ],
+      "block": 0
+     },
+     {
+      "id": "r1",
+      "name": "toilet",
+      "kind": "half_bath",
+      "rect": [
+       -16.36,
+       -11.25,
+       -14.36,
+       -7.93
+      ],
+      "block": 0
+     },
+     {
+      "id": "r2",
+      "name": "office",
+      "kind": "office",
+      "rect": [
+       -14.36,
+       -11.25,
+       -11.16,
+       -7.93
+      ],
+      "block": 0
+     },
+     {
+      "id": "r3",
+      "name": "stock room",
+      "kind": "stock",
+      "rect": [
+       -11.16,
+       -11.25,
+       3.13,
+       -7.93
+      ],
+      "block": 0
+     },
+     {
+      "id": "r4",
+      "name": "shop front",
+      "kind": "sales",
+      "rect": [
+       -3.75,
+       -1.18,
+       3.72,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r5",
+      "name": "front of store",
+      "kind": "sales",
+      "rect": [
+       -9.52,
+       -2.93,
+       3.11,
+       -1.18
+      ],
+      "block": 0
+     }
+    ],
+    "doors": [
+     {
+      "a": "out",
+      "b": "r4",
+      "x": 0,
+      "z": -0.15,
+      "w": 1,
+      "wall": "z",
+      "kind": "front",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "a": "out",
+      "b": "r3",
+      "x": -6.54,
+      "z": -11.25,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "service",
+      "block": 0,
+      "ext": 1
+     },
+     {
+      "a": "r1",
+      "b": "r0",
+      "x": -15.36,
+      "z": -7.93,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r2",
+      "b": "r0",
+      "x": -12.76,
+      "z": -7.93,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r3",
+      "b": "r0",
+      "x": -4.02,
+      "z": -7.93,
+      "w": 1.2,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r4",
+      "b": "r5",
+      "x": -0.32,
+      "z": -1.18,
+      "w": 6.46,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r5",
+      "b": "r0",
+      "x": -3.2,
+      "z": -2.93,
+      "w": 12.23,
+      "wall": "z",
+      "kind": "opening"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r4",
+      "x": 2.1,
+      "z": -0.15,
+      "w": 2.4,
+      "h": 2.95,
+      "sill": 0.3,
+      "kind": "storefront",
+      "wall": "z",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "room": "r4",
+      "x": -2.1,
+      "z": -0.15,
+      "w": 2.4,
+      "h": 2.95,
+      "sill": 0.3,
+      "kind": "storefront",
+      "wall": "z",
+      "block": 0,
+      "ext": 1
+     }
+    ]
+   }
+  ],
+  "stairs": []
+ },
+ "search_rooms": [
+  "front of store",
+  "sales floor",
+  "shop front",
+  "stock room",
+  "office",
+  "toilet"
+ ],
+ "texture": {
+  "id": "a62f3b331fc0",
+  "year": 1989,
+  "condition": 0.39,
+  "walls": null,
+  "roof": null,
+  "renovations": [],
+  "use": "shop",
+  "roof_shape": "flat"
+ },
+ "validation": {
+  "problems": [],
+  "thin_windows": []
+ }
+}

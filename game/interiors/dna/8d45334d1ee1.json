@@ -261,7 +261,7 @@
      },
      {
       "id": "r6",
-      "name": "office 2",
+      "name": "den",
       "kind": "office",
       "rect": [
        -6.39,
@@ -762,8 +762,8 @@
   "garage",
   "laundry room",
   "dining room",
+  "den",
   "office",
-  "office 2",
   "hall closet"
  ],
  "scores": {

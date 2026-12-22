@@ -462,6 +462,16 @@
       "sill": 1.5,
       "kind": "slider",
       "wall": "z"
+     },
+     {
+      "room": "r2",
+      "x": -2.5,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "slider",
+      "wall": "z"
      }
     ]
    },
@@ -495,8 +505,8 @@
      },
      {
       "id": "r11",
-      "name": "office",
-      "kind": "office",
+      "name": "bonus room",
+      "kind": "family",
       "rect": [
        -6.1,
        -8.39,
@@ -801,6 +811,15 @@
     "h": 0.6,
     "sill": 1.4,
     "style": "slider"
+   },
+   {
+    "wall": 0,
+    "at": 2.25,
+    "floor": 0,
+    "w": 0.9,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "slider"
    }
   ],
   "doors": [
@@ -863,8 +882,8 @@
   "garage",
   "laundry room",
   "dining room",
+  "bonus room",
   "family room",
-  "office",
   "half bath",
   "hall closet"
  ],

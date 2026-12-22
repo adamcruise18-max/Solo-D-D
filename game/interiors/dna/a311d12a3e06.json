@@ -355,7 +355,7 @@
      },
      {
       "id": "r12",
-      "name": "office 2",
+      "name": "den",
       "kind": "office",
       "rect": [
        -3.19,
@@ -984,7 +984,7 @@
   "laundry room",
   "dining room",
   "family room",
-  "office"
+  "den"
  ],
  "scores": {
   "max_similarity": 0.655,

@@ -1,0 +1,625 @@
+{
+ "schema": "place-dna/1",
+ "id": "21e4dfbb1aa2",
+ "use": "shop",
+ "cell": "-1,0",
+ "seed": 1633777933,
+ "spec": "design/interiors-pass-plan.md",
+ "outside_hash": "1aab3e78",
+ "place": {
+  "x": -182.25,
+  "z": 22.9,
+  "yaw_deg": 2.54,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "shop",
+  "stories": 2,
+  "floor_h": 3.325,
+  "foundation_h": 0.15,
+  "roof": {
+   "type": "flat",
+   "parapet_m": 0.6
+  },
+  "footprint": [
+   [
+    -6.76,
+    0
+   ],
+   [
+    -6.9,
+    -12.21
+   ],
+   [
+    0.4,
+    -12.33
+   ],
+   [
+    0.43,
+    -9.53
+   ],
+   [
+    6.73,
+    -9.61
+   ],
+   [
+    6.76,
+    0
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 5,
+    "at": 3.23,
+    "floor": 0,
+    "w": 5.26,
+    "h": 2.83,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 5,
+    "at": 10.29,
+    "floor": 0,
+    "w": 5.26,
+    "h": 2.83,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 5,
+    "at": 2.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 5,
+    "at": 5.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 5,
+    "at": 8.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 5,
+    "at": 11.26,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 5,
+    "at": 6.76,
+    "w": 1,
+    "h": 2.2,
+    "kind": "glass",
+    "map": 0
+   },
+   {
+    "wall": 1,
+    "at": 3.65,
+    "w": 0.9,
+    "h": 2.1,
+    "kind": "service"
+   }
+  ],
+  "sign": {
+   "wall": 5,
+   "from": 0.5,
+   "to": 13.02,
+   "y": 3.43,
+   "h": 0.6
+  },
+  "awning": [
+   {
+    "wall": 5,
+    "from": 5.56,
+    "to": 7.96,
+    "y": 3.05,
+    "depth": 1.2
+   }
+  ]
+ },
+ "plan": {
+  "floors": [
+   {
+    "level": 0,
+    "y": 0,
+    "h": 3.03,
+    "rooms": [
+     {
+      "id": "r0",
+      "name": "sales floor",
+      "kind": "sales",
+      "rect": [
+       -6.61,
+       -5.78,
+       6.58,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r1",
+      "name": "toilet",
+      "kind": "half_bath",
+      "rect": [
+       4.58,
+       -9.18,
+       6.58,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r2",
+      "name": "stairs",
+      "kind": "stairs",
+      "rect": [
+       -0.54,
+       -9.18,
+       4.58,
+       -8.08
+      ],
+      "block": 0
+     },
+     {
+      "id": "r3",
+      "name": "stair hall",
+      "kind": "hall",
+      "rect": [
+       3.38,
+       -8.08,
+       4.58,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r4",
+      "name": "office",
+      "kind": "office",
+      "rect": [
+       -0.54,
+       -8.08,
+       3.38,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r5",
+      "name": "stock room",
+      "kind": "stock",
+      "rect": [
+       -6.61,
+       -9.18,
+       -0.54,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r6",
+      "name": "back room",
+      "kind": "stock",
+      "rect": [
+       -6.71,
+       -12.06,
+       0.25,
+       -9.18
+      ],
+      "block": 0
+     }
+    ],
+    "doors": [
+     {
+      "a": "out",
+      "b": "r0",
+      "x": 0,
+      "z": -0.15,
+      "w": 1,
+      "wall": "z",
+      "kind": "front",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "a": "out",
+      "b": "r6",
+      "x": -3.25,
+      "z": -12.06,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "service",
+      "block": 0,
+      "ext": 1
+     },
+     {
+      "a": "r1",
+      "b": "r0",
+      "x": 5.58,
+      "z": -5.78,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r3",
+      "b": "r0",
+      "x": 3.98,
+      "z": -5.78,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r3",
+      "b": "r2",
+      "x": 3.98,
+      "z": -8.08,
+      "w": 0.8,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r4",
+      "b": "r0",
+      "x": 1.42,
+      "z": -5.78,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r5",
+      "b": "r0",
+      "x": -3.57,
+      "z": -5.78,
+      "w": 1.2,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r6",
+      "b": "r5",
+      "x": -3.57,
+      "z": -9.18,
+      "w": 1.2,
+      "wall": "z",
+      "kind": "door"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r0",
+      "x": 3.53,
+      "z": -0.15,
+      "w": 5.26,
+      "h": 2.83,
+      "sill": 0.3,
+      "kind": "storefront",
+      "wall": "z",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "room": "r0",
+      "x": -3.53,
+      "z": -0.15,
+      "w": 5.26,
+      "h": 2.83,
+      "sill": 0.3,
+      "kind": "storefront",
+      "wall": "z",
+      "block": 0,
+      "ext": 1
+     }
+    ]
+   },
+   {
+    "level": 1,
+    "y": 3.33,
+    "h": 3.03,
+    "rooms": [
+     {
+      "id": "r7",
+      "name": "stairs 2",
+      "kind": "stairs",
+      "rect": [
+       -0.54,
+       -9.18,
+       4.58,
+       -8.08
+      ],
+      "block": 0
+     },
+     {
+      "id": "r8",
+      "name": "landing",
+      "kind": "hall",
+      "rect": [
+       -0.54,
+       -8.08,
+       4.58,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r9",
+      "name": "upstairs hall",
+      "kind": "hall",
+      "rect": [
+       -6.61,
+       -5.78,
+       6.58,
+       -4.68
+      ],
+      "block": 0
+     },
+     {
+      "id": "r10",
+      "name": "kitchen",
+      "kind": "kitchen",
+      "rect": [
+       -6.61,
+       -9.18,
+       -0.54,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r11",
+      "name": "bathroom",
+      "kind": "bathroom",
+      "rect": [
+       4.58,
+       -9.18,
+       6.58,
+       -5.78
+      ],
+      "block": 0
+     },
+     {
+      "id": "r12",
+      "name": "living room",
+      "kind": "living",
+      "rect": [
+       -6.61,
+       -4.68,
+       -0.73,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r13",
+      "name": "bedroom",
+      "kind": "bedroom",
+      "rect": [
+       -0.73,
+       -4.68,
+       2.62,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r14",
+      "name": "bedroom 2",
+      "kind": "bedroom",
+      "rect": [
+       2.62,
+       -4.68,
+       6.58,
+       -0.15
+      ],
+      "block": 0
+     },
+     {
+      "id": "r15",
+      "name": "storage room",
+      "kind": "storage",
+      "rect": [
+       -6.71,
+       -12.06,
+       0.25,
+       -9.18
+      ],
+      "block": 0
+     }
+    ],
+    "doors": [
+     {
+      "a": "r8",
+      "b": "r7",
+      "x": 0.11,
+      "z": -8.08,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r8",
+      "b": "r9",
+      "x": 2.02,
+      "z": -5.78,
+      "w": 4.72,
+      "wall": "z",
+      "kind": "opening"
+     },
+     {
+      "a": "r10",
+      "b": "r9",
+      "x": -3.57,
+      "z": -5.78,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r11",
+      "b": "r9",
+      "x": 5.58,
+      "z": -5.78,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r12",
+      "b": "r9",
+      "x": -3.67,
+      "z": -4.68,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r13",
+      "b": "r9",
+      "x": 0.95,
+      "z": -4.68,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r14",
+      "b": "r9",
+      "x": 4.6,
+      "z": -4.68,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r15",
+      "b": "r10",
+      "x": -3.57,
+      "z": -9.18,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r14",
+      "x": 4.5,
+      "z": -0.15,
+      "w": 1.2,
+      "h": 1.4,
+      "sill": 0.9,
+      "kind": "double_hung",
+      "wall": "z",
+      "block": 0,
+      "ext": 2
+     },
+     {
+      "room": "r13",
+      "x": 1.5,
+      "z": -0.15,
+      "w": 1.2,
+      "h": 1.4,
+      "sill": 0.9,
+      "kind": "double_hung",
+      "wall": "z",
+      "block": 0,
+      "ext": 3
+     },
+     {
+      "room": "r12",
+      "x": -1.5,
+      "z": -0.15,
+      "w": 1.2,
+      "h": 1.4,
+      "sill": 0.9,
+      "kind": "double_hung",
+      "wall": "z",
+      "block": 0,
+      "ext": 4
+     },
+     {
+      "room": "r12",
+      "x": -4.5,
+      "z": -0.15,
+      "w": 1.2,
+      "h": 1.4,
+      "sill": 0.9,
+      "kind": "double_hung",
+      "wall": "z",
+      "block": 0,
+      "ext": 5
+     }
+    ]
+   }
+  ],
+  "stairs": [
+   {
+    "from": 0,
+    "to": 1,
+    "rect": [
+     -0.54,
+     -9.18,
+     4.58,
+     -8.08
+    ],
+    "rooms": [
+     "r2",
+     "r7"
+    ],
+    "rise": 3.325,
+    "up": "-x",
+    "landing": 1.04,
+    "risers": 18
+   }
+  ]
+ },
+ "search_rooms": [
+  "sales floor",
+  "back room",
+  "stock room",
+  "office",
+  "toilet",
+  "kitchen",
+  "living room",
+  "bedroom",
+  "bedroom 2",
+  "bathroom",
+  "storage room"
+ ],
+ "texture": {
+  "id": "21e4dfbb1aa2",
+  "year": 1977,
+  "condition": 0.4,
+  "walls": null,
+  "roof": null,
+  "renovations": [],
+  "use": "shop",
+  "roof_shape": "flat"
+ },
+ "validation": {
+  "problems": [],
+  "thin_windows": []
+ }
+}

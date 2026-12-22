@@ -195,7 +195,7 @@
    "style": "contemporary: follows the street template (contemporary); fits one storey and a gabled roof",
    "era": "no year-built data: cul-de-sac street name: built 1981-1999 (no year-built data yet); this house about 1994",
    "materials": "siding lap wood: common for contemporary in 1981-1999; siding shingle lower band",
-   "size": "175 m2 (1884 ft2) heated: medium, 2 bedrooms",
+   "size": "175 m2 (1884 ft2) heated: medium, 3 bedrooms",
    "roof": "map roof gabled, irregular footprint with wings: cross gable; pitch 21 deg from rise 1.5 m over 7.8 m",
    "garage": "the 7.7 x 7.0 m wing at the front is the size of a garage"
   }
@@ -209,8 +209,8 @@
     "rooms": [
      {
       "id": "r0",
-      "name": "office",
-      "kind": "office",
+      "name": "family room",
+      "kind": "family",
       "rect": [
        -13.1,
        -6.05,
@@ -275,8 +275,8 @@
      },
      {
       "id": "r6",
-      "name": "office 2",
-      "kind": "office",
+      "name": "bedroom",
+      "kind": "bedroom",
       "rect": [
        2.03,
        -7.7,
@@ -320,7 +320,7 @@
      },
      {
       "id": "r10",
-      "name": "bedroom",
+      "name": "bedroom 2",
       "kind": "bedroom",
       "rect": [
        -7.05,
@@ -331,7 +331,7 @@
      },
      {
       "id": "r11",
-      "name": "bedroom 2",
+      "name": "bedroom 3",
       "kind": "bedroom",
       "rect": [
        -10.1,
@@ -842,13 +842,13 @@
   "living room",
   "bedroom",
   "bedroom 2",
+  "bedroom 3",
   "bathroom",
   "main bathroom",
   "garage",
   "laundry room",
   "dining room",
-  "office",
-  "office 2",
+  "family room",
   "hall closet"
  ],
  "scores": {
@@ -931,7 +931,7 @@
   "warnings": [],
   "repairs": [
    "no hall to r2 (laundry): door from r0 (bedroom)",
-   "r0 (bedroom) has no outside wall: made it a office"
+   "r0 (bedroom) has no outside wall: it trades places with r6 (office), which has a window"
   ]
  },
  "texture": {

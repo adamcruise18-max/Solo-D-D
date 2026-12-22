@@ -1,0 +1,295 @@
+{
+ "schema": "place-dna/1",
+ "id": "a590e19d8cf7",
+ "use": "portable",
+ "cell": "1,-1",
+ "seed": 3202785368,
+ "spec": "design/interiors-pass-plan.md",
+ "outside_hash": "7c1c934c",
+ "place": {
+  "x": 408.5,
+  "z": -94.1,
+  "yaw_deg": 1.55,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "portable",
+  "stories": 1,
+  "floor_h": 2.3,
+  "foundation_h": 0.6,
+  "roof": {
+   "type": "gable",
+   "pitch_deg": 24.68,
+   "ridge_deg": 89.78,
+   "overhang_m": 0.3
+  },
+  "footprint": [
+   [
+    3.62,
+    -10.3
+   ],
+   [
+    3.75,
+    -1.8
+   ],
+   [
+    3.7,
+    0
+   ],
+   [
+    -3.7,
+    0
+   ],
+   [
+    -3.72,
+    -0.8
+   ],
+   [
+    -3.72,
+    -11.9
+   ],
+   [
+    3.68,
+    -11.9
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 0,
+    "at": 2.83,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 0,
+    "at": 5.67,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 4,
+    "at": 3.7,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 4,
+    "at": 7.4,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 5,
+    "at": 2.47,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   },
+   {
+    "wall": 5,
+    "at": 4.93,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1,
+    "style": "slider"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 2,
+    "at": 3.7,
+    "w": 0.9,
+    "h": 2,
+    "kind": "service",
+    "map": 0
+   }
+  ]
+ },
+ "plan": {
+  "floors": [
+   {
+    "level": 0,
+    "y": 0,
+    "h": 2,
+    "rooms": [
+     {
+      "id": "r0",
+      "name": "classroom",
+      "kind": "classroom",
+      "rect": [
+       -3.56,
+       -9.95,
+       3.47,
+       -0.25
+      ],
+      "block": 0
+     },
+     {
+      "id": "r1",
+      "name": "storage room",
+      "kind": "storage",
+      "rect": [
+       -3.56,
+       -11.75,
+       0.31,
+       -9.95
+      ],
+      "block": 0
+     },
+     {
+      "id": "r2",
+      "name": "restroom",
+      "kind": "half_bath",
+      "rect": [
+       0.31,
+       -11.75,
+       3.47,
+       -9.95
+      ],
+      "block": 0
+     }
+    ],
+    "doors": [
+     {
+      "a": "out",
+      "b": "r0",
+      "x": 0,
+      "z": -0.25,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "front",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "a": "r1",
+      "b": "r0",
+      "x": -1.62,
+      "z": -9.95,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     },
+     {
+      "a": "r2",
+      "b": "r0",
+      "x": 1.89,
+      "z": -9.95,
+      "w": 0.9,
+      "wall": "z",
+      "kind": "door"
+     }
+    ],
+    "windows": [
+     {
+      "room": "r0",
+      "x": 3.47,
+      "z": -7.47,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1,
+      "kind": "slider",
+      "wall": "x",
+      "block": 0,
+      "ext": 0
+     },
+     {
+      "room": "r0",
+      "x": 3.47,
+      "z": -4.63,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1,
+      "kind": "slider",
+      "wall": "x",
+      "block": 0,
+      "ext": 1
+     },
+     {
+      "room": "r0",
+      "x": -3.56,
+      "z": -4.5,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1,
+      "kind": "slider",
+      "wall": "x",
+      "block": 0,
+      "ext": 2
+     },
+     {
+      "room": "r0",
+      "x": -3.56,
+      "z": -8.2,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1,
+      "kind": "slider",
+      "wall": "x",
+      "block": 0,
+      "ext": 3
+     },
+     {
+      "room": "r1",
+      "x": -1.25,
+      "z": -11.75,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1,
+      "kind": "slider",
+      "wall": "z",
+      "block": 0,
+      "ext": 4
+     },
+     {
+      "room": "r2",
+      "x": 1.21,
+      "z": -11.75,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1,
+      "kind": "slider",
+      "wall": "z",
+      "block": 0,
+      "ext": 5
+     }
+    ]
+   }
+  ],
+  "stairs": []
+ },
+ "search_rooms": [
+  "classroom",
+  "storage room",
+  "restroom"
+ ],
+ "texture": {
+  "id": "a590e19d8cf7",
+  "year": 1985,
+  "condition": 0.77,
+  "walls": null,
+  "roof": null,
+  "renovations": [],
+  "use": "portable",
+  "roof_shape": "pitched"
+ },
+ "validation": {
+  "problems": [],
+  "thin_windows": []
+ }
+}

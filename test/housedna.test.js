@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { footprintOf, toWorld, generateArea, similarity, validate, pointInPoly } from '../src/engine/housedna.js';
+import { footprintOf, toWorld, generateArea, generateAreaFull, similarity, validate, pointInPoly, reviseRooms } from '../src/engine/housedna.js';
 import { STYLES, MATERIALS, ROOFS } from '../src/data/housegen.js';
 
 const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/houses-ring1.json', import.meta.url), 'utf8'));
@@ -137,4 +137,104 @@ test('stairs go from a room on the lower floor up to the upper hall (a straight 
     for (const o of d1) assert.ok(o.wall === endWall && Math.abs(at(o) - top) < 0.01, `${d.id} upper stairs door is not at the top`);
   }
   assert.ok(n >= 4, `only ${n} houses with two floors`);
+});
+
+// Ring 2 is made in batches by cell (design/interiors-pass-plan.md, "Ring 2"). Houses that
+// already have DNA are frozen: a later batch must not change them, but new houses are scored
+// against them and join their street's neighbourhood.
+test('a later batch keeps the frozen houses as they are and scores new houses against them', () => {
+  const full = generateAreaFull(houses);
+  const frozen = full.houses.slice(0, 30);
+  const before = JSON.stringify(frozen);
+  const res = generateAreaFull(houses.slice(30), { frozen, neighbourhoods: structuredClone(full.neighbourhoods) });
+  assert.equal(JSON.stringify(frozen), before, 'frozen houses changed');
+  assert.deepEqual(res.houses.map((d) => d.id), houses.slice(30).map((h) => h.door.id), 'only the new houses come back');
+  for (const d of res.houses) assert.ok(d.validation.ok, `${d.id}: ${d.validation.errors}`);
+  const ids = new Set(frozen.map((d) => d.id));
+  assert.ok(res.houses.some((d) => d.scores.nearest.some((q) => ids.has(q.id))), 'new houses do not see the frozen ones');
+  for (const d of frozen) assert.deepEqual(res.neighbourhoods[d.neighbourhood], full.neighbourhoods[d.neighbourhood]);
+  for (const d of res.houses) assert.ok(res.neighbourhoods[d.neighbourhood], `${d.id}: no neighbourhood`);
+  const styles = {};
+  for (const d of [...frozen, ...res.houses]) styles[d.arch.style] = (styles[d.arch.style] ?? 0) + 1;
+  for (const [st, n] of Object.entries(styles)) assert.equal(res.variety.counts[`area|style:${st}`], n, `variety must count frozen and new ${st} houses`);
+});
+
+test('a street that crosses a cell line stays one development', () => {
+  // the same building and street, moved one cell south (cell-local points, door in map metres)
+  const h = houses.find((q) => q.door.street);
+  const moved = { door: { ...h.door, id: 'x-moved', cell: '0,1', z: h.door.z + FIX.cell_m }, building: h.building };
+  const res = generateAreaFull([h, moved]);
+  const [a, b] = res.houses.map((d) => res.neighbourhoods[d.neighbourhood]);
+  assert.notEqual(a.id, b.id);
+  for (const k of ['pattern', 'period', 'base_year', 'template', 'mix', 'maintenance']) assert.deepEqual(b[k], a[k], k);
+  assert.equal(b.inherited_from, a.id);
+  assert.equal(a.inherited_from, undefined);
+});
+
+// Ring 2 QA found strip rooms: a 1.7 x 6.5 m bathroom, a 3 x 10 m bedroom (the room took the
+// whole depth of its band). A room longer than its kind's limit and more than twice as long as
+// wide is cut in two; the far part becomes a closet, storage room, ensuite or another room.
+const LONG = { bedroom: 5.6, bathroom: 3.8, half_bath: 2.8, kitchen: 6.5, laundry: 3.8, utility: 3.8, office: 5.6, dining: 5.6, living: 8.5, family: 8.5, storage: 4.5 };
+test('no strip rooms: rooms keep sizes that real houses have', () => {
+  const strips = [];
+  for (const d of all) for (const f of d.plan.floors) for (const r of f.rooms) {
+    const a = r.rect[2] - r.rect[0], b = r.rect[3] - r.rect[1];
+    const L = Math.max(a, b), S = Math.min(a, b);
+    if (LONG[r.kind] && L > LONG[r.kind] + 1e-6 && L / S > 2) strips.push({ kind: r.kind, what: `${d.id} ${r.name} ${a.toFixed(2)} x ${b.toFixed(2)}` });
+  }
+  assert.deepEqual(strips.map((q) => q.what), []);
+});
+
+// A bedroom needs a window. The planner gives bedrooms the windowed end of a long room (a short
+// hall leads to it) and a windowed office trades places with a bedroom that has none. Extra
+// offices and family rooms get the names of rooms that real houses have (den, study, bonus room).
+test('bedrooms get windowed rooms; extra rooms get real names', () => {
+  const want = (A) => (A < 62 ? 1 : A < 95 ? 2 : A < 260 ? 3 : A < 400 ? 4 : 5);
+  let short = 0;
+  for (const d of all) {
+    let beds = 0;
+    for (const f of d.plan.floors) for (const r of f.rooms) {
+      const a = r.rect[2] - r.rect[0], b = r.rect[3] - r.rect[1];
+      if (r.kind === 'bedroom') { beds++; assert.ok(f.windows.some((w) => w.room === r.id), `${d.id} ${r.name}: no window`); }
+      assert.ok(!/^(office|family room) \d+$/.test(r.name), `${d.id}: ${r.name}`);
+      assert.ok(r.name !== 'walk-in closet' || a * b < 12 || Math.min(a, b) < 2.4, `${d.id}: walk-in closet ${a.toFixed(1)} x ${b.toFixed(1)}`);
+    }
+    if (want(d.arch.floor_area_m2) - beds >= 2) short++;
+  }
+  assert.ok(short <= all.length * 0.12, `${short} of ${all.length} houses have 2 bedrooms or more fewer than their size asks`);
+});
+
+// dna.mjs --revise brings saved plans up to these room rules with no change outside (the shells,
+// textures and yards stay right). A second run changes nothing.
+test('reviseRooms changes room kinds and names only, and only once', () => {
+  const dir = new URL('../game/interiors/dna/', import.meta.url);
+  const out = (d) => JSON.stringify([d.exterior, d.arch.footprint, d.arch.roof, d.texture, d.yard, d.plan.floors.map((f) => [f.doors, f.windows, f.rooms.map((r) => [r.id, r.rect])])]);
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter((q) => /^[0-9a-f]+\.json$/.test(q))) {
+    const d = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'));
+    if (d.schema !== 'house-dna/1') continue;
+    const was = out(d);
+    reviseRooms(d);
+    assert.equal(out(d), was, d.id);
+    assert.equal(reviseRooms(d), false, d.id);
+    n++;
+  }
+  assert.ok(n >= 44);
+});
+
+// Ring 2 has houses the planner could not fit: a 45 m2 box, an eight-sided house with a small
+// front part. They get the simple cottage plan (living room, kitchen, bathroom, a bedroom if it fits).
+test('small or odd footprints get the simple cottage plan', () => {
+  const cell = (c) => JSON.parse(fs.readFileSync(new URL(`../docs/data/streets/${c.replace(',', '_')}.json`, import.meta.url), 'utf8'));
+  const doors = [
+    { id: '04c93d4be99f', x: -212.2, z: 39.1, nx: 0, nz: 1, kind: 0, street: 'Southwest Celebrity Street', cell: '-1,0', bi: 64, ring: 2 },
+    { id: '15e35279e4a1', x: 146.828, z: 458.05, nx: 0.0312, nz: -0.9995, kind: 0, street: 'Southwest Rosa Road', cell: '0,1', bi: 63, ring: 2 },
+  ];
+  for (const door of doors) {
+    const [d] = generateArea([{ door, building: cell(door.cell).b[door.bi] }]);
+    assert.ok(d.validation.ok, `${d.id}: ${d.validation.errors}`);
+    const kinds = d.plan.floors.flatMap((f) => f.rooms.map((r) => r.kind));
+    for (const k of ['living', 'kitchen', 'bathroom']) assert.ok(kinds.includes(k), `${d.id}: no ${k}`);
+    assert.match(d.validation.repairs.join(' '), /cottage plan/);
+  }
 });
