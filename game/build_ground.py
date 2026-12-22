@@ -17,9 +17,9 @@ import bpy
 import numpy as np
 
 import build_yard
-from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, door_zones, grade_heights, grass_at,  # noqa: F401
-                        keys_for, linear, long_faces, lot_polygon, lowest_under, plan_polygon, sill_windows,
-                        tree_faces, tree_points)
+from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, door_zones,  # noqa: F401
+                        grade_heights, grass_at, hull, islands, keys_for, linear, long_faces, lot_polygon,
+                        lowest_under, plan_polygon, sill_windows, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -186,9 +186,10 @@ def _split_long(ob, faces, step=SPLIT_M):
     return done
 
 
-def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=False):
+def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=False, taken=None):
     """Take out the islands of the named objects that stand in the polygons (game x, z).
-    meet=True: the islands whose base outline meets a polygon (door zones, spec: design/world-ground.md)."""
+    meet=True: the islands whose base outline meets a polygon (door zones, spec: design/world-ground.md).
+    taken: a list; the plan convex hull of every island taken is added to it."""
     pre = (prefix,) if isinstance(prefix, str) else tuple(prefix)
     if long_m == 'auto':
         long_m = LONG_M if pre == ('props',) and not meet else None
@@ -199,7 +200,13 @@ def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=F
         co, flat, sizes = _game_arrays(ob)
         if long_m and _split_long(ob, long_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m)):
             co, flat, sizes = _game_arrays(ob)
-        _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m, meet=meet), tot)
+        gone, n = cut_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m, meet=meet)
+        if taken is not None and n:
+            isl = islands(co, flat, sizes)
+            ci = np.repeat(isl, sizes)
+            for k in np.unique(isl[gone]):
+                taken.append([tuple(p) for p in hull(co[flat[ci == k]][:, [0, 2]])])
+        _cut(ob, gone, n, tot)
     return tot
 
 
@@ -209,9 +216,11 @@ def shell_ground(objs, shells):
     sites = [s for place, ex in shells for s in building_sites(place, ex)]
     feet = [q for q, _ in sites]
     zones = [z for place, ex in shells for z in door_zones(place, ex)]
-    out = {'old': clear(objs, feet, prefix=OLD_HOUSES, pad=1.0),
-           'doors': clear(objs, zones, prefix=OLD_HOUSES, meet=True),
+    taken = []
+    out = {'old': clear(objs, feet, prefix=OLD_HOUSES, pad=1.0, taken=taken),
+           'doors': clear(objs, zones, prefix=OLD_HOUSES, meet=True, taken=taken),
            'props': clear(objs, feet, pad=0.5)}
+    out['parts'] = clear(objs, [t for t in taken if len(t) > 2], pad=0.7, long_m=None)
     out['grade'] = grade([o for o in objs if o.type == 'MESH' and o.name.startswith('ground')], sites)
     return out
 

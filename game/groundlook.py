@@ -317,7 +317,8 @@ def door_zones(place, exterior, depth=1.5, side=0.3):
             if inside(fp, mx + nx * 0.05, mz + nz * 0.05):
                 nx, nz = -nx, -nz
             hw = d['w'] / 2 + side
-            pts = [(mx + ax * u + nx * t, mz + az * u + nz * t) for u, t in ((-hw, 0), (hw, 0), (hw, depth), (-hw, depth))]
+            pts = [(mx + ax * u + nx * t, mz + az * u + nz * t)
+                   for u, t in ((-hw, 0), (hw, 0), (hw, depth), (-hw, depth))]
             out.append(plan_polygon(place, pts))
     return out
 
@@ -335,7 +336,8 @@ def _cut_islands(co, flat, sizes, polys, keep, pad, meet=False):
         for poly in polys:
             q = np.asarray(poly, float)
             qlo, qhi = q.min(0), q.max(0)
-            for k in np.nonzero((lo[:, 0] <= qhi[0]) & (hi[:, 0] >= qlo[0]) & (lo[:, 1] <= qhi[1]) & (hi[:, 1] >= qlo[1]) & ~hit)[0]:
+            box = (lo[:, 0] <= qhi[0]) & (hi[:, 0] >= qlo[0]) & (lo[:, 1] <= qhi[1]) & (hi[:, 1] >= qlo[1])
+            for k in np.nonzero(box & ~hit)[0]:
                 if k not in hulls:
                     hulls[k] = hull(B[k]['pts'])
                 hit[k] = meets(q, hulls[k])
