@@ -76,5 +76,47 @@ class Yard(unittest.TestCase):
         self.assertGreater(len(sig), 30)
 
 
+class StreetEdge(unittest.TestCase):
+    H = {'id': 'b:edge', 'w': 12, 'd': 9, 'year': 1976, 'garage': 'right', 'garage_w': 5.5, 'door_x': 0}
+
+    def test_front_m_sets_the_lot_front(self):
+        y = Y.yard(dict(self.H, front_m=14.0))
+        self.assertAlmostEqual(y['lot']['z1'], 14.0 - Y.SIDEWALK)
+        walk = [p for p in y['parts'] if p['kind'] == 'ground' and p['material'] == 'concrete_sidewalk' and p['d'] == Y.SIDEWALK]
+        self.assertAlmostEqual(walk[0]['z'] + Y.SIDEWALK / 2, 14.0)  # sidewalk ends at the street edge
+        self.assertIn('map', y['dna']['front']['why'])
+
+    def test_too_close_street_is_ignored(self):
+        y = Y.yard(dict(self.H, front_m=3.0))
+        self.assertGreaterEqual(y['lot']['z1'], 6.0)
+
+    def test_other_values_do_not_change(self):
+        a, b = Y.yard(self.H), Y.yard(dict(self.H, front_m=14.0))
+        self.assertEqual(a['lot']['x0'], b['lot']['x0'])
+        self.assertEqual(a['lot']['z0'], b['lot']['z0'])
+
+
+class Needles(unittest.TestCase):
+    def test_conifers_drop_needles(self):
+        for n in range(30):
+            y = Y.yard({'id': f'b:fir{n}', 'w': 12, 'd': 9, 'year': 1955, 'garage': 'right', 'garage_w': 5.5, 'door_x': 0})
+            firs = [p for p in y['parts'] if p['kind'] == 'plant' and p['species'] in Y.NEEDLE_TREES]
+            mats = {(round(p['x'], 3), round(p['z'], 3)) for p in y['parts'] if p.get('material') == 'needles'}
+            for f in firs:
+                self.assertIn((round(f['x'], 3), round(f['z'], 3)), mats)
+            if firs:
+                return
+        self.fail('no conifer in 30 old yards')
+
+    def test_needles_keep_other_values(self):
+        # Needle patches use no random draws: with no needle trees, the other parts are the same.
+        h = {'id': 'b:fir1', 'w': 12, 'd': 9, 'year': 1955}
+        with_n = [p for p in Y.yard(h)['parts'] if p.get('material') != 'needles']
+        keep, Y.NEEDLE_TREES = Y.NEEDLE_TREES, set()
+        try:
+            self.assertEqual(with_n, Y.yard(h)['parts'])
+        finally:
+            Y.NEEDLE_TREES = keep
+
 if __name__ == '__main__':
     unittest.main()

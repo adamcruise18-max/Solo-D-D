@@ -21,7 +21,9 @@ import random
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTRACT = os.path.join(HERE, '..', 'art', 'textures', 'dna-materials.json')
 GAME_YEAR = 2026
-SURFACES = ('wall_primary', 'wall_accent', 'roof', 'trim', 'door', 'garage_door', 'foundation')
+SURFACES = ('wall_primary', 'wall_accent', 'roof', 'trim', 'door', 'garage_door', 'foundation', 'porch', 'chimney')
+PORCH_CONCRETE_FROM = 1940  # concrete stoops from the 1940s; older porches are painted wood
+PORCH_PAINT = '#6f726c'      # grey porch-floor paint
 
 _contract = None
 
@@ -161,6 +163,13 @@ def texture_dna(house, months=0):
     surf['door'] = surface('door_wood', rnd, paint_w * .7, dirt * .3, 0, 'covered', weather_rgb(hex_rgb(door), paint_w * .7))
     surf['garage_door'] = surface('garage_door', rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(trim), paint_w))
     surf['foundation'] = surface('concrete_found', rnd, min(1, cond + collapse * .3), min(1, dirt + .2), moss * .5, 'ground')
+    # Drawn last, so the surfaces above keep their seeded values (design/yards-and-exteriors.md 6.1).
+    if year < PORCH_CONCRETE_FROM:  # older houses: painted wood porch deck
+        surf['porch'] = surface('trim_paint', rnd, paint_w, min(1, dirt + .2), moss * .5, 'ground',
+                                weather_rgb(hex_rgb(PORCH_PAINT), paint_w))
+    else:
+        surf['porch'] = surface('concrete_sidewalk', rnd, min(1, cond + collapse * .3), min(1, dirt + .2), moss * .5, 'ground')
+    surf['chimney'] = surface('brick_veneer', rnd, roof_w, dirt * .5, moss * .5, 'walls')
     return {'id': hid, 'seed': seed_of('texture', hid), 'year': year, 'palette': fam,
             'colors': {'body': body, 'trim': trim, 'door': door, 'roof': roof_col},
             'roof_age': roof_age, 'months': months, 'surfaces': surf, 'why': why}

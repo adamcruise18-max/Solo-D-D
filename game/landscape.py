@@ -1,5 +1,6 @@
 """Yards for houses (design/yards-and-exteriors.md section 3). Pure Python, no bpy or bge.
-Tested by game/test_landscape.py; built in Blender by tools/outdoor/yard_build.py.
+Tested by game/test_landscape.py; built in Blender by game/build_yard.py (all ring 1 houses:
+tools/outdoor/yard_build.py).
 
 Frame: the house plan frame of game/interiors (metres): x across the front, the front wall is on
 z = 0, the house goes to z = -d, the street is toward +z. Blender: (x, z) -> (x, -z).
@@ -10,6 +11,7 @@ z = 0, the house goes to z = -d, the street is toward +z. Blender: (x, z) -> (x,
 
 House DNA "yard" block (game/interiors/dna/<id>.json, design/house-dna-schema.md) also gives
 x1, x2 (real footprint extent; door at x = 0) and z_front (a wing in front of the door wall).
+front_m (optional, tools/outdoor/yard_build.py): plan z of the street edge from the map.
 
 Parts: {'kind': 'ground'|'plant'|'hedge'|'fence'|'prop', 'material' or 'species', 'x', 'z',
 'w', 'd', 'h', 'rot'} (box centre on the ground), fences {'kind': 'fence', 'x0','z0','x1','z1','h'}.
@@ -21,10 +23,12 @@ from texture_dna import seed_of, weighted
 
 GAME_YEAR = 2026
 SIDEWALK = 1.5
+FRONT_MIN = 3.0  # least front yard (m) when the map street edge is used
 TREE_GAP = {'douglas_fir': 5.0, 'western_red_cedar': 4.5, 'bigleaf_maple': 5.0}  # from walls
 TREE_GAP_DEFAULT = 3.0
 DRIVE_GAP = 2.0
 DOOR_GAP = 0.8
+NEEDLE_TREES = {'douglas_fir', 'western_red_cedar'}  # drop needle litter (ground key 'needles')
 SPECIES_BY_ERA = [  # (to year, weights): older lots keep native trees
     (1959, {'douglas_fir': 30, 'bigleaf_maple': 20, 'flowering_cherry': 15, 'japanese_maple': 10,
             'paper_birch': 10, 'western_red_cedar': 15}),
@@ -48,10 +52,21 @@ def lot_of(h, rnd):
     if h.get('lot'):
         return dict(h['lot'])
     x1, x2 = _xs(h)
-    front = rnd.uniform(6, 8) + max(0.0, float(h.get('z_front', 0) or 0))
+    zf = max(0.0, float(h.get('z_front', 0) or 0))
+    front = rnd.uniform(6, 8) + zf
     side = rnd.uniform(1.5, 3)
     back = rnd.uniform(6, 10)
+    if street_front(h) is not None:  # street edge from the map: the sidewalk ends at it
+        front = street_front(h) - SIDEWALK
     return {'x0': x1 - side, 'x1': x2 + side, 'z0': -h['d'] - back, 'z1': front}
+
+
+def street_front(h):
+    """Plan z of the street edge in front of the door (h['front_m'], from the map), or None when
+    it is not given or too close to the house for a front yard."""
+    f = h.get('front_m')
+    zf = max(0.0, float(h.get('z_front', 0) or 0))
+    return float(f) if f is not None and float(f) >= zf + FRONT_MIN + SIDEWALK else None
 
 
 def _xs(h):
@@ -83,6 +98,8 @@ def yard(h, months=0):
     lot = lot_of(h, rnd)
     house_box = (hx1, -d, hx2, zf)
     dna, parts = {}, []
+    dna['front'] = (_why(f"{lot['z1']:.1f} m", 'street edge from the map, less the sidewalk')
+                    if street_front(h) is not None else _why(f"{lot['z1']:.1f} m", 'typical Aloha setback (no street edge)'))
 
     # Driveway: to the garage door, else a strip beside the house.
     g = h.get('garage')
@@ -182,6 +199,9 @@ def yard(h, months=0):
         if t['bare']:
             parts.append({'kind': 'ground', 'material': 'leaves_wet', 'x': t['x'], 'z': t['z'],
                           'w': t['w'] * 1.2, 'd': t['d'] * 1.2, 'h': .01, 'rot': rnd.uniform(0, 180)})
+        elif t['species'] in NEEDLE_TREES:  # needle litter to the drip line; no random draw
+            parts.append({'kind': 'ground', 'material': 'needles', 'x': t['x'], 'z': t['z'],
+                          'w': t['w'] * .9, 'd': t['d'] * .9, 'h': .012, 'rot': (t['x'] * 37 + t['z'] * 11) % 180})
 
     # Back fence, gate side, hedges.
     if year >= 1970 and rnd.random() < .75 or year < 1970 and rnd.random() < .5:

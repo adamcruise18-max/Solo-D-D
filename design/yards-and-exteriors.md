@@ -119,3 +119,74 @@ a switch (`LL_TEXTURE_LOOK=toon`).
 - Gaps: no stone veneer, cedar shake or pine-needle ground set yet (stand-ins in the contract);
   test shells are boxes (real shells: White-box thread); window places must come from the floor
   plan (Fill buildings thread); hedges use a scaled shrub model.
+
+## 6. Materials on the white-box shells, and yards in the world (2026-12-21)
+
+Agreed with the White-box thread (2026-12-21). Their shells (`tools/houses/shell.mjs`; files in
+`/mnt/project-files/blender/houses/ring1/`: 44 `.glb` and `manifest.json`) keep plain colours. This
+thread puts the materials on in Blender. The mesh names are stable. The White-box thread tells us
+before it renames or splits a mesh. Place in Blender: `Translation(x, -z, ground_y) @
+Rotation(-yaw, Z)`, as in `tools/houses/preview.py`. Local y = 0 (Blender z = 0) is the ground 0.9 m
+in front of the front door.
+
+### 6.1 `game/build_exterior.apply(objs, house, months=0)`
+
+`objs` are the Blender objects of one imported shell. `house` is the house DNA dict
+(`game/interiors/dna/<id>.json`): the step reads the `texture` block, and `exterior` for heights.
+No `bpy.ops`, so it can also run in UPBGE.
+
+| Mesh | Texture DNA surface | Notes |
+|---|---|---|
+| `walls` | `wall_primary`, `wall_accent` on some faces | Has the gable triangles and the window and door reveals |
+| `roof` | `roof` | Has the porch roof |
+| `trim` | `trim` | Has the porch posts |
+| `porch` | `porch` (new) | Deck, landings, steps. Concrete from 1940, painted wood before |
+| `door`, `garage_door`, `foundation` | same name | |
+| `chimney` | `chimney` (new) | Brick |
+| `glass` | glass shader | Dark glass. Dirt increases with the months |
+
+- Accent (material slot 1 of `walls`): a siding accent (`siding_*`) goes on the wall faces that are
+  fully above the eave (z >= foundation_h + floor_h x stories - 0.05): the gables. A masonry accent
+  (brick, stone, block, concrete) goes on a band from the base of the wall to 0.9 m above the
+  floor, on the walls that face the street. The step cuts those faces at that height.
+- UVs: `box_uv` on each mesh (1 UV unit = 1 m). The shells have no UVs.
+- Dirt band: object z = 0 is the door ground, so the band starts at the ground.
+- The two new surfaces come after all the old ones in the seeded draw, so old values do not change.
+  Texture DNA is made again from the house DNA each time. It is not saved, so no save change.
+
+### 6.2 `game/build_yard.py` (bpy, no `bpy.ops`) and `tools/outdoor/yard_build.py` (tool)
+
+- `build_yard.build(yard, parent, plant_mesh, ground=None)` makes the parts of
+  `landscape.yard()` as objects under `parent` (an empty at the house place, plan frame inside).
+  `plant_mesh(species, i)` gives a shared mesh (one mesh for each species and variant; objects
+  are scaled to the part height). `ground(x, z)` gives the ground height in the plan frame,
+  relative to the door ground. Ground parts are a 1 m grid that follows the ground. Plants,
+  posts and props stand on it.
+- The tool: `python tools/outdoor/yard_build.py SHELL_DIR DNA_DIR OUT_DIR [--months N]
+  [--samples N]`. It imports each shell, puts it at its place, applies the materials, builds
+  the yard, saves `houses_ring1.blend` and renders QA pictures (CPU Cycles).
+- Ground: the same height data as the shells (1 m lidar, 3 x 3 m mean, minus zero_m).
+- World check: a tree, shrub, hedge, fence post or shed must not be inside another house or
+  its foundation. The tool drops such parts and counts them in `yards_check.json`.
+
+### 6.3 Texture gaps
+
+Make `StoneVeneer_LL`, `CedarShake_LL` and `PineNeedles_LL` in `tools/textures/procedural.py`
+(seamless, same style as the other made sets). Then remove `missing: true` from `stone_veneer`
+and `roof_shake`, and add the `needles` ground key.
+
+## Status (2026-12-22)
+
+- Done (section 6): `build_exterior.apply` puts the Texture DNA materials on the 44 white-box
+  shells (tests in `game/test_build_exterior.py`). `game/build_yard.py` and
+  `tools/outdoor/yard_build.py` put the 44 yards on the world ground mesh. 24 lot fronts come from
+  the map street edge; 20 houses have no street straight out from the door and use the typical
+  setback. The world check dropped 22 yard parts (fences, plants, sheds) that were in another
+  house or on a road (`ring1_yards_check.json`).
+- New made sets: `StoneVeneer_LL`, `CedarShake_LL`, `PineNeedles_LL`. The contract has no
+  stand-ins now. Fir and cedar drop needle patches.
+- QA: `production/qa/evidence/yards/ring1_*.jpg`. Scene: `houses_ring1.blend` in
+  `/mnt/project-files/blender/outdoor/qa/ring1/` (texture paths point to the cloud library).
+- Open: (1) the world ground is plain green, so the lawn edge shows. (2) The world cells have
+  their own trees and props, which can stand in a yard. (3) A siding accent shows only on gables,
+  so a hip roof house shows none. (4) In UPBGE the plant meshes must come from a library file.

@@ -1,0 +1,566 @@
+{
+ "months": 0,
+ "houses": [
+  {
+   "id": "01d9d57fc1db",
+   "year": 1975,
+   "walls": "brick_veneer",
+   "accent": null,
+   "front_m": 14.25,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 23,
+   "dropped": []
+  },
+  {
+   "id": "07bdcbdfe078",
+   "year": 1972,
+   "walls": "siding_lap_vinyl",
+   "accent": "siding_shingle",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 28,
+   "dropped": []
+  },
+  {
+   "id": "0ebcd3ab325a",
+   "year": 1959,
+   "walls": "siding_batten",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 18,
+   "dropped": []
+  },
+  {
+   "id": "147bbcda6efe",
+   "year": 1956,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": 12.75,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 31,
+   "dropped": []
+  },
+  {
+   "id": "18422e0eb004",
+   "year": 1970,
+   "walls": "siding_lap_vinyl",
+   "accent": null,
+   "front_m": 9.5,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 23,
+   "dropped": []
+  },
+  {
+   "id": "296c927b44ee",
+   "year": 1971,
+   "walls": "stucco",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 23,
+   "dropped": []
+  },
+  {
+   "id": "2db7a96ee24f",
+   "year": 1995,
+   "walls": "siding_batten",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 29,
+   "dropped": []
+  },
+  {
+   "id": "2e281c7a54a4",
+   "year": 1962,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": 13.5,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 33,
+   "dropped": []
+  },
+  {
+   "id": "38037da65625",
+   "year": 1962,
+   "walls": "siding_lap_vinyl",
+   "accent": "brick_veneer",
+   "front_m": 13.75,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 34,
+   "dropped": []
+  },
+  {
+   "id": "3ae6668eac0f",
+   "year": 1953,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": 17.5,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 25,
+   "dropped": []
+  },
+  {
+   "id": "4aaf55585a60",
+   "year": 1974,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": 12.25,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 19,
+   "dropped": []
+  },
+  {
+   "id": "5092f1fdb6c0",
+   "year": 1979,
+   "walls": "brick_veneer",
+   "accent": null,
+   "front_m": 14.0,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 15,
+   "dropped": [
+    {
+     "kind": "plant",
+     "what": "flowering_cherry",
+     "why": "in house 536b8cc0ec6e"
+    },
+    {
+     "kind": "plant",
+     "what": "flowering_cherry",
+     "why": "in house 536b8cc0ec6e"
+    },
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house 536b8cc0ec6e"
+    }
+   ]
+  },
+  {
+   "id": "536b8cc0ec6e",
+   "year": 1976,
+   "walls": "siding_lap_vinyl",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 13,
+   "dropped": []
+  },
+  {
+   "id": "588e4b95675a",
+   "year": 1951,
+   "walls": "siding_shingle",
+   "accent": "stone_veneer",
+   "front_m": 16.75,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 23,
+   "dropped": []
+  },
+  {
+   "id": "598248505a91",
+   "year": 1974,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 13,
+   "dropped": [
+    {
+     "kind": "plant",
+     "what": "juniper",
+     "why": "on a road"
+    },
+    {
+     "kind": "plant",
+     "what": "rhododendron",
+     "why": "on a road"
+    },
+    {
+     "kind": "plant",
+     "what": "boxwood",
+     "why": "on a road"
+    },
+    {
+     "kind": "plant",
+     "what": "japanese_maple",
+     "why": "in house 8d45334d1ee1"
+    },
+    {
+     "kind": "plant",
+     "what": "paper_birch",
+     "why": "in house 8d45334d1ee1"
+    },
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house 8d45334d1ee1"
+    }
+   ]
+  },
+  {
+   "id": "5fc6ffec2111",
+   "year": 1986,
+   "walls": "brick_veneer",
+   "accent": "stone_veneer",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 23,
+   "dropped": []
+  },
+  {
+   "id": "64b495c6e366",
+   "year": 1959,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 15,
+   "dropped": []
+  },
+  {
+   "id": "68b399ed610e",
+   "year": 1959,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": 15.0,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 27,
+   "dropped": [
+    {
+     "kind": "prop",
+     "what": "garbage_cans",
+     "why": "in house 147bbcda6efe"
+    }
+   ]
+  },
+  {
+   "id": "6ec6c4cb743c",
+   "year": 1959,
+   "walls": "brick_veneer",
+   "accent": null,
+   "front_m": 14.5,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 22,
+   "dropped": []
+  },
+  {
+   "id": "73d6d5548bb5",
+   "year": 1973,
+   "walls": "siding_t111",
+   "accent": "siding_batten",
+   "front_m": 14.0,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 19,
+   "dropped": []
+  },
+  {
+   "id": "7b5b62e56f6e",
+   "year": 1954,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": 13.25,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 14,
+   "dropped": []
+  },
+  {
+   "id": "8d45334d1ee1",
+   "year": 1970,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 26,
+   "dropped": []
+  },
+  {
+   "id": "93d4086eb152",
+   "year": 1956,
+   "walls": "brick_veneer",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 19,
+   "dropped": [
+    {
+     "kind": "plant",
+     "what": "western_red_cedar",
+     "why": "in house a311d12a3e06"
+    }
+   ]
+  },
+  {
+   "id": "9f597336d4e4",
+   "year": 1972,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": 15.0,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 26,
+   "dropped": [
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house d575823cf9ed"
+    }
+   ]
+  },
+  {
+   "id": "9fb7db09828a",
+   "year": 1955,
+   "walls": "siding_lap_wood",
+   "accent": "stone_veneer",
+   "front_m": 14.25,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 15,
+   "dropped": [
+    {
+     "kind": "fence",
+     "what": "chainlink",
+     "why": "in house 0ebcd3ab325a"
+    },
+    {
+     "kind": "fence",
+     "what": "chainlink",
+     "why": "in house 0ebcd3ab325a"
+    }
+   ]
+  },
+  {
+   "id": "a311d12a3e06",
+   "year": 1962,
+   "walls": "siding_batten",
+   "accent": "brick_veneer",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 16,
+   "dropped": []
+  },
+  {
+   "id": "a35d08b1857a",
+   "year": 1974,
+   "walls": "siding_lap_vinyl",
+   "accent": "siding_shingle",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 18,
+   "dropped": []
+  },
+  {
+   "id": "a82ac07f3088",
+   "year": 1959,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": 26.0,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 24,
+   "dropped": []
+  },
+  {
+   "id": "aee6ada0760d",
+   "year": 1963,
+   "walls": "stucco",
+   "accent": "siding_batten",
+   "front_m": 25.25,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 21,
+   "dropped": []
+  },
+  {
+   "id": "b3c242694f6a",
+   "year": 1991,
+   "walls": "stucco",
+   "accent": "brick_veneer",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 25,
+   "dropped": []
+  },
+  {
+   "id": "b6720a16d3f4",
+   "year": 1991,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 17,
+   "dropped": []
+  },
+  {
+   "id": "b691bde97b72",
+   "year": 1957,
+   "walls": "siding_batten",
+   "accent": null,
+   "front_m": 12.75,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 24,
+   "dropped": []
+  },
+  {
+   "id": "c8827ee62c4b",
+   "year": 1978,
+   "walls": "siding_lap_wood",
+   "accent": null,
+   "front_m": 12.75,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 19,
+   "dropped": []
+  },
+  {
+   "id": "c8ca47d096c4",
+   "year": 1952,
+   "walls": "siding_lap_wood",
+   "accent": "siding_batten",
+   "front_m": 7.75,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 30,
+   "dropped": []
+  },
+  {
+   "id": "cd334234ae78",
+   "year": 1970,
+   "walls": "siding_lap_wood",
+   "accent": "brick_veneer",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 20,
+   "dropped": []
+  },
+  {
+   "id": "d510c50c6b3d",
+   "year": 1991,
+   "walls": "brick_veneer",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 27,
+   "dropped": [
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house b6720a16d3f4"
+    },
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house b6720a16d3f4"
+    }
+   ]
+  },
+  {
+   "id": "d575823cf9ed",
+   "year": 1990,
+   "walls": "siding_lap_wood",
+   "accent": "stone_veneer",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 15,
+   "dropped": [
+    {
+     "kind": "prop",
+     "what": "garbage_cans",
+     "why": "in house fd70adaf2e25"
+    }
+   ]
+  },
+  {
+   "id": "dbb334081248",
+   "year": 1993,
+   "walls": "siding_lap_vinyl",
+   "accent": "brick_veneer",
+   "front_m": 20.25,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 23,
+   "dropped": []
+  },
+  {
+   "id": "dbbcb76258d7",
+   "year": 1974,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 32,
+   "dropped": []
+  },
+  {
+   "id": "e37d638fd039",
+   "year": 1972,
+   "walls": "siding_t111",
+   "accent": null,
+   "front_m": 13.5,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 28,
+   "dropped": []
+  },
+  {
+   "id": "e65b73b3fb7a",
+   "year": 1974,
+   "walls": "siding_lap_vinyl",
+   "accent": null,
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 18,
+   "dropped": []
+  },
+  {
+   "id": "f8497f2521f5",
+   "year": 1962,
+   "walls": "siding_t111",
+   "accent": null,
+   "front_m": 9.5,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 24,
+   "dropped": []
+  },
+  {
+   "id": "fb37d3099257",
+   "year": 1968,
+   "walls": "siding_lap_wood",
+   "accent": "brick_veneer",
+   "front_m": null,
+   "front": "typical Aloha setback (no street edge)",
+   "parts": 19,
+   "dropped": [
+    {
+     "kind": "plant",
+     "what": "western_red_cedar",
+     "why": "in house dbb334081248"
+    },
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house dbb334081248"
+    },
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house dbb334081248"
+    }
+   ]
+  },
+  {
+   "id": "fd70adaf2e25",
+   "year": 1994,
+   "walls": "siding_lap_wood",
+   "accent": "siding_shingle",
+   "front_m": 20.0,
+   "front": "street edge from the map, less the sidewalk",
+   "parts": 12,
+   "dropped": [
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house d575823cf9ed"
+    },
+    {
+     "kind": "fence",
+     "what": "fence_cedar",
+     "why": "in house d575823cf9ed"
+    }
+   ]
+  }
+ ],
+ "dropped": 22
+}

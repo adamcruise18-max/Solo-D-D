@@ -1,0 +1,84 @@
+"""Tests for game/build_exterior.apply (needs the bpy module; skips without it).
+Run: python game/test_build_exterior.py"""
+import os, sys, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+try:
+    import bpy
+    import build_exterior as X
+except ImportError:  # no bpy here: skip
+    bpy = None
+
+EX = {'foundation_h': .45, 'floor_h': 2.7, 'stories': 1}
+EAVE = .45 + 2.7
+
+
+def shell():
+    """A small shell like tools/houses/shell.mjs after glTF import (Blender z up, street at -y)."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    objs = []
+    faces = {
+        'walls': [  # front wall (faces the street), back wall, one gable triangle
+            [(-4, 0, .45), (4, 0, .45), (4, 0, EAVE), (-4, 0, EAVE)],
+            [(4, 8, .45), (-4, 8, .45), (-4, 8, EAVE), (4, 8, EAVE)],
+            [(4, 0, EAVE), (4, 8, EAVE), (4, 4, EAVE + 2)],
+        ],
+        'roof': [[(-4.5, -.5, EAVE), (4.5, -.5, EAVE), (4.5, 4, EAVE + 2), (-4.5, 4, EAVE + 2)]],
+        'glass': [[(-1, -.01, 1.2), (1, -.01, 1.2), (1, -.01, 2.2), (-1, -.01, 2.2)]],
+        'porch': [[(-1, -1.5, .3), (1, -1.5, .3), (1, 0, .3), (-1, 0, .3)]],
+    }
+    for name, fs in faces.items():
+        vs, ps = [], []
+        for f in fs:
+            ps.append(list(range(len(vs), len(vs) + len(f))))
+            vs += f
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(vs, [], ps)
+        o = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(o)
+        objs.append(o)
+    return {o.name: o for o in objs}
+
+
+def house(accent, year=1975):
+    return {'id': 't1', 'exterior': EX,
+            'texture': {'id': 't1', 'year': year, 'condition': .4,
+                        'walls': {'primary': 'siding_lap_wood', 'accent': accent}}}
+
+
+@unittest.skipIf(bpy is None, 'needs the bpy module')
+class Apply(unittest.TestCase):
+    def test_every_part_gets_its_surface(self):
+        o = shell()
+        X.apply(o.values(), house(None))
+        self.assertTrue(o['walls'].data.materials[0].name.startswith('t1_wall_primary'))
+        self.assertTrue(o['roof'].data.materials[0].name.startswith('t1_roof'))
+        self.assertTrue(o['porch'].data.materials[0].name.startswith('t1_porch'))
+        self.assertTrue(o['glass'].data.materials[0].name.startswith('t1_glass'))
+        self.assertTrue(o['walls'].data.uv_layers)
+        self.assertEqual(len(o['walls'].data.materials), 1)
+
+    def test_siding_accent_goes_on_the_gables(self):
+        o = shell()
+        X.apply(o.values(), house('siding_shingle'))
+        me = o['walls'].data
+        acc = [p for p in me.polygons if p.material_index == 1]
+        self.assertEqual(len(acc), 1)
+        self.assertGreaterEqual(min(me.vertices[i].co.z for i in acc[0].vertices), EAVE - .01)
+
+    def test_brick_accent_is_a_band_on_the_front_wall(self):
+        o = shell()
+        X.apply(o.values(), house('brick_veneer'))
+        me = o['walls'].data
+        acc = [p for p in me.polygons if p.material_index == 1]
+        self.assertTrue(acc)
+        for p in acc:
+            self.assertLess(p.normal.y, -.7)  # faces the street
+            self.assertLessEqual(max(me.vertices[i].co.z for i in p.vertices), .45 + X.BAND_M + 1e-4)
+        band = sum(p.area for p in acc)
+        self.assertAlmostEqual(band, 8 * X.BAND_M, places=3)
+
+
+if __name__ == '__main__':
+    unittest.main()

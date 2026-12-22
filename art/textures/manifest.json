@@ -650,6 +650,30 @@
    "res": "1K-JPG",
    "note": "tree trunks",
    "lum_linear": 0.1461
+  },
+  {
+   "key": "stone_veneer",
+   "assetId": "StoneVeneer_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR dry-stack ledgestone; same files in photo/ and toon/",
+   "lum_linear": 0.1301
+  },
+  {
+   "key": "roof_shake",
+   "assetId": "CedarShake_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR weathered cedar shakes; same files in photo/ and toon/",
+   "lum_linear": 0.1121
+  },
+  {
+   "key": "needles",
+   "assetId": "PineNeedles_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, realistic PBR fallen fir needles; same files in photo/ and toon/",
+   "lum_linear": 0.0727
   }
  ],
  "default_look": "photo"
