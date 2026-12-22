@@ -62,4 +62,10 @@ assert feeds_texture([grp])                                     # texture inside
 loose = N('GROUP', tree=T(N('GROUP_OUTPUT', N('RGB')), N('TEX_IMAGE')))
 assert not feeds_texture([loose])                               # a texture that feeds nothing
 assert feeds_texture([N('GROUP', img, tree=T(N('GROUP_OUTPUT', N('GROUP_INPUT'))))])  # passed in
+# the sun turns with the preset: low sun at sunset gives long shadows (x rotation near 90 deg)
+import math
+from devmaterials import sun_rotation
+assert abs(sun_rotation('sunset')[0] - math.radians(82)) < 1e-9
+assert sun_rotation('sun')[0] < sun_rotation('sunset')[0]
+assert len({sun_rotation(n) for n in ('sun', 'overcast', 'sunset')}) == 3
 print('dev room material checks ok')
