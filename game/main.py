@@ -37,6 +37,7 @@ except ImportError:
     grass = None
 MSG_SECONDS = 5.0
 AUTOPLAY = os.environ.get('LL_AUTOPLAY')
+WEATHER = os.environ.get('LL_WEATHER')  # speed tests: the sky and look plug-ins see this weather type
 SAVE = os.environ.get('LL_SAVE') or os.path.join(HERE, 'save.json')  # F5 and load at start
 DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
 
@@ -87,7 +88,8 @@ def frame(cont):
         p = sc.objects['Player'].worldPosition
         grass.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
-    _plugins.frame(sc, _view, _inside['door']['id'] if _inside else None)
+    pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
+    _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
     hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
         save()
