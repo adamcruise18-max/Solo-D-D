@@ -1,8 +1,8 @@
 # QA pictures of house shells on the game world cells. Spec: tools/houses/README.md
 #   python tools/houses/preview.py SHELL_DIR WORLD_DIR OUT_PREFIX [--each] [--sink M]   (bpy 5.3, CPU Cycles)
 #   [--grade DNA_DIR] [--only id,id]
-# --grade: cut the old street buildings (and props, 0.5 m out) under the shells, old buildings in front of
-# their doors (door_zones), and grade the ground under them
+# --grade: all ground steps of build_ground.shell_ground() for the shells: old street buildings under them and
+# in front of their doors, props in them, parts of the old buildings that went, grade, props down with the cut
 # (game/build_ground.py clear() and grade(); DNA_DIR holds <id>.json with the exterior); prints the
 # highest ground under each block, from the floor. --only: views of these shells only (all are placed and graded).
 # --each: a top view and an eye view of every shell (OUT_PREFIX-<id>-top.png, -<id>-eye.png), for
@@ -50,22 +50,21 @@ if GRADE:
     import build_ground as G
     from groundlook import _inside_many
     bpy.context.view_layer.update()
-    sites = {h['id']: G.building_sites(h['place'], json.load(open(os.path.join(GRADE, h['id'] + '.json')))['exterior'])
-             for h in m['houses'] if h.get('place')}
-    allsites = [s for v in sites.values() for s in v]
+    ext = {h['id']: json.load(open(os.path.join(GRADE, h['id'] + '.json')))['exterior'] for h in m['houses'] if h.get('place')}
+    places = {h['id']: h['place'] for h in m['houses'] if h.get('place')}
+    sites = {i: G.building_sites(places[i], e) for i, e in ext.items()}
     world = [o for o in sc.objects if o.type == 'MESH' and o.name.startswith(('ground', 'props', 'walls', 'roofs'))]
     gobjs = [o for o in world if o.name.startswith('ground')]
-    print('old buildings cut', G.clear(world, [q for q, _ in allsites], prefix=G.OLD_HOUSES, pad=1.0))
-    zones = [z for h in m['houses'] if h.get('place')
-             for z in G.door_zones(h['place'], json.load(open(os.path.join(GRADE, h['id'] + '.json')))['exterior'])]
-    print('old buildings in front of doors cut', G.clear(world, zones, prefix=G.OLD_HOUSES, meet=True))
-    print('props in the buildings cut', G.clear(world, [q for q, _ in allsites], pad=0.5))
     def top_ground():
         co = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in gobjs])
         return {i: [round(float(max([z for z in co[_inside_many(np.array(q), co[:, 0], -co[:, 1]), 2]] or [-99])) - f, 2)
                     for q, f in v] for i, v in sites.items()}
     print('highest ground under each block, from the floor, before:', json.dumps(top_ground()))
-    print('ground graded', G.grade(gobjs, allsites))
+    out = G.shell_ground(world, [(places[i], e) for i, e in ext.items()])  # all ground steps (design/world-ground.md)
+    for k, label in (('old', 'old buildings cut'), ('doors', 'old buildings in front of doors cut'),
+                     ('props', 'props in the buildings cut'), ('parts', 'old building parts cut'),
+                     ('grade', 'ground graded'), ('sink', 'props moved down with the cut')):
+        print(label, out[k])
     print('highest ground under each block, from the floor, after:', json.dumps(top_ground()))
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False
 sc.world = bpy.data.worlds.new('w'); sc.world.color = (0.55, 0.6, 0.68)
