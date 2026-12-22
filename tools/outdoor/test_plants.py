@@ -93,5 +93,27 @@ class Plants(unittest.TestCase):
         self.assertNotEqual(va, [tuple(v.co) for v in c.data.vertices])
 
 
+    def test_low_version(self):
+        for sp in plants.SPECIES:
+            lo = plants.make(sp, plants.DEFAULT_H[sp], 1, lod=1)
+            full = self.built[sp][0]
+            self.assertLess(tris(lo.data), tris(full.data) * .6, sp)
+            z = lambda o: max(v.co.z for v in o.data.vertices)  # noqa: E731
+            self.assertAlmostEqual(z(lo), z(full), delta=plants.DEFAULT_H[sp] * .12, msg=sp)
+
+    def test_street_trees(self):
+        pts = [(0, 10.0, 20.0, 15.0), (1, 30.0, 20.0, 30.0), (0, 50.0, 20.0, 8.0), (1, 5.0, 5.0, 12.0)]
+        lot = [(0, 0), (8, 0), (8, 8), (0, 8)]  # the last point is in this lot
+        obs = plants.place_trees(pts, lambda x, z: 2.0, lots=[lot])
+        self.assertEqual(len(obs), 3)
+        for ob, (kind, x, z, h) in zip(obs, pts):
+            sp = plants.tree_species(kind, x, z, h)
+            self.assertEqual(sp in ('douglas_fir', 'western_red_cedar'), kind == 1)
+            self.assertEqual(tuple(round(c, 3) for c in ob.location), (x, -z, 2.0))
+            self.assertAlmostEqual(ob.scale[0] * plants.DEFAULT_H[sp], h, places=4)
+            self.assertIn('_plant_', ob.name)
+        self.assertEqual(plants.tree_species(0, 50.0, 20.0, 30.0) != 'flowering_cherry', True)
+
+
 if __name__ == '__main__':
     unittest.main()

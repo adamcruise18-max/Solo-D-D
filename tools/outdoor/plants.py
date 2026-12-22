@@ -286,27 +286,29 @@ def _turn(d, angle, az):
     return (d * math.cos(angle) + side * math.sin(angle)).normalized()
 
 
-def _bare(P, h, p):
+def _bare(P, h, p, lod=0):
     """Leafless tree: trunk, scaffold limbs and forks down to twig cards at the tips."""
     rnd = P.rnd
     r0 = h * p['radius']
     lean = Vector((rnd.uniform(-.06, .06), rnd.uniform(-.06, .06), 1)).normalized()
     t_len = h * p['trunk']
     trunk = _curve(Vector((0, 0, -.2)), lean, t_len + .2, 5, rnd, .03)
-    P.tube(trunk, [r0 * (1 - .35 * k / 5) for k in range(6)], 10)
+    P.tube(trunk, [r0 * (1 - .35 * k / 5) for k in range(6)], 6 if lod else 10)
     sides = {1: 8, 2: 6, 3: 5, 4: 4, 5: 3}
 
     def grow(start, d, length, r, level):
-        if level > p['levels']:  # the finest twigs: cards only (a tube here is too thin to see)
+        if level > p['levels'] - lod:  # the finest twigs: cards only (a tube here is too thin to see)
+            if lod:
+                length *= 1.6
             for _ in range(p.get('cards', 2)):
                 dd = _turn(d, rnd.uniform(0, .45), rnd.uniform(0, 6.28))
                 side = _turn(dd, math.pi / 2, rnd.uniform(0, 6.28))
                 s = length * rnd.uniform(1.1, 1.5)
                 P.card(_lift(start - dd * s * .08, dd, s), dd, side, s, s, 'twigs', rnd.randrange(4))
             return
-        n = 5 if level <= 2 else 3
+        n = (5 if level <= 2 else 3) if not lod else (3 if level <= 2 else 2)
         pts = _curve(start, d, length, n, rnd, .1 + .03 * level, up=.04, droop=.02 * level, floor=h * .12)
-        P.tube(pts, [r * (1 - .45 * k / n) for k in range(n + 1)], sides.get(level, 3))
+        P.tube(pts, [r * (1 - .45 * k / n) for k in range(n + 1)], max(3, sides.get(level, 3) - 2 * lod))
         forks = p['forks'] + (1 if level == 1 else 0)
         for i in range(forks):
             k = n - rnd.choice((0, 0, 1, 2)) if i else n  # most forks near the end, some along
@@ -326,7 +328,7 @@ def _bare(P, h, p):
         grow(top - nd * r0 * .3, nd, reach * rnd.uniform(.85, 1.05), r0 * .62, 1)
 
 
-def _conifer(P, h, cedar=False):
+def _conifer(P, h, cedar=False, lod=0):
     """Douglas fir or western red cedar: trunk, uneven whorls of branches that droop and turn up
     at the tip, sprays along each branch with random roll (so the crown has depth, not flat tiers)."""
     rnd = P.rnd
@@ -334,10 +336,10 @@ def _conifer(P, h, cedar=False):
     r0 = h * (.022 if cedar else .018)
     trunk = _curve(Vector((0, 0, -.2)), up, h * .97 + .2, max(6, int(h / 2.5)), rnd, .012)
     n = len(trunk) - 1
-    P.tube(trunk, [r0 * (1 - .85 * k / n) + .01 for k in range(n + 1)], 10 if h > 6 else 7)
+    P.tube(trunk, [r0 * (1 - .85 * k / n) + .01 for k in range(n + 1)], 6 if lod else (10 if h > 6 else 7))
     zb = h * (.05 if cedar else .1)
     spread = h * (.25 if cedar else .21)
-    dz = max(.28, .5 * h / 22)
+    dz = max(.28, .5 * h / 22) * (1.6 if lod else 1)
     kind = 'cedar' if cedar else 'fir'
     z = zb
     az = rnd.uniform(0, 6.28)
@@ -352,8 +354,9 @@ def _conifer(P, h, cedar=False):
             k_rad = r0 * (1 - .85 * z / h) + .01
             nodes = 4
             pts = _curve(_at_height(trunk, z) + out * k_rad * .3, d, L, nodes, rnd, .06, up=.1 if cedar else .08, floor=.25)
-            P.tube(pts, [max(.008, k_rad * .2) * (1 - .7 * k / nodes) for k in range(nodes + 1)], 3)
-            spray = max(.45, min(1.6, .5 + L * .3)) * (1.0 if cedar else 1)
+            if not lod:  # far trees: the sprays hide the branch
+                P.tube(pts, [max(.008, k_rad * .2) * (1 - .7 * k / nodes) for k in range(nodes + 1)], 3)
+            spray = max(.45, min(1.6, .5 + L * .3)) * (1.7 if lod else 1)
             t = L * rnd.uniform(.1, .25)
             while t < L * 1.02:
                 kf = min(t / L, 1) * nodes
@@ -372,7 +375,7 @@ def _conifer(P, h, cedar=False):
                     side.rotate(Matrix.Rotation(rnd.uniform(-1.0, 1.0), 3, dd))  # roll: depth
                     L1 = spray * rnd.uniform(.85, 1.2)
                     P.card(_lift(p0, dd, L1), dd, side, L1, spray * rnd.uniform(.85, 1.15), kind, rnd.randrange(4))
-                if not cedar:  # branchlets that hang under the branch
+                if not cedar and not lod:  # branchlets that hang under the branch
                     dd = (bd * .5 + up * -.85).normalized()
                     L1 = spray * rnd.uniform(.6, .85)
                     P.card(_lift(p0, dd, L1), dd, flat, L1, spray * rnd.uniform(.8, 1.0), kind, rnd.randrange(4))
@@ -437,12 +440,12 @@ def _lift(base, d, L):
     return base + Vector((0, 0, max(0, -.05 - low)))
 
 
-def _rhodo(P, h):
+def _rhodo(P, h, lod=0):
     """Rhododendron: open stems that fork, leaf whorls at the tips, a small core."""
     rnd = P.rnd
     P.core(Vector((0, 0, h * .5)), [h * .36, h * .36, h * .3])
-    for i in range(7):
-        a = 2 * math.pi * i / 7 + rnd.uniform(-.3, .3)
+    for i in range(4 if lod else 7):
+        a = 2 * math.pi * i / (4 if lod else 7) + rnd.uniform(-.3, .3)
         d = Vector((math.cos(a) * .45, math.sin(a) * .45, 1)).normalized()
         pts = _curve(Vector((0, 0, -.05)), d, h * .45, 3, rnd, .12)
         P.tube(pts, [.025, .021, .017, .013], 5)
@@ -458,7 +461,7 @@ def _rhodo(P, h):
                 L = h * rnd.uniform(.26, .34)
                 P.card(tw[-1] - up * L * .62, up, side, L, L, 'rhodo', rnd.randrange(4))
     # fill: more whorls on the shell between the stems
-    _shell_cards(P, Vector((0, 0, h * .52)), [h * .5, h * .5, h * .44], 150, 'rhodo', h * .3, whorl=True)
+    _shell_cards(P, Vector((0, 0, h * .52)), [h * .5, h * .5, h * .44], 60 if lod else 150, 'rhodo', h * (.4 if lod else .3), whorl=True)
 
 
 def _shell_cards(P, center, radii, n, kind, size, whorl=False):
@@ -480,34 +483,37 @@ def _shell_cards(P, center, radii, n, kind, size, whorl=False):
         P.card(c - up * L * (.62 if whorl else .3), up, side, L, L, kind, rnd.randrange(4))
 
 
-def make(species, height=10.0, seed=1, name=None):
-    """Build one plant as a mesh object at the origin (base on z = 0)."""
+def make(species, height=10.0, seed=1, name=None, lod=0):
+    """Build one plant as a mesh object at the origin (base on z = 0). lod=1: a low version for
+    far plants (about a third of the triangles, same size and look from afar)."""
     rnd = random.Random(f'{species}:{seed}')
     P = Plant(rnd)
     h = float(height)
+    k = .35 if lod else 1  # shrub cards
+    g = 1.45 if lod else 1  # shrub card size
     if species in BARE:
-        _bare(P, h, BARE[species])
+        _bare(P, h, BARE[species], lod)
         bark = BARE[species]['bark']
     elif species == 'douglas_fir':
-        _conifer(P, h)
+        _conifer(P, h, lod=lod)
         bark = 'furrowed'
     elif species == 'western_red_cedar':
-        _conifer(P, h, cedar=True)
+        _conifer(P, h, cedar=True, lod=lod)
         bark = 'furrowed'
     elif species == 'arborvitae':
-        _shell(P, Vector((0, 0, h * .5)), [h * .2, h * .2, h * .5], 520, 'cedar', h * .2, up=1.2, bark_stems=3, stem_r=.03)
+        _shell(P, Vector((0, 0, h * .5)), [h * .2, h * .2, h * .5], int(520 * k), 'cedar', h * .2 * g, up=1.2, bark_stems=3, stem_r=.03)
         bark = 'furrowed'
     elif species == 'laurel':
-        _shell(P, Vector((0, 0, h * .5)), [h * .5, h * .5, h * .5], 620, 'laurel', h * .3, up=.25, bark_stems=5)
+        _shell(P, Vector((0, 0, h * .5)), [h * .5, h * .5, h * .5], int(620 * k), 'laurel', h * .3 * g, up=.25, bark_stems=5)
         bark = 'smooth'
     elif species == 'boxwood':
-        _shell(P, Vector((0, 0, h * .5)), [h * .55, h * .55, h * .48], 460, 'boxwood', h * .32, up=.2, bark_stems=3, stem_r=.012)
+        _shell(P, Vector((0, 0, h * .5)), [h * .55, h * .55, h * .48], int(460 * k), 'boxwood', h * .32 * g, up=.2, bark_stems=3, stem_r=.012)
         bark = 'smooth'
     elif species == 'juniper':
-        _shell(P, Vector((0, 0, h * .3)), [h * 1.2, h * 1.2, h * .55], 560, 'juniper', h * .45, up=.1, bark_stems=5, stem_r=.015)
+        _shell(P, Vector((0, 0, h * .3)), [h * 1.2, h * 1.2, h * .55], int(560 * k), 'juniper', h * .45 * g, up=.1, bark_stems=5, stem_r=.015)
         bark = 'furrowed'
     elif species == 'rhododendron':
-        _rhodo(P, h)
+        _rhodo(P, h, lod)
         bark = 'smooth'
     else:
         raise ValueError(f'unknown species {species}')
@@ -525,6 +531,55 @@ def make(species, height=10.0, seed=1, name=None):
     ob['limbs'] = len(limbs)
     make.last_limbs = limbs  # for tests: (points, radii) of every tube, in build order
     return ob
+
+
+# --- street trees (map tree points, docs/data/streets/<cx>_<cz>.json key t) ---
+def tree_species(kind, x, z, h):
+    """Species for a map tree point: kind 0 broadleaf (bare in winter), 1 fir. Chosen from the
+    point, not at random, so every build gives the same street."""
+    n = (int(round(x * 10)) * 73856093 ^ int(round(z * 10)) * 19349663) & 0x7fffffff
+    if kind == 1:
+        return 'western_red_cedar' if n % 4 == 0 else 'douglas_fir'
+    pick = ['bigleaf_maple', 'red_maple', 'red_maple']
+    if h <= 20:
+        pick.append('paper_birch')
+    if h <= 10:
+        pick += ['flowering_cherry', 'flowering_cherry']
+    return pick[n % len(pick)]
+
+
+def _inside(poly, x, z):
+    hit = False
+    for (ax, az), (bx, bz) in zip(poly, poly[1:] + poly[:1]):
+        if (az > z) != (bz > z) and x < ax + (z - az) * (bx - ax) / (bz - az):
+            hit = not hit
+    return hit
+
+
+def place_trees(points, ground, lots=(), coll=None, variants=3, lod=0):
+    """Plant models on map tree points [(kind, x, z, h)] in game metres (build_ground.tree_points).
+    ground(x, z) -> height (Blender z). Points inside a lot polygon [(x, z), ...] are left out: the
+    yards have their own trees. One shared mesh per species and variant; each object is scaled to
+    its height. Objects are named street_plant_<i> (yard plants: *_plant_*; no collision)."""
+    coll = coll or bpy.context.scene.collection
+    cache, out = {}, []
+    for i, (kind, x, z, h) in enumerate(points):
+        if any(_inside(list(p), x, z) for p in lots):
+            continue
+        sp = tree_species(kind, x, z, h)
+        v = (int(x * 7 + z * 3) & 0x7fffffff) % variants
+        key = (sp, v)
+        if key not in cache:
+            ob = make(sp, DEFAULT_H[sp], seed=v + 1, name=f'street_{sp}_{v}_lod{lod}', lod=lod)
+            cache[key] = ob.data
+            bpy.data.objects.remove(ob)
+        ob = bpy.data.objects.new(f'street_plant_{i}', cache[key])
+        ob.location = (x, -z, ground(x, z))
+        ob.rotation_euler = (0, 0, (x * 1.7 + z * .9) % 6.283)
+        ob.scale = (h / DEFAULT_H[sp],) * 3
+        coll.objects.link(ob)
+        out.append(ob)
+    return out
 
 
 if __name__ == '__main__':
