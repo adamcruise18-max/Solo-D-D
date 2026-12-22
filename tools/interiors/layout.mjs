@@ -235,6 +235,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // Make every layout first, then write: a failure part way leaves the old files as they were.
     const houses = [];
     const done = new Set();
+    // Shops, the school and civic buildings: place DNA (tools/interiors/placedna.mjs) in
+    // game/interiors/places/. A door that is part of another building opens into it (part_of).
+    const parts = fs.existsSync(path.join(out, 'places', 'parts.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'places', 'parts.json'), 'utf8')) : {};
+    for (const d of list) {
+      if (parts[d.id]) { d.part_of = parts[d.id]; continue; }
+      const placeFile = path.join(out, 'places', `${d.id}.json`);
+      if (d.ring === 0 || done.has(d.id) || !fs.existsSync(placeFile)) continue;
+      const lay = dressDna(JSON.parse(fs.readFileSync(placeFile, 'utf8')));
+      houses.push(lay);
+      done.add(d.id);
+    }
     for (const d of list) {
       if (d.ring === 0 || d.placeId || done.has(d.id)) continue;
       const dnaFile = path.join(out, 'dna', `${d.id}.json`);
@@ -247,6 +258,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       done.add(d.id);
       d.stage = 'detail';
     }
+    // every door with an inside is at the detail stage (the school has two doors with one id).
+    // A door that is part of another building has no inside of its own: it keeps stage 'none'
+    // and part_of names the building it opens into (the engine sends the player there).
+    for (const d of list) if (done.has(d.id)) d.stage = 'detail';
     const texts = new Map(houses.map((lay) => [lay.door, JSON.stringify(lay)]));
     for (const [id, text] of texts) writeAtomic(path.join(out, 'houses', `${id}.json`), text);
     writeAtomic(path.join(out, 'order.json'), JSON.stringify(list).replace(/\},\{/g, '},\n{'));
@@ -257,7 +272,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       writeAtomic(path.join(out, 'cells', `${cell.replace(',', '_')}.json`), `${JSON.stringify(idx, null, 1)}\n`);
     }
     const byRing = (r) => houses.filter((h) => list.find((d) => d.id === h.door).ring === r).length;
-    console.log(`houses: ${byRing(1)} ring 1, ${byRing(2)} ring 2 (${houses.filter((h) => h.source === 'dna').length} from DNA)`);
+    console.log(`houses: ${byRing(1)} ring 1, ${byRing(2)} ring 2 (${houses.filter((h) => h.source === 'dna').length} from DNA, ${houses.filter((h) => h.source === 'place-dna').length} shops, school and civic buildings)`);
     console.log(`order: ${list.length} doors in the 3 x 3 cells`);
   }
 }

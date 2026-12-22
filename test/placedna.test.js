@@ -188,7 +188,7 @@ function program(d) {
 
 // the furniture that each new room kind must get
 const KEY = {
-  sales: ['checkout', 'rack'], stock: ['rack'], classroom: ['desk', 'table'], restroom: ['toilet', 'sink'],
+  sales: ['rack'], stock: ['rack'], classroom: ['desk', 'table'], restroom: ['toilet', 'sink'],
   gym: ['bench'], cafeteria: ['table', 'counter'], library: ['bookshelf'], lobby: ['bench'], meeting: ['table'],
   locker_room: ['locker_row', 'bench'], assembly: ['bench'],
 };
@@ -230,10 +230,75 @@ test('place insides: each room kind gets its key furniture, and every door has a
     assert.equal(lay.cat, d.use);
     assert.equal(lay.entries.length, blocksOf(d).reduce((s, b) => s + b.doors.length, 0), `${d.id}: one entry per outside door`);
     for (const r of roomsOf(d)) {
+      // a strip under 1.6 m (an entrance bay of a shop) is a way through, with no furniture
+      if (Math.min(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]) < 1.6) continue;
       for (const k of KEY[r.kind] || []) {
         if (!lay.parts.some((p) => p.room === r.name && p.kind === k)) miss.push(`${d.id} ${r.name}: no ${k}`);
       }
     }
+    // a shop has one checkout, on its sales floor
+    if (d.use === 'shop' && lay.parts.filter((p) => p.kind === 'checkout' && roomsOf(d).find((r) => r.name === p.room)?.kind === 'sales').length !== 1) miss.push(`${d.id}: not one checkout on the sales floor`);
   }
   assert.deepEqual(miss, []);
+});
+
+// plan box of a part at its turn: [x1, z1, x2, z2]
+function footOf(p) {
+  const c = Math.abs(Math.cos(p.rot || 0)), s = Math.abs(Math.sin(p.rot || 0));
+  const hw = (p.w / 2) * c + (p.d / 2) * s, hd = (p.w / 2) * s + (p.d / 2) * c;
+  return [p.x - hw, p.z - hd, p.x + hw, p.z + hd];
+}
+const hit = (a, b, m = 0.01) => a[0] < b[2] - m && b[0] < a[2] - m && a[1] < b[3] - m && b[1] < a[3] - m;
+const FLAT = ['rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter', 'mail_pile', 'glass_shards', 'pallet'];
+
+test('place insides: furniture stands in its room, clear of doors, windows and other furniture; walls do not overlap', { skip: !docs.length && 'no place DNA files yet' }, () => {
+  const bad = [];
+  for (const d of docs) {
+    const lay = dressDna(d);
+    const R = roomsOf(d);
+    const byName = new Map(R.map((r) => [r.name, r]));
+    const F = lay.parts.filter((p) => p.group === 'fixture');
+    const S = lay.parts.filter((p) => p.group === 'prop' && p.y === (p.base ?? 0) && !FLAT.includes(p.kind));
+    for (const p of [...F, ...S]) {
+      const r = byName.get(p.room);
+      if (!r) { bad.push(`${d.id} ${p.kind} in no room`); continue; }
+      const f = footOf(p), [x1, z1, x2, z2] = r.rect;
+      if (!(f[0] >= x1 + 0.04 && f[2] <= x2 - 0.04 && f[1] >= z1 + 0.04 && f[3] <= z2 - 0.04)) bad.push(`${d.id} ${p.kind} out of ${r.name}`);
+    }
+    // fixtures do not stand in each other (one floor at a time, by room)
+    const byRoom = new Map();
+    for (const p of F) (byRoom.get(p.room) || byRoom.set(p.room, []).get(p.room)).push(p);
+    for (const [name, list] of byRoom) list.forEach((a, k) => list.slice(k + 1).forEach((b) => {
+      const stacked = Math.abs(b.y - (a.y + a.h)) < 1e-6 || Math.abs(a.y - (b.y + b.h)) < 1e-6;
+      if (!stacked && hit(footOf(a), footOf(b))) bad.push(`${d.id} ${name}: ${a.kind} in ${b.kind}`);
+    }));
+    // door gaps: at least 0.55 m clear into each room; 2 m clear inside every outside door
+    for (const fl of d.plan.floors) {
+      const here = [...F, ...S].filter((q) => q.base === fl.y);
+      for (const o of fl.doors) {
+        const h = o.w / 2;
+        const zone = o.wall === 'z' ? [o.x - h, o.z - 0.55, o.x + h, o.z + 0.55] : [o.x - 0.55, o.z - h, o.x + 0.55, o.z + h];
+        for (const p of here) if (hit(footOf(p), zone)) bad.push(`${d.id} ${p.kind} blocks a door of ${o.a}/${o.b}`);
+      }
+      for (const e of fl.level === 0 ? lay.entries : []) {
+        const [sx, sz] = [e.start.x - e.exit.x, e.start.z - e.exit.z].map((v) => Math.sign(Math.round(v * 100)));
+        const x = e.exit.x, z = e.exit.z;
+        const zone = sx ? [Math.min(x, x + 2 * sx), z - 0.8, Math.max(x, x + 2 * sx), z + 0.8] : [x - 0.8, Math.min(z, z + 2 * sz), x + 0.8, Math.max(z, z + 2 * sz)];
+        for (const p of here) if (hit(footOf(p), zone, 0.16)) bad.push(`${d.id} ${p.kind} blocks the ${e.kind} door`);
+      }
+      // tall fixtures do not stand across a window
+      for (const w of fl.windows) {
+        const band = w.wall === 'z' ? [w.x - w.w / 2, w.z - 0.7, w.x + w.w / 2, w.z + 0.7] : [w.x - 0.7, w.z - w.w / 2, w.x + 0.7, w.z + w.w / 2];
+        for (const p of F.filter((q) => q.base === fl.y && q.h > w.sill + 0.1)) if (hit(footOf(p), band)) bad.push(`${d.id} ${p.kind} in front of a window`);
+      }
+    }
+    // no two walls overlap (two faces in one plane flicker in the game); sorted by x for speed
+    const B = lay.parts.filter((p) => p.kind === 'wall').map((p) => [p.x - p.w / 2, p.x + p.w / 2, p.y, p.y + p.h, p.z - p.d / 2, p.z + p.d / 2]).sort((a, b) => a[0] - b[0]);
+    for (let a = 0; a < B.length; a++) {
+      for (let b = a + 1; b < B.length && B[b][0] < B[a][1] - 0.002; b++) {
+        if ([0, 2, 4].every((k) => Math.min(B[a][k + 1], B[b][k + 1]) - Math.max(B[a][k], B[b][k]) > 0.002)) bad.push(`${d.id}: two walls overlap`);
+      }
+    }
+  }
+  assert.deepEqual([...new Set(bad)], []);
 });

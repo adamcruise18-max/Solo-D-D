@@ -147,13 +147,39 @@ def check_dna(lay, did, o):
     assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
 
 
+def check_place(lay, did, o):
+    """A shop, the school, a portable or a civic building from its place DNA plan
+    (tools/interiors/placedna.mjs, dnadress.mjs; test/placedna.test.js checks the layout itself).
+    Here: the same layout through the Python part list."""
+    dna = I.load(os.path.join(HERE, 'interiors', 'places', did + '.json'))
+    assert lay['cat'] == dna['use'] and lay['source'] == 'place-dna'
+    names = sorted(r['name'] for f in dna['plan']['floors'] for r in f['rooms'])
+    assert sorted(r['label'] for r in lay['rooms']) == names
+    root = I.asset_root(HERE)
+    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
+    assert not missing, (root, missing)
+    blocks = [dna['exterior']] + dna['exterior'].get('annexes', [])
+    assert len(lay['entries']) == sum(len(b['doors']) for b in blocks) and lay['entries'][0]['kind'] == 'front'
+    det = I.parts(lay, o, 'detail')
+    assert len(det) == len(lay['parts'])
+    floor = [p for p in det if p.get('poly')]  # a ground floor for every block
+    assert len(floor) == len(blocks)
+    st = lay['start']  # E at the start point goes back out (the front door)
+    pos = I.to_world(o, st['x'], 0, st['z'])
+    assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
+
+
 ids = I.built(HERE)
 assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses) + ring 2 batches
-n_dna = 0
+n_dna = n_place = 0
 for did in ids[1:]:
     hl, hd, _, hst = I.building_files(HERE, did)
     assert hl['key'] == 'b:' + did and hl['door'] == did and hst in I.STAGES
     try:
+        if hl.get('source') == 'place-dna':
+            n_place += 1
+            check_place(hl, did, I.origin(hd, spawn))
+            continue
         if hl.get('source') == 'dna':
             n_dna += 1
             check_dna(hl, did, I.origin(hd, spawn))
@@ -203,5 +229,5 @@ for d in order:
         rings[d['id']] = d['ring']
 n1 = sum(1 for r in rings.values() if r == 1)
 n2 = sum(1 for r in rings.values() if r == 2)
-print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', n1, 'ring 1 and', n2, 'ring 2 houses,',
-      n_dna, 'from their DNA plans |', len(os.listdir(cdir)), 'cell indexes')
+print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', n1, 'ring 1 and', n2, 'ring 2 buildings,',
+      n_dna, 'houses from their DNA plans,', n_place, 'shops, school and civic buildings |', len(os.listdir(cdir)), 'cell indexes')

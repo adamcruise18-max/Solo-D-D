@@ -217,6 +217,21 @@ outside file, `game/interiors/outside/<door id>.json` (`outside/1`, PR 99). Civi
 - **Starts**: the layout has `place` and `entries` (one start and exit per outside door), because
   the school has two doors with one id.
 - **QA**: `test/placedna.test.js`, a plan sheet of the 12 buildings, renders of a sample.
+- **Result (2026-12-22).** 12 place files and insides, 0 plan problems (plan sheet:
+  `production/qa/evidence/interiors/places-plans.png`). Rules found on the way:
+  - An inner wall that meets a window moves off it with every room on its line (a stair keeps its
+    run, and its twin on the other floor moves with it). What one side gives up and the other does
+    not take becomes a closet.
+  - A wall may meet the middle of a window 2 m or wider (at a window post): the plan window is two
+    parts, one in each room (`part` 0 and 1, the same `ext`).
+  - A window on a part of the footprint thinner than 1.3 m has no room (`validation.thin_windows`).
+    A room wall may stand up to 0.6 m behind the outer wall at a step in it (a deep reveal).
+  - A long store room thinner than 2.2 m along a wall merges into the rooms beside it.
+  - Classrooms are numbered by floor (101, 201); a building of more than one block (or 99+ rooms
+    on a floor) puts a wing letter in front (A101, B204). The biggest block is wing A.
+  - `ffb83588570c` keeps stage `none` and gets `part_of: "d31774cd9243"` in `order.json`
+    (`game/interiors/places/parts.json`). `game/interiors.py built()` gives each id once and can
+    take `rings`.
 
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
