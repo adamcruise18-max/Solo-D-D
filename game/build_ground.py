@@ -7,16 +7,19 @@ or another scene build runs. Pure parts: game/groundlook.py.
     grass_map(ob, res=0.5) -> {'x0', 'z0', 'res', 'grass', 'y'}; grass_at(m, x, z)
     drop_trees(objs, trees, prefix='props') -> {'islands': n, 'faces': n}; tree_points(cells)
     grade(objs, buildings, apron=4.0, bank=0.5) -> {'corners': n, 'max_cut': m}
+    old_windows(objs, prefix='props') -> {'windows': n}
     plan_polygon(place, pts), lot_polygon(place, lot)   (from groundlook)
 """
 import math
 
 import bmesh
+import bpy
 import numpy as np
 
 import build_yard
-from groundlook import (building_sites, classify, cut_faces, grade_heights, grass_at, keys_for, long_faces,  # noqa: F401
-                        lot_polygon, lowest_under, plan_polygon, tree_faces, tree_points)
+from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, grade_heights, grass_at,  # noqa: F401
+                        keys_for, linear, long_faces, lot_polygon, lowest_under, plan_polygon, sill_windows,
+                        tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -115,6 +118,43 @@ def texture(objs, grass='grass_winter', root=None):
 
 
 LONG_M = 8.0  # m: long low props (fences) longer than this end at the lot edge (prefix props only)
+
+
+def old_windows(objs, prefix='props'):
+    """A window over every old street house sill, in the sill's object (design/world-ground.md)."""
+    tot = {'windows': 0}
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith(prefix) or not len(ob.data.polygons):
+            continue
+        quads, keys = sill_windows(*_game_arrays(ob))
+        if quads:
+            _add_quads(ob, quads, [linear(WINDOW_COLOURS[k]) for k in keys])
+            tot['windows'] += keys.count('glass')
+    return tot
+
+
+def _add_quads(ob, quads, cols):
+    """Add quads (game world x, y, z corners) with one linear colour each to the object's mesh."""
+    M = np.array(ob.matrix_world)
+    g = np.asarray(quads, float).reshape(-1, 3)
+    w = np.c_[g[:, 0], -g[:, 2], g[:, 1]]  # game -> Blender world
+    loc = (w - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T
+    me = ob.data
+    new = bpy.data.meshes.new('tmp_windows')
+    new.from_pydata([tuple(v) for v in loc], [], [tuple(range(4 * i, 4 * i + 4)) for i in range(len(quads))])
+    old = me.color_attributes.get('Color') or (me.color_attributes[0] if len(me.color_attributes) else None)
+    if old is not None:
+        ca = new.color_attributes.new(old.name, old.data_type, old.domain)
+        per = 4  # 4 loops (CORNER) or 4 corners (POINT) per quad, in order
+        rgba = np.repeat(np.c_[np.asarray(cols, float), np.ones(len(cols))], per, axis=0)
+        ca.data.foreach_set('color', rgba.ravel())
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.from_mesh(new)
+    bm.to_mesh(me)
+    bm.free()
+    bpy.data.meshes.remove(new)
+    me.update()
 
 
 SPLIT_M = 1.0  # m: long props are cut face by face; their edges are split into pieces this long first

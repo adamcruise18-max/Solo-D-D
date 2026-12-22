@@ -495,3 +495,63 @@ def building_sites(place, exterior):
     fh = exterior.get('foundation_h', 0.45)
     return [(plan_polygon(place, b['footprint']), place['ground_y'] + b.get('foundation_h', fh))
             for b in [exterior] + list(exterior.get('annexes') or [])]
+
+
+# Windows of the old street houses (spec: design/world-ground.md, Windows on old street houses).
+# Sizes from the old wall texture: 128 px = 3 m wide and 2.8 m tall.
+WINDOW_COLOURS = {'frame': 0xfbf8f0, 'glass': 0x3c4a55}
+WINDOW_PARTS = (('frame', 0.655, 0.0, 1.10, 0.005), ('glass', 0.5625, 0.09, 1.01, 0.01),
+                ('frame', 0.035, 0.09, 1.01, 0.015))  # key, half width, bottom, top (over the sill), out
+
+
+def sill_windows(co, flat, sizes):
+    """Old sills -> (window quads [(4, 3) game x, y, z], keys 'frame' | 'glass'), one window a sill."""
+    co, flat, sizes = np.asarray(co, float), np.asarray(flat), np.asarray(sizes)
+    if not len(sizes):
+        return [], []
+    isl = islands(co, flat, sizes)
+    w = _weld(co, WELD)
+    n = int(isl.max()) + 1
+    nt = np.bincount(isl, weights=sizes - 2, minlength=n)
+    ci = np.repeat(isl, sizes)
+    pairs = np.unique(np.c_[ci, w[flat]], axis=0)
+    nc = np.bincount(pairs[:, 0], minlength=n)
+    rep = np.zeros(w.max() + 1, int)
+    rep[w] = np.arange(len(w))
+    first = np.cumsum(sizes) - sizes
+    order = np.argsort(isl, kind='stable')
+    start = np.searchsorted(isl[order], np.arange(n + 1))
+    quads, keys = [], []
+    for k in np.nonzero((nc == 6) & (np.round(nt) == 4))[0]:
+        use = {}
+        for f in order[start[k]:start[k + 1]]:
+            for v in set(w[flat[first[f]:first[f] + sizes[f]]].tolist()):
+                use[v] = use.get(v, 0) + 1
+        P = co[rep[list(use)]]
+        if np.ptp(P[:, 1]) > 0.1:
+            continue
+        plan = {}
+        for p in P:
+            plan.setdefault((round(p[0] / 0.005), round(p[2] / 0.005)), []).append(p)
+        once = [v for v in plan.values() if len(v) == 1]
+        twice = [v for v in plan.values() if len(v) == 2]
+        if len(once) != 2 or len(twice) != 2:
+            continue
+        B = np.array([v[0] for v in once])
+        F = np.array([v[0] for v in twice])
+        a = (B[1] - B[0])[[0, 2]]
+        long_ = np.hypot(*a)
+        nv = (F[:, [0, 2]].mean(0) - B[:, [0, 2]].mean(0))
+        deep = np.hypot(*nv)
+        if not (1.3 <= long_ <= 1.5) or not (0.02 <= deep <= 0.15):
+            continue
+        a, nv = a / long_, nv / deep
+        if a[0] * nv[1] - a[1] * nv[0] < 0:  # turn a so that the quads face out (normal = (-a.z, 0, a.x))
+            a = -a
+        c = B[:, [0, 2]].mean(0)
+        y = float(B[:, 1].max())
+        for key, hw, y0, y1, out in WINDOW_PARTS:
+            pt = lambda s, h: (c[0] + a[0] * s + nv[0] * out, y + h, c[1] + a[1] * s + nv[1] * out)  # noqa: E731,B023
+            quads.append(np.array([pt(-hw, y0), pt(hw, y0), pt(hw, y1), pt(-hw, y1)]))
+            keys.append(key)
+    return quads, keys
