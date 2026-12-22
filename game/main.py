@@ -10,6 +10,7 @@ from ll_rules import Rules
 from ui import inventory, hud
 import player
 import rooms
+from homeblock import Plugins
 from doors import door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
 from movemath import capsule_centre
 
@@ -22,13 +23,15 @@ _doors, _home_id, _spawn_z = [], None, 0.0
 _inside = None          # {'door': street door, 'inner': inside door, 'z': capsule z outside}
 _msg, _msg_until = [], 0.0
 _visited = {}
+_plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 MSG_SECONDS = 5.0
 DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
 
 
 def frame(cont):
-    global _rules, _last, _carry, _view, _doors, _home_id, _spawn_z
+    global _rules, _last, _carry, _view, _doors, _home_id, _spawn_z, _plugins
     if _rules is None:
+        _plugins = Plugins()
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
         save = os.path.join(HERE, 'save.json')
         if os.path.exists(save):
@@ -60,6 +63,7 @@ def frame(cont):
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
     text = None if ui_open else _doors_frame(sc)
+    _plugins.call('frame', sc, _view, _inside['door']['id'] if _inside else None)
     hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
         with open(os.path.join(HERE, 'save.json'), 'w', encoding='utf8') as f:

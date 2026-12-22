@@ -136,3 +136,15 @@ A room to walk round and look at every item, prop and fixture in 3D, to comment 
   `game/make_devroom.py` (builds the room; with `-b` it renders check pictures with CPU Cycles,
   `DEVROOM_LIGHT=sunset` for a light preset), `game/devlight.py` (light presets in bpy),
   `game/devroom.py` (logic). Pictures: `production/qa/evidence/devroom/`.
+
+## Plug-in modules: sky and render look (2026-12-22)
+Other threads add their own module, with no edit to engine files: `game/sky.py` (sky thread)
+and `game/look.py` (render look thread). `game/homeblock.py` `Plugins` loads them.
+- `build(scene)`: `make_blend.py` calls it at build time, after the world, the `Sun` light,
+  the `Sky` world and the `Player` (with its `Eye` camera) exist, and before the save. Use
+  `bpy` here (bpy.ops only in a Logic-Editor context, as make_blend.py).
+- `frame(scene, view, inside)`: `main.py` calls it every logic tick, after the player moves.
+  `scene` = the bge scene, `view` = the rules view (`view['clock']`, `view['weather']`, ...),
+  `inside` = the door id of the building you are in, or None outside.
+- A missing module or function is skipped. If one raises, the error is printed once and that
+  module is off for the rest of the run, so the game goes on.

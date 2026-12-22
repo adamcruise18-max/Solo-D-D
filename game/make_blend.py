@@ -42,9 +42,10 @@ def make():
             if o.type == 'MESH':
                 o.game.physics_type = 'STATIC'
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 100))
-    sun = bpy.context.object; sun.data.energy = 3; sun.rotation_euler = (math.radians(50), 0, math.radians(30))
+    sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 3; sun.rotation_euler = (math.radians(50), 0, math.radians(30))
     if sc.world is None:
         sc.world = bpy.data.worlds.new('Sky')
+    sc.world.name = 'Sky'
     sc.world.color = (0.55, 0.65, 0.78)
     sc.world.use_nodes = True  # the game renders the node background, not world.color
     bg = next((n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND'), None)
@@ -88,6 +89,11 @@ def make():
     s.use_pulse_true_level = True  # every tick
     c.mode = 'MODULE'; c.module = 'main.frame'
     s.link(c)
+
+    # plug-ins of other threads (game/sky.py, game/look.py): build(scene), after the world, the
+    # Sun, the Sky world and the player exist (design/home-block-plan.md)
+    from homeblock import Plugins
+    Plugins().call('build', sc)
 
     # blenderplayer crashes on a .blend saved with a Logic Editor as the main area
     for a in bpy.context.window.screen.areas:
