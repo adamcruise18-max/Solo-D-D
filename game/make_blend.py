@@ -45,7 +45,12 @@ def make():
     # (game/build_homeblock.py, design/home-block-plan.md)
     import build_homeblock
     sp = json.load(open(os.path.join(world, 'spawn.json')))
-    build_homeblock.build(sc, sp['z'])
+    out = os.path.join(HERE, 'last-light.blend')
+    stream = None
+    if os.environ.get('LL_STREAM'):  # each inside goes to game/stream/ as soon as it is built
+        import build_stream
+        stream = lambda origins: build_stream.Exporter(out, origins)  # noqa: E731
+    build_homeblock.build(sc, sp['z'], stream=stream)
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 100))
     sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 3; sun.rotation_euler = (math.radians(50), 0, math.radians(30))
     if sc.world is None:
@@ -109,10 +114,8 @@ def make():
             a.type = 'VIEW_3D'
             # blenderplayer renders through the saved 3D View: it must look through the camera
             a.spaces[0].region_3d.view_perspective = 'CAMERA'
-    out = os.path.join(HERE, 'last-light.blend')
-    if os.environ.get('LL_STREAM'):  # insides in game/stream/, images in game/textures/ (design/cell-streaming.md)
-        import build_stream
-        build_stream.build(out, sp['z'])
+    if os.environ.get('LL_STREAM'):  # insides are in game/stream/, images in game/textures/ (design/cell-streaming.md)
+        bpy.ops.file.make_paths_relative()
     elif os.environ.get('LL_PACK'):  # one .blend with every image in it (to copy to another PC)
         bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=out)

@@ -57,45 +57,76 @@ def flatten(col):
         bpy.data.objects.remove(o)
 
 
-def export_insides(blds, origins, log=print):
-    """Write each building's inside to its own file and take it out of the main file.
-    blds: homeblock.buildings(); origins: homeblock.origins(). Returns the index dict."""
-    if os.path.isdir(STREAM):
-        shutil.rmtree(STREAM)
-    os.makedirs(STREAM)
-    pieces, size = [], 0
-    # image paths as seen from game/stream/: an append moves them back to game/ (relative rebase)
-    old = {}
-    for img in bpy.data.images:
-        if img.source == 'FILE' and img.filepath.startswith('//textures/'):
-            old[img.name] = img.filepath
-            img.filepath = '//../textures/' + img.filepath[len('//textures/'):]
-    for b in blds:
+class Exporter:
+    """Writes insides to game/stream/ one at a time, so the build never holds them all
+    (411 insides with ring 2 ran out of memory when they were written at the end)."""
+
+    def __init__(self, main_path, origins, log=print):
+        self.main_path, self.origins, self.log = main_path, origins, log
+        self.pieces, self.size, self.old, self.on = [], 0, {}, False
+
+    def begin(self):
+        """After the models are loaded, before the first inside: images to game/textures/."""
+        localize_images(self.main_path, self.log)
+        if os.path.isdir(STREAM):
+            shutil.rmtree(STREAM)
+        os.makedirs(STREAM)
+        # image paths as seen from game/stream/: an append moves them back to game/ (relative rebase)
+        for img in bpy.data.images:
+            if img.source == 'FILE' and img.filepath.startswith('//textures/'):
+                self.old[img.name] = img.filepath
+                img.filepath = '//../textures/' + img.filepath[len('//textures/'):]
+        self.on = True
+
+    def add(self, b):
+        """Write building b's inside collection to its file and take it out of the scene."""
         name = 'Interior ' + b['layout']['key']
         col = bpy.data.collections.get(name)
         if col is None or name in KEEP:
-            continue
+            return
         flatten(col)
         f = 'in_%s.blend' % safe(b['layout']['key'])
         path = os.path.join(STREAM, f)
         bpy.data.libraries.write(path, {col}, path_remap='NONE', compress=True)
-        size += os.path.getsize(path)
-        pieces.append({'id': b['id'], 'kind': 'inside', 'file': f, 'coll': name,
-                       'x': round(b['door']['x'], 3), 'y': round(-b['door']['z'], 3), 'r': 0.0,
-                       'origin': [round(v, 3) for v in origins[b['id']]]})
+        self.size += os.path.getsize(path)
+        self.pieces.append({'id': b['id'], 'kind': 'inside', 'file': f, 'coll': name,
+                            'x': round(b['door']['x'], 3), 'y': round(-b['door']['z'], 3), 'r': 0.0,
+                            'origin': [round(v, 3) for v in self.origins[b['id']]]})
         _remove(col)
-    for name, fp in old.items():
-        if name in bpy.data.images:
-            bpy.data.images[name].filepath = fp
-    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
-    idx = {'version': 1, 'pieces': pieces, 'plan': PLAN}
-    with open(os.path.join(STREAM, 'index.json'), 'w', encoding='utf8') as fh:
-        json.dump(idx, fh, indent=1)
-    log('stream: %d inside files (%.1f MB)' % (len(pieces), size / 1e6))
-    return idx
+        if len(self.pieces) % 25 == 0:
+            bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+            self.log('stream: %d inside files' % len(self.pieces))
+
+    def end(self):
+        for name, fp in self.old.items():
+            if name in bpy.data.images:
+                bpy.data.images[name].filepath = fp
+        bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+        idx = {'version': 1, 'pieces': self.pieces, 'plan': PLAN}
+        with open(os.path.join(STREAM, 'index.json'), 'w', encoding='utf8') as fh:
+            json.dump(idx, fh, indent=1)
+        self.log('stream: %d inside files (%.1f MB)' % (len(self.pieces), self.size / 1e6))
+        self.on = False
+        return idx
+
+
+def export_insides(blds, origins, log=print, main_path=None):
+    """All insides still in the scene to game/stream/ (images must already be in textures/)."""
+    ex = Exporter(main_path, origins, log)
+    if os.path.isdir(STREAM):
+        shutil.rmtree(STREAM)
+    os.makedirs(STREAM)
+    for img in bpy.data.images:
+        if img.source == 'FILE' and img.filepath.startswith('//textures/'):
+            ex.old[img.name] = img.filepath
+            img.filepath = '//../textures/' + img.filepath[len('//textures/'):]
+    for b in blds:
+        ex.add(b)
+    return ex.end()
 
 
 def build(main_path, spawn_z, log=print):
+    """Images and insides at the end of a build (when insides were not written as they were built)."""
     import homeblock as H
     blds = H.buildings(HERE)
     localize_images(main_path, log)

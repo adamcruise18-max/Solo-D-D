@@ -154,8 +154,9 @@ def plants_and_grass(sc, G, lots, gfn, log=print):
     _physics([o for o in bpy.data.objects if o not in before], lambda o: False)
 
 
-def insides(sc, spawn_z, log=print):
-    """Home and ring 1 insides at homeblock.origins(). Returns {door id: origin}."""
+def insides(sc, spawn_z, log=print, stream=None):
+    """Insides of the rings in the game at homeblock.origins(). Returns {door id: origin}.
+    stream(origins): a build_stream.Exporter; each inside then goes to its file when it is built."""
     import build_interior as BI
     blds = H.buildings(HERE)
     O = H.origins(blds, spawn_z)
@@ -164,16 +165,23 @@ def insides(sc, spawn_z, log=print):
     lib = BI.load_library(HERE, names) if lib_ok else None
     if not lib_ok:
         log('home block: no model library (set LL_ASSETS), insides are grey boxes')
+    ex = stream(O) if stream else None
+    if ex:
+        ex.begin()
     for b in H.in_game(blds):  # origins over all buildings, insides only of the rings in the game
         coll, solid, _info = BI.build(HERE, stage=None if lib_ok else 'whitebox', origin=O[b['id']],
                                       library=lib, door_id=b['id'], coll_name='Interior ' + b['layout']['key'])
         ids = {o.name for o in solid}
         _physics(coll.objects, lambda o: o.name in ids)
+        if ex:
+            ex.add(b)
+    if ex:
+        ex.end()
     log('home block:', len(H.in_game(blds)), 'insides at', len({o[2] for o in O.values()}), 'depths')
     return O
 
 
-def build(sc, spawn_z, log=print):
+def build(sc, spawn_z, log=print, stream=None):
     G = ground(sc, log)
     houses(sc, G, log)
-    return insides(sc, spawn_z, log)
+    return insides(sc, spawn_z, log, stream)
