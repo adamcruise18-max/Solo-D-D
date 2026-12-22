@@ -1,0 +1,15 @@
+{
+  "_note": "Inside textures (design/interiors-pass-plan.md, 'Inside textures'). set: a texture set of the library (art/textures/manifest.json, files in <LL_TEXTURES>/photo/<set>/). proc: made in the shader (carpet, tile). tile_m: metres for one repeat of the texture. The part colour of the layout is the tint. Floor keys are the keys of tools/interiors/sets.json finish.floor.",
+  "wall": { "set": "stucco/PaintedPlaster017", "tile_m": 2.0, "normal_strength": 0.12, "color_var": 0.02, "rough_min": 0.6 },
+  "ceiling": { "set": "stucco/Plaster001", "tile_m": 2.0, "normal_strength": 0.1, "color_var": 0.02, "rough_min": 0.7 },
+  "step": { "set": "siding_batten/Planks037A", "tile_m": 1.4, "normal_strength": 0.6 },
+  "floor": {
+    "living room": { "set": "siding_batten/Planks037A", "tile_m": 1.4, "normal_strength": 0.6, "rough_min": 0.35 },
+    "hall": { "set": "siding_batten/Planks037A", "tile_m": 1.4, "normal_strength": 0.6, "rough_min": 0.35 },
+    "second bedroom": { "proc": "carpet", "pile": 220 },
+    "bedroom": { "proc": "carpet", "pile": 220 },
+    "kitchen": { "proc": "tile", "tile_m": 0.3, "grout_m": 0.005, "grout": [0.42, 0.41, 0.38] },
+    "bathroom": { "proc": "tile", "tile_m": 0.2, "grout_m": 0.004, "grout": [0.55, 0.55, 0.53] },
+    "garage": { "set": "concrete_found/Concrete046", "tile_m": 3.0, "normal_strength": 0.5 }
+  }
+}

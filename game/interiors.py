@@ -65,7 +65,7 @@ def parts(layout, o, stage):
 
         item = {
             'name': f"{layout['key']}_{i:03d}_{p.get('kind', g)}",
-            'group': g, 'kind': p.get('kind'), 'room': p.get('room'),
+            'group': g, 'kind': p.get('kind'), 'room': p.get('room'), 'finish': p.get('finish'),
             'model': model,
             'loc': to_world(o, p['x'], y, p['z']),
             'rot': p.get('rot', 0.0),

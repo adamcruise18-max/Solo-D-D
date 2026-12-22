@@ -255,7 +255,7 @@ function slabs(dna, R, add) {
   for (const r of R) {
     if (r.y > 0 && !upper.has(r.id)) box(r, 'floor', r.y - SHELL.slab, SHELL.slab, { group: 'shell' });
     if (!lower.has(r.id)) box(r, 'ceiling', r.y + r.h, SHELL.slab, { group: 'shell', color: COLOR.ceiling });
-    if (!upper.has(r.id)) box(r, 'floor', r.y + 0.001, 0.004, { group: 'finish', color: SETS.finish.floor[floorOf(r)], base: r.y });
+    if (!upper.has(r.id)) box(r, 'floor', r.y + 0.001, 0.004, { group: 'finish', finish: floorOf(r), color: SETS.finish.floor[floorOf(r)], base: r.y });
   }
   // a straight flight: flat landing at the bottom end, then risers - 1 steps; the last riser is
   // the edge of the upper floor

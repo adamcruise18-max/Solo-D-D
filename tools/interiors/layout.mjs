@@ -43,11 +43,11 @@ export function dress(plan, key) {
   for (const s of plan.spots) {
     if (!s.area || !F[s.label]) continue;
     const a = s.area;
-    add({ group: 'finish', model: null, kind: 'floor', x: (a.x1 + a.x2) / 2, y: 0.001, z: (a.z1 + a.z2) / 2, w: a.x2 - a.x1, h: 0.004, d: Math.abs(a.z2 - a.z1), room: s.label, color: F[s.label] });
+    add({ group: 'finish', model: null, kind: 'floor', x: (a.x1 + a.x2) / 2, y: 0.001, z: (a.z1 + a.z2) / 2, w: a.x2 - a.x1, h: 0.004, d: Math.abs(a.z2 - a.z1), room: s.label, finish: s.label, color: F[s.label] });
   }
   if (plan.kind === 'rooms') {
     const hw = Math.min(...plan.spots.filter((s) => s.area).map((s) => Math.min(Math.abs(s.area.x1), Math.abs(s.area.x2)))) * 2;
-    add({ group: 'finish', model: null, kind: 'floor', x: 0, y: 0.001, z: -D / 2, w: hw, h: 0.004, d: D, room: 'hall', color: F.hall });
+    add({ group: 'finish', model: null, kind: 'floor', x: 0, y: 0.001, z: -D / 2, w: hw, h: 0.004, d: D, room: 'hall', finish: 'hall', color: F.hall });
   }
 
   // fixtures and home projects
