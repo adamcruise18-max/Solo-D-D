@@ -179,6 +179,45 @@ asked for them after ring 2, reusing the texture library (PR 81).
 - **QA**: room renders before and after (`tools/interiors/render.py`, CPU Cycles) in
   `production/qa/evidence/interiors/`.
 
+## Shops, the school and civic buildings (2026-12-22)
+
+Ring 2 has 13 doors that are not houses: 5 shops, the school (one id, two doors: the main block
+and the big wing), 5 school portables and 2 civic doors. The white-box thread gives each one an
+outside file, `game/interiors/outside/<door id>.json` (`outside/1`, PR 99). Civic door
+`ffb83588570c` is `part_of` `d31774cd9243`: it is inside that building and has no outside.
+
+- **Files.** `src/engine/placedna.js` (pure, seeded) makes a plan from an outside file.
+  `tools/interiors/placedna.mjs` writes `game/interiors/places/<door id>.json` (`place-dna/1`).
+  `layout.mjs` dresses it into `game/interiors/houses/<door id>.json` (the same reader as for
+  houses; `cat` is the use). Place DNA does not go in `game/interiors/dna/`: other threads read
+  every file there as a house.
+- **Same plan shape as a house** (`plan.floors[].rooms/doors/windows`, `plan.stairs`), so
+  `dnadress.mjs` makes the walls, glass, floors and furniture. The file keeps a copy of the
+  outside (`exterior`, with `annexes`) and the sha of the outside file, so a changed outside shows.
+- **The outside wins.** Every outside window is a plan window of one room on its floor (1:1). No
+  inner wall meets an outer wall inside a window. Every outside door is a plan door to the outside.
+  The main door (map 0) has kind `front`; the others keep their outside kind.
+- **Room programs.**
+  - shop: sales floor at the front (glass door, storefront), a back band with the stock room (at
+    the service door), an office and a toilet. Two storeys: a stair at the back and a flat above
+    (living room, kitchen, bedroom, bathroom), as in old main-street shops.
+  - portable: one classroom; a storage room and a toilet at the far end when they fit.
+  - civic: lobby at the main door, a hall (corridor) along the long side, offices, meeting rooms,
+    an assembly hall, a kitchen, restrooms, storage.
+  - school: corridors in a grid (3 m wide, rooms about 8 to 9 m deep on each side), a lobby and
+    the main office at each main door, classrooms, science labs, gym with locker rooms,
+    cafeteria with its kitchen, library, restrooms each about 50 m, storage.
+- **Corridor grid** (blocks of 300 m2 and more): spine corridors along the long side, cross
+  corridors about every 45 m, an entry strip from each outside door. Room bands between two
+  corridors are split back to back. A band of rooms is cut into rooms at gaps between windows.
+- **Stairs**: a straight flight (as in houses) along a corridor, with a passage beside it to a
+  storage room behind it. The same rooms on each floor, so walls stand on walls.
+- **Texture block** (PR 103 contract): `{id, year, condition, walls: null, roof: null,
+  renovations: [], use, roof_shape}`. The yards thread picks walls and roof by use and year.
+- **Starts**: the layout has `place` and `entries` (one start and exit per outside door), because
+  the school has two doors with one id.
+- **QA**: `test/placedna.test.js`, a plan sheet of the 12 buildings, renders of a sample.
+
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
 - Same seed, same rooms: no `Math.random()`, no `random` in Python.
