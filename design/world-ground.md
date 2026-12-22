@@ -107,6 +107,24 @@ necessary.
 - Returns `{'islands', 'faces'}`. The new trees at the points inside the 44 lots are not
   necessary: the yards have their own trees.
 
+## Grade the ground under buildings: `grade(objs, buildings, apron=4.0, bank=0.5)`
+
+The shells stand at the ground of their main door (`place.ground_y`). On a slope the ground can
+be higher than the floor: two ring 1 houses by up to 0.12 m, the ring 2 school by up to 3 m. Then
+the ground shows through the floor. This step cuts the ground down; it never fills.
+
+- `buildings`: `[(polygon, floor_y)]` in game world metres: the plan footprint of each block
+  (`plan_polygon(place, footprint)`, annexes too) and `place.ground_y + foundation_h`.
+- For every corner of the `ground` objects, d = plan distance to the polygon (0 inside).
+  cap = floor_y - 0.2 for d up to `apron` (4 m = one step of the drape grid, so no ground
+  triangle that crosses a wall rises over the floor), then + `bank` x (d - apron) (a 1:2 bank).
+  The lowest cap of all buildings counts.
+- Corners at the same x, z (within 1 cm: the layers of roads, walks and lawns over the grass base)
+  move down by the same amount: the base corner (lowest) minus the cap, if that is more than 0.
+  So the layers keep their order.
+- Returns `{'corners': n moved, 'max_cut': m}`. Run it before the yards: the yards follow the
+  ground mesh.
+
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.

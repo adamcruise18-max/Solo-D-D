@@ -225,6 +225,28 @@ class Trees(unittest.TestCase):
         self.assertEqual(pts, [(0, 10.0, 20.0, 15.0), (1, -255.0, 511.0, 30.0)])
 
 
+class Grade(unittest.TestCase):
+    """Cut the ground under buildings down to below the floor (spec: Grade the ground under buildings)."""
+    sq = [(0, 0), (10, 0), (10, 10), (0, 10)]
+
+    def test_inside_apron_bank_and_far(self):
+        xz = np.array([(5, 5), (12, 5), (16, 5), (30, 5), (5, -3)], float)
+        y = np.array([2.0, 2.0, 2.0, 2.0, 0.5])
+        out = G.grade_heights(xz, y, [(self.sq, 1.0)])
+        np.testing.assert_allclose(out, [0.8, 0.8, 0.8 + 0.5 * 2, 2.0, 0.5])  # far: under the bank; last: lower, stays
+
+    def test_layers_move_together(self):
+        xz = np.array([(5, 5), (5.004, 5), (8, 8)], float)
+        y = np.array([2.0, 2.02, 1.9])
+        out = G.grade_heights(xz, y, [(self.sq, 1.0)])
+        np.testing.assert_allclose(out, [0.8, 0.82, 0.8])
+
+    def test_lowest_cap_counts(self):
+        xz = np.array([(12, 5)], float)
+        out = G.grade_heights(xz, np.array([3.0]), [(self.sq, 1.0), ([(14, 0), (20, 0), (20, 10), (14, 10)], 2.5)])
+        np.testing.assert_allclose(out, [0.8])
+
+
 class GrassMap(unittest.TestCase):
     """Top view of the layered ground: the cells draw roads and walks as layers on top of the grass."""
     def layered(self):
@@ -323,6 +345,17 @@ class Blender(unittest.TestCase):
         out = BG.drop_trees([ob], [(0, 10.0, 10.0, 10.0)])
         self.assertEqual(out, {'islands': 1, 'faces': len(f1)})
         self.assertEqual(len(ob.data.polygons), 6, 'the lamp head stays')
+
+    def test_grade(self):
+        g = G.linear(G.PALETTE['ground'][0])
+        ob = self.mesh_obj('ground_1_0', [(0, 2, 0), (8, 2, 0), (8, 2, 8), (0, 2, 8)], [(0, 3, 2, 1)], [g])
+        ob.location = (256, 0, 0)
+        bpy.context.view_layer.update()
+        out = BG.grade([ob], [([(258, 2), (262, 2), (262, 6), (258, 6)], 1.0)])
+        self.assertEqual(out['corners'], 4)
+        self.assertAlmostEqual(out['max_cut'], 1.2, places=5)
+        for v in ob.data.vertices:
+            self.assertAlmostEqual((ob.matrix_world @ v.co).z, 0.8, places=5)
 
     def test_clear(self):
         lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
