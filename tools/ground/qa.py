@@ -1,7 +1,7 @@
 """QA of design/world-ground.md on the ring 1 yard scene of tools/outdoor/yard_build.py.
 
     python tools/ground/qa.py SHELL_DIR DNA_DIR OUT_DIR [--samples 16] [--size 1200] [--views id,id]
-        [--no-before] [--drop-trees]
+        [--no-before] [--drop-trees] [--grade]
     (bpy 5.3 module; SHELL_DIR /mnt/project-files/blender/houses/ring1, DNA_DIR game/interiors/dna)
 
 Builds the yard scene with yard_build.main (no render), but keeps the old street buildings. Renders
@@ -9,6 +9,7 @@ the 'before' views (old buildings hidden, as yard_build does), then runs build_g
 the 44 lots (not on roads or walks), clear() of the old houses under the 44 shells only. Renders the
 same views 'after'. Writes ground_qa.blend, ground_qa.json (counts), before-/after-<view>.png and
 grass_map_<ground object>.png (grass_map(): white = grass is the top surface).
+--grade: grade() cuts the ground under the shells first, before the yards read the ground mesh.
 """
 import json
 import math
@@ -66,9 +67,19 @@ def main():
         lots[hid] = G.lot_polygon(place[hid], y['lot'])
         return build(y, parent, *args, **kw)
     YB.B.build = capture
+    graded = {}
+    mesh_ground = YB.mesh_ground
+    if '--grade' in a:  # the yards follow the ground mesh, so the cut comes first
+        def grade_first(objs):
+            sites = [s for h in houses for s in G.building_sites(
+                h['place'], json.load(open(os.path.join(dna_dir, f"{h['id']}.json")))['exterior'])]
+            graded.update(G.grade(objs, sites))
+            return mesh_ground(objs)
+        YB.mesh_ground = grade_first
     YB.OLD_BUILDINGS = ('\0',)  # keep the old street buildings: the cut below takes only those under shells
     sys.argv = [sys.argv[0], shell_dir, dna_dir, out, '--no-render']
     YB.main()
+    YB.mesh_ground = mesh_ground
 
     sc = bpy.context.scene
     world = [o for o in sc.objects if o.type == 'MESH' and CELL_OBJ.match(o.name)]
@@ -120,7 +131,7 @@ def main():
         render('before')
         for o in old:
             o.hide_render = False
-    report = {'lots': len(lots), 'footprints': len(foots)}
+    report = {'lots': len(lots), 'footprints': len(foots), 'grade': graded or None}
     report['texture'] = {str(k): v for k, v in G.texture(ground, grass='grass_winter').items()}
     report['props_in_lots'] = G.clear(world, list(lots.values()), keep=keep)
     report['old_houses_under_shells'] = G.clear(world, foots, prefix=G.OLD_HOUSES, pad=1.0)

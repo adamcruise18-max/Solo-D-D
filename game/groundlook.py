@@ -175,14 +175,177 @@ def lot_polygon(place, lot):
 
 
 # ---------- the cut ----------
-def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0):
-    """Faces of the islands to take out (spec: design/world-ground.md) -> (bool per face, islands)."""
+LONG_H = 2.5  # m: a long island this tall or less is a fence, rail or low wall (cut at the lot edge)
+
+
+def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=None, meet=False):
+    """Faces of the islands to take out (spec: design/world-ground.md) -> (bool per face, islands).
+
+    long_m: islands longer than this in plan and at most LONG_H tall that do not go whole lose
+    only their faces with the centre in a polygon. None: islands go whole or stay.
+    meet: an island goes when its base outline meets a polygon (pad, mean and corner rules not used).
+    """
     sizes = np.asarray(sizes)
     if not len(sizes) or not polys:
         return np.zeros(len(sizes), bool), 0
+    gone, n, isl, hit = _cut_islands(co, flat, sizes, polys, keep, pad, meet)
+    if long_m is None or meet:
+        return gone, n
+    co, flat = np.asarray(co, float), np.asarray(flat)
+    fi = np.nonzero(_long_low(co, flat, sizes, isl, hit, long_m)[isl])[0]
+    if not len(fi):
+        return gone, n
+    c = _centres(co, flat, sizes)[fi]
+    fin = np.zeros(len(fi), bool)
+    for poly in polys:
+        q = np.asarray(poly, float)
+        lo2, hi2 = q.min(0) - pad, q.max(0) + pad
+        m = (c[:, 0] >= lo2[0]) & (c[:, 0] <= hi2[0]) & (c[:, 2] >= lo2[1]) & (c[:, 2] <= hi2[1]) & ~fin
+        idx = np.nonzero(m)[0]
+        if len(idx):
+            fin[idx] = near_many(q, c[idx, 0], c[idx, 2], pad)
+    if keep is not None:
+        for j in np.nonzero(fin)[0]:
+            if keep(c[j, 0], c[j, 2]):
+                fin[j] = False
+    gone = gone.copy()
+    gone[fi[fin]] = True
+    return gone, n + len(np.unique(isl[fi[fin]]))
+
+
+def _long_low(co, flat, sizes, isl, hit, long_m):
+    """Per island: longer than long_m in plan, at most LONG_H tall, and not taken whole."""
+    ci = np.repeat(isl, sizes)
+    P = co[flat]
+    k = int(isl.max()) + 1
+    lo = np.full((k, 3), np.inf)
+    hi = np.full((k, 3), -np.inf)
+    np.minimum.at(lo, ci, P)
+    np.maximum.at(hi, ci, P)
+    ext = hi - lo
+    return ~hit & (np.maximum(ext[:, 0], ext[:, 2]) > long_m) & (ext[:, 1] <= LONG_H)
+
+
+def _centres(co, flat, sizes):
+    """Mean corner of every face."""
+    first = np.cumsum(sizes) - sizes
+    return np.add.reduceat(co[flat], first, axis=0) / np.asarray(sizes)[:, None]
+
+
+def long_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=8.0, near=25.0):
+    """Faces of long low islands (cut face by face) with a corner within `near` m of a polygon box."""
+    sizes = np.asarray(sizes)
+    if not len(sizes) or not polys:
+        return np.zeros(0, int)
+    co, flat = np.asarray(co, float), np.asarray(flat)
+    _, _, isl, hit = _cut_islands(co, flat, sizes, polys, keep, pad)
+    fi = np.nonzero(_long_low(co, flat, sizes, isl, hit, long_m)[isl])[0]
+    if not len(fi):
+        return fi
+    first = np.cumsum(sizes) - sizes
+    flo = np.minimum.reduceat(co[flat][:, [0, 2]], first, axis=0)[fi]
+    fhi = np.maximum.reduceat(co[flat][:, [0, 2]], first, axis=0)[fi]
+    ok = np.zeros(len(fi), bool)
+    for poly in polys:
+        q = np.asarray(poly, float)
+        lo, hi = q.min(0) - pad - near, q.max(0) + pad + near
+        ok |= (fhi >= lo).all(1) & (flo <= hi).all(1)
+    return fi[ok]
+
+
+def hull(pts):
+    """Convex hull of plan points (k, 2), counter-clockwise, no repeat (monotone chain)."""
+    p = sorted(set(map(tuple, np.round(np.asarray(pts, float), 6))))
+    if len(p) < 3:
+        return np.array(p, float)
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])  # noqa: E731
+    lo, up = [], []
+    for q in p:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(p):
+        while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0:
+            up.pop()
+        up.append(q)
+    return np.array(lo[:-1] + up[:-1], float)
+
+
+MEET_STEP = 0.1  # m: hull edges are tested at points this far apart
+
+
+def _outline(h, step=MEET_STEP):
+    """Points along the closed outline of a hull (a line or a point too), every step metres."""
+    if len(h) < 2:
+        return h
+    out = []
+    for i in range(len(h) if len(h) > 2 else 1):
+        a, b = h[i], h[(i + 1) % len(h)]
+        k = max(1, int(math.ceil(np.hypot(*(b - a)) / step)))
+        t = np.arange(k + 1)[:, None] / k
+        out.append(a + (b - a) * t)
+    return np.concatenate(out)
+
+
+def meets(poly, h):
+    """A polygon and a convex hull (or a line) meet: an outline point of the hull is inside the
+    polygon, or a polygon corner is inside the hull."""
+    q = np.asarray(poly, float)
+    o = _outline(h)
+    if len(o) and _inside_many(q, o[:, 0], o[:, 1]).any():
+        return True
+    return len(h) > 2 and bool(_inside_many(h, q[:, 0], q[:, 1]).any())
+
+
+def door_zones(place, exterior, depth=1.5, side=0.3):
+    """World rectangles [(x, z)] in front of every door of a shell (spec: design/world-ground.md)."""
+    out = []
+    for b in [exterior] + list(exterior.get('annexes') or []):
+        fp = [tuple(map(float, p)) for p in b['footprint']]
+        doors = list(b.get('doors') or [])
+        g = b.get('garage')
+        if g and not any(d.get('kind') == 'garage' for d in doors):
+            doors.append(g.get('door') or g)
+        for d in doors:
+            if d.get('wall') is None:
+                continue
+            (xa, za), (xb, zb) = fp[d['wall']], fp[(d['wall'] + 1) % len(fp)]
+            L = math.hypot(xb - xa, zb - za)
+            ax, az = (xb - xa) / L, (zb - za) / L
+            nx, nz = az, -ax
+            mx, mz = xa + ax * d['at'], za + az * d['at']
+            if inside(fp, mx + nx * 0.05, mz + nz * 0.05):
+                nx, nz = -nx, -nz
+            hw = d['w'] / 2 + side
+            pts = [(mx + ax * u + nx * t, mz + az * u + nz * t)
+                   for u, t in ((-hw, 0), (hw, 0), (hw, depth), (-hw, depth))]
+            out.append(plan_polygon(place, pts))
+    return out
+
+
+def _cut_islands(co, flat, sizes, polys, keep, pad, meet=False):
+    """Whole islands: -> (bool per face, islands taken, island of each face, taken per island)."""
     isl = islands(co, flat, sizes)
     B = bases(co, flat, sizes, isl)
     n = len(B)
+    if meet:
+        hit = np.zeros(n, bool)
+        lo = np.array([b['pts'].min(0) for b in B]) if n else np.zeros((0, 2))
+        hi = np.array([b['pts'].max(0) for b in B]) if n else np.zeros((0, 2))
+        hulls = {}
+        for poly in polys:
+            q = np.asarray(poly, float)
+            qlo, qhi = q.min(0), q.max(0)
+            box = (lo[:, 0] <= qhi[0]) & (hi[:, 0] >= qlo[0]) & (lo[:, 1] <= qhi[1]) & (hi[:, 1] >= qlo[1])
+            for k in np.nonzero(box & ~hit)[0]:
+                if k not in hulls:
+                    hulls[k] = hull(B[k]['pts'])
+                hit[k] = meets(q, hulls[k])
+        if keep is not None:
+            for k in np.nonzero(hit)[0]:
+                if keep(*B[k]['mean']):
+                    hit[k] = False
+        return hit[isl], int(hit.sum()), isl, hit
     npts = np.array([len(b['pts']) for b in B])
     owner = np.repeat(np.arange(n), npts)
     P = np.concatenate([b['pts'] for b in B])
@@ -206,7 +369,7 @@ def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0):
         for k in np.nonzero(hit)[0]:
             if keep(*M[k]):
                 hit[k] = False
-    return hit[isl], int(hit.sum())
+    return hit[isl], int(hit.sum()), isl, hit
 
 
 GRASS = ('grass', 'scrub')  # surfaces that get grass blades: lawns, verges, parks, rough grass
@@ -330,3 +493,154 @@ def tree_faces(co, flat, sizes, trees):
         y0 = ymin[cen].min()
         hit |= cen | ((d <= 0.45 * h + 1) & small & (ymin >= y0 + 0.2 * h))
     return hit[isl], int(hit.sum())
+
+
+GRADE_BELOW = 0.2   # m: graded ground stays this far under the floor
+GRADE_SNAP = 0.01   # m: corners this close in plan are one place (the layers of the ground)
+
+
+def lowest_under(pts, tris, cell=4.0):
+    """Height of the lowest face over each point: pts (n, 2) game x, z; tris (m, 3, 3) game x, y, z.
+
+    nan where no face is over the point. Faces seen edge-on from above (walls) do not count.
+    """
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    T = np.asarray(tris, float).reshape(-1, 3, 3)
+    out = np.full(len(pts), np.nan)
+    if not len(pts) or not len(T):
+        return out
+    ax, az = T[:, :, 0], T[:, :, 2]
+    d = (az[:, 1] - az[:, 2]) * (ax[:, 0] - ax[:, 2]) + (ax[:, 2] - ax[:, 1]) * (az[:, 0] - az[:, 2])
+    lo, hi = T[:, :, [0, 2]].min(1), T[:, :, [0, 2]].max(1)
+    keep = (np.abs(d) > 1e-12) & (hi >= pts.min(0)).all(1) & (lo <= pts.max(0)).all(1)
+    T, d, lo, hi = T[keep], d[keep], lo[keep], hi[keep]
+    pk = np.floor(pts / cell).astype(np.int64)
+    pb = {}
+    for n, k in enumerate(map(tuple, pk)):
+        pb.setdefault(k, []).append(n)
+    tb = {}
+    lo, hi = np.floor(lo / cell).astype(np.int64), np.floor(hi / cell).astype(np.int64)
+    for t in range(len(T)):
+        for i in range(lo[t, 0], hi[t, 0] + 1):
+            for j in range(lo[t, 1], hi[t, 1] + 1):
+                if (i, j) in pb:
+                    tb.setdefault((i, j), []).append(t)
+    for k, idx in pb.items():
+        if k not in tb:
+            continue
+        A, dd = T[tb[k]], d[tb[k]][None, :]
+        X, Z = pts[idx, 0][:, None], pts[idx, 1][:, None]
+        (xa, ya, za), (xb, yb, zb), (xc, yc, zc) = [A[:, v].T[:, None, :] for v in range(3)]
+        l1 = ((zb - zc) * (X - xc) + (xc - xb) * (Z - zc)) / dd
+        l2 = ((zc - za) * (X - xc) + (xa - xc) * (Z - zc)) / dd
+        l3 = 1 - l1 - l2
+        yy = np.where((l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9), l1 * ya + l2 * yb + l3 * yc, np.inf)
+        m = yy.min(1).ravel()
+        out[idx] = np.where(np.isfinite(m), m, np.nan)
+    return out
+
+
+def grade_heights(xz, y, buildings, apron=4.0, bank=0.5, base=None):
+    """New heights of ground corners: xz (n, 2) game x, z; y (n,); buildings [(polygon, floor_y)].
+
+    base(idx) -> height of the base ground under those corners (nan: their own); None: corners at
+    the same place share the lowest one. Cuts only (spec: design/world-ground.md, Grade the ground
+    under buildings).
+    """
+    xz = np.asarray(xz, float).reshape(-1, 2)
+    y = np.asarray(y, float)
+    cap = np.full(len(y), np.inf)
+    for poly, floor in buildings:
+        q = np.asarray(poly, float)
+        lo, hi = q.min(0) - apron - 40, q.max(0) + apron + 40  # past 40 m the bank is 20 m up
+        idx = np.nonzero((xz[:, 0] >= lo[0]) & (xz[:, 0] <= hi[0]) & (xz[:, 1] >= lo[1]) & (xz[:, 1] <= hi[1]))[0]
+        if not len(idx):
+            continue
+        x, z = xz[idx, 0], xz[idx, 1]
+        d = np.where(_inside_many(q, x, z), 0.0, _dist_many(q, x, z))
+        cap[idx] = np.minimum(cap[idx], floor - GRADE_BELOW + bank * np.maximum(0.0, d - apron))
+    idx = np.nonzero(np.isfinite(cap))[0]
+    out = y.copy()
+    if not len(idx):
+        return out
+    if base is None:
+        keys = np.round(xz[idx] / GRADE_SNAP).astype(np.int64)
+        _, grp = np.unique(keys, axis=0, return_inverse=True)
+        grp = grp.ravel()
+        low = np.full(grp.max() + 1, np.inf)
+        np.minimum.at(low, grp, y[idx])
+        gcap = np.full(grp.max() + 1, np.inf)
+        np.minimum.at(gcap, grp, cap[idx])
+        cut = np.maximum(0.0, low - gcap)[grp]
+    else:
+        b = np.asarray(base(idx), float)
+        cut = np.maximum(0.0, np.where(np.isnan(b), y[idx], b) - cap[idx])
+    out[idx] = y[idx] - cut
+    return out
+
+
+def building_sites(place, exterior):
+    """One shell -> [(world footprint, floor_y)] for grade(): the main block and its annexes."""
+    fh = exterior.get('foundation_h', 0.45)
+    return [(plan_polygon(place, b['footprint']), place['ground_y'] + b.get('foundation_h', fh))
+            for b in [exterior] + list(exterior.get('annexes') or [])]
+
+
+# Windows of the old street houses (spec: design/world-ground.md, Windows on old street houses).
+# Sizes from the old wall texture: 128 px = 3 m wide and 2.8 m tall.
+WINDOW_COLOURS = {'frame': 0xfbf8f0, 'glass': 0x3c4a55}
+WINDOW_PARTS = (('frame', 0.655, 0.0, 1.10, 0.005), ('glass', 0.5625, 0.09, 1.01, 0.01),
+                ('frame', 0.035, 0.09, 1.01, 0.015))  # key, half width, bottom, top (over the sill), out
+
+
+def sill_windows(co, flat, sizes):
+    """Old sills -> (window quads [(4, 3) game x, y, z], keys 'frame' | 'glass'), one window a sill."""
+    co, flat, sizes = np.asarray(co, float), np.asarray(flat), np.asarray(sizes)
+    if not len(sizes):
+        return [], []
+    isl = islands(co, flat, sizes)
+    w = _weld(co, WELD)
+    n = int(isl.max()) + 1
+    nt = np.bincount(isl, weights=sizes - 2, minlength=n)
+    ci = np.repeat(isl, sizes)
+    pairs = np.unique(np.c_[ci, w[flat]], axis=0)
+    nc = np.bincount(pairs[:, 0], minlength=n)
+    rep = np.zeros(w.max() + 1, int)
+    rep[w] = np.arange(len(w))
+    first = np.cumsum(sizes) - sizes
+    order = np.argsort(isl, kind='stable')
+    start = np.searchsorted(isl[order], np.arange(n + 1))
+    quads, keys = [], []
+    for k in np.nonzero((nc == 6) & (np.round(nt) == 4))[0]:
+        use = {}
+        for f in order[start[k]:start[k + 1]]:
+            for v in set(w[flat[first[f]:first[f] + sizes[f]]].tolist()):
+                use[v] = use.get(v, 0) + 1
+        P = co[rep[list(use)]]
+        if np.ptp(P[:, 1]) > 0.1:
+            continue
+        plan = {}
+        for p in P:
+            plan.setdefault((round(p[0] / 0.005), round(p[2] / 0.005)), []).append(p)
+        once = [v for v in plan.values() if len(v) == 1]
+        twice = [v for v in plan.values() if len(v) == 2]
+        if len(once) != 2 or len(twice) != 2:
+            continue
+        B = np.array([v[0] for v in once])
+        F = np.array([v[0] for v in twice])
+        a = (B[1] - B[0])[[0, 2]]
+        long_ = np.hypot(*a)
+        nv = (F[:, [0, 2]].mean(0) - B[:, [0, 2]].mean(0))
+        deep = np.hypot(*nv)
+        if not (1.3 <= long_ <= 1.5) or not (0.02 <= deep <= 0.15):
+            continue
+        a, nv = a / long_, nv / deep
+        if a[0] * nv[1] - a[1] * nv[0] < 0:  # turn a so that the quads face out (normal = (-a.z, 0, a.x))
+            a = -a
+        c = B[:, [0, 2]].mean(0)
+        y = float(B[:, 1].max())
+        for key, hw, y0, y1, out in WINDOW_PARTS:
+            pt = lambda s, h: (c[0] + a[0] * s + nv[0] * out, y + h, c[1] + a[1] * s + nv[1] * out)  # noqa: E731,B023
+            quads.append(np.array([pt(-hw, y0), pt(hw, y0), pt(hw, y1), pt(-hw, y1)]))
+            keys.append(key)
+    return quads, keys

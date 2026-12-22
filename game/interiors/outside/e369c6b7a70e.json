@@ -1,0 +1,139 @@
+{
+ "schema": "outside/1",
+ "id": "e369c6b7a70e",
+ "made": "tools/houses/outside.mjs",
+ "spec": "tools/houses/README.md",
+ "place": {
+  "x": -199.7,
+  "z": -12.8,
+  "yaw_deg": -88.15,
+  "ground_y": null
+ },
+ "exterior": {
+  "use": "shop",
+  "stories": 2,
+  "floor_h": 3.575,
+  "foundation_h": 0.15,
+  "roof": {
+   "type": "flat",
+   "parapet_m": 0.6
+  },
+  "footprint": [
+   [
+    -3.94,
+    -1.27
+   ],
+   [
+    -9.65,
+    -1.29
+   ],
+   [
+    -9.45,
+    -13.9
+   ],
+   [
+    3.36,
+    -13.82
+   ],
+   [
+    3.1,
+    0
+   ],
+   [
+    -3.1,
+    0
+   ],
+   [
+    -3.9,
+    -0.07
+   ]
+  ],
+  "windows": [
+   {
+    "wall": 4,
+    "at": 1.4,
+    "floor": 0,
+    "w": 1.6,
+    "h": 3,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 4,
+    "at": 4.8,
+    "floor": 0,
+    "w": 1.6,
+    "h": 3,
+    "sill": 0.3,
+    "style": "storefront"
+   },
+   {
+    "wall": 4,
+    "at": 1.6,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   },
+   {
+    "wall": 4,
+    "at": 4.6,
+    "floor": 1,
+    "w": 1.2,
+    "h": 1.4,
+    "sill": 0.9,
+    "style": "double_hung"
+   }
+  ],
+  "doors": [
+   {
+    "wall": 4,
+    "at": 3.1,
+    "w": 1,
+    "h": 2.2,
+    "kind": "glass",
+    "map": 0
+   },
+   {
+    "wall": 2,
+    "at": 6.41,
+    "w": 0.9,
+    "h": 2.1,
+    "kind": "service"
+   }
+  ],
+  "sign": {
+   "wall": 4,
+   "from": 0.5,
+   "to": 5.7,
+   "y": 3.6,
+   "h": 0.6
+  },
+  "awning": [
+   {
+    "wall": 4,
+    "from": 1.9,
+    "to": 4.3,
+    "y": 3.05,
+    "depth": 1.2
+   }
+  ]
+ },
+ "source": {
+  "cell": "-1,-1",
+  "records": [
+   61
+  ],
+  "kind": 2,
+  "h": [
+   7.9
+  ],
+  "rise": [
+   0
+  ],
+  "roof": [
+   0
+  ]
+ }
+}
