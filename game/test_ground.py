@@ -1,7 +1,9 @@
 """Tests for game/groundlook.py and game/build_ground.py (spec: design/world-ground.md).
 Run: python game/test_ground.py   (the bpy tests skip without the bpy module or the texture library)"""
 import json
+import math
 import os
+import tempfile
 import re
 import sys
 import unittest
@@ -39,6 +41,24 @@ def soup(*parts):
             flat += [o + i for i in f]
             sizes.append(len(f))
     return np.array(co, float), np.array(flat), np.array(sizes)
+
+
+def cyl(x, z, y0, y1, r, n, dx=0.0, top=None):
+    """A three.js-like cylinder (or cone with top=0): side and fan caps, 4 n (cone 2 n) triangles."""
+    rt = r if top is None else top
+    ring = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+    co = [(x + r * c, y0, z + r * s) for c, s in ring] + [(x + dx + rt * c, y1, z + rt * s) for c, s in ring]
+    co += [(x, y0, z), (x + dx, y1, z)]
+    b, t, cb, ct = 0, n, 2 * n, 2 * n + 1
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((cb, b + j, b + i))
+        if rt > 0:
+            faces += [(b + i, b + j, t + j), (b + i, t + j, t + i), (ct, t + i, t + j)]
+        else:
+            faces.append((b + i, b + j, t + i))
+    return co, faces
 
 
 def split_tris(pco, faces):
@@ -157,6 +177,43 @@ class Polygons(unittest.TestCase):
         self.assertTrue(G.near(sq, 2, 2, 0))
 
 
+class Trees(unittest.TestCase):
+    """Old street trees: the parts of treeGeo in src/render/streets/geometry.js."""
+    def test_tree_shapes_are_the_street_builder_shapes(self):
+        with open(os.path.join(ROOT, 'src/render/streets/geometry.js')) as f:
+            js = f.read()
+        self.assertIn('P.branch = painted(new CylinderGeometry(0.03, 0.08, 1, 4)', js)  # 16 triangles
+        self.assertIn('new IcosahedronGeometry(1, 0)', js)  # 20 triangles
+        self.assertEqual(G.TREE_TRIS, (16, 20))
+
+    def test_tree_parts_go_and_other_props_stay(self):
+        go = [  # broadleaf at (10, 10), 10 m, foot at y 1; fir at (30, 10), 12 m
+            cyl(10, 10, 1, 6, .2, 6), cyl(11.5, 10, 6.5, 9, .08, 4, dx=1.5), cyl(12.5, 10, 8, 9.5, .05, 4, dx=1),
+            cyl(11.9, 10, 6.6, 8, 1.2, 10, top=0),
+            cyl(30, 10, 0, 3.6, .2, 6), cyl(30, 10, 2, 8.6, 2.4, 7, top=0), cyl(30, 10, 5.9, 11.3, 1.7, 7, top=0)]
+        stay = [
+            box(10.9, 7, 9.9, 11.7, 7.12, 10.04),   # lamp head (12 triangles) up in the crown
+            box(12, 1, 9, 16, 2.5, 11),             # car under the tree
+            cyl(12, 10, 1, 2, .08, 4),              # post at ground level (16 triangles)
+            cyl(18, 10, 6.5, 9, .08, 4, dx=1),      # branch-like part 8 m out (past 0.45 h + 1)
+            box(0, 1, 9.9, 20, 2, 10.1)]            # fence through the tree point (too long)
+        co, flat, sizes = soup(*go, *stay)
+        trees = [(0, 10.0, 10.0, 10.0), (1, 30.0, 10.0, 12.0), (0, 60.0, 60.0, 8.0)]  # last: no tree there
+        gone, n = G.tree_faces(co, flat, sizes, trees)
+        self.assertEqual(n, len(go))
+        k = sum(len(f) for _, f in go)
+        self.assertTrue(gone[:k].all())
+        self.assertFalse(gone[k:].any())
+
+    def test_tree_points(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, t in (('0_0', [[0, 100, 200, 150]]), ('-1_1', [[1, 10, 2550, 300]])):
+                with open(os.path.join(d, name + '.json'), 'w') as f:
+                    json.dump({'t': t}, f)
+            pts = G.tree_points([(0, 0), (-1, 1), (5, 5)], d)
+        self.assertEqual(pts, [(0, 10.0, 20.0, 15.0), (1, -255.0, 511.0, 30.0)])
+
+
 class GrassMap(unittest.TestCase):
     """Top view of the layered ground: the cells draw roads and walks as layers on top of the grass."""
     def layered(self):
@@ -248,6 +305,13 @@ class Blender(unittest.TestCase):
         m = BG.grass_map(ob, res=0.5)
         self.assertAlmostEqual(m['x0'], 256.0)
         self.assertEqual(G.grass_at(m, [257, 261, 265], [5, 5, 5]).tolist(), [1, 0, 1])
+
+    def test_drop_trees(self):
+        (c1, f1), (c2, f2) = cyl(10, 10, 0, 5, .2, 6), box(10.9, 7, 9.9, 11.7, 7.12, 10.04)
+        ob = self.mesh_obj('props_0_0', c1 + c2, f1 + [tuple(i + len(c1) for i in f) for f in f2])
+        out = BG.drop_trees([ob], [(0, 10.0, 10.0, 10.0)])
+        self.assertEqual(out, {'islands': 1, 'faces': len(f1)})
+        self.assertEqual(len(ob.data.polygons), 6, 'the lamp head stays')
 
     def test_clear(self):
         lot = [(0, 0), (10, 0), (10, 10), (0, 10)]

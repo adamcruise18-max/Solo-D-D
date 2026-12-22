@@ -79,6 +79,30 @@ of it, a few cm higher. So a flag per face or per corner would put blades throug
   where no face is.
 - Returns `{'x0', 'z0', 'res', 'grass', 'y'}`. `grass_at(m, x, z)` reads the grid (0 outside).
 
+## Drop the old street trees: `drop_trees(objs, trees, prefix='props')`
+
+The plants thread puts new tree models on the street tree points (all trees, not only in the
+yards). This step takes the old tree parts out of the cell props, so no new cell export is
+necessary.
+
+- `tree_points(cells, streets=None)` -> `[(kind, x, z, h)]` in game world metres, from key `t`
+  of `docs/data/streets/<cx>_<cz>.json`: `[kind, x, z, h]` in decimetres, local to the cell
+  (cell origin at cx * 256, cz * 256 m). Kind 0 = broadleaf (bare in winter), 1 = fir. A cell
+  with no file gives no points.
+- For each tree point (h = tree height), an island of a `props` object is a tree part when:
+  - centre part: its base mean is 0.6 m or less from the point, and its plan size is
+    0.7 h + 1 m or less (trunk, root flare, crown, fir cones). y0 = the lowest corner of the
+    centre parts (the foot of the trunk);
+  - off-centre part: its base mean is 0.45 h + 1 m or less from the point, it has 16 triangles
+    (branch or twig: three.js CylinderGeometry with 4 sides) or 20 triangles (crown lobe:
+    IcosahedronGeometry(1, 0)), and its lowest corner is 0.2 h or more above y0.
+- A point with no centre part (for example a tree that the yard step cut) is left out.
+- Other props near trees stay: lamp heads, cars, fences, bins, posts at ground level.
+- Cell 0,0 (winter look): 70 tree points, 602 islands go (70 trunks, 112 fir cones, 420
+  branches and twigs), and no island of another colour goes.
+- Returns `{'islands', 'faces'}`. The new trees at the points inside the 44 lots are not
+  necessary: the yards have their own trees.
+
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.
