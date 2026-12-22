@@ -157,6 +157,29 @@ class Islands(unittest.TestCase):
         self.assertEqual(n, 1)
 
 
+    def test_long_fence_ends_at_the_lot_edge(self):
+        # a fence of 20 welded 2 m panels, x -3.5..36.5, crosses the lot: most of it is outside, so it
+        # does not go whole; with long_m only the faces whose centre is in the lot go
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        co, flat, sizes = soup(*[box(-3.5 + 2 * k, 0, 5, -1.5 + 2 * k, 1.2, 5.1) for k in range(20)])
+        gone, n = G.cut_faces(co, flat, sizes, [lot])
+        self.assertEqual(n, 0)
+        gone, n = G.cut_faces(co, flat, sizes, [lot], long_m=8.0)
+        self.assertEqual(n, 1)
+        self.assertEqual(int(gone.sum()), 30)  # 4 panels in the lot, 5 faces of the next, 1 end face
+        self.assertFalse(gone[:6].any())
+        gone, n = G.cut_faces(co, flat, sizes, [lot], keep=lambda x, z: x < 5, long_m=8.0)
+        self.assertEqual(int(gone.sum()), 17)  # faces with the centre at x < 5 stay
+
+    def test_wide_crown_is_not_sliced(self):
+        # a tree outside the lot whose wide crown hangs over it: tall, so not a long low island
+        lot = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        co, flat, sizes = soup(box(14, 0, 4.7, 14.6, 3, 5.3), box(5, 3, -1, 24, 9, 11))
+        gone, n = G.cut_faces(co, flat, sizes, [lot], long_m=8.0)
+        self.assertEqual(n, 0)
+        self.assertFalse(gone.any())
+
+
 class Polygons(unittest.TestCase):
     def test_plan_polygon(self):
         place = {'x': 100, 'z': 50, 'yaw_deg': 90}

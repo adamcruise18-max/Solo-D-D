@@ -39,7 +39,7 @@ For every mesh object whose name starts with `ground`:
 | concrete, plaza, paved | concrete | `concrete_sidewalk` |
 | sand, track, water, pool, stream, rail, white, line | (none) | keeps the vertex colour |
 
-## Cut props and old houses: `clear(objs, polys, keep=None, prefix='props', pad=0.0)`
+## Cut props and old houses: `clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto')`
 
 For every mesh object whose name starts with `prefix` (a string or a tuple):
 
@@ -53,9 +53,15 @@ For every mesh object whose name starts with `prefix` (a string or a tuple):
   trees whose crowns touch, and fences that run past many yards).
 - An island goes when the mean of its base, or more than half of its base corners, is inside a
   polygon of `polys` or within `pad` metres of it, and `keep(x, z)` is not true at the mean.
+- Long low props (fences, rails, low walls): an island that does not go whole, is longer than
+  `long_m` in plan (x or z extent) and at most 2.5 m tall loses only its faces whose centre (mean of
+  its corners) is in a polygon or within `pad`, and not where `keep` is true at that centre. So an
+  old fence that runs past many yards ends at the lot edge. A tall wide crown over a lot is not cut.
+  `long_m='auto'` (default) is 8 m for the prefix `props` and off for other prefixes (old house
+  walls go whole or stay).
 - `polys`: polygons `[(x, z), ...]` in game metres (x east, z south). `keep`: for example "on a
   road or walk", so cars and street furniture stay.
-- Returns `{'islands': n, 'faces': n}` (what was taken out).
+- Returns `{'islands': n, 'faces': n}` (what was taken out; a long island cut in part counts as one).
 
 Uses:
 - Yards: `clear(objs, lots, keep=on_road)`, lots from `lot_polygon(place, lot)` (the lot box of
