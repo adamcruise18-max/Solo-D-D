@@ -772,6 +772,14 @@ function doneListOf(ctx) {
   return ctx.house ? zonesDoneList(ctx.holder, 'roomsDone', 'doneList') : zonesDoneList(ctx.holder);
 }
 
+// The game's room search (game/main.py): the rooms of the house you are in and the indices
+// already searched, or null outside a house.
+export function houseSearch(state) {
+  const ctx = zoneCtx(state);
+  if (!ctx || !ctx.house) return null;
+  return { rooms: [...ctx.rooms], done: [...doneListOf(ctx)] };
+}
+
 function markZoneDone(ctx, zone) {
   const done = doneListOf(ctx);
   if (done.includes(zone)) return;

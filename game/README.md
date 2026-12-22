@@ -136,3 +136,32 @@ A room to walk round and look at every item, prop and fixture in 3D, to comment 
   `game/make_devroom.py` (builds the room; with `-b` it renders check pictures with CPU Cycles,
   `DEVROOM_LIGHT=sunset` for a light preset), `game/devlight.py` (light presets in bpy),
   `game/devroom.py` (logic). Pictures: `production/qa/evidence/devroom/`.
+
+## Plug-in modules: sky and render look (2026-12-22)
+Other threads add their own module, with no edit to engine files: `game/sky.py` (sky thread)
+and `game/look.py` (render look thread). `game/homeblock.py` `Plugins` loads them.
+- `build(scene)`: `make_blend.py` calls it at build time, after the world, the `Sun` light,
+  the `Sky` world and the `Player` (with its `Eye` camera) exist, and before the save. Use
+  `bpy` here (bpy.ops only in a Logic-Editor context, as make_blend.py).
+- `frame(scene, view, inside)`: `main.py` calls it every logic tick, after the player moves.
+  `scene` = the bge scene, `view` = the rules view (`view['clock']`, `view['weather']`, ...),
+  `inside` = the door id of the building you are in, or None outside. `sky.frame` runs
+  first; `look.frame(scene, view, inside, sky)` gets what `sky.frame` returned (or None).
+- A missing module or function is skipped. If one raises, the error is printed once and that
+  module is off for the rest of the run, so the game goes on.
+
+## Home block (Adam 2026-12-22, design/home-block-plan.md)
+`make_blend.py` calls `build_homeblock.build()`: ground textures, old houses and lot props cut
+(`build_ground.py`), the 44 DNA house shells with materials and yards (`tools/outdoor/yard_build.py`
+`build_houses`), street trees and grass chunks (`plants.place_trees`, `grass.py`), and the 45
+furnished insides (`build_interior.py`) at `homeblock.origins()`. Missing parts are skipped.
+- Files outside git: `LL_HOUSES` (house shells), `LL_TEXTURES`, `LL_ASSETS` (models). In cloud
+  sessions they come from `/mnt/project-files/blender`. `LL_PACK=1` packs every image into the
+  .blend (one file to copy to another PC).
+- In the game: E at a ring 1 door shows its inside (hidden at start) and puts you at its start.
+  Inside, the prompt names the room you stand in: `E  Search the kitchen`. Found items go to
+  "Items you found here" (Tab). E at the inside door: back to the street. F5 saves; a save made
+  inside starts inside. `LL_SAVE` sets the save file.
+- QA: `LL_AUTOPLAY=block` (3 houses with pictures, then in and out of all 44 with one search
+  each, then a save inside) and `LL_AUTOPLAY=resume` (load that save). `LL_QA_OUT` = output
+  folder, `LL_QA_PICS`, `LL_QA_BULK=0`. game/autoplay.py.

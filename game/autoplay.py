@@ -1,0 +1,142 @@
+"""QA run of the home block (design/home-block-plan.md): main.py calls step() every tick when
+LL_AUTOPLAY is set. It plays like E presses (main.enter, main.leave, main._search_frame), takes
+screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in normal play.
+
+    LL_AUTOPLAY=block  : 3 houses with pictures, then in and out of every house, then save inside
+    LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
+"""
+import json
+import math
+import os
+import time
+
+import bge
+
+import homeblock as H
+import interiors as I
+import player
+from movemath import capsule_centre
+
+OUT = os.environ.get('LL_QA_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qa-out')
+PICS = int(os.environ.get('LL_QA_PICS', '3'))
+_s = {'plan': None, 'i': 0, 'wait': 0, 'rep': {'errors': [], 'houses': [], 'fps': []}, 'shot': 0}
+
+
+def _door(m, did):
+    return next(d for d in m._doors if d['id'] == did)
+
+
+def _at_door(m, sc, d, dist=4.0):
+    """Stand dist m in front of street door d, looking at it."""
+    nx, ny = d['nx'], d['ny']  # doors.json: Blender frame, n points out of the door
+    x, y = d['x'] + nx * dist, d['y'] + ny * dist
+    gz = m._ground_z(sc, x, y)
+    yaw = math.atan2(nx, -ny)
+    player.set_pose(sc, x, y, capsule_centre(gz if gz is not None else m._spawn_z) + 0.05, yaw)
+    return capsule_centre(gz if gz is not None else m._spawn_z)
+
+
+def _room(m, sc, k):
+    """Stand in the k-th searchable room of the house you are in and press E (search)."""
+    p = m._inside['pre']
+    lay, o = p['b']['layout'], p['o']
+    rs = m._rooms
+    for i, r in enumerate(lay['rooms']):
+        idx = H.rules_index(r, i, rs['rooms']) if rs else None
+        if idx is None:
+            continue
+        if k:
+            k -= 1
+            continue
+        a = r['area']
+        cx, cz = (a['x1'] + a['x2']) / 2, (a['z1'] + a['z2']) / 2
+        x, y, fz = I.to_world(o, cx, r.get('y', 0.0), cz)
+        player.set_pose(sc, x, y, capsule_centre(fz), 0.0)
+        text = m._search_frame(p, (x, y, fz), True)
+        return {'room': rs['rooms'][idx], 'prompt': text, 'msg': list(m._msg), 'done': m._rooms['done']}
+    return None
+
+
+def _shot(name):
+    os.makedirs(OUT, exist_ok=True)
+    bge.render.makeScreenshot(os.path.join(OUT, name + '.png'))
+
+
+def _plan(m, sc):
+    ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
+    P = [('wait', 90), ('fps', 'start'), ('shot', 'outside_home')]
+    if os.environ.get('LL_AUTOPLAY') == 'resume':
+        return [('wait', 60), ('check_resume', None), ('shot', 'resume_inside'), ('end', None)]
+    for did in ring1[:PICS]:
+        P += [('door', did), ('wait', 40), ('fps', 'street ' + did), ('shot', 'out_' + did),
+              ('enter', did), ('wait', 30), ('fps', 'inside ' + did), ('shot', 'in_' + did),
+              ('room', 0), ('wait', 20), ('shot', 'room_' + did), ('leave', None), ('wait', 20),
+              ('shot', 'back_' + did)]
+    for did in ring1 if os.environ.get('LL_QA_BULK', '1') == '1' else []:
+        P += [('door', did), ('wait', 2), ('enter', did), ('wait', 2), ('room', 0), ('leave', None), ('wait', 2)]
+    P += [('door', ring1[0]), ('wait', 5), ('enter', ring1[0]), ('wait', 5),
+          ('save', os.path.join(OUT, 'save_inside.json')), ('end', None)]
+    return P
+
+
+def step(m, sc):
+    s = _s
+    if s['plan'] is None:
+        s['plan'] = _plan(m, sc)
+    if s['wait'] > 0:
+        s['wait'] -= 1
+        return
+    if time.perf_counter() < s.get('until', 0.0):
+        return  # a screenshot is taken at a later drawn frame; slow GL draws few frames
+    if s['i'] >= len(s['plan']):
+        return
+    act, arg = s['plan'][s['i']]
+    s['i'] += 1
+    rep = s['rep']
+    try:
+        if act == 'wait':
+            s['wait'] = arg
+        elif act == 'fps':
+            rep['fps'].append({'at': arg, 'fps': round(bge.logic.getAverageFrameRate(), 1)})
+        elif act == 'shot':
+            _shot(arg)
+            s['wait'] = 3
+            s['until'] = time.perf_counter() + float(os.environ.get('LL_QA_SHOT_S', '4'))
+        elif act == 'door':
+            s['z'] = _at_door(m, sc, _door(m, arg))
+        elif act == 'enter':
+            if m._rules.view().get('dead'):  # searches take game time: a long run can die of thirst
+                rep.setdefault('new_games', []).append(arg)
+                m._view = m._rules.new_game(7)
+            t = time.perf_counter()
+            ok = m.enter(sc, _door(m, arg), s.get('z', 0.0))
+            loc = m._rules.view()['location']
+            pz = sc.objects['Player'].worldPosition.z
+            rep['houses'].append({'id': arg, 'inside': ok, 'prebuilt': bool(m._inside and m._inside.get('pre')),
+                                  'loc': loc.get('kind'), 'enter_ms': round(1000 * (time.perf_counter() - t), 1),
+                                  'player_z': round(pz, 2), 'msg': list(m._msg)})
+        elif act == 'room':
+            if m._inside and m._inside.get('pre'):
+                rep['houses'][-1]['search'] = _room(m, sc, arg)
+        elif act == 'leave':
+            if m._inside:
+                t = time.perf_counter()
+                m.leave(sc)
+                rep['houses'][-1]['leave_ms'] = round(1000 * (time.perf_counter() - t), 1)
+                rep['houses'][-1]['out_z'] = round(sc.objects['Player'].worldPosition.z, 2)
+        elif act == 'save':
+            m.save(arg)
+            rep['saved'] = arg
+        elif act == 'check_resume':
+            pz = sc.objects['Player'].worldPosition.z
+            rep['resume'] = {'loc': m._rules.view()['location'], 'player_z': round(pz, 2),
+                             'inside': (m._inside or {}).get('door', {}).get('id')}
+        elif act == 'end':
+            os.makedirs(OUT, exist_ok=True)
+            with open(os.path.join(OUT, 'report-%s.json' % os.environ.get('LL_AUTOPLAY')), 'w') as f:
+                json.dump(rep, f, indent=1)
+            print('autoplay done:', len(rep['houses']), 'visits,', len(rep['errors']), 'errors', flush=True)
+            bge.logic.endGame()
+    except Exception as e:  # noqa: BLE001 (QA: write it down and go on)
+        import traceback
+        rep['errors'].append({'step': [act, str(arg)], 'error': repr(e), 'tb': traceback.format_exc()[-600:]})
