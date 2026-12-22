@@ -14,10 +14,17 @@ LIGHTS = {
     'sun':      {'sun': 4.0, 'sun_color': [1.0, 0.96, 0.9], 'elev': 50, 'sky': [0.55, 0.65, 0.8], 'sky_str': 1.0, 'ceiling': False},
     'overcast': {'sun': 0.6, 'sun_color': [0.9, 0.93, 1.0], 'elev': 70, 'sky': [0.7, 0.72, 0.75], 'sky_str': 1.4, 'ceiling': False},
     'sunset':   {'sun': 2.5, 'sun_color': [1.0, 0.55, 0.3], 'elev': 8, 'sky': [0.8, 0.5, 0.4], 'sky_str': 0.6, 'ceiling': False},
-    'night':    {'sun': 0.05, 'sun_color': [0.6, 0.7, 1.0], 'elev': 40, 'sky': [0.02, 0.03, 0.06], 'sky_str': 0.3, 'ceiling': False},
+    'night':    {'sun': 0.25, 'sun_color': [0.6, 0.7, 1.0], 'elev': 40, 'sky': [0.03, 0.04, 0.08], 'sky_str': 0.5, 'ceiling': False},
     'interior': {'sun': 0.0, 'sun_color': [1.0, 1.0, 1.0], 'elev': 50, 'sky': [0.05, 0.05, 0.05], 'sky_str': 0.2, 'ceiling': True},
 }
 LIGHT_KEYS = ('sun', 'overcast', 'sunset', 'night', 'interior')
+SUN_TURN_DEG = 20  # sun direction round the vertical axis
+
+
+def sun_rotation(name):
+    """Sun lamp rotation (x, y, z radians) for a light preset: elevation from LIGHTS."""
+    import math
+    return (math.radians(90 - LIGHTS[name]['elev']), 0.0, math.radians(SUN_TURN_DEG))
 
 
 def check(parts, uv):

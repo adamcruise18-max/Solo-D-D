@@ -167,6 +167,7 @@ def import_asset(path, coll):
 def make(logic):
     import math
     from devlayout import plan, PEDESTAL_H
+    from devmaterials import sun_rotation
     from blendutil import add_player, add_logic, player_view_and_save
     sc = bpy.context.scene
     for o in list(sc.objects):
@@ -227,7 +228,7 @@ def make(logic):
                          ('WallE', (x1, y0, 0), (x1 + 0.2, y1, 4))):
         phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
-    sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = (math.radians(35), 0, math.radians(20))
+    sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = sun_rotation('sun')
     # ceiling lights for the "interior" light preset (key 5), off at start
     yy = y0 + 4
     while yy < y1:
