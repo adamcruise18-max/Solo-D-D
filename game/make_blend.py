@@ -97,6 +97,9 @@ def make():
 
     # plug-ins of other threads (game/sky.py, game/look.py): build(scene), after the world, the
     # Sun, the Sky world and the player exist (design/home-block-plan.md)
+    if os.environ.get('LL_JOIN'):  # fewer objects: one or two per house, street plants by tile
+        import build_join
+        build_join.build(sc)
     from homeblock import Plugins
     Plugins().call('build', sc)
 
