@@ -67,6 +67,17 @@ _dt = []  # frame times (s) of the measure now running
 SHOTS = bool(os.environ.get('LL_SPEED_SHOTS'))  # speed mode: a picture inside each house (cloud checks)
 
 
+def _profile():
+    """UPBGE's own frame profile {category: ms} (Logic, Physics, Depsgraph, Rasterizer, ...)."""
+    f = getattr(bge.logic, 'getProfileInfo', None)
+    if f is None:
+        return None
+    try:
+        return {k: round(v[0], 2) for k, v in f().items()}
+    except Exception as e:  # noqa: BLE001
+        return repr(e)
+
+
 def _speed_plan(ring1):
     P = [('vsync_off', None), ('wait_s', 20), ('measure', 'home street')]
     for did in ring1[:5]:
@@ -137,7 +148,7 @@ def step(m, sc):
                     'at': arg, 'frames': len(_dt), 'fps': round(len(_dt) / max(sum(_dt), 1e-6), 1),
                     'avg_fps_bge': round(bge.logic.getAverageFrameRate(), 1),
                     'ms_p50': round(1000 * d[len(d) // 2], 1), 'ms_p95': round(1000 * d[int(len(d) * .95)], 1),
-                    'ms_max': round(1000 * d[-1], 1)})
+                    'ms_max': round(1000 * d[-1], 1), 'profile': _profile()})
         elif act == 'fps':
             rep['fps'].append({'at': arg, 'fps': round(bge.logic.getAverageFrameRate(), 1)})
         elif act == 'shot':
