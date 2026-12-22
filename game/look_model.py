@@ -36,7 +36,15 @@ def clear_part(density, metres):
 LAMP_M, LAMP_FLOORS = 25.0, 7.0  # the lamps of a house: this near to the eye, sideways and up or down
 
 
-LAMP_DAY, LAMP_NIGHT = 2.2, 0.6
+LAMP_DAY, LAMP_NIGHT = 2.2, 0.35
+LAMP_W_M2, LAMP_W = 3.6, (14.0, 130.0)  # watts for each square metre of floor; least and most
+
+
+def lamp_power(area):
+    """Watts of the lamp of a room with this floor area: small and large rooms get the same light."""
+    return min(LAMP_W[1], max(LAMP_W[0], LAMP_W_M2 * area))
+
+
 GAIN_MAX = 20.0      # the most the eye opens in the dark
 GAIN_LIGHT = 0.75    # light level (horizon + part of the sun) that needs no gain
 GAIN_POWER = 0.8     # less than 1: a dark night stays darker than a bright night

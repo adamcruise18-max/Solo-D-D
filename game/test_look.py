@@ -70,6 +70,13 @@ class Eye(unittest.TestCase):
         self.assertLess(m.saturation(self.MOON), m.saturation(self.NOON))
 
 
+class LampPower(unittest.TestCase):
+    def test_a_large_room_gets_more_and_there_are_limits(self):
+        self.assertGreater(m.lamp_power(20), m.lamp_power(8))
+        self.assertAlmostEqual(m.lamp_power(20) / 20, m.lamp_power(10) / 10)
+        self.assertEqual((m.lamp_power(0.5), m.lamp_power(500)), m.LAMP_W)
+
+
 class Ground(unittest.TestCase):
     def view(self, t, kind):
         return {'time': t, 'weather': {'type': kind}}
