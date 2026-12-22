@@ -8384,8 +8384,8 @@
   "file": "props/trash-bag.glb",
   "size_m": [
    0.703,
-   0.658,
-   0.637
+   0.626,
+   0.612
   ],
   "old_size_m": [
    0.703,
@@ -8394,10 +8394,10 @@
   ],
   "real_size_m": null,
   "real_note": "full black bag",
-  "tris": 1068,
+  "tris": 2452,
   "mats": 1,
   "surfaces": {
-   "c#2f3238": "film"
+   "c#1f2124": "film"
   },
   "texture_dna": {
    "seed": 8959,
@@ -8417,10 +8417,10 @@
    ],
    "uv_rotation": 90,
    "materials": {
-    "c#2f3238": "film"
+    "c#1f2124": "film"
    },
    "resolution": 512,
-   "texel_mm": 2.82
+   "texel_mm": 2.57
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -8484,8 +8484,8 @@
   "file": "props/trash-pile.glb",
   "size_m": [
    1.873,
-   1.638,
-   0.645
+   1.526,
+   0.728
   ],
   "old_size_m": [
    1.873,
@@ -8494,10 +8494,10 @@
   ],
   "real_size_m": null,
   "real_note": "bags, a box and cans",
-  "tris": 2284,
+  "tris": 5996,
   "mats": 1,
   "surfaces": {
-   "c#2f3238": "film",
+   "c#1f2124": "film",
    "c#3c5379": "film",
    "c#6d7a3e": "film",
    "c#c49a62": "cardboard"
@@ -8520,7 +8520,7 @@
    ],
    "uv_rotation": 0,
    "materials": {
-    "c#2f3238": "film",
+    "c#1f2124": "film",
     "c#3c5379": "film",
     "c#6d7a3e": "film",
     "c#c49a62": "cardboard",
@@ -8529,7 +8529,7 @@
     "c#e9e4da": "plain"
    },
    "resolution": 1024,
-   "texel_mm": 3.03
+   "texel_mm": 2.92
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"

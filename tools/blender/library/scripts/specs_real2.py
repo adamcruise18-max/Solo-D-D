@@ -307,3 +307,65 @@ def _():
         box(0.014, 0.022, 0.03, metal, loc=(x, 0, 0.085), bevel=0.002)
     torus(0.02, 0.003, metal, loc=(-0.09, 0, 0.012), rot=(90, 0, 0), major=10, minor=4)  # trigger guard
     box(0.004, 0.006, 0.018, metal, loc=(-0.09, 0, 0.01))                            # trigger
+
+
+# ---------- full trash bag (2026-12-22): sagging, lumpy body, gathered neck, tied ears ----------
+def _bag(m, r=0.3, h=0.62, seed=5, lean=0.0, res=(40, 24)):
+    """One full 13-gal bag: flat bottom, lumps from the contents, folds that run up to a tied neck."""
+    import bpy, bmesh
+    from mathutils import Vector, noise
+    rr = random.Random(seed)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=res[0], ring_count=res[1], radius=1)
+    o = bpy.context.active_object
+    me = o.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    off = Vector((rr.uniform(0, 50), rr.uniform(0, 50), rr.uniform(0, 50)))
+    for v in bm.verts:
+        x, y, z = v.co
+        t = (z + 1) / 2                       # 0 bottom .. 1 top
+        a = math.atan2(y, x)
+        # body profile: wide sagging belly, narrowing to a gathered neck
+        prof = (math.sin(min(t, 0.999) * math.pi) ** 0.55) * (1.0 - 0.75 * max(0, t - 0.62) / 0.38)
+        prof = max(prof, 0.06 if t > 0.5 else 0)
+        lump = noise.noise(Vector((x * 1.6, y * 1.6, z * 1.6)) + off) * 0.16
+        fold = 0.06 * math.sin(a * 9 + t * 3) * max(0, t - 0.35) * 2   # plastic gathers toward the tie
+        rad = r * prof * (1 + lump + fold)
+        zz = h * 0.82 * t
+        if t < 0.18:                         # full bags settle flat on the ground
+            zz = h * 0.82 * 0.18 * (t / 0.18) ** 2
+            rad *= 1.08
+        v.co = Vector((math.cos(a) * rad * 1.12 + lean * zz, math.sin(a) * rad, zz))
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.clear(); me.materials.append(m)
+    o.location = (0, 0, 0)
+    # tied neck and two ears of the knot
+    top = h * 0.82
+    neck = cyl(0.028, 0.07, m, loc=(lean * top, 0, top - 0.02), r2=0.018, verts=10)
+    for p in neck.data.polygons:
+        p.use_smooth = True
+    for s in (-1, 1):
+        e = sphere(0.05, m, loc=(lean * top + s * 0.04, 0, top + 0.06), scale=(1.0, 0.35, 0.55), segs=12, rings=8)
+        e.rotation_euler = (0, math.radians(s * 35), 0)
+    return o
+
+
+@spec("trash_bag")
+def _():
+    _bag(C("#1f2124", 0.3), seed=5, lean=0.06)
+
+
+@spec("trash_pile")
+def _():
+    for i, (x, y, rr_, c, sd) in enumerate(((-0.4, 0.1, 0.32, "#1f2124", 3), (0.25, -0.15, 0.28, "#3c5379", 8),
+                                             (0.3, 0.4, 0.25, "#1f2124", 11), (-0.1, -0.45, 0.21, "#6d7a3e", 17))):
+        import bpy
+        before = set(bpy.context.scene.objects)
+        _bag(C(c, 0.3), r=rr_, h=rr_ * 2.05, seed=sd, lean=R.uniform(-0.08, 0.08), res=(22, 12))
+        for o in set(bpy.context.scene.objects) - before:
+            o.location.x += x; o.location.y += y
+    box(0.42, 0.34, 0.3, C("#c49a62"), loc=(0.6, -0.4, 0), rot=(0, 0, 25), bevel=0.01)
+    for i in range(8):
+        cyl(0.033, 0.12, C(("#c8524a", "#4f86c6", "#e9e4da")[i % 3], 0.4, 0.4), loc=(R.uniform(-0.8, 0.8), R.uniform(-0.75, 0.75), 0.033),
+            rot=(90, 0, R.uniform(0, 180)), verts=16, base=False)
