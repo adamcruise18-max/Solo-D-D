@@ -63,11 +63,11 @@ assert H.rules_index(rooms['rooms'][2], 2, R) == 2
 assert H.rules_index({'label': 'attic'}, 0, R) is None
 assert H.rules_index({}, 5, R) is None
 
-# 6. every ring 1 room label is in its house DNA search_rooms (the rules list)
+# 6. every rules room (house DNA search_rooms) has a layout room; halls and stairs need none
 for b in B[1:]:
     dna = I.load(os.path.join(HERE, 'interiors', 'dna', b['id'] + '.json'))
-    for i, r in enumerate(b['layout']['rooms']):
-        assert H.rules_index(r, i, dna['search_rooms']) is not None, (b['id'], r.get('label'))
+    got = {H.rules_index(r, i, dna['search_rooms']) for i, r in enumerate(b['layout']['rooms'])}
+    assert got - {None} == set(range(len(dna['search_rooms']))), b['id']
 
 # 7. plug-ins: a missing module is skipped; a module that fails is turned off after one error
 calls = []

@@ -1,0 +1,107 @@
+"""Playable home block (design/home-block-plan.md). Pure Python, no bpy or bge: tested by
+game/test_homeblock.py, used by game/build_homeblock.py (build time) and game/main.py.
+
+Buildings with a prebuilt inside are home (ring 0) and every door of game/interiors/order.json
+with a stage. Each inside is built at an origin under its street door (game/interiors.py frame:
+plan (x, y, z) -> Blender (ox + x, oy - z, oz + y)). Two insides that would touch get other
+depths, so no wall of one house shows in another."""
+import interiors as I
+
+GAP = 1.0     # metres kept free between two insides
+TIER = 4.0    # metres between two depths, on top of the inside height
+PLUGINS = ('sky', 'look')  # game/sky.py, game/look.py (sky and render look threads)
+
+
+def buildings(here):
+    """[{'id', 'door', 'layout', 'stage'}] for home and every door with a layout, nearest first."""
+    out = []
+    for door_id in I.built(here):
+        lay, door, _spawn, stage = I.building_files(here, door_id)
+        out.append({'id': door_id, 'door': door, 'layout': lay, 'stage': stage})
+    return out
+
+
+def box(layout):
+    """(x1, z1, x2, z2) of a layout in its plan frame, from its parts."""
+    ps = layout['parts']
+    return (min(p['x'] - p['w'] / 2 for p in ps), min(p['z'] - p['d'] / 2 for p in ps),
+            max(p['x'] + p['w'] / 2 for p in ps), max(p['z'] + p['d'] / 2 for p in ps))
+
+
+def height(layout):
+    """Top of the highest part above the plan floor."""
+    return max(p['y'] + p['h'] for p in layout['parts'])
+
+
+def _xy(b):
+    x1, z1, x2, z2 = box(b['layout'])
+    ox, oy = b['door']['x'], -b['door']['z']
+    return (ox + x1 - GAP, ox + x2 + GAP, oy - z2 - GAP, oy - z1 + GAP)
+
+
+def origins(blds, spawn_z):
+    """{id: (ox, oy, oz)}: under each street door, DEPTH under the home ground or deeper. A
+    building goes one tier deeper while its box touches a box already at that depth."""
+    tiers = []  # [(oz, [xy boxes])]
+    out = {}
+    for b in blds:
+        xy = _xy(b)
+        h = height(b['layout'])
+        for oz, boxes in tiers:
+            if not any(xy[0] < c[1] and c[0] < xy[1] and xy[2] < c[3] and c[2] < xy[3] for c in boxes):
+                boxes.append(xy)
+                break
+        else:
+            oz = spawn_z - I.DEPTH if not tiers else tiers[-1][0] - max(h, 2.6) - TIER
+            tiers.append((oz, [xy]))
+        out[b['id']] = (b['door']['x'], -b['door']['z'], oz)
+    return out
+
+
+def room_at(layout, o, x, y, z):
+    """(index, room) of the layout room under Blender point (x, y) with feet at z, else None."""
+    px, pz, py = x - o[0], -(y - o[1]), z - o[2]
+    best = None
+    for i, r in enumerate(layout.get('rooms', [])):
+        a = r['area']
+        if not (a['x1'] <= px <= a['x2'] and a['z1'] <= pz <= a['z2']):
+            continue
+        ry, rh = r.get('y', 0.0), r.get('h', 2.6)
+        if ry - 0.5 <= py < ry + rh:
+            if best is None or ry > best[1].get('y', 0.0):
+                best = (i, r)
+    return best
+
+
+def rules_index(room, i, rules_rooms):
+    """Index of a layout room in the rules room list: by its label, else by its place when the
+    layout has no labels (old six-room layouts). None when the rules have no such room."""
+    name = room.get('label') or room.get('name')
+    if name:
+        return rules_rooms.index(name) if name in rules_rooms else None
+    return i if 0 <= i < len(rules_rooms) else None
+
+
+class Plugins:
+    """Optional modules of other threads (game/sky.py, game/look.py). call(fn, *args) runs fn in
+    each module that has it. A module that raises is printed once and turned off."""
+
+    def __init__(self, names=PLUGINS):
+        self.mods = {}
+        for n in names:
+            try:
+                self.mods[n] = __import__(n)
+            except ImportError as e:
+                if getattr(e, 'name', None) != n:
+                    print('plug-in', n, 'failed to load:', e, flush=True)
+
+    def call(self, fn, *args):
+        for n, m in list(self.mods.items()):
+            f = getattr(m, fn, None)
+            if f is None:
+                continue
+            try:
+                f(*args)
+            except Exception as e:  # noqa: BLE001 (a plug-in must not stop the game)
+                print('plug-in', n, fn, 'failed, turned off:', repr(e), flush=True)
+                del self.mods[n]
