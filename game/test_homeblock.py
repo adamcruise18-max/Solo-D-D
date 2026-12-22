@@ -89,4 +89,20 @@ P.frame('sc', 'v', None)
 assert calls[-1] == ('sc', 'v', None, {'sun': ('sc', 'v', None)}), calls[-1]
 del P.mods['sky']; P.frame('sc', 'v', 'd1')
 assert calls[-1] == ('sc', 'v', 'd1', None)
+# 8. objects of each inside, by name (build_interior: '<key>_<i>_<kind>[_<j>]', lights
+#    'Interior <key>_light<i>'); other objects belong to no inside
+keys = {'home', 'b:01d9d57fc1db'}
+assert H.group_of('b:01d9d57fc1db_012_sofa_0', keys) == 'b:01d9d57fc1db'
+assert H.group_of('home_003_wall', keys) == 'home'
+assert H.group_of('Interior home_light4', keys) == 'home'
+assert H.group_of('Interior b:01d9d57fc1db_light0', keys) == 'b:01d9d57fc1db'
+assert H.group_of('ground_0_0', keys) is None and H.group_of('Player', keys) is None
+assert H.group_of('b:ffff_001_wall', keys) is None
+
+# 9. the search prompt for the room under the player: (text, rules index or None)
+rs = {'rooms': ['kitchen', 'living room', 'bedroom'], 'done': [0]}
+assert H.search_prompt(rooms, o, (8.0, 22.0, -47.3), rs) == ('E  Search the bedroom', 2)
+assert H.search_prompt(rooms, o, (8.0, 22.0, -50.0), rs) == ('The kitchen is searched', None)
+assert H.search_prompt(rooms, o, (8.0, 19.0, -50.0), rs) == (None, None)
+assert H.search_prompt(rooms, o, (8.0, 22.0, -50.0), None) == (None, None), 'home: no search'
 print('home block ok:', len(B), 'buildings,', len({o[2] for o in O.values()}), 'depths')
