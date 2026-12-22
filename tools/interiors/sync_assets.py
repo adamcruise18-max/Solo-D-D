@@ -9,7 +9,7 @@ sys.path.insert(0, GAME)
 import interiors as I
 
 lib = sys.argv[1]
-names = I.models(I.load(os.path.join(GAME, 'interiors', 'home.json')))
+names = sorted({m for d in I.built(GAME) for m in I.models(I.building_files(GAME, d)[0])})  # home and every built house
 for m in names:
     dst = os.path.join(GAME, 'assets', m + '.glb')
     os.makedirs(os.path.dirname(dst), exist_ok=True)

@@ -812,7 +812,7 @@
   "utility room"
  ],
  "scores": {
-  "max_similarity": 0.622,
+  "max_similarity": 0.586,
   "nearest": [
    {
     "id": "6ec6c4cb743c",
@@ -844,7 +844,7 @@
    },
    {
     "id": "e65b73b3fb7a",
-    "score": 0.622
+    "score": 0.539
    },
    {
     "id": "a35d08b1857a",
@@ -856,7 +856,7 @@
    },
    {
     "id": "cd334234ae78",
-    "score": 0.369
+    "score": 0.365
    },
    {
     "id": "c8827ee62c4b",
@@ -868,7 +868,7 @@
    },
    {
     "id": "07bdcbdfe078",
-    "score": 0.312
+    "score": 0.373
    },
    {
     "id": "e37d638fd039",
@@ -876,12 +876,12 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.712,
-   "roof": 0.8,
-   "openings": 0.542,
-   "details": 0.626,
-   "materials": 0.4,
-   "proportions": 0.688,
+   "silhouette": 0.662,
+   "roof": 0.31,
+   "openings": 1,
+   "details": 0.635,
+   "materials": 0.15,
+   "proportions": 0.981,
    "colours": 0
   }
  },

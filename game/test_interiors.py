@@ -105,13 +105,59 @@ for bad in ({'group': 'fixture', 'kind': 'sofa', 'x': 1.2, 'y': 0, 'z': -1.0, 'r
         assert 'door' in str(e) or 'in' in str(e), e
     else:
         raise AssertionError(('not caught', bad['kind']))
+
+
+def check_dna(lay, did, o):
+    """A house built from its DNA plan (tools/interiors/dnadress.mjs; test/dnadress.test.js checks
+    the layout itself). Here: the same layout through the Python part list."""
+    dna = I.load(os.path.join(HERE, 'interiors', 'dna', did + '.json'))
+    names = sorted(r['name'] for f in dna['plan']['floors'] for r in f['rooms'])
+    assert sorted(r['label'] for r in lay['rooms']) == names
+    root = I.asset_root(HERE)
+    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
+    assert not missing, (root, missing)
+    def foot(p):
+        c, s = abs(math.cos(p['rot'])), abs(math.sin(p['rot']))
+        hw, hd = p['w'] / 2 * c + p['d'] / 2 * s, p['w'] / 2 * s + p['d'] / 2 * c
+        return (p['x'] - hw, p['x'] + hw, p['z'] - hd, p['z'] + hd)
+    def overlap(a, b, m=0.02):
+        return a[0] < b[1] - m and b[0] < a[1] - m and a[2] < b[3] - m and b[2] < a[3] - m
+    furn = [p for p in lay['parts'] if p['group'] == 'fixture']
+    walls = [p for p in lay['parts'] if p['kind'] in ('wall', 'step')]
+    for f in furn:  # no piece in a wall (a wall at the height of the piece) or in a step
+        for w in walls:
+            if w['y'] < f['base'] + f['h'] and w['y'] + w['h'] > f['base'] + 0.01:
+                assert not overlap(foot(f), foot(w)), ('in a wall', f['kind'], f['room'])
+    for i, a in enumerate(furn):
+        for b in furn[i + 1:]:
+            assert a['base'] != b['base'] or not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
+    ex = lay['start']['x']  # the 1.6 x 2 m inside the front door is clear
+    for p in [f for f in furn if f['base'] == 0] + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == q['base'] == 0 and q['kind'] not in ('rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter', 'mail_pile')]:  # flat things may lie there
+        assert not overlap(foot(p), (ex - 0.8, ex + 0.8, -2.0, 0.0), 0.0), ('blocks the door', p['kind'])
+    det = I.parts(lay, o, 'detail')
+    assert len(det) == len(lay['parts'])
+    floor = [p for p in det if p.get('poly')]  # the ground floor: the footprint in Blender x, y
+    assert len(floor) == 1 and len(floor[0]['poly']) == len(dna['exterior']['footprint'])
+    up = [(p, q) for p, q in zip(lay['parts'], det) if p['group'] == 'fixture' and p['base'] > 0]
+    assert all(abs(q['loc'][2] - (o[2] + p['base'] + I.FINISH_TOP)) < 1e-6 for p, q in up)  # on the upper floor
+    assert len(I.parts(lay, o, 'whitebox')) == len([p for p in lay['parts'] if p['group'] != 'finish'])
+    st = lay['start']  # E at the start point goes back out
+    pos = I.to_world(o, st['x'], 0, st['z'])
+    assert I.door_action(pos, True, None, I.inside_exit(lay, o)) == 'leave'
+
+
 ids = I.built(HERE)
 assert ids[0] == spawn['door'] and len(ids) >= 45, len(ids)  # home + ring 1 (44 houses)
+n_dna = 0
 for did in ids[1:]:
     hl, hd, _, hst = I.building_files(HERE, did)
     assert hl['key'] == 'b:' + did and hl['door'] == did and hst in I.STAGES
-    assert [r['label'] for r in hl['rooms']] == ROOMS
     try:
+        if hl.get('source') == 'dna':
+            n_dna += 1
+            check_dna(hl, did, I.origin(hd, spawn))
+            continue
+        assert [r['label'] for r in hl['rooms']] == ROOMS
         check(hl)
     except AssertionError as e:
         raise AssertionError((did, e.args))
@@ -126,4 +172,4 @@ assert I.door_action((street[0] - 1.5, street[1], street[2]), False, street, ex)
 assert I.door_action(pos, True, street, ex) == 'leave'  # the start point is next to the inside door
 assert I.door_action((pos[0], pos[1] + 6, pos[2]), True, street, ex) is None
 assert yaw == 0.0
-print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', len(ids) - 1, 'ring 1 houses')
+print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', len(ids) - 1, 'ring 1 houses,', n_dna, 'from their DNA plans')
