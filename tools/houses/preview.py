@@ -76,13 +76,24 @@ def shot(name, loc, rot, ortho=None, lens=28, w=1600, h=1000):
     cam.data.lens = lens
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.filepath = OUT + name; bpy.ops.render.render(write_still=True)
+def ground_at(x, y):
+    """Height of the world ground (objects ground*) at Blender x, y; None where there is none."""
+    dg, z = bpy.context.evaluated_depsgraph_get(), 2000.0
+    for _ in range(40):
+        hit, loc, _n, _i, ob, _m = sc.ray_cast(dg, (x, y, z), (0, 0, -1))
+        if not hit: return None
+        if ob.name.startswith('ground'): return loc.z
+        z = loc.z - 0.01
+    return None
 def eye(name, p, back=22, side=8):
     y = math.radians(p['yaw_deg'])
     dx, dz = -math.sin(y), math.cos(y)  # plan +z (out of the door) in game x, z
     cx, cz = p['x'] + dx * back + dz * side, p['z'] + dz * back - dx * side
     vx, vy = p['x'] - cx, -(p['z'] - cz)  # Blender x, y of the view direction
+    g = ground_at(cx, -cz)  # the eye stays over the ground where the street climbs
+    ez = max((p['ground_y'] or 0) + 2.5, -1e9 if g is None else g + 1.7)
     # A camera turned by t about Z (and 90 degrees about X) looks along (-sin t, cos t).
-    shot(name, (cx, -cz, (p['ground_y'] or 0) + 2.5), (math.radians(85), 0, math.atan2(-vx, vy)), lens=24)
+    shot(name, (cx, -cz, ez), (math.radians(85), 0, math.atan2(-vx, vy)), lens=24)
 if EACH:
     bpy.context.view_layer.update()
     for h in m['houses']:
