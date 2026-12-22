@@ -88,6 +88,42 @@ The library has no toilet, sink, washer or dryer yet: cabinets stand in for them
   clear, the right furniture per room kind, stairs reach the upper floor) and
   `game/test_interiors.py` (the same layouts through the Python part list).
 
+## Ring 2: the 8 cells round home (2026-12-22)
+
+Adam: "start the other 368 buildings". The 368 doors: 354 houses (map kind 0), 5 shops
+(kind 2), 7 school doors (kind 4: 5 portables and the main school, which has 2 doors with one
+id) and 2 civic buildings (kind 5). No door has a place id.
+
+**Batches by cell, nearest first** (mean door distance from home): 0,-1; -1,0; -1,-1; 1,-1;
+1,0; 0,1; -1,1; 1,1. Push each batch. One batch is one run:
+`node tools/interiors/dna.mjs --cell <cx,cz>`, then `node tools/interiors/layout.mjs`.
+
+- **Frozen houses.** A door that has a DNA file keeps it. The run reads every DNA file, does
+  not change it, and makes DNA only for the new houses of the cell. New houses are scored
+  against all houses (look score limit 0.85) and take the neighbourhood of their street if it
+  is there. So ring 1 stays byte for byte as it is, and a later batch does not change an
+  earlier one. The same batches in the same order give the same files.
+- **One street, one development.** A street that crosses a cell line keeps the era, template,
+  base year, mix and upkeep of its first part (neighbourhood field `inherited_from`). The key
+  stays `nb:<cell>:<street>`, so the mean footprint is still per cell.
+- **Insides.** `layout.mjs` makes `game/interiors/houses/<id>.json` for every door with a DNA
+  file (`dnadress.mjs`, the same as ring 1) and sets its stage to detail.
+- **Stream index.** `game/interiors/cells/<cx>_<cz>.json`, one per cell: the doors (id, cat,
+  file, bytes, parts, rooms, floors) and the totals. The engine loads the insides of a cell from
+  it. The home block speed test can change the size limits; then only the index and the
+  layouts change, not the DNA.
+- **Not houses.** The white-box thread makes `game/interiors/outside/<id>.json` (real map
+  footprint, floors, roof, windows, doors, `use`; the school main building is an annex of its
+  wing, in the plan frame of the first door). Then this thread writes `place-dna/1` files
+  (`use`, plan, search rooms, texture block with walls and roof left null) and insides:
+  shop (sales floor, stock room, office, toilet), civic and office (lobby, offices, meeting
+  room, toilets, storage), portable (classroom), school (halls, classrooms, gym, cafeteria,
+  library, offices, toilets). The game opens only houses now (`game/doors.py`); the engine
+  thread decides when these doors open.
+- **Checks per batch.** `node --test test/housedna.test.js test/dnadress.test.js`,
+  `python3 game/test_interiors.py` (every built door, and the stream index), the plan sheet
+  and top renders of some houses.
+
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
 - Same seed, same rooms: no `Math.random()`, no `random` in Python.

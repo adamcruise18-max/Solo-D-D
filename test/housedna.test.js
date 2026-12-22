@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { footprintOf, toWorld, generateArea, similarity, validate, pointInPoly } from '../src/engine/housedna.js';
+import { footprintOf, toWorld, generateArea, generateAreaFull, similarity, validate, pointInPoly } from '../src/engine/housedna.js';
 import { STYLES, MATERIALS, ROOFS } from '../src/data/housegen.js';
 
 const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/houses-ring1.json', import.meta.url), 'utf8'));
@@ -137,4 +137,35 @@ test('stairs go from a room on the lower floor up to the upper hall (a straight 
     for (const o of d1) assert.ok(o.wall === endWall && Math.abs(at(o) - top) < 0.01, `${d.id} upper stairs door is not at the top`);
   }
   assert.ok(n >= 4, `only ${n} houses with two floors`);
+});
+
+// Ring 2 is made in batches by cell (design/interiors-pass-plan.md, "Ring 2"). Houses that
+// already have DNA are frozen: a later batch must not change them, but new houses are scored
+// against them and join their street's neighbourhood.
+test('a later batch keeps the frozen houses as they are and scores new houses against them', () => {
+  const full = generateAreaFull(houses);
+  const frozen = full.houses.slice(0, 30);
+  const before = JSON.stringify(frozen);
+  const res = generateAreaFull(houses.slice(30), { frozen, neighbourhoods: structuredClone(full.neighbourhoods) });
+  assert.equal(JSON.stringify(frozen), before, 'frozen houses changed');
+  assert.deepEqual(res.houses.map((d) => d.id), houses.slice(30).map((h) => h.door.id), 'only the new houses come back');
+  for (const d of res.houses) assert.ok(d.validation.ok, `${d.id}: ${d.validation.errors}`);
+  const ids = new Set(frozen.map((d) => d.id));
+  assert.ok(res.houses.some((d) => d.scores.nearest.some((q) => ids.has(q.id))), 'new houses do not see the frozen ones');
+  for (const d of frozen) assert.deepEqual(res.neighbourhoods[d.neighbourhood], full.neighbourhoods[d.neighbourhood]);
+  for (const d of res.houses) assert.ok(res.neighbourhoods[d.neighbourhood], `${d.id}: no neighbourhood`);
+  const counts = generateAreaFull(houses).variety.counts;
+  assert.deepEqual(res.variety.counts, counts, 'variety counts must cover frozen and new houses');
+});
+
+test('a street that crosses a cell line stays one development', () => {
+  // the same building and street, moved one cell south (cell-local points, door in map metres)
+  const h = houses.find((q) => q.door.street);
+  const moved = { door: { ...h.door, id: 'x-moved', cell: '0,1', z: h.door.z + FIX.cell_m }, building: h.building };
+  const res = generateAreaFull([h, moved]);
+  const [a, b] = res.houses.map((d) => res.neighbourhoods[d.neighbourhood]);
+  assert.notEqual(a.id, b.id);
+  for (const k of ['pattern', 'period', 'base_year', 'template', 'mix', 'maintenance']) assert.deepEqual(b[k], a[k], k);
+  assert.equal(b.inherited_from, a.id);
+  assert.equal(a.inherited_from, undefined);
 });
