@@ -868,6 +868,26 @@
       "sill": 0.8,
       "kind": "casement",
       "wall": "x"
+     },
+     {
+      "room": "r2",
+      "x": -3.03,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "casement",
+      "wall": "z"
+     },
+     {
+      "room": "r15",
+      "x": 2.35,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 0.6,
+      "sill": 1.4,
+      "kind": "casement",
+      "wall": "z"
      }
     ]
    }
@@ -1042,6 +1062,24 @@
     "w": 1,
     "h": 1.2,
     "sill": 0.8,
+    "style": "casement"
+   },
+   {
+    "wall": 5,
+    "at": 2.77,
+    "floor": 0,
+    "w": 0.9,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "casement"
+   },
+   {
+    "wall": 5,
+    "at": 8.15,
+    "floor": 0,
+    "w": 0.9,
+    "h": 0.6,
+    "sill": 1.4,
     "style": "casement"
    }
   ],

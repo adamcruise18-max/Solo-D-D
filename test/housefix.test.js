@@ -62,8 +62,9 @@ test('every outside window and door keeps its plan window or door; a fixed file 
     assert.equal(plan.length, d.exterior.windows.length, `${d.id}: windows`);
     assert.equal(d.plan.floors[0].doors.filter((o) => o.a === 'out').length, d.exterior.doors.length, `${d.id}: doors`);
     const c = structuredClone(d);
-    fixFront(c);
-    fixClose(c, all.filter((q) => q.id !== d.id));
+    const others = all.filter((q) => q.id !== d.id);
+    fixClose(c, others);
+    fixFront(c, others);
     assert.equal(JSON.stringify(c), JSON.stringify(d), `${d.id}: the fix changes a fixed file`);
   }
 });

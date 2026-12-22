@@ -557,6 +557,26 @@
       "sill": 1.4,
       "kind": "picture",
       "wall": "z"
+     },
+     {
+      "room": "r2",
+      "x": -2.81,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "picture",
+      "wall": "z"
+     },
+     {
+      "room": "r12",
+      "x": 3.23,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 0.6,
+      "sill": 1.4,
+      "kind": "picture",
+      "wall": "z"
      }
     ]
    }
@@ -683,6 +703,24 @@
     "at": 1.67,
     "floor": 0,
     "w": 0.6,
+    "h": 0.6,
+    "sill": 1.4,
+    "style": "picture"
+   },
+   {
+    "wall": 3,
+    "at": 2.56,
+    "floor": 0,
+    "w": 0.9,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "picture"
+   },
+   {
+    "wall": 3,
+    "at": 8.6,
+    "floor": 0,
+    "w": 0.9,
     "h": 0.6,
     "sill": 1.4,
     "style": "picture"

@@ -619,6 +619,16 @@
       "sill": 0.85,
       "kind": "picture",
       "wall": "z"
+     },
+     {
+      "room": "r1",
+      "x": -2,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "picture",
+      "wall": "z"
      }
     ]
    }
@@ -825,6 +835,15 @@
     "at": 4.44,
     "floor": 0,
     "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "picture"
+   },
+   {
+    "wall": 14,
+    "at": 1.75,
+    "floor": 0,
+    "w": 0.9,
     "h": 1.2,
     "sill": 0.85,
     "style": "picture"

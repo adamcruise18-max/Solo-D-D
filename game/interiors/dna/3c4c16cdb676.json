@@ -445,6 +445,16 @@
       "sill": 0.85,
       "kind": "single_hung",
       "wall": "z"
+     },
+     {
+      "room": "r1",
+      "x": -1.85,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "single_hung",
+      "wall": "z"
      }
     ]
    }
@@ -554,6 +564,15 @@
     "at": 8.61,
     "floor": 0,
     "w": 1.2,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "single_hung"
+   },
+   {
+    "wall": 1,
+    "at": 1.6,
+    "floor": 0,
+    "w": 0.9,
     "h": 1.2,
     "sill": 0.85,
     "style": "single_hung"

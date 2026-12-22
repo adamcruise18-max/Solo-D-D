@@ -230,12 +230,12 @@
    "id": "2a2720560557",
    "cat": "house",
    "file": "houses/2a2720560557.json",
-   "bytes": 41070,
-   "parts": 260,
+   "bytes": 41612,
+   "parts": 264,
    "rooms": 19,
    "floors": 1,
    "groups": {
-    "shell": 165,
+    "shell": 169,
     "finish": 19,
     "fixture": 30,
     "prop": 46
@@ -620,15 +620,15 @@
    "id": "883b1105cfb0",
    "cat": "house",
    "file": "houses/883b1105cfb0.json",
-   "bytes": 41679,
-   "parts": 259,
+   "bytes": 41619,
+   "parts": 258,
    "rooms": 21,
    "floors": 1,
    "groups": {
-    "shell": 153,
+    "shell": 150,
     "finish": 21,
-    "fixture": 32,
-    "prop": 53
+    "fixture": 33,
+    "prop": 54
    }
   },
   {
@@ -800,12 +800,12 @@
    "id": "c186b89a2901",
    "cat": "house",
    "file": "houses/c186b89a2901.json",
-   "bytes": 48059,
-   "parts": 298,
+   "bytes": 48602,
+   "parts": 302,
    "rooms": 24,
    "floors": 2,
    "groups": {
-    "shell": 182,
+    "shell": 186,
     "finish": 23,
     "prop": 62,
     "fixture": 31
@@ -874,13 +874,13 @@
  ],
  "totals": {
   "doors": 58,
-  "bytes": 2253501,
-  "parts": 14198,
+  "bytes": 2254526,
+  "parts": 14205,
   "groups": {
-   "shell": 8791,
+   "shell": 8796,
    "finish": 1004,
-   "fixture": 1671,
-   "prop": 2732
+   "fixture": 1672,
+   "prop": 2733
   },
   "models": {
    "fixtures/bed": 157,
@@ -891,38 +891,38 @@
    "fixtures/dresser": 155,
    "fixtures/dryer": 55,
    "fixtures/fridge": 58,
-   "fixtures/rack": 238,
+   "fixtures/rack": 239,
    "fixtures/sink": 160,
    "fixtures/sofa": 132,
    "fixtures/table": 52,
    "fixtures/toilet": 160,
    "fixtures/tub": 55,
    "fixtures/washer": 55,
-   "props/basket": 59,
+   "props/basket": 58,
    "props/bookshelf": 190,
-   "props/box_stack": 59,
-   "props/cardboard_box": 268,
+   "props/box_stack": 58,
+   "props/cardboard_box": 270,
    "props/chair": 2,
-   "props/clothes_pile": 156,
+   "props/clothes_pile": 157,
    "props/dining_chair": 142,
    "props/dish_stack": 52,
    "props/hose_reel": 19,
-   "props/kids_toy": 68,
+   "props/kids_toy": 69,
    "props/kitchen_counter_items": 58,
    "props/lamp": 155,
    "props/magazine": 88,
-   "props/mail_pile": 96,
+   "props/mail_pile": 95,
    "props/mop_bucket": 17,
    "props/office_chair": 64,
    "props/paper_scatter": 33,
    "props/potted_plant_dead": 132,
    "props/rug": 289,
-   "props/shoes": 160,
+   "props/shoes": 159,
    "props/traffic_cone": 19,
    "props/trash_bag": 47,
    "props/tv": 132,
    "props/wall_clock": 49,
-   "props/wall_frame": 378
+   "props/wall_frame": 379
   }
  }
 }

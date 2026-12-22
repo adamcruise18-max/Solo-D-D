@@ -699,6 +699,16 @@
       "sill": 0.85,
       "kind": "double_hung",
       "wall": "z"
+     },
+     {
+      "room": "r1",
+      "x": -2.05,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "double_hung",
+      "wall": "z"
      }
     ]
    }
@@ -862,6 +872,15 @@
     "at": 14.73,
     "floor": 0,
     "w": 1,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "double_hung"
+   },
+   {
+    "wall": 6,
+    "at": 1.8,
+    "floor": 0,
+    "w": 0.9,
     "h": 1.2,
     "sill": 0.85,
     "style": "double_hung"

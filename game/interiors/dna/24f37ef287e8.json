@@ -399,15 +399,6 @@
       "w": 2.3,
       "wall": "x",
       "kind": "opening"
-     },
-     {
-      "a": "out",
-      "b": "r8",
-      "x": -6.45,
-      "z": -3.95,
-      "w": 1.8,
-      "wall": "x",
-      "kind": "patio"
      }
     ],
     "windows": [
@@ -841,13 +832,6 @@
     "w": 0.9,
     "h": 2.03,
     "kind": "front"
-   },
-   {
-    "wall": 2,
-    "at": 6.85,
-    "w": 1.8,
-    "h": 2.03,
-    "kind": "patio"
    }
   ],
   "garage": null,

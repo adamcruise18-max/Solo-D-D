@@ -256,6 +256,10 @@ in ring 2, 4 in ring 1) have a front wall of 4 m or more with only the front doo
   nothing.
 - **QA**: `test/housefix.test.js` checks both rules on every DNA file, and that every outside
   window and door still has its plan window or door.
+- **Result (2026-12-22)**: 57 houses changed. 9 windows out (5 houses), 7 doors moved, 2 doors
+  out, 69 front windows in (50 houses). A new front window does not go where another building is
+  close in front. 3 doors stay as they are and face a building close by: the front doors of
+  15e35279e4a1 and cfc5b7754c15, and the garage door of 6051ce05a0cd.
 
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.

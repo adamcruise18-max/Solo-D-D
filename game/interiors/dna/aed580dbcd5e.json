@@ -401,16 +401,6 @@
       "wall": "z"
      },
      {
-      "room": "r4",
-      "x": -5.25,
-      "z": -7.45,
-      "w": 1.2,
-      "h": 1,
-      "sill": 1.05,
-      "kind": "double_hung",
-      "wall": "x"
-     },
-     {
       "room": "r5",
       "x": -0.55,
       "z": -9.7,
@@ -533,16 +523,6 @@
       "sill": 0.85,
       "kind": "double_hung",
       "wall": "z"
-     },
-     {
-      "room": "r0",
-      "x": -5.25,
-      "z": -8.2,
-      "w": 1.2,
-      "h": 1.2,
-      "sill": 0.85,
-      "kind": "double_hung",
-      "wall": "x"
      },
      {
       "room": "r9",
@@ -669,15 +649,6 @@
     "style": "double_hung"
    },
    {
-    "wall": 3,
-    "at": 2.45,
-    "floor": 0,
-    "w": 1.2,
-    "h": 1,
-    "sill": 1.05,
-    "style": "double_hung"
-   },
-   {
     "wall": 2,
     "at": 5.95,
     "floor": 0,
@@ -689,15 +660,6 @@
    {
     "wall": 2,
     "at": 8,
-    "floor": 1,
-    "w": 1.2,
-    "h": 1.2,
-    "sill": 0.85,
-    "style": "double_hung"
-   },
-   {
-    "wall": 3,
-    "at": 1.7,
     "floor": 1,
     "w": 1.2,
     "h": 1.2,

@@ -769,6 +769,16 @@
       "sill": 0.8,
       "kind": "slider",
       "wall": "x"
+     },
+     {
+      "room": "r2",
+      "x": -1.72,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "slider",
+      "wall": "z"
      }
     ]
    }
@@ -929,6 +939,15 @@
     "w": 0.6,
     "h": 1.2,
     "sill": 0.8,
+    "style": "slider"
+   },
+   {
+    "wall": 1,
+    "at": 1.48,
+    "floor": 0,
+    "w": 0.9,
+    "h": 1.2,
+    "sill": 0.85,
     "style": "slider"
    }
   ],

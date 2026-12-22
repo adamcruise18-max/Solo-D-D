@@ -473,6 +473,16 @@
       "sill": 0.8,
       "kind": "casement",
       "wall": "z"
+     },
+     {
+      "room": "r1",
+      "x": -1.9,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "casement",
+      "wall": "z"
      }
     ]
    },
@@ -939,6 +949,15 @@
     "at": 7.09,
     "floor": 1,
     "w": 1,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "casement"
+   },
+   {
+    "wall": 5,
+    "at": 1.65,
+    "floor": 0,
+    "w": 0.9,
     "h": 1.2,
     "sill": 0.85,
     "style": "casement"

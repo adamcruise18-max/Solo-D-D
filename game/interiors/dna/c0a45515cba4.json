@@ -369,10 +369,10 @@
      {
       "a": "out",
       "b": "r3",
-      "x": 6.5,
-      "z": -4.55,
+      "x": 5.23,
+      "z": -2.25,
       "w": 1.8,
-      "wall": "x",
+      "wall": "z",
       "kind": "patio"
      }
     ],
@@ -414,6 +414,16 @@
       "w": 0.5,
       "h": 0.5,
       "sill": 1.5,
+      "kind": "double_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r1",
+      "x": -1.52,
+      "z": -0.15,
+      "w": 0.9,
+      "h": 1.2,
+      "sill": 0.85,
       "kind": "double_hung",
       "wall": "z"
      }
@@ -798,6 +808,15 @@
     "h": 1.2,
     "sill": 0.85,
     "style": "double_hung"
+   },
+   {
+    "wall": 3,
+    "at": 1.28,
+    "floor": 0,
+    "w": 0.9,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "double_hung"
    }
   ],
   "doors": [
@@ -809,8 +828,8 @@
     "kind": "front"
    },
    {
-    "wall": 0,
-    "at": 2.48,
+    "wall": 5,
+    "at": 2.36,
     "w": 1.8,
     "h": 2.03,
     "kind": "patio"

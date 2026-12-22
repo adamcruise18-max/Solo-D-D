@@ -488,6 +488,26 @@
       "sill": 0.85,
       "kind": "double_hung",
       "wall": "x"
+     },
+     {
+      "room": "r3",
+      "x": 1.53,
+      "z": -0.25,
+      "w": 1.2,
+      "h": 1,
+      "sill": 1.05,
+      "kind": "double_hung",
+      "wall": "z"
+     },
+     {
+      "room": "r10",
+      "x": -1.53,
+      "z": -0.15,
+      "w": 1.25,
+      "h": 1.2,
+      "sill": 0.85,
+      "kind": "double_hung",
+      "wall": "z"
      }
     ]
    },
@@ -1012,6 +1032,24 @@
     "at": 5.48,
     "floor": 1,
     "w": 1,
+    "h": 1.2,
+    "sill": 0.85,
+    "style": "double_hung"
+   },
+   {
+    "wall": 2,
+    "at": 4.18,
+    "floor": 0,
+    "w": 1.2,
+    "h": 1,
+    "sill": 1.05,
+    "style": "double_hung"
+   },
+   {
+    "wall": 2,
+    "at": 1.12,
+    "floor": 0,
+    "w": 1.25,
     "h": 1.2,
     "sill": 0.85,
     "style": "double_hung"

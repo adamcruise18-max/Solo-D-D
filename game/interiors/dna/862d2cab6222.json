@@ -315,16 +315,6 @@
     ],
     "windows": [
      {
-      "room": "r1",
-      "x": 5.5,
-      "z": -3.9,
-      "w": 0.8,
-      "h": 0.5,
-      "sill": 1.5,
-      "kind": "double_hung",
-      "wall": "x"
-     },
-     {
       "room": "r2",
       "x": -5.5,
       "z": -3.55,
@@ -605,15 +595,6 @@
    ]
   },
   "windows": [
-   {
-    "wall": 2,
-    "at": 3.9,
-    "floor": 0,
-    "w": 0.8,
-    "h": 0.5,
-    "sill": 1.5,
-    "style": "double_hung"
-   },
    {
     "wall": 0,
     "at": 4.25,

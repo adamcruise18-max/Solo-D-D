@@ -5,12 +5,12 @@
    "id": "ae9933078fba",
    "cat": "house",
    "file": "houses/ae9933078fba.json",
-   "bytes": 36852,
-   "parts": 230,
+   "bytes": 37404,
+   "parts": 234,
    "rooms": 18,
    "floors": 1,
    "groups": {
-    "shell": 134,
+    "shell": 138,
     "finish": 18,
     "fixture": 25,
     "prop": 53
@@ -50,12 +50,12 @@
    "id": "52f9c221ba71",
    "cat": "house",
    "file": "houses/52f9c221ba71.json",
-   "bytes": 32044,
-   "parts": 202,
+   "bytes": 32586,
+   "parts": 206,
    "rooms": 15,
    "floors": 1,
    "groups": {
-    "shell": 124,
+    "shell": 128,
     "finish": 15,
     "fixture": 27,
     "prop": 36
@@ -125,12 +125,12 @@
    "id": "d3d216a3413c",
    "cat": "house",
    "file": "houses/d3d216a3413c.json",
-   "bytes": 40234,
-   "parts": 250,
+   "bytes": 41312,
+   "parts": 258,
    "rooms": 20,
    "floors": 1,
    "groups": {
-    "shell": 145,
+    "shell": 153,
     "finish": 20,
     "fixture": 28,
     "prop": 57
@@ -230,12 +230,12 @@
    "id": "bd90f65d96b6",
    "cat": "house",
    "file": "houses/bd90f65d96b6.json",
-   "bytes": 32584,
-   "parts": 205,
+   "bytes": 33131,
+   "parts": 209,
    "rooms": 15,
    "floors": 1,
    "groups": {
-    "shell": 124,
+    "shell": 128,
     "finish": 15,
     "fixture": 25,
     "prop": 41
@@ -485,15 +485,15 @@
    "id": "f11caa028e71",
    "cat": "house",
    "file": "houses/f11caa028e71.json",
-   "bytes": 50925,
-   "parts": 327,
+   "bytes": 51197,
+   "parts": 329,
    "rooms": 20,
    "floors": 2,
    "groups": {
-    "shell": 216,
+    "shell": 220,
     "finish": 19,
     "fixture": 30,
-    "prop": 62
+    "prop": 60
    }
   },
   {
@@ -754,13 +754,13 @@
  ],
  "totals": {
   "doors": 50,
-  "bytes": 2039123,
-  "parts": 12829,
+  "bytes": 2042114,
+  "parts": 12851,
   "groups": {
-   "shell": 7843,
+   "shell": 7867,
    "finish": 928,
    "fixture": 1558,
-   "prop": 2500
+   "prop": 2498
   },
   "models": {
    "fixtures/bed": 143,
@@ -781,28 +781,28 @@
    "props/basket": 83,
    "props/bookshelf": 167,
    "props/box_stack": 45,
-   "props/cardboard_box": 227,
+   "props/cardboard_box": 228,
    "props/chair": 1,
    "props/clothes_pile": 162,
    "props/dining_chair": 142,
    "props/dish_stack": 49,
    "props/hose_reel": 19,
-   "props/kids_toy": 65,
+   "props/kids_toy": 66,
    "props/kitchen_counter_items": 50,
    "props/lamp": 140,
    "props/magazine": 75,
-   "props/mail_pile": 95,
+   "props/mail_pile": 93,
    "props/mop_bucket": 21,
    "props/office_chair": 54,
-   "props/paper_scatter": 30,
+   "props/paper_scatter": 31,
    "props/potted_plant_dead": 114,
    "props/rug": 259,
-   "props/shoes": 157,
+   "props/shoes": 153,
    "props/traffic_cone": 14,
    "props/trash_bag": 46,
    "props/tv": 114,
    "props/wall_clock": 39,
-   "props/wall_frame": 332
+   "props/wall_frame": 333
   }
  }
 }
