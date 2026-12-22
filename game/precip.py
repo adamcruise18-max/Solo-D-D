@@ -93,7 +93,6 @@ def _glass(m):
     col = col * (_E(g, dirt.outputs[0]) * 0.5 + 0.6)
     em = g.new('ShaderNodeEmission', name='LL light'); g.put(em.inputs['Color'], col)
     t.links.new(em.outputs[0], g.new('ShaderNodeOutputMaterial').inputs['Surface'])
-    m['ll_glass'] = 1
 
 
 def build(scene):
@@ -131,7 +130,7 @@ def colours(st):
                 c = tuple(0.5 * d + 0.5 * grey for d in drop)
                 _put(m, color=c, alpha=(alpha, k * 1.08 - 0.04, size * 1.4))
     m = bpy.data.materials.get(GLASS)
-    if m and m.get('ll_glass'):
+    if m and m.node_tree and 'LL horizon' in m.node_tree.nodes:   # the game player cannot read custom properties
         g = sum(hor) / 3
         _put(m, horizon=hor, top=tuple(0.55 * h + 0.45 * a for h, a in zip(hor, amb)), ground=(g * .10, g * .115, g * .08))
 

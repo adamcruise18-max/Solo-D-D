@@ -103,6 +103,12 @@ for Aloha. There is no city glow.
 - **Change a weather:** edit its line in `LOOKS`. No image has to be made again.
 - **Insides:** while `inside` is set, the sky light is 1 % (`INSIDE`), the sun and `fog` are 0. The room lamps
   give the light.
+- **Rain and snow:** `game/precip.py` and `game/precipmath.py`. 3D drops round the eye, only outside. The
+  columns `rain` and `snow` of `LOOKS` set how much falls.
+- **Room windows:** the pane material (`GLASS` in `precip.py`) shows the light of the sky, trees and ground.
+  It does not show the real street.
+- **Trap:** the game player cannot read custom properties of materials (`m.get('x')` gives None). Find a
+  material by its name or its nodes.
 - **Speed:** write shader numbers with `foreach_set`, then one plain write. A plain write for each number
   costs 0.5 ms each. The sky changes 4 times a second (`UPDATE_S`).
 - **Tests:** `python game/test_sky.py`; `game/skytest.py` (real UPBGE: pictures or speed);
