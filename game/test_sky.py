@@ -1,0 +1,65 @@
+# Sky checks (design/sky.md). python game/test_sky.py
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skymath as sm
+
+deg = math.degrees
+alt = lambda d: deg(math.asin(d[2]))
+az = lambda d: deg(math.atan2(d[0], d[1])) % 360  # from north, to the east
+at = lambda day, h, m=0: day * 1440 + h * 60 + m
+
+# sunrise and sunset, minutes after midnight, from src/sun.js sunTimes(day)
+SUN_JS = {0: (442.75, 994.07), 27: (468.52, 990.70), 117: (373.12, 1104.31), 209: (262.75, 1203.67)}
+for day, (rise, sset) in SUN_JS.items():
+    for want, sign in ((rise, 1), (sset, -1)):
+        near = min(range(int(want) - 30, int(want) + 30), key=lambda m: abs(alt(sm.sun_dir(day * 1440 + m)) + 0.833))
+        assert abs(near - want) <= 3, (day, want, near)
+noon = max((sm.sun_dir(m) for m in range(600, 840)), key=lambda d: d[2])
+assert abs(alt(noon) - 23.9) < 0.4 and abs(az(noon) - 180) < 1.5   # 24 Nov, south
+assert 90 < az(sm.sun_dir(at(0, 8))) < 140 and 220 < az(sm.sun_dir(at(0, 16))) < 270
+
+# moon: full 24 Nov 2026 14:53 UTC, new 9 Dec 00:52 UTC, full 24 Dec 01:28 UTC
+lit = lambda t: sm.moon(t)['lit']
+assert lit(at(0, 6, 53)) > 0.99 and lit(at(14, 16, 52)) < 0.01 and lit(at(29, 17, 28)) > 0.99
+assert 0.35 < lit(at(7, 22)) < 0.65
+# a full moon stands opposite the sun
+m, s = sm.moon(at(0, 6, 53))['dir'], sm.sun_dir(at(0, 6, 53))
+assert sum(a * b for a, b in zip(m, s)) < -0.98
+
+# stars: Polaris (RA 2.53 h, dec 89.26) stands at the latitude, north, all night
+pol = sm.radec_dir(2.53 * 15, 89.26)
+for h in (0, 6, 12, 20):
+    p = sm.eq_to_local(pol, at(3, h))
+    assert abs(alt(p) - 45.48) < 1 and min(az(p), 360 - az(p)) < 1.5
+# Orion's belt (RA 5.6 h, dec -1.2) is near the south at midnight in the middle of December
+o = sm.eq_to_local(sm.radec_dir(5.6 * 15, -1.2), at(20, 0))
+assert 160 < az(o) < 200 and 40 < alt(o) < 46
+
+# every weather of the rules has a look, and the state is complete, in range and smooth
+RULES = ['clear', 'cloudy', 'fog', 'rain', 'heavy_rain', 'windstorm', 'snow', 'ice_storm', 'heat_wave', 'smoke']
+assert set(RULES) <= set(sm.LOOKS)
+KEYS = ('sun_str', 'fog', 'night', 'moon', 'sky_gain')
+for w in RULES + ['not a weather']:
+    prev = None
+    for t in range(at(27, 0), at(28, 0)):
+        st = sm.sky_state(t, sm.look_of(w))
+        assert abs(sum(c * c for c in st['sun_dir']) - 1) < 1e-6 and st['sun_str'] >= 0
+        assert all(0 <= st[k] <= 1 for k in ('fog', 'night', 'moon'))
+        assert max(st['sun_color']) <= 1.0001 and min(st['horizon']) >= 0
+        if prev:
+            assert abs(st['sun_str'] - prev['sun_str']) < 0.35, (w, t)
+            assert abs(st['night'] - prev['night']) < 0.08, (w, t)
+            assert max(abs(a - b) for a, b in zip(st['horizon'], prev['horizon'])) < 0.08, (w, t)
+            if sum(a * b for a, b in zip(st['sun_dir'], prev['sun_dir'])) < 0.99:  # sun <-> moon
+                assert st['sun_str'] < 0.02 and prev['sun_str'] < 0.02, (w, t)
+        prev = st
+clear, over = (sm.sky_state(at(27, 12), sm.look_of(w)) for w in ('clear', 'heavy_rain'))
+assert clear['sun_str'] > 10 * over['sun_str']                     # overcast has no hard shadows
+assert sm.sky_state(at(27, 0), sm.look_of('clear'))['night'] == 1
+
+# weather blend: goes to the new look, does not pass it
+b = sm.look_of('clear')
+for _ in range(600):
+    b = sm.blend(b, sm.look_of('rain'), 0.1)
+assert all(abs(b[k] - v) < 0.05 for k, v in sm.look_of('rain').items() if isinstance(v, float))
+print('sky: ok')

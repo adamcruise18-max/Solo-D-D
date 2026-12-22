@@ -88,6 +88,26 @@ Code: `game/ui/hudmodel.py` (layout and colours, no UPBGE; test `game/test_hud.p
 - **Frame rate:** F3 shows or hides the frame rate ("60 fps") at the top left, on a dark panel.
   It is off at the start.
 
+## Sky (Adam 2026-12-22, `design/sky.md`)
+
+A computed sky that follows the game clock and the weather. It has the real sun path, moon phase and stars
+for Aloha. There is no city glow.
+
+- **Code:** `game/skymath.py` (pure Python: positions, colours, `LOOKS` for each weather) and
+  `game/sky.py` (world shader, `Sun` lamp). `build(scene)` at build time, `frame(scene, view, inside)`
+  every tick (it returns `sun_dir, sun_color, sun_str, horizon, fog, night, moon` for `look.py`).
+  `set_time(scene, t, weather)` shows one moment (dev room, pictures).
+- **Images:** `game/sky_data/`, made by `tools/sky/atmosphere.py`, `clouds.py`, `stars.py`. `make_blend.py`
+  packs them in the `.blend`. Star data: d3-celestial, BSD 3-clause, (c) 2015 Olaf Frohn
+  (`game/sky_data/LICENSE-stars.txt`).
+- **Change a weather:** edit its line in `LOOKS`. No image has to be made again.
+- **Insides:** while `inside` is set, the sky light is 1 % (`INSIDE`), the sun and `fog` are 0. The room lamps
+  give the light.
+- **Speed:** write shader numbers with `foreach_set`, then one plain write. A plain write for each number
+  costs 0.5 ms each. The sky changes 4 times a second (`UPDATE_S`).
+- **Tests:** `python game/test_sky.py`; `game/skytest.py` (real UPBGE: pictures or speed);
+  `tools/sky/preview.py` (Eevee with `bpy`).
+
 ## Doors and rooms (plan step 4)
 
 - **Doors:** `game/world/doors.json` lists the street doors of the 9 cells (Blender axes: `x`, `y`,

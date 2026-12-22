@@ -1,0 +1,6 @@
+[
+  {"name": "room", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db"},
+  {"name": "kitchen", "pos": [81.9, -53.1, -57.45], "yaw": -120, "pitch": -8, "inside": "01d9d57fc1db"},
+  {"name": "house", "pos": [66, -131, 4.6], "yaw": -25},
+  {"name": "street", "pos": [60, -128, 4.6], "yaw": -82}
+]
