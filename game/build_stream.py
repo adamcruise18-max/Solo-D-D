@@ -64,6 +64,12 @@ def export_insides(blds, origins, log=print):
         shutil.rmtree(STREAM)
     os.makedirs(STREAM)
     pieces, size = [], 0
+    # image paths as seen from game/stream/: an append moves them back to game/ (relative rebase)
+    old = {}
+    for img in bpy.data.images:
+        if img.source == 'FILE' and img.filepath.startswith('//textures/'):
+            old[img.name] = img.filepath
+            img.filepath = '//../textures/' + img.filepath[len('//textures/'):]
     for b in blds:
         name = 'Interior ' + b['layout']['key']
         col = bpy.data.collections.get(name)
@@ -72,12 +78,15 @@ def export_insides(blds, origins, log=print):
         flatten(col)
         f = 'in_%s.blend' % safe(b['layout']['key'])
         path = os.path.join(STREAM, f)
-        bpy.data.libraries.write(path, {col}, path_remap='RELATIVE_ALL', compress=True)
+        bpy.data.libraries.write(path, {col}, path_remap='NONE', compress=True)
         size += os.path.getsize(path)
         pieces.append({'id': b['id'], 'kind': 'inside', 'file': f, 'coll': name,
                        'x': round(b['door']['x'], 3), 'y': round(-b['door']['z'], 3), 'r': 0.0,
                        'origin': [round(v, 3) for v in origins[b['id']]]})
         _remove(col)
+    for name, fp in old.items():
+        if name in bpy.data.images:
+            bpy.data.images[name].filepath = fp
     bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
     idx = {'version': 1, 'pieces': pieces, 'plan': PLAN}
     with open(os.path.join(STREAM, 'index.json'), 'w', encoding='utf8') as fh:
