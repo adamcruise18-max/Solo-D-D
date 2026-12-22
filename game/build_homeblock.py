@@ -65,23 +65,23 @@ def houses(sc, G=None, log=print):
     man = json.load(open(os.path.join(shells, 'manifest.json'), encoding='utf8'))
     hs = [h for h in man['houses'] if h.get('place') and os.path.exists(os.path.join(dna_dir, h['id'] + '.json'))]
     wobjs = _world_objs(sc)
-    if G is not None and hasattr(G, 'OLD_HOUSES'):
-        feet = [[YB.to_world(h['place'], x, z) for x, z in
-                 json.load(open(os.path.join(dna_dir, h['id'] + '.json')))['exterior']['footprint']] for h in hs]
-        G.clear(wobjs, feet, prefix=G.OLD_HOUSES, pad=1.0)
+    dna = {h['id']: json.load(open(os.path.join(dna_dir, h['id'] + '.json'), encoding='utf8')) for h in hs}
+    if G is not None:  # old street houses under the 44 shells go (other buildings stay)
+        feet = [G.plan_polygon(h['place'], dna[h['id']]['exterior']['footprint']) for h in hs]
+        log('home block: old houses cut', G.clear(wobjs, feet, prefix=G.OLD_HOUSES, pad=1.0))
     else:
-        log('home block: old street houses are not cut out (needs build_ground.clear)')
+        log('home block: old street houses are not cut out (needs game/build_ground.py)')
     before = set(bpy.data.objects)
     report, _hs, _g = YB.build_houses(shells, dna_dir, None, 0, {h['id'] for h in hs},
                                       wobjs=[o for o in wobjs if o.name in bpy.data.objects], log=log)
     new = [o for o in bpy.data.objects if o not in before]
     _physics(new, lambda o: not any(k in o.name for k in NO_HIT))
-    if G is not None and hasattr(G, 'lot_polygon'):
+    if G is not None:  # old street props in the 44 lots go, but not the ones on a road or walk
         roads = YB.load_roads(sorted({(math.floor(h['place']['x'] / 256) + dx, math.floor(h['place']['z'] / 256) + dz)
                                       for h in hs for dx in (-1, 0, 1) for dz in (-1, 0, 1)}))
+        every = {r[0] for r in roads}
         lots = [G.lot_polygon(r['place'], r['lot']) for r in report['houses'] if r.get('lot')]
-        if lots:
-            G.clear(_world_objs(sc), lots, keep=lambda x, z: YB.on_road(roads, (x, z), YB.CAR, 1.0))
+        log('home block: lot props cut', G.clear(_world_objs(sc), lots, keep=lambda x, z: YB.on_road(roads, (x, z), every, 0.5)))
     log('home block:', len(report['houses']), 'houses,', len(new), 'objects')
     return report
 

@@ -105,6 +105,9 @@ def step(m, sc):
         elif act == 'door':
             s['z'] = _at_door(m, sc, _door(m, arg))
         elif act == 'enter':
+            if m._rules.view().get('dead'):  # searches take game time: a long run can die of thirst
+                rep.setdefault('new_games', []).append(arg)
+                m._view = m._rules.new_game(7)
             t = time.perf_counter()
             ok = m.enter(sc, _door(m, arg), s.get('z', 0.0))
             loc = m._rules.view()['location']
