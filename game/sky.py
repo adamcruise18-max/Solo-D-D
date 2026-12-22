@@ -218,6 +218,7 @@ def _apply(world, st, look, turn):
     put('gains', st['stars'] * 0.9, st['moon_gain'], 14.0)
     put('moon', *mo['dir']); put('moon_right', *mo['right']); put('moon_up', *mo['up']); put('moon_sun', *mo['sun'])
     veil = look['sun'] ** 0.5 if look['tint_b'] < 0.8 else 1.0   # in smoke the sun is a red disc
+    veil *= (1 - min(1.0, look['overcast'] * 1.2)) ** 2           # no sun disc under a closed cloud
     put('disc', *(c * t * t * 0.45 * veil for c, t in zip(st['disc'], st['tint'])))
     put('turn', math.cos(turn), math.sin(turn))
     lights = _cloud_light(st['cloud_dir'], turn)

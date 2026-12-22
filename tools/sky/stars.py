@@ -18,7 +18,7 @@ def get(name):
 
 
 def px(ra, dec):
-    return ((1 - (ra % 360) / 360) * W) % W, (0.5 - dec / 180) * H
+    return ((0.5 - ra / 360) % 1) * W, (0.5 - dec / 180) * H
 
 
 def colour(bv):
@@ -67,12 +67,17 @@ def stars():
                     one |= np.asarray(im)
                 lay ^= one
         mw += lay
-    mw = (gaussian_filter(mw, (14, 14), mode=('nearest', 'wrap')) * 0.6
-          + gaussian_filter(mw, (5, 5), mode=('nearest', 'wrap')) * 0.4) / 5
-    dust = noise((h, w), 4, 1.5); grain = noise((h, w), 9, 0.9)
-    mw = mw ** 1.3 * (0.25 + 1.5 * dust ** 1.6) * (0.75 + 0.5 * grain)
+    soft = lambda r: gaussian_filter(mw, (r, r), mode=('nearest', 'wrap'))
+    mw = (soft(26) * 0.55 + soft(9) * 0.30 + soft(3) * 0.15) / 5
+    # fade with the angle from the middle line of the Milky Way (its pole: RA 192.86, dec 27.13)
+    ra = np.radians((0.5 - (np.arange(w) + 0.5) / w) * 360)[None]; dec = np.radians((0.5 - (np.arange(h) + 0.5) / h) * 180)[:, None]
+    pd = math.radians(27.13)
+    lat = np.degrees(np.arcsin(np.sin(dec) * math.sin(pd) + np.cos(dec) * math.cos(pd) * np.cos(ra - math.radians(192.86))))
+    dust, grain = noise((h, w), 4, 1.25), noise((h, w), 9, 1.0)
+    lane = 1 - 0.55 * np.exp(-((lat + 1 + (dust - 0.5) * 14) / 2.6) ** 2) * np.clip(dust * 1.8 - 0.3, 0, 1)
+    mw = mw ** 1.2 * np.exp(-(lat / 13) ** 2) * lane * (0.25 + 1.5 * dust) * (0.75 + 0.5 * grain)
     big = np.asarray(Image.fromarray(mw.astype(np.float32)).resize((W, H), Image.BICUBIC))
-    img += np.clip(big, 0, 1)[..., None] * np.array([0.105, 0.10, 0.108])
+    img += np.clip(big, 0, 1)[..., None] * np.array([0.110, 0.104, 0.110])
     n = 0
     for s in get('stars.8.json'):
         ra, dec = s['geometry']['coordinates']; m = s['properties']['mag']
@@ -118,6 +123,7 @@ def moon(n=512):
         th = np.arctan2(y - c[1], x - c[0])
         ray = np.clip(np.sin(th * 7 + a * 5) * np.sin(th * 3 + 1), 0, 1) ** 2
         alb += 0.22 * s * np.exp(-ang / (1.6 * s)) + 0.10 * s * ray * np.exp(-ang / (9 * s))
+    alb = gaussian_filter(alb, 2.5)
     Image.fromarray((np.clip(alb, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'moon.png'))
 
 

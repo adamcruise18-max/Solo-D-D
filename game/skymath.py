@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 LAT, LON = 45.4826, -122.8738                    # src/sun.js
 JD0 = datetime(2026, 11, 24, 8, tzinfo=timezone.utc).timestamp() / 86400 + 2440587.5
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sky_data')
-SUN_GAIN = 0.36       # sun lamp strength / true strength (true makes too hard a contrast)
-DAY_SKY = 0.30        # mean clear sky by day on the screen (linear)
+SUN_GAIN = 0.40       # sun lamp strength / true strength (true makes too hard a contrast)
+DAY_SKY = 0.25        # mean clear sky by day on the screen (linear)
 ADAPT = 0.26          # eye adaptation: 0 = night looks like day, 1 = none
 NIGHT = (0.0016, 0.0022, 0.0036)                 # clear sky with no moon: air glow
 MOON_SKY = (0.0075, 0.0115, 0.021)               # added by a high full moon
@@ -28,11 +28,11 @@ LOOKS = {k: dict(zip(_KEYS, map(float, v))) for k, v in {
     'fog':        (0.0, 0.3, 0.7, 0.05, 0.95, 0.85, 1.00, 0.90, 1.00, 1.00, 1.00, 20.0, 0.3),
     'rain':       (0.0, 0.0, 1.0, 0.03, 0.78, 0.25, 0.80, 0.11, 0.97, 1.00, 1.03, 20.0, 1.5),
     'heavy_rain': (0.0, 0.0, 1.0, 0.00, 0.52, 0.42, 0.92, 0.17, 0.95, 1.00, 1.05, 20.0, 2.0),
-    'windstorm':  (0.0, 0.8, 0.6, 0.12, 0.58, 0.16, 0.60, 0.08, 0.95, 1.00, 1.04, 8.0, 5.0),
+    'windstorm':  (0.0, 1.0, 0.82, 0.08, 0.50, 0.16, 0.60, 0.08, 0.95, 1.00, 1.04, 8.0, 5.0),
     'snow':       (0.0, 0.0, 1.0, 0.03, 1.05, 0.45, 0.95, 0.26, 0.99, 1.00, 1.02, 20.0, 1.0),
     'ice_storm':  (0.0, 0.0, 1.0, 0.01, 0.72, 0.35, 0.90, 0.17, 0.94, 1.00, 1.06, 20.0, 1.6),
     'heat_wave':  (0.3, 0.0, 0.0, 0.95, 1.00, 0.12, 0.55, 0.14, 1.05, 1.00, 0.88, 0.6, 0.4),
-    'smoke':      (0.4, 0.0, 0.0, 0.16, 0.70, 0.55, 0.96, 0.60, 1.30, 0.82, 0.42, 4.0, 0.4),
+    'smoke':      (0.4, 0.0, 0.0, 0.16, 0.62, 0.55, 0.96, 0.60, 1.50, 0.76, 0.30, 4.0, 0.4),
 }.items()}
 
 with open(os.path.join(DATA, 'atmosphere.json'), encoding='utf8') as _f:
@@ -208,7 +208,7 @@ def sky_state(t, look):
         'row_gain': (ROWS[i]['scale'] * gain * (1 - k), ROWS[i + 1]['scale'] * gain * k),
         'sun': sun, 'alt': alt, 'dark_sky': dark_sky, 'c_sun': c_sun, 'c_amb': c_amb, 'tint': tint,
         'disc': tuple(c * gain * smooth(-1.2, 0, alt) for c in _table('sun', max(alt, 0.0))),
-        'stars': night ** 3 * (1 - 0.55 * moon_k), 'axes': axes(t), 'moon_data': mo,
+        'stars': night ** 3 * (1 - 0.75 * moon_k), 'axes': axes(t), 'moon_data': mo,
         'moon_gain': 0.30 + 0.75 * night,
         'cloud_dir': sun if alt > -4 else mo['dir'],
     }
