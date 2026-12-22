@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edge, inside } from './shell.mjs';
+import { edge, inside, planToWorld } from './shell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const KIND = { house: 0, shed: 1, commercial: 2, apartments: 3, school: 4, civic: 5, industrial: 6 };
@@ -180,6 +180,24 @@ function plan0(fp, i) {
 }
 
 /** Outside files of all non-house buildings of a ring (reads game/interiors/order.json and docs/data/streets). */
+/** Buildings whose footprint lies inside another one's (within 0.1 m): Map(id -> id of the smallest such other). */
+export function partOf(list, tol = 0.1) {
+  const world = (o) => o.exterior.footprint.map(([x, z]) => planToWorld(o.place, x, z));
+  const area = (fp) => Math.abs(fp.reduce((s, [x, z], i) => { const [x2, z2] = fp[(i + 1) % fp.length]; return s + x * z2 - x2 * z; }, 0)) / 2;
+  const near = (fp, x, z) => fp.some((A, i) => {
+    const B = fp[(i + 1) % fp.length], dx = B[0] - A[0], dz = B[1] - A[1], L2 = dx * dx + dz * dz || 1e-12;
+    const t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / L2));
+    return Math.hypot(A[0] + dx * t - x, A[1] + dz * t - z) <= tol;
+  });
+  const fps = list.filter((o) => o.exterior).map((o) => ({ id: o.id, fp: world(o) })).map((b) => ({ ...b, area: area(b.fp) }));
+  const out = new Map();
+  for (const a of fps) {
+    const outer = fps.filter((b) => b !== a && b.area > a.area && a.fp.every(([x, z]) => inside(b.fp, x, z) || near(b.fp, x, z)));
+    if (outer.length) out.set(a.id, outer.sort((p, q) => p.area - q.area)[0].id);
+  }
+  return out;
+}
+
 export function ringOutsides(ring = 2, root = ROOT) {
   const doors = JSON.parse(fs.readFileSync(path.join(root, 'game/interiors/order.json'), 'utf8'));
   const by = new Map();
@@ -198,7 +216,9 @@ export function ringOutsides(ring = 2, root = ROOT) {
     if (!bis.length) continue;
     out.push(outsideFor(ds, bis.map((bi) => b[bi]), ds[0].cell.split(',').map(Number), bis));
   }
-  return out;
+  // A building inside another one is a part of it: no shell of its own (README: Outside files from the map).
+  const parts = partOf(out);
+  return out.map((o) => (parts.has(o.id) ? { schema: o.schema, id: o.id, made: o.made, spec: o.spec, part_of: parts.get(o.id), source: o.source } : o));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -208,6 +228,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(dir, { recursive: true });
   const list = ringOutsides(ring);
   for (const o of list) fs.writeFileSync(path.join(dir, `${o.id}.json`), JSON.stringify(o, null, 1) + '\n');
-  const n = (k) => list.reduce((s, o) => s + [o.exterior, ...(o.exterior.annexes ?? [])].reduce((t, b) => t + b[k].length, 0), 0);
-  console.log(`Outside files: ${list.length} (ring ${ring}) in ${dir}: ${n('doors')} doors, ${n('windows')} windows`);
+  const n = (k) => list.filter((o) => o.exterior).reduce((s, o) => s + [o.exterior, ...(o.exterior.annexes ?? [])].reduce((t, b) => t + b[k].length, 0), 0);
+  console.log(`Outside files: ${list.length} (ring ${ring}) in ${dir}: ${list.filter((o) => o.part_of).length} parts of others, ${n('doors')} doors, ${n('windows')} windows`);
 }
