@@ -5,13 +5,15 @@ or another scene build runs. Pure parts: game/groundlook.py.
     texture(objs, grass='grass_winter', root=None) -> {contract key or None: faces}
     clear(objs, polys, keep=None, prefix='props', pad=0.0) -> {'islands': n, 'faces': n}
     grass_map(ob, res=0.5) -> {'x0', 'z0', 'res', 'grass', 'y'}; grass_at(m, x, z)
+    drop_trees(objs, trees, prefix='props') -> {'islands': n, 'faces': n}; tree_points(cells)
     plan_polygon(place, pts), lot_polygon(place, lot)   (from groundlook)
 """
 import bmesh
 import numpy as np
 
 import build_yard
-from groundlook import classify, cut_faces, grass_at, keys_for, lot_polygon, plan_polygon  # noqa: F401
+from groundlook import (classify, cut_faces, grass_at, keys_for, lot_polygon, plan_polygon,  # noqa: F401
+                        tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -117,16 +119,33 @@ def clear(objs, polys, keep=None, prefix='props', pad=0.0):
         if ob.type != 'MESH' or not ob.name.startswith(pre) or not len(ob.data.polygons):
             continue
         co, flat, sizes = _game_arrays(ob)
-        gone, n = cut_faces(co, flat, sizes, polys, keep=keep, pad=pad)
-        if not n:
-            continue
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(gone)[0]], context='FACES')
-        bm.to_mesh(ob.data)
-        bm.free()
-        ob.data.update()
-        tot['islands'] += n
-        tot['faces'] += int(gone.sum())
+        _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad), tot)
     return tot
+
+
+def drop_trees(objs, trees, prefix='props'):
+    """Take out the old street tree parts at the tree points [(kind, x, z, h)] (see tree_points)."""
+    tot = {'islands': 0, 'faces': 0}
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith(prefix) or not len(ob.data.polygons):
+            continue
+        co, flat, sizes = _game_arrays(ob)
+        lo, hi = co[:, [0, 2]].min(0) - 20, co[:, [0, 2]].max(0) + 20
+        near = [t for t in trees if lo[0] <= t[1] <= hi[0] and lo[1] <= t[2] <= hi[1]]
+        _cut(ob, *tree_faces(co, flat, sizes, near), tot)
+    return tot
+
+
+def _cut(ob, gone, n, tot):
+    """Delete the faces marked in gone (bmesh, no bpy.ops) and add to the totals."""
+    if not n:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(gone)[0]], context='FACES')
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+    tot['islands'] += n
+    tot['faces'] += int(gone.sum())

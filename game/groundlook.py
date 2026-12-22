@@ -4,7 +4,9 @@ Frame: game metres, x east, y up, z south (as in the glTF cell files). game/buil
 Blender objects into the arrays used here: co (n, 3) corners, flat (corner numbers of all faces,
 face after face) and sizes (corners per face).
 """
+import json
 import math
+import os
 
 import numpy as np
 
@@ -273,3 +275,58 @@ def grass_at(m, x, z):
     out = np.zeros(len(x), np.uint8)
     out[ok] = m['grass'][j[ok], i[ok]]
     return out
+
+
+CENTRE = 0.15          # m: centre parts of a tree (trunk, root flare, crown, fir cones)
+TREE_TRIS = (16, 20)   # off-centre parts of treeGeo (src/render/streets/geometry.js): branch and twig
+                       # (CylinderGeometry, 4 sides), crown lobe (IcosahedronGeometry(1, 0))
+STREETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'data', 'streets')
+
+
+def tree_points(cells, streets=None):
+    """Street tree points of the cells [(cx, cz)] -> [(kind, x, z, h)] in game world metres."""
+    out = []
+    for cx, cz in cells:
+        p = os.path.join(streets or STREETS, f'{cx}_{cz}.json')
+        if not os.path.exists(p):
+            continue
+        with open(p) as f:
+            t = json.load(f).get('t', [])
+        out += [(int(k), x / 10 + cx * 256, z / 10 + cz * 256, h / 10) for k, x, z, h in t]
+    return out
+
+
+def tree_faces(co, flat, sizes, trees):
+    """Faces of the old tree parts at the tree points (spec: design/world-ground.md) -> (bool per face, islands)."""
+    co, flat, sizes = np.asarray(co, float), np.asarray(flat), np.asarray(sizes)
+    if not len(sizes) or not len(trees):
+        return np.zeros(len(sizes), bool), 0
+    isl = islands(co, flat, sizes)
+    B = bases(co, flat, sizes, isl)
+    n = len(B)
+    M = np.array([b['mean'] for b in B])
+    tris = np.bincount(isl, weights=sizes - 2, minlength=n).round().astype(int)
+    owner = np.repeat(isl, sizes)  # island of every corner
+    c = co[flat]
+    ymin = np.full(n, np.inf)
+    np.minimum.at(ymin, owner, c[:, 1])
+    ext = np.zeros(n)
+    for a in (0, 2):
+        lo, hi = np.full(n, np.inf), np.full(n, -np.inf)
+        np.minimum.at(lo, owner, c[:, a])
+        np.maximum.at(hi, owner, c[:, a])
+        ext = np.maximum(ext, hi - lo)
+    # plan mean of the face corners: on the point for parts made round it, also when the drape
+    # tilts the base ring of a big cone on a slope
+    k = np.bincount(owner, minlength=n)
+    mid = np.c_[np.bincount(owner, c[:, 0], n), np.bincount(owner, c[:, 2], n)] / k[:, None]
+    small = np.isin(tris, TREE_TRIS)
+    hit = np.zeros(n, bool)
+    for _kind, x, z, h in trees:
+        d = np.hypot(M[:, 0] - x, M[:, 1] - z)
+        cen = (np.hypot(mid[:, 0] - x, mid[:, 1] - z) <= CENTRE) & (ext <= 0.7 * h + 1)
+        if not cen.any():
+            continue
+        y0 = ymin[cen].min()
+        hit |= cen | ((d <= 0.45 * h + 1) & small & (ymin >= y0 + 0.2 * h))
+    return hit[isl], int(hit.sum())
