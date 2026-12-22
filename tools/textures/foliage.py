@@ -14,6 +14,8 @@ so edges are smooth. Realistic colours for a Portland winter (Adam chose realist
 - foliage/BoxwoodLeaves_LL: boxwood twigs with small opposite leaves.
 - foliage/Twigs_LL: fine bare twigs with buds (tips of leafless trees).
 - grass_blade/GrassBlade_LL: 8 blade colours side by side (u across, v root to tip); opaque.
+- grass_card/GrassClump_LL: grass cards (side view): kept lawn, overgrown, dry mix, coarse.
+- foliage/PlantAtlas_LL: all leaf cards in one atlas (layout ATLAS), so plants share one material.
 - bark/BirchBark_LL: white birch bark with dark lenticels, seamless (1 tile = 1 m).
 """
 import math
@@ -366,6 +368,69 @@ def birch_bark(size, rnd):
     return rgba, hgt, (.7 + .2 * (1 - hgt)).astype(np.float32)
 
 
+def grass_clump(size, rnd):
+    """Grass cards (side view), 2 x 2: kept lawn, overgrown, dry mix, coarse clump. Blades grow
+    from the bottom edge of each cell; darker at the base."""
+    card = Card(size)
+    kinds = [  # (height range as part of the cell, share of dry blades, blade width px at 1x, count)
+        ((.25, .55), .05, (2.2, 3.4), 230), ((.45, .95), .15, (2.0, 3.2), 200),
+        ((.35, .8), .5, (2.0, 3.0), 200), ((.3, .75), .1, (3.0, 5.0), 120)]
+    greens = [(58, 92, 38), (50, 84, 34), (66, 100, 42), (46, 78, 32), (74, 104, 46)]
+    drys = [(150, 136, 82), (132, 118, 70), (166, 150, 96), (118, 104, 64)]
+    for i in range(4):
+        ox, oy, s = card.cell(i)
+        (h0, h1), dry, (w0, w1), count = kinds[i]
+        for _ in range(count):
+            x = ox + rnd.uniform(.04, .96) * s
+            ht = rnd.uniform(h0, h1) * s
+            w = rnd.uniform(w0, w1) * SS * size / 1024
+            lean = rnd.uniform(-.35, .35)
+            col = rnd.choice(drys) if rnd.random() < dry else rnd.choice(greens)
+            col = jitter(rnd, col, .12)
+            pts_l, pts_r = [], []
+            for k in range(7):
+                t = k / 6
+                bx = x + lean * ht * t * t
+                by = oy + s - ht * t
+                half = w / 2 * (1 - t) ** .8
+                pts_l.append((bx - half, by))
+                pts_r.append((bx + half, by))
+            shade = [tuple(int(c * f) for c in col) for f in (.55, .8, 1.0, 1.12)]
+            for k, c in enumerate(shade):  # four bands, root dark to tip light
+                a, b = k * 6 // 4, (k + 1) * 6 // 4
+                card.poly(pts_l[a:b + 1] + pts_r[a:b + 1][::-1], c, 120 + 30 * k)
+    return card.done(.6, size)
+
+
+def core_cell(size, rnd):
+    """Opaque dark foliage (cell 0) for the inside of dense shrubs; the other cells are empty."""
+    n = size // 2
+    g = speckle(n, rnd.randrange(1 << 30), 1.2)
+    blot = soft_noise(n, rnd, n / 10)
+    base = np.array([26, 44, 22], np.float32)
+    col = base[None, None, :] * (.7 + .6 * g[..., None]) * (.85 + .3 * blot[..., None])
+    rgba = np.zeros((size, size, 4), np.uint8)
+    rgba[:n, :n, :3] = np.clip(col, 0, 255).astype(np.uint8)
+    rgba[:n, :n, 3] = 255
+    h = np.zeros((size, size), np.float32)
+    h[:n, :n] = .5 + .3 * (g - .5)
+    r = np.ones((size, size), np.float32)
+    r[:n, :n] = .8
+    return rgba, h, r
+
+
+ATLAS = [['FirSpray_LL', 'CedarSpray_LL', 'JuniperSpray_LL', 'RhodoLeaves_LL'],
+         ['LaurelLeaves_LL', 'BoxwoodLeaves_LL', 'Twigs_LL', 'Core_LL']]  # PlantAtlas_LL layout
+
+
+def atlas(made, size):
+    """Join the card sets into one atlas (4 x 2 sets), so all plants share one leaf material."""
+    out = []
+    for k in range(3):
+        out.append(np.concatenate([np.concatenate([made[a][k] for a in row], 1) for row in ATLAS], 0))
+    return out
+
+
 SETS = [  # key, id, maker, normal strength
     ('foliage', 'FirSpray_LL', fir_spray, 3),
     ('foliage', 'CedarSpray_LL', lambda n, r: scale_spray(n, r, [(62, 92, 34), (70, 100, 38), (56, 86, 32)]), 3),
@@ -375,6 +440,7 @@ SETS = [  # key, id, maker, normal strength
     ('foliage', 'BoxwoodLeaves_LL', boxwood_leaves, 4),
     ('foliage', 'Twigs_LL', twigs, 3),
     ('grass_blade', 'GrassBlade_LL', grass_blade, 2),
+    ('grass_card', 'GrassClump_LL', grass_clump, 2),
     ('bark', 'BirchBark_LL', birch_bark, 5),
 ]
 
@@ -390,9 +456,13 @@ def save(root, key, aid, rgba, height, rough, strength):
 
 def main():
     root, n = sys.argv[1], arg('--size', 1024)
+    made = {}
     for key, aid, make, strength in SETS:
         rnd = random.Random(f"{arg('--seed', 5)}:{aid}")
-        save(root, key, aid, *make(n, rnd), strength)
+        made[aid] = make(n, rnd)
+        save(root, key, aid, *made[aid], strength)
+    made['Core_LL'] = core_cell(n, random.Random('core'))
+    save(root, 'foliage', 'PlantAtlas_LL', *atlas(made, n), 3)
 
 
 if __name__ == '__main__':

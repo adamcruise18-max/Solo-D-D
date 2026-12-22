@@ -746,6 +746,22 @@
    "res": "1024",
    "note": "made, realistic",
    "lum_linear": null
+  },
+  {
+   "key": "grass_card",
+   "assetId": "GrassClump_LL",
+   "source": "tools/textures/foliage.py",
+   "res": "1024",
+   "note": "made, realistic; RGBA grass cards (2 x 2)",
+   "lum_linear": null
+  },
+  {
+   "key": "foliage",
+   "assetId": "PlantAtlas_LL",
+   "source": "tools/textures/foliage.py",
+   "res": "1024",
+   "note": "made; all leaf cards in one atlas (4 x 2 sets, tools/textures/foliage.py ATLAS)",
+   "lum_linear": null
   }
  ],
  "default_look": "photo"
