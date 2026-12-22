@@ -959,11 +959,11 @@ function splitStrips(floors, doorX, poly = null) {
             else if (An >= 12 && Math.min(S, Ln) >= 2.4) { n.kind = 'family'; n.label = 'sitting room'; }
             else n.label = 'walk-in closet';
           } else if (r.kind === 'bathroom' || r.kind === 'half_bath') {
-            // A linen closet. A bathroom narrower than 1.6 m cannot be a way through (no path
-            // past the toilet): the closet needs a hall or a bedroom next to it for its door. If
-            // there is none, a short hall leads to the bathroom at the far end instead.
+            // A linen closet. A bathroom narrower than 2 m cannot be a way through (no room for
+            // the toilet beside the path): the closet needs a hall or a bedroom next to it for its
+            // door. If there is none, a short hall leads to the bathroom at the far end instead.
             n.label = 'linen closet';
-            if (S < 1.6) {
+            if (S < 2.0) {
               delete n.annexOf;
               if (touch(rest, f.rooms.filter((q) => q !== r && (CIRC.has(q.kind) || q.kind === 'bedroom'))) < 0.95) {
                 const cut = atA ? r2(e1 - t) : r2(e0 + t);

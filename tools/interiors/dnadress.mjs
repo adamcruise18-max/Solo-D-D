@@ -282,7 +282,7 @@ function slabs(dna, R, add) {
 // floor. Nothing goes in the door zones (ZONE into each room at each door gap) or the entry inside
 // the front door; tall pieces keep out of the windows; the doors of a room stay joined by a path
 // PASS * 2 wide.
-function furnish(dna, R, add, rnd) {
+function furnish(dna, R, add, rnd, parts = []) {
   const front = dna.plan.floors[0].doors.find((o) => o.a === 'out' && o.kind === 'front');
   const ex = front ? front.x : dna.arch.entrance.x;
   const hasDining = R.some((r) => r.kind === 'dining');
@@ -297,16 +297,20 @@ function furnish(dna, R, add, rnd) {
       sill: w.sill, box: w.wall === 'z' ? [w.x - w.w / 2, w.z - 0.7, w.x + w.w / 2, w.z + 0.7] : [w.x - 0.7, w.z - w.w / 2, w.x + 0.7, w.z + w.w / 2],
     }));
     const placed = []; // { box, h } of fixtures and standing props on this floor
+    // walls and steps of this floor: no piece goes into one (a footprint jog can bring an outer
+    // wall a few cm into a room corner)
+    const walls = parts.filter((p) => (p.kind === 'wall' || p.kind === 'step') && p.y < fl.y + fl.h && p.y + p.h > fl.y + 0.01)
+      .map((p) => ({ y: p.y, h: p.h, box: foot(p) }));
     for (const r of fl.rooms.filter((q) => q.kind !== 'stairs')) {
       const room = { ...r, y: fl.y, h: fl.h };
       const doors = fl.doors.filter((o) => o.a === r.id || o.b === r.id);
-      dressRoom(room, { dna, fl, zones, tight, wins, placed, doors, rnd, add, hasDining, hasLaundry, hasUtility });
+      dressRoom(room, { dna, fl, zones, tight, wins, placed, walls, doors, rnd, add, hasDining, hasLaundry, hasUtility });
     }
   }
 }
 
 function dressRoom(r, ctx) {
-  const { zones, tight, wins, placed, doors, rnd, add } = ctx;
+  const { zones, tight, wins, placed, walls, doors, rnd, add } = ctx;
   let relaxed = false; // true: the small door zones (must)
   const [X1, Z1, X2, Z2] = r.rect;
   const inner = [X1 + GAP, Z1 + GAP, X2 - GAP, Z2 - GAP];
@@ -349,7 +353,8 @@ function dressRoom(r, ctx) {
   };
   const fits = (box, h) => box[0] >= inner[0] - 1e-6 && box[2] <= inner[2] + 1e-6 && box[1] >= inner[1] - 1e-6 && box[3] <= inner[3] + 1e-6
     && !(relaxed ? tight : zones).some((z) => over(box, z, 0.02)) && !placed.some((p) => over(box, p.box, 0.02))
-    && !wins.some((w) => h > w.sill + 0.1 && over(box, w.box, 0.02)) && joined(box);
+    && !wins.some((w) => h > w.sill + 0.1 && over(box, w.box, 0.02))
+    && !walls.some((w) => w.y < r.y + h && w.y + w.h > r.y + 0.01 && over(box, w.box, -0.02)) && joined(box);
   const put = (p, standing = true) => {
     const q = { ...p, room: r.name, base: r.y, y: r.y + (p.y || 0) };
     add(q);
@@ -656,7 +661,7 @@ export function dressDna(dna) {
   const R = roomsOf(dna);
   slabs(dna, R, add);
   walls(dna, R, add);
-  furnish(dna, R, add, mulberry32(hashString(`dress:b:${dna.id}`)));
+  furnish(dna, R, add, mulberry32(hashString(`dress:b:${dna.id}`)), parts);
 
   const fp = dna.exterior.footprint;
   const xs = fp.map((p) => p[0]), zs = fp.map((p) => p[1]);

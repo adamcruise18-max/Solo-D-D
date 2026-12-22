@@ -111,8 +111,8 @@ id) and 2 civic buildings (kind 5). No door has a place id.
   the end with its way in (and the front door); the far part becomes a closet, walk-in closet,
   linen closet, pantry, storage room, ensuite, office or dining room, entered from the hall or
   only through the room it was cut from. A living, family or dining room narrower than 2.0 to
-  2.2 m is a hall (the entry if the front door opens into it). A bathroom narrower than 1.6 m
-  cannot be a way through (no room for a path past the toilet): if its far part has no hall or
+  2.2 m is a hall (the entry if the front door opens into it). A bathroom narrower than 2 m
+  cannot be a way through (no room for the toilet beside the path): if its far part has no hall or
   bedroom next to it, a short hall leads to the bathroom at the far end. Ring 1 keeps its plans
   (frozen). Inside doors sit 0.15 m from a corner when the wall is long enough, not in the
   middle, so furniture fits.
@@ -131,7 +131,8 @@ id) and 2 civic buildings (kind 5). No door has a place id.
   saved DNA (`reviseRooms`), never the outside, so the shells, textures and yards stay right.
 - **Key furniture.** When a bed, fridge, counter, sofa, desk, toilet, sink, washer or dryer fits nowhere, it may come to
   0.55 m of a door gap (not 0.9 m); the path between the doors stays clear. A bed can stand
-  with its long side to the wall. A narrow half bath gets a small wall sink, 0.32 m deep.
+  with its long side to the wall. A narrow half bath gets a small wall sink, 0.32 m deep. No
+  piece goes into a wall or a step (a footprint jog can bring an outer wall into a room corner).
 - **Insides.** `layout.mjs` makes `game/interiors/houses/<id>.json` for every door with a DNA
   file (`dnadress.mjs`, the same as ring 1) and sets its stage to detail.
 - **Stream index.** `game/interiors/cells/<cx>_<cz>.json`, one per cell: the doors (id, cat,
