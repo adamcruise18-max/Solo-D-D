@@ -261,6 +261,26 @@ in ring 2, 4 in ring 1) have a front wall of 4 m or more with only the front doo
   close in front. 3 doors stay as they are and face a building close by: the front doors of
   15e35279e4a1 and cfc5b7754c15, and the garage door of 6051ce05a0cd.
 
+## Sample renders (2026-12-22)
+
+QA pictures of 34 rooms (CPU Cycles, `tools/interiors/render.py --door <id> --rooms ...`): 18 rooms
+in 6 houses of different styles, and 16 rooms in 2 shops, a portable, the civic building and the
+school. Sheet: `production/qa/evidence/interiors/sample-insides.jpg`. Found and fixed:
+
+- **Dark ground floors.** The lamps of a place hung at the top of the building, as in the old
+  one-floor plans. Now `interiors.lamps()` hangs each lamp under its own room's ceiling for house
+  and place plans (`PLAN_SOURCES`).
+- **Dark big rooms.** One lamp lit a 1,200 m2 gym. Now a room side longer than 12 m gets a lamp
+  every 8 m or less (school 437 to 835 lamps; the game turns on only the lamps near the eye).
+- **Empty far halves.** Rows of tables and benches filled the first rows of a room only. Now
+  `grid()` spreads them over the whole room. Big cafeterias, auditoriums and libraries get more
+  pieces; a big library has reading tables in one half and shelf rows in the other.
+- **Camera in a wall.** From a side door of a long hall the QA camera stood in the wall. It now
+  stands 0.5 m in, square to the door's wall.
+- Tests: `game/test_interiors.py` (lamps), `test/placedna.test.js` (no empty quarter, pieces for
+  each m2 in big rooms). House insides do not change, except 16 houses with a room longer than 12 m
+  that get a second lamp.
+
 ## Rules
 - Content stays data. The prop sets live in `tools/interiors/sets.json`.
 - Same seed, same rooms: no `Math.random()`, no `random` in Python.
