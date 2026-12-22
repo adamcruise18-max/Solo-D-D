@@ -180,6 +180,38 @@ class Islands(unittest.TestCase):
         self.assertFalse(gone.any())
 
 
+
+def sill(x0, z, y=1.0, out=-1):
+    """A sill as the old street builder makes it: wall along x at z, front 0.1 m toward z + out*0.1."""
+    L0, R0 = (x0, y, z), (x0 + 1.4, y, z)
+    L1, R1 = (x0, y, z + out * 0.1), (x0 + 1.4, y, z + out * 0.1)
+    Lb, Rb = (x0, y - 0.06, z + out * 0.1), (x0 + 1.4, y - 0.06, z + out * 0.1)
+    return [L1, R1, R0, L0, Rb, Lb], [(0, 1, 2), (0, 2, 3), (4, 5, 0), (4, 0, 1)]
+
+
+class OldWindows(unittest.TestCase):
+    def test_window_over_a_sill(self):
+        co, flat, sizes = soup(sill(10, 5), box(20, 0, 20, 21, 2, 21))
+        quads, keys = G.sill_windows(co, flat, sizes)
+        self.assertEqual(keys, ['frame', 'glass', 'frame'])
+        q = np.asarray(quads)
+        frame, glass, bar = q
+        np.testing.assert_allclose(sorted(set(frame[:, 0].round(3))), [10.045, 11.355])
+        np.testing.assert_allclose(sorted(set(frame[:, 1].round(3))), [1.0, 2.1])
+        np.testing.assert_allclose(frame[:, 2], 5 - 0.005)  # 5 mm out, toward the sill front (-z)
+        np.testing.assert_allclose(sorted(set(glass[:, 1].round(3))), [1.09, 2.01])
+        np.testing.assert_allclose(glass[:, 2], 5 - 0.01)
+        np.testing.assert_allclose(sorted(set(bar[:, 0].round(3))), [10.665, 10.735])
+        # faces look out of the wall (-z here): right-hand normal of the quad
+        n = np.cross(frame[1] - frame[0], frame[2] - frame[0])
+        self.assertLess(n[2], 0)
+
+    def test_no_window_for_other_parts(self):
+        co, flat, sizes = soup(box(0, 0, 0, 1.4, 0.06, 0.1), box(5, 0, 5, 6, 1, 6))
+        quads, keys = G.sill_windows(co, flat, sizes)
+        self.assertEqual(len(quads), 0)
+
+
 class Polygons(unittest.TestCase):
     def test_plan_polygon(self):
         place = {'x': 100, 'z': 50, 'yaw_deg': 90}
@@ -426,6 +458,17 @@ class Blender(unittest.TestCase):
         self.assertEqual(len(walls.data.polygons), 6, 'only names that start with the prefix')
         out = BG.clear([ob, walls], [lot], prefix=BG.OLD_HOUSES)
         self.assertEqual(len(walls.data.polygons), 0)
+
+    def test_old_windows(self):
+        co, tris = sill(10, 5)
+        ob = self.mesh_obj('props_0_0', co, tris, [G.linear(0xece6da)] * 4)
+        out = BG.old_windows([ob])
+        self.assertEqual(out, {'windows': 1})
+        self.assertEqual(len(ob.data.polygons), 4 + 3)
+        ca = ob.data.color_attributes['Color']
+        last = ob.data.polygons[5]  # the glass
+        c = ca.data[last.loop_indices[0]].color
+        np.testing.assert_allclose(c[:3], G.linear(0x3c4a55), atol=0.01)
 
     def test_clear_splits_a_long_rail_face(self):
         # one 24 m rail face (x -1..23) across the lot: its centre is outside, so face by face it

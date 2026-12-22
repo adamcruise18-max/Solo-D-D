@@ -138,6 +138,28 @@ the ground shows through the floor. This step cuts the ground down; it never fil
 - `building_sites(place, exterior)` gives the list for one shell: the main block and each annex
   (an annex with no `foundation_h` takes the one of the main block; default 0.45 m).
 
+## Windows on old street houses: `old_windows(objs, prefix='props')`
+
+The old street houses (the home, and houses that no shell has replaced yet) had their windows
+painted on the wall texture of the web game (`src/render/streets/textures.js`, one window per
+3 m tile). The Blender cells do not carry that texture, so only the sills (props islands from
+`buildingFine`, 1.4 m by 0.1 m by 0.06 m) show: a sill with no window. This step puts the
+window of the old texture back over every sill, as faces of the same props object:
+
+- Sill: an island of 6 corners in 4 triangles (or 2 quads), 1.3 to 1.5 m long, at most 0.15 m
+  deep and 0.1 m tall. Its back edge (the 2 corners of the top face that the front face does not
+  share) is on the wall; the front edge gives the outward normal.
+- Window over the sill top (y): frame 1.31 m wide, y to y + 1.10, 5 mm out from the wall, colour
+  `#fbf8f0`; glass 1.125 m wide, y + 0.09 to y + 1.01, 10 mm out, colour `#3c4a55`; a centre
+  bar 0.07 m wide over the glass, 15 mm out, frame colour. Sizes from the old texture (128 px =
+  3 m wide, 2.8 m tall).
+- The new faces join the sill's object, so `clear()` takes them with the sill (lots, footprints).
+- Run it once, before the clear steps. Returns `{'windows': n}`.
+
+The DNA shells are not affected: every shell window has its hole, glass, frame and sill
+(checked on 4,278 windows of ring 1, ring 2 and the non-house buildings: none above the wall
+top, off the wall or over another opening).
+
 ## Not done
 - Water, track, sand and road paint keep their vertex colours (no library set).
 - Season: only the `grass` argument. Snow and growth of the street look stay as they are.
