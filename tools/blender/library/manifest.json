@@ -2867,7 +2867,7 @@
   "tris": 184,
   "mats": 1,
   "surfaces": {
-   "woodBark": "wood",
+   "woodBark": "bark",
    "woodInner": "wood"
   },
   "texture_dna": {
@@ -2888,7 +2888,7 @@
    ],
    "uv_rotation": 90,
    "materials": {
-    "woodBark": "wood",
+    "woodBark": "bark",
     "woodInner": "wood"
    },
    "resolution": 1024,

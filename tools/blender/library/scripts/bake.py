@@ -157,8 +157,10 @@ def wear_tree(m, surf, dna, size):
     base = tuple(bc.default_value)
     det = None
     for n in nt.nodes:
-        if n.type == "TEX_IMAGE" and n.image and "_c.png" in n.image.name:
+        if n.type == "TEX_IMAGE" and n.image and ("_c.png" in n.image.name or "_c.exr" in n.image.name):
             det = n.outputs["Color"]
+    photo_r = next((n.outputs["Color"] for n in nt.nodes if n.type == "TEX_IMAGE" and n.label == "photo_r"), None)
+    det_mean = 1.0 if m.get("photo") else 0.93
     rough0 = b.inputs["Roughness"].default_value
     metal0 = b.inputs["Metallic"].default_value
     seed = dna["seed"] % 997 / 10.0
@@ -208,9 +210,13 @@ def wear_tree(m, surf, dna, size):
 
     # roughness: surface value + variation from the detail map, dust and dirt make it matte
     rough = rough0
-    if det is not None:
+    if photo_r is not None:
+        # measured roughness of the photo set, centred on 0.5, added to the surface value
+        bw = _n(nt, "ShaderNodeRGBToBW"); nt.links.new(photo_r, bw.inputs[0])
+        rough = _math(nt, "ADD", rough0, _math(nt, "SUBTRACT", bw.outputs[0], 0.5, clamp=False))
+    elif det is not None:
         bw = _n(nt, "ShaderNodeRGBToBW"); nt.links.new(det, bw.inputs[0])
-        rough = _math(nt, "ADD", rough0, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", bw.outputs[0], 0.93, clamp=False),
+        rough = _math(nt, "ADD", rough0, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", bw.outputs[0], det_mean, clamp=False),
                                                    -dna["roughness_variation"] * 6, clamp=False))
     rough = _math(nt, "ADD", rough, _math(nt, "MULTIPLY", _math(nt, "ADD", D, G), 0.5))
     metal = metal0
@@ -234,9 +240,9 @@ def prefilter(m, surf, texel_m):
     import surfaces
     if surf not in surfaces.PROPS:
         return
-    tile = surfaces.PROPS[surf][2]
+    tile = surfaces.tile_of(surf)
     for n in m.node_tree.nodes:
-        if n.type != "TEX_IMAGE" or n.image is None or not (n.image.name.endswith("_c.png") or n.image.name.endswith("_n.png")):
+        if n.type != "TEX_IMAGE" or n.image is None or not n.image.name.endswith(("_c.png", "_n.png", "_c.exr", "_r.exr")):
             continue
         img = n.image
         w, h = img.size

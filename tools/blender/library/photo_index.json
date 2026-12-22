@@ -1,0 +1,54 @@
+{
+ "wood": {
+  "asset": "PaintedWood005",
+  "source": "https://ambientcg.com/view?id=PaintedWood005",
+  "licence": "CC0 1.0",
+  "tile_m": 0.6,
+  "normal_strength": 0.6,
+  "grain": "u",
+  "turned": false,
+  "detail_range": [
+   0.6,
+   2.0
+  ]
+ },
+ "concrete": {
+  "asset": "Concrete046",
+  "source": "https://ambientcg.com/view?id=Concrete046",
+  "licence": "CC0 1.0",
+  "tile_m": 1.5,
+  "normal_strength": 1.0,
+  "grain": null,
+  "turned": false,
+  "detail_range": [
+   0.46,
+   1.15
+  ]
+ },
+ "bark": {
+  "asset": "Bark014",
+  "source": "https://ambientcg.com/view?id=Bark014",
+  "licence": "CC0 1.0",
+  "tile_m": 0.35,
+  "normal_strength": 1.6,
+  "grain": "u",
+  "turned": true,
+  "detail_range": [
+   0.25,
+   2.0
+  ]
+ },
+ "rust": {
+  "asset": "Rust009",
+  "source": "https://ambientcg.com/view?id=Rust009",
+  "licence": "CC0 1.0",
+  "tile_m": 1.0,
+  "normal_strength": 1.0,
+  "grain": "u",
+  "turned": true,
+  "detail_range": [
+   0.25,
+   1.59
+  ]
+ }
+}

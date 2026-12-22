@@ -17,6 +17,7 @@ PROPS = dict(
     wax=(0.4, 0, 0.2, 0.1), ceramic=(0.25, 0, 0.3, 0.05), foam=(0.8, 0, 0.15, 0.4),
     carpet=(0.95, 0, 0.2, 0.5), rope=(0.9, 0, 0.05, 0.9), film=(0.35, 0, 0.2, 0.15),
     tile=(0.95, 0, 0.6, 0.5), concrete=(0.9, 0, 0.4, 0.3),
+    bark=(0.9, 0, 0.8, 1.0), rust=(0.85, 0, 1.0, 1.0),  # photo maps only
 )
 
 # asset id: (main surface, {hex color: surface}). Rules, in order: a hex listed here; a metal
@@ -39,7 +40,7 @@ SURF = {
     "desk_lamp": ("paint_metal", {"#fff3d0": "plastic"}), "dog_food": ("paper", {}),
     "dry_food": ("fabric", {}), "duct_tape": ("fabric", {"#cfae7e": "cardboard"}),
     "energy_bar": ("film", {}), "extension_cord": ("rubber", {}),
-    "firewood": ("wood", {"#f2be9e": "wood", "#fbedde": "wood"}), "first_aid": ("plastic", {}),
+    "firewood": ("wood", {"#f2be9e": "bark", "#fbedde": "wood"}), "first_aid": ("plastic", {}),
     "fishing_line": ("plastic", {}),
     "fishing_rod": ("plastic", {"#2f3238": "paint_metal", "#c49a62": "foam"}),
     "flashlight": ("paint_metal", {"#2f3238": "rubber", "#f3e7a8": "plastic"}),
@@ -196,7 +197,8 @@ def surface_of(aid, m, share):
 def box_uv(o, tiles):
     """World-size box projection; the long axis of the asset runs along U (wood grain, brushing)."""
     me = o.data
-    uv = me.uv_layers.active or me.uv_layers.new(name="UVMap")
+    uv = me.uv_layers.get("UVMap") or me.uv_layers.active or me.uv_layers.new(name="UVMap")
+    uv.name = "UVMap"  # dress() reads this layer by name
     co = np.array([v.co[:] for v in me.vertices])
     ext = co.max(0) - co.min(0)
     order = list(np.argsort(-ext))  # longest axis first
@@ -209,8 +211,26 @@ def box_uv(o, tiles):
             uv.data[li].uv = (c[ax[0]] / t, c[ax[1]] / t)
 
 
-def _img(name, srgb):
-    p = os.path.join(TEX, name + ".png")
+_PHOTO = None
+
+
+def photo(surf):
+    """Photo map entry (textures/photo_index.json from photo.py) for a surface, or None."""
+    global _PHOTO
+    if _PHOTO is None:
+        import json
+        f = os.path.join(TEX, "photo_index.json")
+        _PHOTO = json.load(open(f)) if os.path.exists(f) else {}
+    return _PHOTO.get(surf)
+
+
+def tile_of(surf):
+    ph = photo(surf)
+    return ph["tile_m"] if ph else PROPS[surf][2]
+
+
+def _img(name, srgb, ext=".png"):
+    p = os.path.join(TEX, name + ext)
     img = bpy.data.images.load(p, check_existing=True)
     img.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
     return img
@@ -219,24 +239,38 @@ def _img(name, srgb):
 def dress(m, surf, size_hint=None):
     """Turn a flat material into a textured one: color x detail map, normal map, real roughness."""
     rough, metal, tile, nstr = PROPS[surf]
+    ph = photo(surf)
+    if ph:
+        nstr = ph["normal_strength"]
     nt = m.node_tree
     b = _bsdf(m)
     col = tuple(b.inputs["Base Color"].default_value)
-    for n in [n for n in nt.nodes if n.type in ("TEX_IMAGE", "MIX", "MIX_RGB", "NORMAL_MAP", "TEX_COORD", "MAPPING")]:
+    for n in [n for n in nt.nodes if n.type in ("TEX_IMAGE", "MIX", "MIX_RGB", "NORMAL_MAP", "TEX_COORD", "MAPPING", "UVMAP")]:
         nt.nodes.remove(n)
-    tc = nt.nodes.new("ShaderNodeTexImage"); tc.image = _img(surf + "_c", True)
+    # tiled maps read the box-projected "UVMap" layer by name (the bake adds a second layer)
+    uvn = nt.nodes.new("ShaderNodeUVMap"); uvn.uv_map = "UVMap"
+    tc = nt.nodes.new("ShaderNodeTexImage")
+    tc.image = _img(surf + "_c", False, ".exr") if ph else _img(surf + "_c", True)
+    nt.links.new(uvn.outputs["UV"], tc.inputs["Vector"])
     mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"
     mix.inputs["Factor"].default_value = 1.0
     mix.inputs[6].default_value = col  # A
     nt.links.new(tc.outputs["Color"], mix.inputs[7])  # B
     nt.links.new(mix.outputs[2], b.inputs["Base Color"])
     tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = _img(surf + "_n", False)
+    nt.links.new(uvn.outputs["UV"], tn.inputs["Vector"])
     nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = nstr
+    nm.uv_map = "UVMap"
     nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    if ph and os.path.exists(os.path.join(TEX, surf + "_r.exr")):
+        tr = nt.nodes.new("ShaderNodeTexImage"); tr.image = _img(surf + "_r", False, ".exr")
+        nt.links.new(uvn.outputs["UV"], tr.inputs["Vector"])
+        tr.label = "photo_r"  # bake.wear_tree adds it to the roughness
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
     m["surface"] = surf
+    m["photo"] = ph["asset"] if ph else ""
 
 
 def apply(o, aid):
@@ -268,7 +302,7 @@ def apply(o, aid):
                 lum = max(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 0.35)
                 _bsdf(m).inputs["Base Color"].default_value = (lum, lum * 1.01, lum * 1.03, 1)
             dress(m, s)
-        tiles[i] = PROPS[s][2]
+        tiles[i] = tile_of(s)
         used[m.name] = s
     box_uv(o, tiles)
     return used
