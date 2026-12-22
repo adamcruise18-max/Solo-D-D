@@ -490,7 +490,7 @@ class Blender(unittest.TestCase):
 
     def test_shell_ground(self):
         g = G.linear(G.PALETTE['ground'][0])
-        gr = self.mesh_obj('ground_0_0', [(-20, 1.0, -20), (20, 1.0, -20), (20, 1.0, 20), (-20, 1.0, 20)], [(0, 3, 2, 1)], [g])
+        gr = self.mesh_obj('ground_0_0', [(-5, 1.0, -9), (5, 1.0, -9), (5, 1.0, 2), (-5, 1.0, 2)], [(0, 3, 2, 1)], [g])  # in the apron
         oc, of = box(-3, 1, -7, 3, 4, -1)            # old house under the shell
         sc, sf = box(-3, 1, 1.0, 3, 3.5, 4)          # old shed 1.0 m in front of the door, corners outside the zone
         far, ff = box(12, 1, 12, 14, 3, 14)          # old shed far away: stays

@@ -203,6 +203,19 @@ def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=F
     return tot
 
 
+def shell_ground(objs, shells):
+    """All ground steps for a list of shells [(place, exterior)], in order (spec: design/world-ground.md):
+    old buildings under them and in front of their doors, props in the footprints, then the grade."""
+    sites = [s for place, ex in shells for s in building_sites(place, ex)]
+    feet = [q for q, _ in sites]
+    zones = [z for place, ex in shells for z in door_zones(place, ex)]
+    out = {'old': clear(objs, feet, prefix=OLD_HOUSES, pad=1.0),
+           'doors': clear(objs, zones, prefix=OLD_HOUSES, meet=True),
+           'props': clear(objs, feet, pad=0.5)}
+    out['grade'] = grade([o for o in objs if o.type == 'MESH' and o.name.startswith('ground')], sites)
+    return out
+
+
 def drop_trees(objs, trees, prefix='props'):
     """Take out the old street tree parts at the tree points [(kind, x, z, h)] (see tree_points)."""
     tot = {'islands': 0, 'faces': 0}
