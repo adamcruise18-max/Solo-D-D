@@ -18,7 +18,7 @@ import numpy as np
 
 import build_yard
 from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, door_zones,  # noqa: F401
-                        grade_heights, grass_at, hull, islands, keys_for, linear, long_faces, lot_polygon,
+                        bases, grade_heights, grass_at, hull, islands, keys_for, linear, long_faces, lot_polygon,
                         lowest_under, plan_polygon, sill_windows, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
@@ -210,6 +210,61 @@ def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto', meet=F
     return tot
 
 
+def _ground_tris(objs):
+    """Game-frame triangles (m, 3, 3) of the ground objects."""
+    out = []
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith('ground') or not len(ob.data.vertices):
+            continue
+        me = ob.data
+        M = np.array(ob.matrix_world)
+        co = _verts(me) @ M[:3, :3].T + M[:3, 3]
+        me.calc_loop_triangles()
+        lt = np.empty(len(me.loop_triangles) * 3, np.int64)
+        me.loop_triangles.foreach_get('vertices', lt)
+        out.append(np.c_[co[:, 0], co[:, 2], -co[:, 1]][lt.reshape(-1, 3)])
+    return np.concatenate(out) if out else np.zeros((0, 3, 3))
+
+
+SINK_LONG = 10.0  # m: islands longer than this in plan do not move in sink()
+
+
+def sink(objs, before, after, prefix=('props',) + OLD_HOUSES, long_m=SINK_LONG):
+    """Move every island of the named objects down by the ground cut under the mean of its base
+    (before, after: ground triangles, spec: design/world-ground.md)."""
+    pre = (prefix,) if isinstance(prefix, str) else tuple(prefix)
+    tot = {'islands': 0, 'max': 0.0}
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith(pre) or not len(ob.data.polygons):
+            continue
+        co, flat, sizes = _game_arrays(ob)
+        isl = islands(co, flat, sizes)
+        B = bases(co, flat, sizes, isl)
+        means = np.array([b['mean'] for b in B], float)
+        d = np.nan_to_num(lowest_under(means, before) - lowest_under(means, after))
+        ci = np.repeat(isl, sizes)
+        lo = np.full((len(B), 2), np.inf)
+        hi = np.full((len(B), 2), -np.inf)
+        np.minimum.at(lo, ci, co[flat][:, [0, 2]])
+        np.maximum.at(hi, ci, co[flat][:, [0, 2]])
+        d[(d < 0.005) | ((hi - lo).max(1) > long_m)] = 0.0
+        if not d.any():
+            continue
+        vis = np.full(len(co), -1)
+        vis[flat] = ci
+        dz = np.where(vis >= 0, d[np.maximum(vis, 0)], 0.0)
+        me = ob.data
+        M = np.array(ob.matrix_world)
+        w = _verts(me) @ M[:3, :3].T + M[:3, 3]
+        w[:, 2] -= dz
+        loc = (w - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T
+        me.vertices.foreach_set('co', loc.astype(np.float32).ravel())
+        me.update()
+        tot['islands'] += int((d > 0).sum())
+        tot['max'] = max(tot['max'], float(d.max()))
+    return tot
+
+
 def shell_ground(objs, shells):
     """All ground steps for a list of shells [(place, exterior)], in order (spec: design/world-ground.md):
     old buildings under them and in front of their doors, props in the footprints, then the grade."""
@@ -221,7 +276,10 @@ def shell_ground(objs, shells):
            'doors': clear(objs, zones, prefix=OLD_HOUSES, meet=True, taken=taken),
            'props': clear(objs, feet, pad=0.5)}
     out['parts'] = clear(objs, [t for t in taken if len(t) > 2], pad=0.7, long_m=None)
-    out['grade'] = grade([o for o in objs if o.type == 'MESH' and o.name.startswith('ground')], sites)
+    gobjs = [o for o in objs if o.type == 'MESH' and o.name.startswith('ground')]
+    before = _ground_tris(gobjs)
+    out['grade'] = grade(gobjs, sites)
+    out['sink'] = sink(objs, before, _ground_tris(gobjs)) if out['grade']['corners'] else {'islands': 0, 'max': 0.0}
     return out
 
 
