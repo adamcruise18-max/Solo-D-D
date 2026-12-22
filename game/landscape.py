@@ -1,5 +1,6 @@
 """Yards for houses (design/yards-and-exteriors.md section 3). Pure Python, no bpy or bge.
-Tested by game/test_landscape.py; built in Blender by tools/outdoor/yard_build.py.
+Tested by game/test_landscape.py; built in Blender by game/build_yard.py (all ring 1 houses:
+tools/outdoor/yard_build.py).
 
 Frame: the house plan frame of game/interiors (metres): x across the front, the front wall is on
 z = 0, the house goes to z = -d, the street is toward +z. Blender: (x, z) -> (x, -z).
