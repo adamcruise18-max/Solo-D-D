@@ -6,14 +6,15 @@ or another scene build runs. Pure parts: game/groundlook.py.
     clear(objs, polys, keep=None, prefix='props', pad=0.0) -> {'islands': n, 'faces': n}
     grass_map(ob, res=0.5) -> {'x0', 'z0', 'res', 'grass', 'y'}; grass_at(m, x, z)
     drop_trees(objs, trees, prefix='props') -> {'islands': n, 'faces': n}; tree_points(cells)
+    grade(objs, buildings, apron=4.0, bank=0.5) -> {'corners': n, 'max_cut': m}
     plan_polygon(place, pts), lot_polygon(place, lot)   (from groundlook)
 """
 import bmesh
 import numpy as np
 
 import build_yard
-from groundlook import (classify, cut_faces, grass_at, keys_for, lot_polygon, plan_polygon,  # noqa: F401
-                        tree_faces, tree_points)
+from groundlook import (classify, cut_faces, grade_heights, grass_at, keys_for, lot_polygon,  # noqa: F401
+                        plan_polygon, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -133,6 +134,28 @@ def drop_trees(objs, trees, prefix='props'):
         lo, hi = co[:, [0, 2]].min(0) - 20, co[:, [0, 2]].max(0) + 20
         near = [t for t in trees if lo[0] <= t[1] <= hi[0] and lo[1] <= t[2] <= hi[1]]
         _cut(ob, *tree_faces(co, flat, sizes, near), tot)
+    return tot
+
+
+def grade(objs, buildings, apron=4.0, bank=0.5):
+    """Cut the ground objects down under and around buildings [(polygon, floor_y)] (game world metres)."""
+    tot = {'corners': 0, 'max_cut': 0.0}
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith('ground') or not len(ob.data.vertices):
+            continue
+        me = ob.data
+        M = np.array(ob.matrix_world)
+        co = _verts(me) @ M[:3, :3].T + M[:3, 3]  # Blender world: x, y (= -z game), z (= y game)
+        new = grade_heights(np.c_[co[:, 0], -co[:, 1]], co[:, 2], buildings, apron, bank)
+        moved = new < co[:, 2] - 1e-9
+        if not moved.any():
+            continue
+        tot['corners'] += int(moved.sum())
+        tot['max_cut'] = max(tot['max_cut'], float((co[:, 2] - new).max()))
+        co[:, 2] = new
+        loc = (co - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T
+        me.vertices.foreach_set('co', loc.astype(np.float32).ravel())
+        me.update()
     return tot
 
 

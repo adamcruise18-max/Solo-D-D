@@ -330,3 +330,40 @@ def tree_faces(co, flat, sizes, trees):
         y0 = ymin[cen].min()
         hit |= cen | ((d <= 0.45 * h + 1) & small & (ymin >= y0 + 0.2 * h))
     return hit[isl], int(hit.sum())
+
+
+GRADE_BELOW = 0.2   # m: graded ground stays this far under the floor
+GRADE_SNAP = 0.01   # m: corners this close in plan are one place (the layers of the ground)
+
+
+def grade_heights(xz, y, buildings, apron=4.0, bank=0.5):
+    """New heights of ground corners: xz (n, 2) game x, z; y (n,); buildings [(polygon, floor_y)].
+
+    Cuts only (spec: design/world-ground.md, Grade the ground under buildings).
+    """
+    xz = np.asarray(xz, float).reshape(-1, 2)
+    y = np.asarray(y, float)
+    cap = np.full(len(y), np.inf)
+    for poly, floor in buildings:
+        q = np.asarray(poly, float)
+        lo, hi = q.min(0) - apron - 40, q.max(0) + apron + 40  # past 40 m the bank is 20 m up
+        idx = np.nonzero((xz[:, 0] >= lo[0]) & (xz[:, 0] <= hi[0]) & (xz[:, 1] >= lo[1]) & (xz[:, 1] <= hi[1]))[0]
+        if not len(idx):
+            continue
+        x, z = xz[idx, 0], xz[idx, 1]
+        d = np.where(_inside_many(q, x, z), 0.0, _dist_many(q, x, z))
+        cap[idx] = np.minimum(cap[idx], floor - GRADE_BELOW + bank * np.maximum(0.0, d - apron))
+    hit = np.isfinite(cap)
+    out = y.copy()
+    if not hit.any():
+        return out
+    keys = np.round(xz[hit] / GRADE_SNAP).astype(np.int64)
+    _, grp = np.unique(keys, axis=0, return_inverse=True)
+    grp = grp.ravel()
+    base = np.full(grp.max() + 1, np.inf)
+    np.minimum.at(base, grp, y[hit])
+    gcap = np.full(grp.max() + 1, np.inf)
+    np.minimum.at(gcap, grp, cap[hit])
+    cut = np.maximum(0.0, base - gcap)
+    out[hit] = y[hit] - cut[grp]
+    return out
