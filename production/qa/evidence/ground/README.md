@@ -7,4 +7,7 @@ Made with `tools/ground/qa.py` on cell 0,0 (all 44 ring 1 houses stand in it), C
   no old houses under the 44 shells. Old buildings and props outside the lots stay.
 - `grass_map_ground_0_0.png`: `grass_map()` of cell 0,0 at 0.5 m. White = grass is the top
   surface; black = roads, walks, track, car parks, or no ground.
-- `ground_qa.json`: counts (faces per texture, islands and faces cut).
+- `cmp-trees-overview.jpg`: top = after the yard step, bottom = also `drop_trees()` (run with
+  `--drop-trees`). The old cone firs and bare street trees are gone; the trees left are the
+  yard plants. The plants thread puts new models on the street tree points.
+- `ground_qa.json`: counts (faces per texture, islands and faces cut), from the `--drop-trees` run.

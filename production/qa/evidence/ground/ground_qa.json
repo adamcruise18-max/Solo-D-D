@@ -15,6 +15,10 @@
   "islands": 134,
   "faces": 1975
  },
+ "old_street_trees": {
+  "islands": 392,
+  "faces": 6792
+ },
  "grass_maps": {
   "ground_0_0": {
    "x0": -10.0,

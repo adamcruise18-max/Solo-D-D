@@ -1,6 +1,7 @@
 """QA of design/world-ground.md on the ring 1 yard scene of tools/outdoor/yard_build.py.
 
     python tools/ground/qa.py SHELL_DIR DNA_DIR OUT_DIR [--samples 16] [--size 1200] [--views id,id]
+        [--no-before] [--drop-trees]
     (bpy 5.3 module; SHELL_DIR /mnt/project-files/blender/houses/ring1, DNA_DIR game/interiors/dna)
 
 Builds the yard scene with yard_build.main (no render), but keeps the old street buildings. Renders
@@ -123,6 +124,9 @@ def main():
     report['texture'] = {str(k): v for k, v in G.texture(ground, grass='grass_winter').items()}
     report['props_in_lots'] = G.clear(world, list(lots.values()), keep=keep)
     report['old_houses_under_shells'] = G.clear(world, foots, prefix=G.OLD_HOUSES, pad=1.0)
+    if '--drop-trees' in a:  # all old street trees of the cells go (the plants thread puts new ones on the points)
+        cells = sorted({tuple(int(v) for v in re.findall(r'-?\d+', o.name)[:2]) for o in world if o.name.startswith('props')})
+        report['old_street_trees'] = G.drop_trees(world, G.tree_points(cells))
     report['grass_maps'] = {}
     for ob in ground:  # top view for the grass blades: white = grass on top, black = no grass
         m = G.grass_map(ob, res=0.5)
