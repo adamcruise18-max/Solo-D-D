@@ -71,6 +71,45 @@ interiors thread: `tools/houses/outside.mjs` writes `game/interiors/outside/<doo
 (this thread owns those files; the interiors thread fits its floor plans to them). The main door
 is the first door record of the id in `game/interiors/order.json`; it is the plan origin.
 
+## Outside files from the map: `tools/houses/outside.mjs`
+
+    node tools/houses/outside.mjs [--ring 2] [OUT_DIR]     (default OUT_DIR game/interiors/outside)
+
+For every building id of the ring whose map kind is not a house (or shed), one file
+`<door id>.json`: `{schema: "outside/1", id, place, exterior, source}`. No random numbers.
+
+- Map data: the building records of `docs/data/streets/<cx>_<cz>.json` with that id
+  (`[kind, roofType, h dm, rise dm, wall colour, roof colour, footprint dm, box, placeId, name, id]`,
+  cell-local; box = `[cx, cz, half long, half short, angle x 1000]`) and the door records of
+  `game/interiors/order.json` (world metres, outward normal).
+- `use`: commercial -> shop (under 600 m2) or office; school -> school, or portable under 150 m2;
+  civic -> civic; industrial -> office.
+- Plan frame: the main door (first door record of the id) moves onto the nearest wall of the
+  nearest record; that point is `place` and the plan origin, and the outward normal of that wall
+  is plan +z. That record is the main block; the other records of the id are `annexes`.
+- Heights (as the street builder): flat roof (roofType 0 or no rise): the parapet top is the map
+  height h; parapet 0.6 m. Gable (1) or hip (2): eave = h - rise, pitch = atan(rise / half short
+  side of the box), ridge along the long side of the box, overhang 0.3 m. `foundation_h` 0.15
+  (portable 0.6). Stories: the wall height / 3.6 m (flat) or / 3.0 m (pitched), rounded, at least 1;
+  `floor_h` = wall height / stories.
+- Doors: every door record goes onto its nearest wall (`map`: its number among the door records
+  of the id). Main door: shop `glass` 1.0 m; office, civic, school `double` 1.8 m; portable
+  `service` 0.9 m. Other map doors: `double` 1.8 m. A shop also gets a `service` door 0.9 m in
+  the middle of its longest back wall (outward normal against the front, at least 2 m long).
+- Windows (every storey; 0.6 m from wall ends and 0.4 m from doors; none on walls shorter than
+  the size below; none where the point 0.5 m out from the wall is inside another block of the
+  building, so no window looks into the wing next to it):
+  - shop: the ground floor of the front wall is storefront between the doors (sill 0.3 m, height
+    up to 3 m); upper floors of the front 1.2 x 1.4 m every 3 m; no windows on other walls.
+  - office: picture 1.8 x 1.5 m, sill 0.9 m, every 3.5 m, walls 4 m or longer.
+  - civic: picture 1.0 m wide, up to 2.4 m high, sill 0.9 m, every 3.5 m, walls 4 m or longer.
+  - school: slider 2.4 x 1.5 m, sill 0.9 m, every 4.5 m, walls 6 m or longer.
+  - portable: slider 1.2 x 1.0 m, sill 1.0 m, two on each wall 6 m or longer.
+- Sign (blank): shop and office over the front, 0.5 m from the ends, 0.6 m high, above the
+  storefront or the door; civic and school 4 m wide over the main door. Awning: shop, over the
+  main door, 2.4 m wide, 1.2 m deep, 0.7 m above the door.
+- `source`: cell, record numbers, map kind, h, rise, roof type (for checks).
+
 ## Mesh names (for the textures thread)
 `foundation`, `walls`, `roof`, `trim` (window and door frames, bars, fascia, mullions, parapet
 caps), `glass`, `door`, `garage_door`, `porch`, `chimney`, and for non-house buildings `sign` and
