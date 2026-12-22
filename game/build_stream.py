@@ -38,11 +38,8 @@ def localize_images(main_path, log=print):
 
 
 def _remove(col):
-    for o in list(col.all_objects):
-        bpy.data.objects.remove(o)
-    for c in list(col.children_recursive):
-        bpy.data.collections.remove(c)
-    bpy.data.collections.remove(col)
+    # one batch_remove: each objects.remove() scans the whole file (40 s an inside with ring 2)
+    bpy.data.batch_remove(list(col.all_objects) + list(col.children_recursive) + [col])
 
 
 def flatten(col):
@@ -53,8 +50,7 @@ def flatten(col):
             m = o.matrix_world.copy()
             o.parent = None
             o.matrix_world = m
-    for o in [o for o in col.all_objects if o.type == 'EMPTY' and o.instance_type == 'NONE']:
-        bpy.data.objects.remove(o)
+    bpy.data.batch_remove([o for o in col.all_objects if o.type == 'EMPTY' and o.instance_type == 'NONE'])
 
 
 class Exporter:
