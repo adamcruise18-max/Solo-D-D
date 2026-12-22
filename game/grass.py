@@ -16,17 +16,17 @@ import os
 
 import numpy as np
 
-CHUNK_M = 12.0          # m; about 14 chunks (draw calls) within RADIUS
-RADIUS = 22.0           # m; chunks nearer than this (box distance) are shown
-FADE = (12.0, 21.0)     # m; tufts thin out between these distances, none past FADE[1]
+CHUNK_M = 16.0          # m; at most about 12 chunks (draw calls) within RADIUS
+RADIUS = 20.0           # m; chunks nearer than this (box distance) are shown
+FADE = (11.0, 19.5)     # m; tufts thin out between these distances, none past FADE[1]
 MARGIN = 40.0           # m; default area = the yard lawns plus this margin
 SINK = .02              # m; tuft roots go this far into the ground (no floating on slopes)
 # tufts per m2, width and height ranges (m), texture cells with weights (GrassClump_LL, 2 x 2:
 # 0 kept lawn, 1 overgrown, 2 dry mix, 3 coarse clump). Three months without a mower.
 KINDS = {
-    'lawn': dict(density=11.0, width=(.32, .48), height=(.16, .3), cells=((0, .6), (3, .25), (2, .15))),
-    'overgrown': dict(density=9.0, width=(.38, .6), height=(.3, .55), cells=((1, .6), (2, .3), (3, .1))),
-    'world': dict(density=9.0, width=(.34, .5), height=(.2, .38), cells=((0, .45), (3, .3), (2, .25))),
+    'lawn': dict(density=11.0, width=(.5, .75), height=(.16, .3), cells=((0, .6), (3, .25), (2, .15))),
+    'overgrown': dict(density=9.0, width=(.55, .85), height=(.3, .55), cells=((1, .6), (2, .3), (3, .1))),
+    'world': dict(density=9.0, width=(.5, .75), height=(.2, .38), cells=((0, .45), (3, .3), (2, .25))),
 }
 MAT_KIND = {'yard_grass_winter': 'lawn', 'yard_grass_overgrown': 'overgrown'}
 TEX = ('grass_card', 'GrassClump_LL')
