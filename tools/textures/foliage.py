@@ -197,7 +197,7 @@ def fir_spray(size, rnd):
                         ln = cm * rnd.uniform(2.0, 3.0) * (.75 if level == 2 else 1)
                         e = (c[0] + math.sin(na) * ln, c[1] - math.cos(na) * ln)
                         col = jitter(rnd, g, .14)
-                        card.line(c, e, col, max(1.6, cm * .16), 150 + rnd.uniform(-20, 30))
+                        card.line(c, e, col, max(2.4, cm * .22), 150 + rnd.uniform(-20, 30))
                         card.line(((c[0] * .4 + e[0] * .6), (c[1] * .4 + e[1] * .6)), e,
                                   tuple(min(255, int(v * 1.25)) for v in col), max(1.2, cm * .1), 170)
     return card.done(.62, size)
@@ -378,14 +378,15 @@ def grass_clump(size, rnd):
     kinds = [  # (height range as part of the cell, share of dry blades, blade width px at 1x, count)
         ((.25, .55), .05, (2.2, 3.4), 230), ((.45, .95), .15, (2.0, 3.2), 200),
         ((.35, .8), .5, (2.0, 3.0), 200), ((.3, .75), .1, (3.0, 5.0), 120)]
-    greens = [(68, 102, 42), (62, 96, 38), (78, 110, 46), (56, 88, 36), (86, 116, 50)]
+    greens = [(80, 110, 46), (74, 104, 42), (90, 118, 50), (68, 98, 40), (98, 124, 54)]
     drys = [(150, 136, 82), (132, 118, 70), (166, 150, 96), (118, 104, 64)]
     for i in range(4):
         ox, oy, s = card.cell(i)
         (h0, h1), dry, (w0, w1), count = kinds[i]
-        for _ in range(count):
-            x = ox + rnd.uniform(.04, .96) * s
-            ht = rnd.uniform(h0, h1) * s
+        blades = [(rnd.uniform(.06, .22), True) for _ in range(160)] + [(None, False)] * count
+        for short, is_thatch in blades:
+            x = ox + rnd.uniform(.03, .97) * s
+            ht = (short if is_thatch else rnd.uniform(h0, h1)) * s
             w = rnd.uniform(w0, w1) * SS * size / 1024
             lean = rnd.uniform(-.35, .35)
             col = rnd.choice(drys) if rnd.random() < dry else rnd.choice(greens)

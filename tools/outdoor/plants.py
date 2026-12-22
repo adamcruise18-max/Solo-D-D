@@ -35,6 +35,7 @@ BARE = {  # winter: no leaves. trunk share of height, tube levels (twig cards af
 }
 BARK = {'furrowed': ('bark', 'Bark014'), 'smooth': ('bark', 'Bark013'), 'birch': ('bark', 'BirchBark_LL')}
 BARK_TILE = .6  # metres of bark per texture tile
+CLIP = .3  # alpha clip of leaf cards (lower than 0.5: thin needles and twigs fade less with mipmaps)
 # PlantAtlas_LL layout (tools/textures/foliage.py ATLAS): 4 x 2 sets, each 2 x 2 cells.
 ATLAS = [['fir', 'cedar', 'juniper', 'rhodo'], ['laurel', 'boxwood', 'twigs', 'core']]
 SPECIES = sorted(list(BARE) + ['douglas_fir', 'western_red_cedar', 'arborvitae', 'laurel',
@@ -82,8 +83,9 @@ def _pbr(m, maps, rgb, alpha=False):
         c = _image(nt, maps['color'], True)
         col = c.outputs['Color']
         if alpha:
-            rnd = nt.nodes.new('ShaderNodeMath')  # alpha clip at 0.5 (glTF alphaMode MASK)
-            rnd.operation = 'ROUND'
+            rnd = nt.nodes.new('ShaderNodeMath')  # alpha clip at CLIP: thin needles and twigs stay at a distance (mipmaps)
+            rnd.operation = 'GREATER_THAN'
+            rnd.inputs[1].default_value = CLIP
             nt.links.new(c.outputs['Alpha'], rnd.inputs[0])
             nt.links.new(rnd.outputs[0], b.inputs['Alpha'])
             # Each plant a little different: value and hue from the object's random number.

@@ -207,7 +207,8 @@ def material(root=None):
     tex.image = X._img(col, True)
     nt.links.new(tex.outputs['Color'], b.inputs['Base Color'])
     clip = nt.nodes.new('ShaderNodeMath')
-    clip.operation = 'ROUND'
+    clip.operation = 'GREATER_THAN'  # alpha clip (low: thin blades stay at a distance)
+    clip.inputs[1].default_value = .3
     nt.links.new(tex.outputs['Alpha'], clip.inputs[0])
     cam = nt.nodes.new('ShaderNodeCameraData')
     fade = nt.nodes.new('ShaderNodeMapRange')  # 1 near, 0 far

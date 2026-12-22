@@ -77,3 +77,19 @@ in UPBGE, and chunks give a fixed cost that the frame budget can count).
 
 A plant sheet of all species (close), a lawn close view, the ring 1 views again, and a UPBGE
 screenshot (cloud UPBGE) to check that alpha leaves show in the game.
+
+## Status (2026-12-22)
+
+- Done: textures (`foliage.py`: 9 sets, `PlantAtlas_LL`, `GrassClump_LL`), models
+  (`plants.py`, with `lod=1` and `place_trees()`), grass (`game/grass.py`).
+- Triangles (full / `lod=1`): Douglas fir 7.7k / 1.1k, cedar 6.5k / 1.3k, bigleaf and red maple
+  8.0k / 1.7k, birch 2.7k / 0.8k, cherry and Japanese maple 3.4k / 0.8k, shrubs 1.0-1.4k / 0.5k.
+- Grass on ring 1 (cell 0,0, 471k tufts, 262 chunks of 16 m): in view (20 m) at most 88k
+  triangles and 9 chunks, mean 61k and 8.
+- Leaf and grass alpha clip is 0.3, not 0.5: at 0.5 thin needles and twigs went away at a
+  distance in UPBGE (mipmaps). glTF keeps it (MASK, cutoff 0.3).
+- UPBGE check (cloud UPBGE 0.50, software GL): leaves, grass and `grass.frame()` work
+  (12 of 16 chunks shown near, 0 far). Frame time must be checked on Adam's PC.
+- Evidence: `production/qa/evidence/plants/`.
+- Open: the home block build calls `grass.build()`, `place_trees()` (`lod=1` past about 40 m)
+  and `grass.frame()`; the street tree drop is in PR 93 (ground thread).
