@@ -76,6 +76,23 @@ class Dna(unittest.TestCase):
         r = T.weather_rgb((.6, .5, .4), 1.0)
         self.assertLess(sum(r), 1.5)
 
+    def test_porch_and_chimney(self):
+        new = T.texture_dna(self.H)['surfaces']
+        self.assertEqual(new['porch']['material'], 'concrete_sidewalk')
+        self.assertEqual(new['chimney']['material'], 'brick_veneer')
+        old = T.texture_dna(dict(self.H, year=1925))['surfaces']
+        self.assertEqual(old['porch']['material'], 'trim_paint')
+        self.assertIsNotNone(old['porch']['tint'])
+
+    def test_new_surfaces_keep_old_values(self):
+        # porch and chimney are drawn last, so the older surfaces keep their seeded values.
+        d = T.texture_dna(self.H)['surfaces']
+        self.assertEqual(list(d)[-2:], ['porch', 'chimney'])
+        self.assertEqual(d['wall_primary']['uv_offset'], FROZEN_WALL_UV)
+
+
+FROZEN_WALL_UV = [0.829, 0.506]  # value before porch and chimney were added
+
 
 if __name__ == '__main__':
     unittest.main()

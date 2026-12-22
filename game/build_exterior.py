@@ -17,18 +17,28 @@ Shader (Principled BSDF, glTF-style metal/rough, maps: Color sRGB, NormalGL/Roug
 - weathering (texture spec section 7): dirt and splash at the base of walls (gravity), darker
   streaks running down, moss on the roof sides in shade, all scaled by the DNA values.
 Object origins must be at the base of the part (z = 0 at the ground) for the dirt band.
+
+White-box house shells (tools/houses/shell.mjs, design/yards-and-exteriors.md 6.1):
+    objs = <objects of one imported shell .glb>
+    X.apply(objs, house_dna, months)   # materials by mesh name, accent split, box UVs
 """
 import json
 import math
 import os
 
 import bpy
+import bmesh  # after bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, '..', 'art', 'textures', 'manifest.json')
 DETAIL = 0.6
 DIRT_RGB = (0.16, 0.12, 0.08)
 _lum = None
+# Shell mesh name (tools/houses/README.md) -> Texture DNA surface. 'glass' has its own shader.
+SURFACE_OF = {'walls': 'wall_primary', 'roof': 'roof', 'trim': 'trim', 'porch': 'porch', 'door': 'door',
+              'garage_door': 'garage_door', 'foundation': 'foundation', 'chimney': 'chimney'}
+MASONRY = ('brick', 'stone', 'concrete')  # accent categories that go in a band at the base
+BAND_M = 0.9  # masonry accent: from the base of the wall up to this height above the floor
 
 
 def lin(rgb):
@@ -256,3 +266,93 @@ def box_uv(obj, scale=1.0):
                 else:
                     u, v = x, y
             uv[li].uv = (u * scale, v * scale)
+
+
+def part_of(obj):
+    """Shell part name of an object: 'walls.003' -> 'walls'."""
+    return obj.name.split('.')[0]
+
+
+def apply(objs, house, months=0, root=None, dna=None):
+    """Put the Texture DNA materials on the meshes of one white-box shell, by mesh name.
+    house: house DNA dict (game/interiors/dna/<id>.json; uses 'texture' and 'exterior').
+    Walls get slot 1 = wall accent on some faces (see _accent). Returns the Texture DNA."""
+    import texture_dna  # game/, pure
+    tex = dict(house.get('texture') or house)
+    tex.setdefault('id', house.get('id'))
+    dna = dna or texture_dna.texture_dna(tex, months)
+    surf = dna['surfaces']
+    made = {}
+
+    def mat(key):
+        if key not in made:
+            name = f"{dna['id']}_{key}"
+            made[key] = glass_material(months, name) if key == 'glass' else material(surf[key], name, root)
+        return made[key]
+
+    for o in objs:
+        if o.type != 'MESH':
+            continue
+        part = part_of(o)
+        key = 'glass' if part == 'glass' else SURFACE_OF.get(part)
+        if key is None or (key != 'glass' and key not in surf):
+            continue
+        me = o.data
+        me.materials.clear()
+        me.materials.append(mat(key))
+        if part == 'walls' and 'wall_accent' in surf:
+            me.materials.append(mat('wall_accent'))
+            _accent(me, surf['wall_accent'], house.get('exterior') or {})
+        if key != 'glass':
+            box_uv(o)
+    return dna
+
+
+def _accent(me, s, ex):
+    """Material index 1 on the accent faces. Siding: the gables (faces fully above the eave).
+    Masonry: a band from the base to BAND_M above the floor on the walls that face the street
+    (-y after glTF import); those faces are cut at the band top."""
+    fh = float(ex.get('foundation_h', .45))
+    eave = fh + float(ex.get('floor_h', 2.7)) * int(ex.get('stories', 1))
+    if s['category'] not in MASONRY:
+        for p in me.polygons:
+            if min(me.vertices[i].co.z for i in p.vertices) >= eave - .05:
+                p.material_index = 1
+        return
+    top = fh + BAND_M
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    front = [f for f in bm.faces if f.normal.y < -.7 and min(v.co.z for v in f.verts) < top - .01]
+    if front:
+        geom = front + list({e for f in front for e in f.edges}) + list({v for f in front for v in f.verts})
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, top), plane_no=(0, 0, 1))
+    for f in bm.faces:
+        if f.normal.y < -.7 and f.calc_center_median().z < top:
+            f.material_index = 1
+    bm.to_mesh(me)
+    bm.free()
+
+
+def glass_material(months=0, name='glass'):
+    """Dark window glass; dust and grime make it rougher with the months after the collapse."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    grime = min(1.0, .15 + months / 24.0)
+    # Grime collects toward the bottom of each pane (object z) with noise.
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 3
+    nz.inputs['Detail'].default_value = 6
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    g = _math(nt, 'MULTIPLY', nz.outputs['Fac'], grime)
+    nt.links.new(_math(nt, 'MULTIPLY_ADD', g, .5, .04), b.inputs['Roughness'])
+    nt.links.new(_mix(nt, _rgb(nt, (.012, .015, .018)), (.09, .08, .065), _math(nt, 'MULTIPLY', g, .6)), b.inputs['Base Color'])
+    return m
+
+
+def _rgb(nt, rgb):
+    n = nt.nodes.new('ShaderNodeRGB')
+    n.outputs[0].default_value = (*rgb, 1)
+    return n.outputs[0]

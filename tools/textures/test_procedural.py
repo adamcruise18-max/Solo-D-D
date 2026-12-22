@@ -53,5 +53,24 @@ class Procedural(unittest.TestCase):
         self.assertTrue(np.array_equal(a, b))
 
 
+    def test_new_sets_tile(self):
+        # Stone veneer, cedar shakes and pine needles: no seam step larger than steps inside.
+        for make in (P.stone_veneer, P.cedar_shake, P.pine_needles):
+            c, h, r = make(512, random.Random(4))
+            self.assertEqual(c.shape, (512, 512, 3), make.__name__)
+            for a in (h, c.mean(axis=2)):
+                col_seam = np.abs(a[:, 0] - a[:, -1]).mean()
+                col_in = max(np.abs(a[:, i] - a[:, i - 1]).mean() for i in range(1, 512))
+                row_seam = np.abs(a[0] - a[-1]).mean()
+                row_in = max(np.abs(a[i] - a[i - 1]).mean() for i in range(1, 512))
+                self.assertLessEqual(col_seam, col_in + 1e-3, make.__name__)
+                self.assertLessEqual(row_seam, row_in * 1.5 + 1e-3, make.__name__)  # rows: seam is a row edge
+            self.assertTrue(((r >= 0) & (r <= 1)).all())
+
+    def test_new_sets_same_seed(self):
+        for make in (P.stone_veneer, P.cedar_shake, P.pine_needles):
+            self.assertTrue(np.array_equal(make(128, random.Random(2))[0], make(128, random.Random(2))[0]))
+
+
 if __name__ == '__main__':
     unittest.main()

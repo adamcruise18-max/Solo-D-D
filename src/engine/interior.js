@@ -210,7 +210,7 @@ function furnishRoom(plan, cat, name, zone, room, r, opts) {
     slot += 1;
     if (it === 'bed') {
       put('bed', cx + side * 0.6, zz, 2.0, 1.0, 0.6);
-      const bodyHere = (cat === 'hospital' || cat === 'clinic') ? r() < 0.45 : (cat === 'house' && opts.body && name === 'bedroom' && slot === 1);
+      const bodyHere = (cat === 'hospital' || cat === 'clinic') ? r() < 0.45 : (cat === 'house' && opts.body && slot === 1 && plan.bodies.length === 0 && /bed/.test(String(name).toLowerCase()));
       if (bodyHere) plan.bodies.push({ x: cx + side * 0.6, z: zz, y: 0.6, rot: 0 });
     } else if (it === 'fridge') put('fridge', wallX, cz - RD / 3, 0.8, 0.8, 1.8);
     else if (it === 'counter') put('counter', wallX, cz + RD / 6, 0.7, RD * 0.6, 0.95);

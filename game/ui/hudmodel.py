@@ -72,7 +72,8 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
     size = fs(1.2)
     room = width - 6 * pad
     lines = [(t, (0.95, 0.93, 0.88, 1)) for m in (message or []) for t in _wrap(m, size, room)]
-    lines += [(prompt, PROMPT_COL)] if prompt else []
+    plines = ([prompt] if est_width(prompt, size) <= room else _wrap(prompt, size, room)) if prompt else []
+    lines += [(t, PROMPT_COL) for t in plines]
     if lines:
         y = int(height * 0.72) - len(lines) * int(size * 1.4)
         top = y

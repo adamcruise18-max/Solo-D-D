@@ -70,3 +70,12 @@ test('save version 2; a version 1 save loads and keeps its houses', () => {
   assert.deepEqual(parseSave(JSON.stringify(s2)).houses['b:v2'].rooms, ROOMS);
   assert.throws(() => parseSave(JSON.stringify({ ...s2, version: 3 })), /newer|save/i);
 });
+
+test('the body lies in the first bedroom, whatever the case or number of the name', () => {
+  const bodies = (rooms) => buildInterior('house', 'b:r1', rooms.length, { rooms, body: true }).bodies.length;
+  assert.equal(bodies(['Kitchen', 'Bedroom', 'Bath']), 1);
+  assert.equal(bodies(['kitchen', 'master bedroom', 'bedroom 2', 'office']), 1);
+  assert.equal(bodies(['kitchen', 'office', 'garage']), 0, 'no bedroom: no body');
+  assert.equal(buildInterior('house', 'b:r1', 6, { body: true }).bodies.length, 1, 'six rooms: one body');
+  assert.equal(buildInterior('house', 'b:r1', 3, { rooms: ['Kitchen', 'Bedroom', 'Bath'] }).bodies.length, 0, 'no body flag: no body');
+});

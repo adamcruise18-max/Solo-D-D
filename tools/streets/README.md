@@ -19,3 +19,11 @@ Raw Overture files (release 2026-11-18.0, the 15-mile square plus 1 km) are kept
 `map-data/overture-15mi/`. `process15.py` labels every building (rules: `LABELS.md`) and writes
 one small JSON file per 2048 m chunk (buildings with labels, roads) for the white box
 (`tools/whitebox/`) and for later street building. Heights of the ground: `tools/topo/` (10 m DEM).
+
+Chunk file `chunks/chunk_X_Z.json.gz` (game metres, x east, z south): `buildings` and `roads`.
+A building is `{id, t, u, k, n, also, s, q, h, f, a, p, ph?, px?}`: type, use, kind, name, other
+game places inside, rule source, how sure, height m (null = none in the map, 0 stays 0), floors,
+area m2, `p` = outer wall line of the biggest part `[[x, z], ...]`. `ph` = holes in that part
+(courtyards), `px` = the other parts of a multi-part building, each `{p, ph?}`. `geom.py` makes
+these fields; parts and holes under 1 m2 are left out. A road is `{c, w, n, p}`: class, width m,
+name, centre line.
