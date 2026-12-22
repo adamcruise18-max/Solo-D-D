@@ -1,0 +1,30 @@
+{
+ "run": "cloud UPBGE 0.50 (software GL), LL_AUTOPLAY=block then resume, commit fd96123",
+ "visits": 45,
+ "errors": 0,
+ "opened": 43,
+ "searched": 42,
+ "not_opened": [
+  "dbbcb76258d7",
+  "cd334234ae78"
+ ],
+ "note": "the 2 not opened have kind 2 doors; fixed in the next commit (_as_house)",
+ "enter_ms_max": 6.3,
+ "leave_ms_max": 3.4,
+ "resume": {
+  "loc": {
+   "kind": "house",
+   "id": "b:fd70adaf2e25",
+   "label": "House on Southwest 191st Court",
+   "parent": {
+    "kind": "home",
+    "pos": {
+     "lat": 45.4826,
+     "lon": -122.8738
+    }
+   }
+  },
+  "player_z": -48.71,
+  "inside": "fd70adaf2e25"
+ }
+}
