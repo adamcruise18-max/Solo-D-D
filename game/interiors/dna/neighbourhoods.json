@@ -336,5 +336,105 @@
    "cul-de-sac street name: built 1981-1999 (no year-built data yet)",
    "template colonial: the most common style of that time here"
   ]
+ },
+ "nb:-1,0:southwest-192nd-avenue": {
+  "id": "nb:-1,0:southwest-192nd-avenue",
+  "cell": "-1,0",
+  "street": "Southwest 192nd Avenue",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1955,
+  "template": {
+   "style": "cape_cod",
+   "material": "siding_lap_wood",
+   "colours": "red"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.64,
+  "mean_footprint_m2": 212,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template cape_cod: the most common style of that time here"
+  ]
+ },
+ "nb:-1,0:southwest-madeline-street": {
+  "id": "nb:-1,0:southwest-madeline-street",
+  "cell": "-1,0",
+  "street": "Southwest Madeline Street",
+  "pattern": "grid",
+  "period": "1946-1964",
+  "base_year": 1959,
+  "template": {
+   "style": "ranch",
+   "material": "siding_t111",
+   "colours": "earth"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.55,
+  "mean_footprint_m2": 257,
+  "reasons": [
+   "through street: built 1946-1964 (no year-built data yet)",
+   "template ranch: the most common style of that time here",
+   "same street as nb:0,0:southwest-madeline-street: one development"
+  ],
+  "inherited_from": "nb:0,0:southwest-madeline-street"
+ },
+ "nb:-1,0:southwest-celebrity-street": {
+  "id": "nb:-1,0:southwest-celebrity-street",
+  "cell": "-1,0",
+  "street": "Southwest Celebrity Street",
+  "pattern": "grid",
+  "period": "1981-1999",
+  "base_year": 1986,
+  "template": {
+   "style": "split_level",
+   "material": "brick_veneer",
+   "colours": "earth"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.58,
+  "mean_footprint_m2": 222,
+  "reasons": [
+   "through street: built 1981-1999 (no year-built data yet)",
+   "template split_level: the most common style of that time here"
+  ]
+ },
+ "nb:-1,0:southwest-191st-court": {
+  "id": "nb:-1,0:southwest-191st-court",
+  "cell": "-1,0",
+  "street": "Southwest 191st Court",
+  "pattern": "culdesac",
+  "period": "1981-1999",
+  "base_year": 1992,
+  "template": {
+   "style": "contemporary",
+   "material": "stucco",
+   "colours": "green"
+  },
+  "mix": {
+   "inherit": 0.55,
+   "remodeled": 0.1,
+   "outlier": 0.05
+  },
+  "maintenance": 0.47,
+  "mean_footprint_m2": 265,
+  "reasons": [
+   "cul-de-sac street name: built 1981-1999 (no year-built data yet)",
+   "template contemporary: the most common style of that time here",
+   "same street as nb:0,0:southwest-191st-court: one development"
+  ],
+  "inherited_from": "nb:0,0:southwest-191st-court"
  }
 }
