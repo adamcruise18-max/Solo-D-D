@@ -10,6 +10,9 @@ from ll_rules import Rules
 from ui import inventory, hud
 import player
 import rooms
+import homeblock as H
+import interiors as I
+from homeblock import Plugins
 from doors import door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
 from movemath import capsule_centre
 
@@ -22,17 +25,26 @@ _doors, _home_id, _spawn_z = [], None, 0.0
 _inside = None          # {'door': street door, 'inner': inside door, 'z': capsule z outside}
 _msg, _msg_until = [], 0.0
 _visited = {}
+_plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
+_pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
+_rooms = None           # rules rooms() of the house you are in (cache)
+try:
+    import grass        # 3D grass chunks near the player (plants thread)
+except ImportError:
+    grass = None
 MSG_SECONDS = 5.0
+AUTOPLAY = os.environ.get('LL_AUTOPLAY')
+SAVE = os.environ.get('LL_SAVE') or os.path.join(HERE, 'save.json')  # F5 and load at start
 DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
 
 
 def frame(cont):
-    global _rules, _last, _carry, _view, _doors, _home_id, _spawn_z
+    global _rules, _last, _carry, _view, _doors, _home_id, _spawn_z, _plugins
     if _rules is None:
+        _plugins = Plugins()
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
-        save = os.path.join(HERE, 'save.json')
-        if os.path.exists(save):
-            with open(save, encoding='utf8') as f:
+        if os.path.exists(SAVE):
+            with open(SAVE, encoding='utf8') as f:
                 _rules.load(f.read())
         else:
             _rules.new_game(int(time.time()) % (2 ** 31))
@@ -45,6 +57,7 @@ def frame(cont):
         with open(os.path.join(world, 'spawn.json'), encoding='utf8') as f:
             sp = json.load(f)
         _home_id, _spawn_z = sp['door'], sp['z']
+        _prebuilt(bge.logic.getCurrentScene())
         _resume_inside(v)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
@@ -59,11 +72,22 @@ def frame(cont):
         _view = _rules.view()  # items used in the inventory change the needs
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
+    if grass is not None and not _inside:
+        p = sc.objects['Player'].worldPosition
+        grass.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
+    _plugins.frame(sc, _view, _inside['door']['id'] if _inside else None)
     hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
-        with open(os.path.join(HERE, 'save.json'), 'w', encoding='utf8') as f:
-            f.write(_rules.save())
+        save()
+    if AUTOPLAY:
+        import autoplay  # QA run (game/autoplay.py), only with LL_AUTOPLAY set
+        autoplay.step(sys.modules[__name__], sc)
+
+
+def save(path=None):
+    with open(path or SAVE, 'w', encoding='utf8') as f:
+        f.write(_rules.save())
 
 
 def _say(lines):
@@ -82,9 +106,51 @@ def _view_key():
     return loc.get('id') or loc.get('kind', 'home')
 
 
+def _prebuilt(sc):
+    """Find the prebuilt insides (make_blend.py, build_homeblock.py) and hide them all."""
+    blds = H.buildings(HERE)
+    O = H.origins(blds, _spawn_z)
+    by_key = {}
+    for b in blds:
+        _pre[b['id']] = by_key[b['layout']['key']] = {'b': b, 'o': O[b['id']], 'objs': []}
+    keys = set(by_key)
+    for ob in sc.objects:
+        k = H.group_of(ob.name, keys)
+        if k:
+            by_key[k]['objs'].append(ob)
+    for p in list(_pre.values()):
+        if not p['objs']:  # not in this .blend (old build): use the grey room
+            del _pre[p['b']['id']]
+        _show(p, False)
+    print('Last Light: %d prebuilt insides, %d objects' % (len(_pre), sum(len(p['objs']) for p in _pre.values())), flush=True)
+
+
+def _show(p, on):
+    """Show or hide one prebuilt inside. A hidden object is not drawn, but a hidden light may
+    still shine in EEVEE, so lights also go to energy 0 (and back), unless game/look.py is on:
+    it switches the room lamps itself (only the ones near the eye)."""
+    lamps = 'look' not in _plugins.mods
+    for ob in p['objs']:
+        ob.visible = on
+        if lamps and hasattr(ob, 'energy'):
+            if '_ll_energy' not in ob:
+                ob['_ll_energy'] = ob.energy
+            ob.energy = ob['_ll_energy'] if on else 0.0
+
+
 def _go_in(sc, d, z_out):
-    """Build the room of the current place and put the player 1 m inside, looking in."""
-    global _inside
+    """Show the prebuilt inside of door d (else build the grey room of the current place) and
+    put the player at its start, looking in."""
+    global _inside, _rooms
+    _rooms = _rules.rooms()
+    p = _pre.get(d['id'])
+    if p:
+        _show(p, True)
+        lay = p['b']['layout']
+        (fx, fy, fz), yaw = I.inside_start(lay, p['o'])
+        player.set_pose(sc, fx, fy, capsule_centre(fz), yaw)
+        _inside = {'door': d, 'pre': p, 'exit': I.inside_exit(lay, p['o']), 'z': z_out}
+        return
     inner = rooms.build(_rules.room(), _view_key())
     player.set_pose(sc, inner['x'], inner['y'] + 1.0, capsule_centre(rooms.ORIGIN[2]), 0.0)
     _inside = {'door': d, 'inner': inner, 'z': z_out}
@@ -104,6 +170,18 @@ def _ground_z(sc, x, y, top=500.0):
     return None
 
 
+def _search_frame(p, pos, e):
+    """Inside a prebuilt house: the search prompt for the room you stand in, and E searches it."""
+    global _rooms, _view
+    text, idx = H.search_prompt(p['b']['layout'], p['o'], pos, _rooms)
+    if e and idx is not None:
+        res = _rules.search(idx)
+        _rooms = _rules.rooms()
+        _view = _rules.view()
+        _say(res.get('text', []) or ['You find nothing more here.'])
+    return text
+
+
 def _resume_inside(v):
     """A save made inside a house: go back into that room."""
     loc = v['location']
@@ -119,44 +197,75 @@ def _resume_inside(v):
 
 def _doors_frame(sc):
     """Door prompt and E (game/README.md, "Doors and rooms"). Returns the prompt text or None."""
-    global _inside, _view
     x, y, z, yaw = player.pose(sc)
     e = bge.logic.keyboard.inputs[bge.events.EKEY].activated
     if _inside:
-        d = door_ahead([_inside['inner']], x, y, yaw)
-        if not d:
+        p = _inside.get('pre')
+        if p:
+            feet = z - capsule_centre(0.0)
+            if not I.near((x, y, feet), _inside['exit']):
+                return _search_frame(p, (x, y, feet), e)
+        elif not door_ahead([_inside['inner']], x, y, yaw):
             return None
         if e:
-            res = _rules.leave()
-            rooms.clear()
-            ox, oy, oyaw = outside_spot(_inside['door'])
-            gz = _ground_z(sc, ox, oy, _inside['z'] + 1.5 if _inside['z'] is not None else 500.0)
-            if gz is not None:
-                z_out = capsule_centre(gz)
-            elif _inside['z'] is not None:
-                z_out = _inside['z'] + 0.1
-            else:
-                z_out = capsule_centre(_spawn_z)  # no ground found after a reload: home ground height
-            player.set_pose(sc, ox, oy, z_out, oyaw)
-            _inside = None
-            _say(res.get('text', []))
-            _view = _rules.view()
+            leave(sc)
         return 'E  Go outside'
     d = door_ahead(_doors, x, y, yaw)
     if not d:
         return None
     home = d['id'] == _home_id
+    d = _as_house(d)
     text = door_prompt(d, home, _visited_door(d) if opens(d) else False)
     if e:
-        if not (home or opens(d)):
-            _say(['The door is locked.'])
-        else:
-            res = _rules.door({'id': d['id'], 'kind': d['kind'], 'street': d.get('street'),
-                               'place': d.get('place'), 'name': d.get('name'), 'home': home,
-                               'rooms': None if home else dna_rooms(DNA, d['id'])})
-            _visited[d['id']] = True
-            _say(res.get('text', []))
-            if res.get('inside'):
-                _go_in(sc, d, z)
-            _view = _rules.view()
+        enter(sc, d, z)
     return text
+
+
+def _as_house(d):
+    """A door with a prebuilt house inside (home block) opens as a house, also when the map
+    calls it a shop door (some ring 1 houses have kind 2 doors and no place)."""
+    if d['id'] in _pre and d['id'] != _home_id and not opens(d) and not d.get('place') and not d.get('name'):
+        return dict(d, kind=0)
+    return d
+
+
+def enter(sc, d, z):
+    """E at street door d (the player's capsule centre at z). Returns True when you are inside."""
+    global _view
+    home = d['id'] == _home_id
+    d = _as_house(d)
+    if not (home or opens(d)):
+        _say(['The door is locked.'])
+        return False
+    res = _rules.door({'id': d['id'], 'kind': d['kind'], 'street': d.get('street'),
+                       'place': d.get('place'), 'name': d.get('name'), 'home': home,
+                       'rooms': None if home else dna_rooms(DNA, d['id'])})
+    _visited[d['id']] = True
+    _say(res.get('text', []))
+    if res.get('inside'):
+        _go_in(sc, d, z)
+    _view = _rules.view()
+    return bool(res.get('inside'))
+
+
+def leave(sc):
+    """E at the inside door: back out on the street in front of the door."""
+    global _inside, _view
+    p = _inside.get('pre')
+    res = _rules.leave()
+    if p:
+        _show(p, False)
+    else:
+        rooms.clear()
+    ox, oy, oyaw = outside_spot(_inside['door'])
+    gz = _ground_z(sc, ox, oy, _inside['z'] + 1.5 if _inside['z'] is not None else 500.0)
+    if gz is not None:
+        z_out = capsule_centre(gz)
+    elif _inside['z'] is not None:
+        z_out = _inside['z'] + 0.1
+    else:
+        z_out = capsule_centre(_spawn_z)  # no ground found after a reload: home ground height
+    player.set_pose(sc, ox, oy, z_out, oyaw)
+    _inside = None
+    _say(res.get('text', []))
+    _view = _rules.view()

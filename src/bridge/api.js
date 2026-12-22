@@ -4,7 +4,7 @@
 import { newGame as makeGame, formatClock, formatDate } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
-import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms } from '../engine/actions.js';
+import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms, houseSearch } from '../engine/actions.js';
 import { buildInterior, buildHome } from '../engine/interior.js';
 import { built } from '../engine/base.js';
 import { tilesFor, layoutGrid, gridBag, packSize, packUse, fitsAt } from '../engine/packgrid.js';
@@ -129,6 +129,18 @@ const LL = {
     return out({ inside: isInside() && !state.dead, visited, text: newLines(n0) });
   },
   room() { need(); return out(roomBoxes(roomPlan())); },
+  // Rooms of the house you are in: {rooms: [names], done: [indices]}, or null (not in a house).
+  rooms() { need(); return out(houseSearch(state)); },
+  // Search room i of the house: {ok, text: new log lines, found: {item: count}}.
+  search(i) {
+    need();
+    const n0 = state.log.length;
+    delete state.lastFound;
+    perform(state, 'action', 'room', Number(i));
+    const found = state.lastFound || {};
+    delete state.lastFound;
+    return out({ ok: state.log.length > n0, text: newLines(n0), found });
+  },
   visited(id) { need(); return out(!!state.houses[`b:${id}`]); },
   leave() {
     need();

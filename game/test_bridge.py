@@ -65,7 +65,14 @@ v = r.view()
 act = next(a for a in v['actions'] if a['id'] == 'room')
 assert act['label'] == 'Search the kitchen' and act['note'] == '0/3 rooms', act
 small = r.room()
+# the game's room search: names, which are done, search one by index
+rs = r.rooms()
+assert rs == {'rooms': ['kitchen', 'living room', 'office'], 'done': []}, rs
+got = r.search(2)
+assert got['ok'] and got['text'] and r.rooms()['done'] == [2], got
+assert not r.search(2)['ok'], 'a searched room gives nothing new'
 r.leave()
+assert r.rooms() is None, 'outside a house: no rooms'
 res = r.door({'id': 'six1', 'kind': 0, 'street': 'Elm', 'home': False})
 assert res['inside'], res
 six = r.room()
