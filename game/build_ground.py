@@ -112,15 +112,20 @@ def texture(objs, grass='grass_winter', root=None):
     return out
 
 
-def clear(objs, polys, keep=None, prefix='props', pad=0.0):
+LONG_M = 8.0  # m: long low props (fences) longer than this end at the lot edge (prefix props only)
+
+
+def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto'):
     """Take out the islands of the named objects that stand in the polygons (game x, z)."""
     pre = (prefix,) if isinstance(prefix, str) else tuple(prefix)
+    if long_m == 'auto':
+        long_m = LONG_M if pre == ('props',) else None
     tot = {'islands': 0, 'faces': 0}
     for ob in objs:
         if ob.type != 'MESH' or not ob.name.startswith(pre) or not len(ob.data.polygons):
             continue
         co, flat, sizes = _game_arrays(ob)
-        _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad), tot)
+        _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m), tot)
     return tot
 
 

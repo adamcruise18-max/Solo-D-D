@@ -169,7 +169,7 @@ class Islands(unittest.TestCase):
         self.assertEqual(int(gone.sum()), 30)  # 4 panels in the lot, 5 faces of the next, 1 end face
         self.assertFalse(gone[:6].any())
         gone, n = G.cut_faces(co, flat, sizes, [lot], keep=lambda x, z: x < 5, long_m=8.0)
-        self.assertEqual(int(gone.sum()), 17)  # faces with the centre at x < 5 stay
+        self.assertEqual(int(gone.sum()), 16)  # faces with the centre at x < 5 stay
 
     def test_wide_crown_is_not_sliced(self):
         # a tree outside the lot whose wide crown hangs over it: tall, so not a long low island

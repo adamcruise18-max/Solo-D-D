@@ -175,11 +175,56 @@ def lot_polygon(place, lot):
 
 
 # ---------- the cut ----------
-def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0):
-    """Faces of the islands to take out (spec: design/world-ground.md) -> (bool per face, islands)."""
+LONG_H = 2.5  # m: a long island this tall or less is a fence, rail or low wall (cut at the lot edge)
+
+
+def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=None):
+    """Faces of the islands to take out (spec: design/world-ground.md) -> (bool per face, islands).
+
+    long_m: islands longer than this in plan and at most LONG_H tall that do not go whole lose
+    only their faces with the centre in a polygon. None: islands go whole or stay.
+    """
     sizes = np.asarray(sizes)
     if not len(sizes) or not polys:
         return np.zeros(len(sizes), bool), 0
+    gone, n, isl, hit = _cut_islands(co, flat, sizes, polys, keep, pad)
+    if long_m is None:
+        return gone, n
+    co, flat = np.asarray(co, float), np.asarray(flat)
+    ci = np.repeat(isl, sizes)
+    P = co[flat]
+    k = int(isl.max()) + 1
+    lo = np.full((k, 3), np.inf)
+    hi = np.full((k, 3), -np.inf)
+    np.minimum.at(lo, ci, P)
+    np.maximum.at(hi, ci, P)
+    ext = hi - lo
+    lng = ~hit & (np.maximum(ext[:, 0], ext[:, 2]) > long_m) & (ext[:, 1] <= LONG_H)
+    fi = np.nonzero(lng[isl])[0]
+    if not len(fi):
+        return gone, n
+    first = np.cumsum(sizes) - sizes
+    sums = np.add.reduceat(P, first, axis=0)[fi]
+    c = sums / sizes[fi][:, None]
+    fin = np.zeros(len(fi), bool)
+    for poly in polys:
+        q = np.asarray(poly, float)
+        lo2, hi2 = q.min(0) - pad, q.max(0) + pad
+        m = (c[:, 0] >= lo2[0]) & (c[:, 0] <= hi2[0]) & (c[:, 2] >= lo2[1]) & (c[:, 2] <= hi2[1]) & ~fin
+        idx = np.nonzero(m)[0]
+        if len(idx):
+            fin[idx] = near_many(q, c[idx, 0], c[idx, 2], pad)
+    if keep is not None:
+        for j in np.nonzero(fin)[0]:
+            if keep(c[j, 0], c[j, 2]):
+                fin[j] = False
+    gone = gone.copy()
+    gone[fi[fin]] = True
+    return gone, n + len(np.unique(isl[fi[fin]]))
+
+
+def _cut_islands(co, flat, sizes, polys, keep, pad):
+    """Whole islands: -> (bool per face, islands taken, island of each face, taken per island)."""
     isl = islands(co, flat, sizes)
     B = bases(co, flat, sizes, isl)
     n = len(B)
@@ -206,7 +251,7 @@ def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0):
         for k in np.nonzero(hit)[0]:
             if keep(*M[k]):
                 hit[k] = False
-    return hit[isl], int(hit.sum())
+    return hit[isl], int(hit.sum()), isl, hit
 
 
 GRASS = ('grass', 'scrub')  # surfaces that get grass blades: lawns, verges, parks, rough grass
