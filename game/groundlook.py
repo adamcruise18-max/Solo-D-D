@@ -336,10 +336,53 @@ GRADE_BELOW = 0.2   # m: graded ground stays this far under the floor
 GRADE_SNAP = 0.01   # m: corners this close in plan are one place (the layers of the ground)
 
 
-def grade_heights(xz, y, buildings, apron=4.0, bank=0.5):
+def lowest_under(pts, tris, cell=4.0):
+    """Height of the lowest face over each point: pts (n, 2) game x, z; tris (m, 3, 3) game x, y, z.
+
+    nan where no face is over the point. Faces seen edge-on from above (walls) do not count.
+    """
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    T = np.asarray(tris, float).reshape(-1, 3, 3)
+    out = np.full(len(pts), np.nan)
+    if not len(pts) or not len(T):
+        return out
+    ax, az = T[:, :, 0], T[:, :, 2]
+    d = (az[:, 1] - az[:, 2]) * (ax[:, 0] - ax[:, 2]) + (ax[:, 2] - ax[:, 1]) * (az[:, 0] - az[:, 2])
+    lo, hi = T[:, :, [0, 2]].min(1), T[:, :, [0, 2]].max(1)
+    keep = (np.abs(d) > 1e-12) & (hi >= pts.min(0)).all(1) & (lo <= pts.max(0)).all(1)
+    T, d, lo, hi = T[keep], d[keep], lo[keep], hi[keep]
+    pk = np.floor(pts / cell).astype(np.int64)
+    pb = {}
+    for n, k in enumerate(map(tuple, pk)):
+        pb.setdefault(k, []).append(n)
+    tb = {}
+    lo, hi = np.floor(lo / cell).astype(np.int64), np.floor(hi / cell).astype(np.int64)
+    for t in range(len(T)):
+        for i in range(lo[t, 0], hi[t, 0] + 1):
+            for j in range(lo[t, 1], hi[t, 1] + 1):
+                if (i, j) in pb:
+                    tb.setdefault((i, j), []).append(t)
+    for k, idx in pb.items():
+        if k not in tb:
+            continue
+        A, dd = T[tb[k]], d[tb[k]][None, :]
+        X, Z = pts[idx, 0][:, None], pts[idx, 1][:, None]
+        (xa, ya, za), (xb, yb, zb), (xc, yc, zc) = [A[:, v].T[:, None, :] for v in range(3)]
+        l1 = ((zb - zc) * (X - xc) + (xc - xb) * (Z - zc)) / dd
+        l2 = ((zc - za) * (X - xc) + (xa - xc) * (Z - zc)) / dd
+        l3 = 1 - l1 - l2
+        yy = np.where((l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9), l1 * ya + l2 * yb + l3 * yc, np.inf)
+        m = yy.min(1).ravel()
+        out[idx] = np.where(np.isfinite(m), m, np.nan)
+    return out
+
+
+def grade_heights(xz, y, buildings, apron=4.0, bank=0.5, base=None):
     """New heights of ground corners: xz (n, 2) game x, z; y (n,); buildings [(polygon, floor_y)].
 
-    Cuts only (spec: design/world-ground.md, Grade the ground under buildings).
+    base(idx) -> height of the base ground under those corners (nan: their own); None: corners at
+    the same place share the lowest one. Cuts only (spec: design/world-ground.md, Grade the ground
+    under buildings).
     """
     xz = np.asarray(xz, float).reshape(-1, 2)
     y = np.asarray(y, float)
@@ -353,19 +396,23 @@ def grade_heights(xz, y, buildings, apron=4.0, bank=0.5):
         x, z = xz[idx, 0], xz[idx, 1]
         d = np.where(_inside_many(q, x, z), 0.0, _dist_many(q, x, z))
         cap[idx] = np.minimum(cap[idx], floor - GRADE_BELOW + bank * np.maximum(0.0, d - apron))
-    hit = np.isfinite(cap)
+    idx = np.nonzero(np.isfinite(cap))[0]
     out = y.copy()
-    if not hit.any():
+    if not len(idx):
         return out
-    keys = np.round(xz[hit] / GRADE_SNAP).astype(np.int64)
-    _, grp = np.unique(keys, axis=0, return_inverse=True)
-    grp = grp.ravel()
-    base = np.full(grp.max() + 1, np.inf)
-    np.minimum.at(base, grp, y[hit])
-    gcap = np.full(grp.max() + 1, np.inf)
-    np.minimum.at(gcap, grp, cap[hit])
-    cut = np.maximum(0.0, base - gcap)
-    out[hit] = y[hit] - cut[grp]
+    if base is None:
+        keys = np.round(xz[idx] / GRADE_SNAP).astype(np.int64)
+        _, grp = np.unique(keys, axis=0, return_inverse=True)
+        grp = grp.ravel()
+        low = np.full(grp.max() + 1, np.inf)
+        np.minimum.at(low, grp, y[idx])
+        gcap = np.full(grp.max() + 1, np.inf)
+        np.minimum.at(gcap, grp, cap[idx])
+        cut = np.maximum(0.0, low - gcap)[grp]
+    else:
+        b = np.asarray(base(idx), float)
+        cut = np.maximum(0.0, np.where(np.isnan(b), y[idx], b) - cap[idx])
+    out[idx] = y[idx] - cut
     return out
 
 

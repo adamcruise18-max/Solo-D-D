@@ -14,7 +14,7 @@ import numpy as np
 
 import build_yard
 from groundlook import (building_sites, classify, cut_faces, grade_heights, grass_at, keys_for, lot_polygon,  # noqa: F401
-                        plan_polygon, tree_faces, tree_points)
+                        lowest_under, plan_polygon, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -146,7 +146,13 @@ def grade(objs, buildings, apron=4.0, bank=0.5):
         me = ob.data
         M = np.array(ob.matrix_world)
         co = _verts(me) @ M[:3, :3].T + M[:3, 3]  # Blender world: x, y (= -z game), z (= y game)
-        new = grade_heights(np.c_[co[:, 0], -co[:, 1]], co[:, 2], buildings, apron, bank)
+        me.calc_loop_triangles()
+        lt = np.empty(len(me.loop_triangles) * 3, np.int64)
+        me.loop_triangles.foreach_get('vertices', lt)
+        g = np.c_[co[:, 0], co[:, 2], -co[:, 1]]  # game x, y, z
+        tris = g[lt.reshape(-1, 3)]
+        new = grade_heights(g[:, [0, 2]], co[:, 2], buildings, apron, bank,
+                            base=lambda i: lowest_under(g[i][:, [0, 2]], tris))
         moved = new < co[:, 2] - 1e-9
         if not moved.any():
             continue
