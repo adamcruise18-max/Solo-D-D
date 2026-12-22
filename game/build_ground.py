@@ -267,7 +267,8 @@ def sink(objs, before, after, prefix=('props',) + OLD_HOUSES, long_m=SINK_LONG):
 
 def shell_ground(objs, shells):
     """All ground steps for a list of shells [(place, exterior)], in order (spec: design/world-ground.md):
-    old buildings under them and in front of their doors, props in the footprints, then the grade."""
+    old buildings under them and in front of their doors, props in the footprints, parts of the old
+    buildings that went, the grade, then sink() for what stands on cut ground."""
     sites = [s for place, ex in shells for s in building_sites(place, ex)]
     feet = [q for q, _ in sites]
     zones = [z for place, ex in shells for z in door_zones(place, ex)]
