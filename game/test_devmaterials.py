@@ -68,4 +68,6 @@ from devmaterials import sun_rotation
 assert abs(sun_rotation('sunset')[0] - math.radians(82)) < 1e-9
 assert sun_rotation('sun')[0] < sun_rotation('sunset')[0]
 assert len({sun_rotation(n) for n in ('sun', 'overcast', 'sunset')}) == 3
+# sunset light comes from another side (shadows point another way), not only lower
+assert abs(sun_rotation('sunset')[2] - sun_rotation('sun')[2]) >= math.radians(60)
 print('dev room material checks ok')
