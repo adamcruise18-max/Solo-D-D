@@ -125,17 +125,17 @@ def insides(sc, spawn_z, log=print):
     import build_interior as BI
     blds = H.buildings(HERE)
     O = H.origins(blds, spawn_z)
-    names = sorted({m for b in blds for m in I.models(b['layout'])})
+    names = sorted({m for b in H.in_game(blds) for m in I.models(b['layout'])})
     lib_ok = os.path.isdir(os.path.join(I.asset_root(HERE), 'fixtures'))
     lib = BI.load_library(HERE, names) if lib_ok else None
     if not lib_ok:
         log('home block: no model library (set LL_ASSETS), insides are grey boxes')
-    for b in blds:
+    for b in H.in_game(blds):  # origins over all buildings, insides only of the rings in the game
         coll, solid, _info = BI.build(HERE, stage=None if lib_ok else 'whitebox', origin=O[b['id']],
                                       library=lib, door_id=b['id'], coll_name='Interior ' + b['layout']['key'])
         ids = {o.name for o in solid}
         _physics(coll.objects, lambda o: o.name in ids)
-    log('home block:', len(blds), 'insides at', len({o[2] for o in O.values()}), 'depths')
+    log('home block:', len(H.in_game(blds)), 'insides at', len({o[2] for o in O.values()}), 'depths')
     return O
 
 

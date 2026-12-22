@@ -12,7 +12,9 @@ B = H.buildings(HERE)
 
 # 1. home first, then the 44 ring 1 houses; each has a layout and a door
 assert B[0]['id'] == spawn['door'] and B[0]['layout']['key'] == 'home', B[0]['id']
-assert len(B) == 45 and len({b['id'] for b in B}) == 45, len(B)
+assert len({b['id'] for b in B}) == len(B) >= 45, len(B)
+G = H.in_game(B)  # home and ring 1 (LL_RINGS unset): more rings may have layouts (ring 2 from PR 98)
+assert len(G) == 45 and all(b['ring'] <= 1 for b in G) and H.in_game(B, 9) == B, len(G)
 assert all(b['layout']['parts'] and 'x' in b['door'] for b in B)
 
 # 2. box of a layout in the plan frame (x1, z1, x2, z2), from its parts
