@@ -180,7 +180,24 @@ test('no strip rooms: rooms keep sizes that real houses have', () => {
   for (const d of all) for (const f of d.plan.floors) for (const r of f.rooms) {
     const a = r.rect[2] - r.rect[0], b = r.rect[3] - r.rect[1];
     const L = Math.max(a, b), S = Math.min(a, b);
-    if (LONG[r.kind] && L > LONG[r.kind] + 1e-6 && L / S > 2) strips.push(`${d.id} ${r.name} ${a.toFixed(2)} x ${b.toFixed(2)}`);
+    if (LONG[r.kind] && L > LONG[r.kind] + 1e-6 && L / S > 2) strips.push({ kind: r.kind, what: `${d.id} ${r.name} ${a.toFixed(2)} x ${b.toFixed(2)}` });
   }
-  assert.deepEqual(strips, []);
+  assert.deepEqual(strips.map((q) => q.what), []);
+});
+
+// Ring 2 has houses the planner could not fit: a 45 m2 box, an eight-sided house with a small
+// front part. They get the simple cottage plan (living room, kitchen, bathroom, a bedroom if it fits).
+test('small or odd footprints get the simple cottage plan', () => {
+  const cell = (c) => JSON.parse(fs.readFileSync(new URL(`../docs/data/streets/${c.replace(',', '_')}.json`, import.meta.url), 'utf8'));
+  const doors = [
+    { id: '04c93d4be99f', x: -212.2, z: 39.1, nx: 0, nz: 1, kind: 0, street: 'Southwest Celebrity Street', cell: '-1,0', bi: 64, ring: 2 },
+    { id: '15e35279e4a1', x: 146.828, z: 458.05, nx: 0.0312, nz: -0.9995, kind: 0, street: 'Southwest Rosa Road', cell: '0,1', bi: 63, ring: 2 },
+  ];
+  for (const door of doors) {
+    const [d] = generateArea([{ door, building: cell(door.cell).b[door.bi] }]);
+    assert.ok(d.validation.ok, `${d.id}: ${d.validation.errors}`);
+    const kinds = d.plan.floors.flatMap((f) => f.rooms.map((r) => r.kind));
+    for (const k of ['living', 'kitchen', 'bathroom']) assert.ok(kinds.includes(k), `${d.id}: no ${k}`);
+    assert.match(d.validation.repairs.join(' '), /cottage plan/);
+  }
 });

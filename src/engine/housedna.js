@@ -545,7 +545,14 @@ function connect(floors, frontId, repairs) {
   const add = (p, forced) => {
     if (p.s) {
       const { w, kind } = doorWidth(p.A.r, p.B.r, p.s.len);
-      const c = (p.s.from + p.s.to) / 2;
+      let c = (p.s.from + p.s.to) / 2;
+      if (kind === 'door' && p.s.len >= w + 1.2) {
+        // near a corner, as in most houses: the rest of the wall stays free for furniture. The end
+        // nearer the middle of the room the door comes from (the shorter walk).
+        const lo = p.s.from + 0.15 + w / 2, hi = p.s.to - 0.15 - w / 2, a = p.A.r.rect;
+        const ca = p.s.wall === 'x' ? (a[1] + a[3]) / 2 : (a[0] + a[2]) / 2;
+        c = Math.abs(lo - ca) <= Math.abs(hi - ca) ? lo : hi;
+      }
       p.A.f.doors.push({ a: p.A.r.id, b: p.B.r.id, x: r2(p.s.wall === 'x' ? p.s.at : c), z: r2(p.s.wall === 'x' ? c : p.s.at), w, wall: p.s.wall, kind });
     }
     reached.add(p.B.r.id);
@@ -631,6 +638,30 @@ function exposure(poly, R, axis) {
     res.push(out / 9);
   }
   return res;
+}
+
+// Room ids (r0, r1... the main bedroom first) and names ("bedroom 2"); ensuites and rooms cut
+// from strips are entered only through their owner.
+function nameRooms(floors) {
+  let n = 0;
+  const count = {};
+  const NAMES = { living: 'living room', kitchen: 'kitchen', dining: 'dining room', family: 'family room', bedroom: 'bedroom', bathroom: 'bathroom', half_bath: 'half bath', laundry: 'laundry room', hall: 'hall', entry: 'entry', closet: 'closet', garage: 'garage', office: 'office', utility: 'utility room', storage: 'storage room', mudroom: 'mudroom', stairs: 'stairs' };
+  const order = (r) => (r.main ? -1 : 0);
+  for (const f of floors) {
+    f.rooms.sort((p, q) => order(p) - order(q));
+  }
+  const allRooms = floors.flatMap((f) => f.rooms);
+  for (const r of allRooms.filter((q) => q.main).concat(allRooms.filter((q) => !q.main))) {
+    r.id = `r${n++}`;
+    const base = r.label ?? (r.name && r.kind === 'closet' ? r.name : NAMES[r.kind]);
+    count[base] = (count[base] ?? 0) + 1;
+    r.name = count[base] > 1 ? `${base} ${count[base]}` : base;
+  }
+  for (const f of floors) for (const r of f.rooms) {
+    if (r.ensuiteOf) { const owner = allRooms.find((q) => q.main); if (owner) r.ensuiteOfId = owner.id; r.name = r.name.replace(/^bathroom( \d+)?$/, 'main bathroom'); }
+    if (r.kind === 'stairs') r.stairId = 's0';
+    if (r.annexOf) r.ensuiteOfId = r.annexOf.id; // only through the room it was cut from
+  }
 }
 
 function planHouse(g, a, rng, opt) {
@@ -832,26 +863,7 @@ function planHouse(g, a, rng, opt) {
   }
   for (const f of floors) snapToWalls(poly, f.rooms);
   splitStrips(floors, doorX);
-  // names and ids
-  let n = 0;
-  const count = {};
-  const NAMES = { living: 'living room', kitchen: 'kitchen', dining: 'dining room', family: 'family room', bedroom: 'bedroom', bathroom: 'bathroom', half_bath: 'half bath', laundry: 'laundry room', hall: 'hall', entry: 'entry', closet: 'closet', garage: 'garage', office: 'office', utility: 'utility room', storage: 'storage room', mudroom: 'mudroom', stairs: 'stairs' };
-  const order = (r) => (r.main ? -1 : 0);
-  for (const f of floors) {
-    f.rooms.sort((p, q) => order(p) - order(q));
-  }
-  const allRooms = floors.flatMap((f) => f.rooms);
-  for (const r of allRooms.filter((q) => q.main).concat(allRooms.filter((q) => !q.main))) {
-    r.id = `r${n++}`;
-    const base = r.label ?? (r.name && r.kind === 'closet' ? r.name : NAMES[r.kind]);
-    count[base] = (count[base] ?? 0) + 1;
-    r.name = count[base] > 1 ? `${base} ${count[base]}` : base;
-  }
-  for (const f of floors) for (const r of f.rooms) {
-    if (r.ensuiteOf) { const owner = allRooms.find((q) => q.main); if (owner) r.ensuiteOfId = owner.id; r.name = r.name.replace(/^bathroom( \d+)?$/, 'main bathroom'); }
-    if (r.kind === 'stairs') r.stairId = 's0';
-    if (r.annexOf) r.ensuiteOfId = r.annexOf.id; // only through the room it was cut from
-  }
+  nameRooms(floors);
   // a two-level plan must use its upper level (a split-level that did not split is a failed plan)
   if (floors[1] && !floors[1].rooms.some((r) => r.kind !== 'stairs')) return null;
   const sts = floors.map((f) => f.rooms.find((r) => r.kind === 'stairs'));
@@ -904,7 +916,7 @@ function splitStrips(floors, doorX) {
         const score = (x) => touch(x, ways) * 10 + touch(x, deps);
         // the best way in wins; a tie keeps the left end (-x) or the end nearer the street (+z)
         opts.sort((p, q) => score(q.keep) - score(p.keep) || (ax === 0 ? (p.a ? -1 : 1) : (p.a ? 1 : -1)));
-        const { keep, rest } = opts[0];
+        const { keep, rest, a: atA } = opts[0];
         r.rect = keep;
         const Ln = W(rest) * (ax === 0 ? 1 : 0) + Dp(rest) * ax, An = Ln * S;
         const open = touch(rest, ways.filter((q) => q !== owner).concat(CIRC.has(r.kind) ? [r] : [])) >= 0.95;
@@ -920,7 +932,20 @@ function splitStrips(floors, doorX) {
             const ens = (r.main && f.rooms.some((q) => q.ensuiteOf)) || f.rooms.some((q) => q.annexOf === r && q.kind === 'bathroom');
             if (!ens && Ln >= 2.0 && Math.min(S, Ln) >= 1.5 && An >= 3.5) n.kind = 'bathroom';
             else n.label = 'walk-in closet';
-          } else if (r.kind === 'bathroom' || r.kind === 'half_bath') n.label = 'linen closet';
+          } else if (r.kind === 'bathroom' || r.kind === 'half_bath') {
+            // A linen closet. A bathroom narrower than 1.6 m cannot be a way through (no path
+            // past the toilet): the closet needs a hall or a bedroom next to it for its door. If
+            // there is none, a short hall leads to the bathroom at the far end instead.
+            n.label = 'linen closet';
+            if (S < 1.6) {
+              delete n.annexOf;
+              if (touch(rest, f.rooms.filter((q) => q !== r && (CIRC.has(q.kind) || q.kind === 'bedroom'))) < 0.95) {
+                const cut = atA ? r2(e1 - t) : r2(e0 + t);
+                r.rect = atA ? part(cut, e1) : part(e0, cut);
+                n.kind = 'hall'; delete n.label; n.rect = atA ? part(e0, cut) : part(cut, e1);
+              }
+            }
+          }
           else if (r.kind === 'kitchen') { n.kind = Ln <= 2.6 ? 'closet' : 'storage'; n.label = 'pantry'; }
           else if (r.kind === 'laundry' || r.kind === 'utility') n.kind = 'storage';
         }
@@ -940,6 +965,63 @@ function splitStrips(floors, doorX) {
     const fam = floors.flatMap((f) => f.rooms).filter((q) => q.kind === 'family').sort((p, q) => area(q.rect) - area(p.rect))[0];
     if (fam) fam.kind = 'living';
   }
+}
+
+// A footprint too small or odd for the planner (a 45 m2 cottage, an eight-sided house): one
+// storey on the biggest rectangle at the front. Front band: living room at the door and the
+// kitchen; back band: bedroom and bathroom (a studio when no bedroom fits). Null if even that
+// does not fit. A small front part (an eight-sided house) is the entry, the rooms go behind it.
+function cottagePlan(g) {
+  const byArea = (p, q) => area(q) - area(p);
+  const fronts = g.rects.filter((r) => r[3] >= -1.8 && W(r) >= 1.2).sort(byArea);
+  let R = fronts.find((r) => W(r) >= 3.0 && area(r) >= 20) ?? null;
+  // a small part in front of it, nearer the street: the entry
+  let entry = R ? fronts.find((e) => e !== R && e[3] > R[3] + 0.5 && (shared(e, R)?.len ?? 0) >= 0.95) ?? null : null;
+  if (!R) {
+    // a small front part (an eight-sided house): an entry there, the rooms in the big rectangle behind
+    for (const e of fronts) {
+      const big = g.rects.filter((r) => r !== e && (shared(e, r)?.len ?? 0) >= 0.95).sort(byArea)[0];
+      if (big && area(big) > area(e)) { entry = e; R = big; break; }
+    }
+    R ??= fronts.find((r) => W(r) >= 3.0) ?? null;
+    if (!R) return null;
+  }
+  const D = entry ?? R;
+  const doorX = r2(clamp(0, D[0] + 0.6, D[2] - 0.6));
+  const w = W(R), d = Dp(R), rooms = entry ? [{ kind: 'entry', rect: entry.slice() }] : [];
+  const left = doorX - R[0] <= R[2] - doorX; // the door is in the left half
+  // a row of rooms across [z1, z2]: [kind, width] from the door side; the first keeps the rest
+  const row = (z1, z2, list, fromLeft) => {
+    const rest = w - sum(list.slice(1), (q) => q[1]);
+    let x = fromLeft ? R[0] : R[2];
+    list.forEach(([kind, wd], k) => {
+      const ww = k === 0 ? rest : wd;
+      const rect = fromLeft ? [x, z1, x + ww, z2] : [x - ww, z1, x, z2];
+      rooms.push({ kind, rect, ...(kind === 'bedroom' ? { main: true } : {}) });
+      x += fromLeft ? ww : -ww;
+    });
+  };
+  if (d >= 4.8) {
+    const dB = clamp(d * 0.45, 2.4, 3.4), zc = R[1] + dB;
+    const kw = clamp(w * 0.4, 2.4, 3.4), bw = clamp(5 / dB, 1.6, 2.4);
+    const kitchenFront = w - kw >= 3.0 && (entry || (left ? doorX + 0.5 <= R[2] - kw : doorX - 0.5 >= R[0] + kw));
+    row(zc, R[3], kitchenFront ? [['living'], ['kitchen', kw]] : [['living']], left);
+    const back = kitchenFront ? [['bathroom', bw]] : [['kitchen', kw], ['bathroom', bw]];
+    const bedW = w - sum(back, (q) => q[1]);
+    if (bedW >= 2.4 && bedW * dB >= 6.5) row(R[1], zc, [['bedroom'], ...back], !left);
+    else if (kitchenFront) row(R[1], zc, [['bathroom'], ['storage', Math.min(1.6, w - 1.6)]], !left);
+    else if (w >= kw + 1.6) row(R[1], zc, [['kitchen'], ['bathroom', bw]], !left);
+    else return null;
+  } else {
+    if (w < 7.0) return null;
+    const bw = clamp(5 / d, 1.6, 2.4), kw = 2.4;
+    if (!entry && (left ? doorX + 0.5 > R[2] - kw - bw : doorX - 0.5 < R[0] + kw + bw)) return null;
+    row(R[1], R[3], [['living'], ['kitchen', kw], ['bathroom', bw]], left);
+  }
+  const floors = [{ level: 0, y: 0, h: 2.44, rooms, doors: [], windows: [] }];
+  snapToWalls(g.poly, rooms);
+  nameRooms(floors);
+  return { floors, doorX, garage: null, garageWhy: 'no garage: a small house', repairs: ['small or odd footprint: the simple cottage plan'], leftover: [], prog: { pub: [], priv: [], beds: rooms.filter((q) => q.kind === 'bedroom').length }, frontRect: -1 };
 }
 
 // Front door, doors between rooms, outside doors and windows.
@@ -1195,6 +1277,8 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
   for (let k = 0; k < 4 && !P; k++) {
     P = planHouse(g, a, rngFor(`plan:${g.id}:${attempt}:${k}`), { flip: (attempt + k) % 2 === 1 });
     if (P && !finishPlan(g, L, P, rng)) P = null;
+    // a plan that lost its kitchen or bathroom is no plan
+    if (P && !['kitchen', 'bathroom'].every((kd) => P.floors.some((f) => f.rooms.some((r) => r.kind === kd)))) P = null;
     if (!P && k === 1 && a.stories === 2) {
       a.stories = 1; a.split_level = false; reasons.stories += '; the footprint is too small for a stair, so one storey';
       if (!STYLES[L.style].stories.includes(1)) {
@@ -1204,6 +1288,23 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
         const was = L.style;
         L.style = one[0] ?? 'ranch';
         reasons.style = `${L.style}: one storey in the end, so not a ${was.replace('_', ' ')}; the most common one-storey style of ${nb.period}`;
+      }
+    }
+  }
+  if (!P) {
+    P = cottagePlan(g);
+    if (P && !finishPlan(g, L, P, rng)) P = null;
+    if (P) {
+      reasons.plan = 'small or odd footprint: the simple cottage plan';
+      if (a.stories === 2) {
+        a.stories = 1; a.split_level = false; reasons.stories += '; a small house: one storey';
+        if (!STYLES[L.style].stories.includes(1)) {
+          const E = ERAS[nb.period].styles;
+          const one = Object.keys(E).filter((k2) => STYLES[k2].stories.includes(1) && STYLES[k2].roofs.some((r) => ROOFS[r].data === g.fp.roofCode)).sort((p2, q2) => E[q2] - E[p2] || (p2 < q2 ? -1 : 1));
+          const was = L.style;
+          L.style = one[0] ?? 'ranch';
+          reasons.style = `${L.style}: one storey in the end, so not a ${was.replace('_', ' ')}; the most common one-storey style of ${nb.period}`;
+        }
       }
     }
   }

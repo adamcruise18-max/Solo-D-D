@@ -1,0 +1,477 @@
+{
+ "sofa": {
+  "model": "fixtures/sofa",
+  "front": "+x",
+  "size": [
+   0.9,
+   0.8,
+   2
+  ],
+  "top": [
+   -0.146,
+   -0.001
+  ],
+  "sides": {
+   "+x": 13,
+   "-x": 57,
+   "+z": 38,
+   "-z": 38
+  }
+ },
+ "bed": {
+  "model": "fixtures/bed",
+  "front": "+x",
+  "size": [
+   2,
+   0.6,
+   1
+  ],
+  "top": [
+   -0.232,
+   0
+  ],
+  "sides": {
+   "+x": 54,
+   "-x": 42,
+   "+z": 114,
+   "-z": 109
+  }
+ },
+ "bench": {
+  "model": "fixtures/bench",
+  "front": "+x",
+  "size": [
+   0.592,
+   0.88,
+   2
+  ],
+  "top": [
+   -0.317,
+   0
+  ],
+  "sides": {
+   "+x": 26,
+   "-x": 49,
+   "+z": 30,
+   "-z": 30
+  }
+ },
+ "cabinet": {
+  "model": "fixtures/cabinet",
+  "front": "+x",
+  "size": [
+   0.6,
+   1.4,
+   1
+  ],
+  "top": [
+   0.16,
+   -0.06
+  ],
+  "sides": {
+   "+x": 90,
+   "-x": 22,
+   "+z": 37,
+   "-z": 37
+  }
+ },
+ "counter": {
+  "model": "fixtures/counter",
+  "front": "+x",
+  "size": [
+   0.7,
+   0.95,
+   2
+  ],
+  "top": [
+   0,
+   0
+  ],
+  "sides": {
+   "+x": 38,
+   "-x": 38,
+   "+z": 12,
+   "-z": 12
+  }
+ },
+ "dresser": {
+  "model": "fixtures/dresser",
+  "front": "+x",
+  "size": [
+   0.5,
+   1,
+   1.2
+  ],
+  "top": [
+   0.059,
+   -0.004
+  ],
+  "sides": {
+   "+x": 85,
+   "-x": 36,
+   "+z": 12,
+   "-z": 12
+  }
+ },
+ "rack": {
+  "model": "fixtures/rack",
+  "front": "+x",
+  "size": [
+   0.6,
+   1.9,
+   2.2
+  ],
+  "top": [
+   0,
+   0
+  ],
+  "sides": {
+   "+x": 132,
+   "-x": 132,
+   "+z": 32,
+   "-z": 32
+  }
+ },
+ "tub": {
+  "model": "fixtures/tub",
+  "front": "+x",
+  "size": [
+   0.8,
+   0.6,
+   1.7
+  ],
+  "top": [
+   -0.001,
+   -0.141
+  ],
+  "sides": {
+   "+x": 200,
+   "-x": 200,
+   "+z": 203,
+   "-z": 200
+  }
+ },
+ "fridge": {
+  "model": "fixtures/fridge",
+  "front": "+x",
+  "size": [
+   0.8,
+   1.8,
+   0.8
+  ],
+  "top": [
+   0.228,
+   0.071
+  ],
+  "sides": {
+   "+x": 108,
+   "-x": 84,
+   "+z": 72,
+   "-z": 72
+  }
+ },
+ "locker": {
+  "model": "fixtures/locker",
+  "front": "+x",
+  "size": [
+   0.5,
+   1.9,
+   1.6
+  ],
+  "top": [
+   0.424,
+   0.016
+  ],
+  "sides": {
+   "+x": 4752,
+   "-x": 432,
+   "+z": 108,
+   "-z": 108
+  }
+ },
+ "toilet": {
+  "model": "fixtures/toilet",
+  "front": "+x",
+  "size": [
+   0.78,
+   0.737,
+   0.511
+  ],
+  "top": [
+   -0.225,
+   0.067
+  ],
+  "sides": {
+   "+x": 27,
+   "-x": 58,
+   "+z": 28,
+   "-z": 30
+  }
+ },
+ "sink": {
+  "model": "fixtures/sink",
+  "front": "+x",
+  "size": [
+   0.55,
+   0.86,
+   0.76
+  ],
+  "top": [
+   -0.093,
+   -0.023
+  ],
+  "sides": {
+   "+x": 88,
+   "-x": 20,
+   "+z": 35,
+   "-z": 35
+  }
+ },
+ "washer": {
+  "model": "fixtures/washer",
+  "front": "+x",
+  "size": [
+   0.7,
+   0.98,
+   0.69
+  ],
+  "top": [
+   0.341,
+   -0.013
+  ],
+  "sides": {
+   "+x": 386,
+   "-x": 24,
+   "+z": 32,
+   "-z": 31
+  }
+ },
+ "dryer": {
+  "model": "fixtures/dryer",
+  "front": "+x",
+  "size": [
+   0.7,
+   0.98,
+   0.69
+  ],
+  "top": [
+   0.225,
+   -0.066
+  ],
+  "sides": {
+   "+x": 51,
+   "-x": 24,
+   "+z": 31,
+   "-z": 31
+  }
+ },
+ "dining_chair": {
+  "model": "props/dining_chair",
+  "front": "+z",
+  "size": [
+   0.391,
+   0.92,
+   0.391
+  ],
+  "top": [
+   0,
+   -0.317
+  ],
+  "sides": {
+   "+x": 43,
+   "-x": 42,
+   "+z": 26,
+   "-z": 49
+  }
+ },
+ "desk": {
+  "model": "fixtures/desk",
+  "front": "+z",
+  "size": [
+   2.4,
+   1.1,
+   0.8
+  ],
+  "top": [
+   0.128,
+   0.133
+  ],
+  "sides": {
+   "+x": 24,
+   "-x": 12,
+   "+z": 48,
+   "-z": 48
+  }
+ },
+ "table": {
+  "model": "fixtures/table",
+  "front": "+z",
+  "size": [
+   1.2,
+   0.75,
+   1.2
+  ],
+  "top": [
+   0.017,
+   0.015
+  ],
+  "sides": {
+   "+x": 26,
+   "-x": 24,
+   "+z": 24,
+   "-z": 24
+  }
+ },
+ "tv": {
+  "model": "props/tv",
+  "front": "+z",
+  "size": [
+   1.23,
+   0.817,
+   0.231
+  ],
+  "top": [
+   0,
+   0.057
+  ],
+  "sides": {
+   "+x": 24,
+   "-x": 24,
+   "+z": 12,
+   "-z": 12
+  }
+ },
+ "bookshelf": {
+  "model": "props/bookshelf",
+  "front": "+z",
+  "size": [
+   0.92,
+   2,
+   0.3
+  ],
+  "top": [
+   0.023,
+   0.018
+  ],
+  "sides": {
+   "+x": 24,
+   "-x": 24,
+   "+z": 125,
+   "-z": 100
+  }
+ },
+ "office_chair": {
+  "model": "props/office_chair",
+  "front": "+z",
+  "size": [
+   0.61,
+   1.106,
+   0.572
+  ],
+  "top": [
+   -0.001,
+   -0.172
+  ],
+  "sides": {
+   "+x": 175,
+   "-x": 171,
+   "+z": 24,
+   "-z": 21
+  }
+ },
+ "box_stack": {
+  "model": "props/box_stack",
+  "front": "+z",
+  "size": [
+   1.592,
+   1.172,
+   0.674
+  ],
+  "top": [
+   -0.01,
+   0.006
+  ],
+  "sides": {
+   "+x": 12,
+   "-x": 24,
+   "+z": 14,
+   "-z": 12
+  }
+ },
+ "wall_frame": {
+  "model": "props/wall_frame",
+  "front": "+z",
+  "size": [
+   0.787,
+   0.598,
+   0.034
+  ],
+  "top": [
+   0.002,
+   -0.005
+  ],
+  "sides": {
+   "+x": 108,
+   "-x": 108,
+   "+z": 678,
+   "-z": 711
+  }
+ },
+ "wall_clock": {
+  "model": "props/wall_clock",
+  "front": "+z",
+  "size": [
+   0.305,
+   0.305,
+   0.047
+  ],
+  "top": [
+   0.011,
+   0.336
+  ],
+  "sides": {
+   "+x": 112,
+   "-x": 112,
+   "+z": 3376,
+   "-z": 352
+  }
+ },
+ "potted_plant_dead": {
+  "model": "props/potted_plant_dead",
+  "front": "+z",
+  "size": [
+   0.251,
+   0.773,
+   0.285
+  ],
+  "top": [
+   0,
+   0
+  ],
+  "sides": {
+   "+x": 10,
+   "-x": 10,
+   "+z": 7,
+   "-z": 7
+  }
+ },
+ "lamp": {
+  "model": "props/lamp",
+  "front": "+z",
+  "size": [
+   0.29,
+   0.599,
+   0.335
+  ],
+  "top": [
+   0,
+   0
+  ],
+  "sides": {
+   "+x": 6,
+   "-x": 6,
+   "+z": 3,
+   "-z": 3
+  }
+ }
+}

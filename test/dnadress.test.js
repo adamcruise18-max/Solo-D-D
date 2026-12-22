@@ -55,11 +55,12 @@ test('furniture stands in its room, clear of walls, doors, windows and other fur
       assert.ok(Math.abs((p.base ?? 0) - r.y) < 1e-6, `${d.id} ${p.kind} on the wrong floor`);
     }
     F.forEach((a, k) => F.slice(k + 1).forEach((b) => {
-      if (a.base === b.base) assert.ok(!hit(foot(a), foot(b)), `${d.id} ${a.kind} in ${b.kind}`);
+      const stacked = Math.abs(b.y - (a.y + a.h)) < 1e-6 || Math.abs(a.y - (b.y + b.h)) < 1e-6; // a dryer on the washer
+      if (a.base === b.base && !stacked) assert.ok(!hit(foot(a), foot(b)), `${d.id} ${a.kind} in ${b.kind}`);
     }));
     // door gaps: 0.9 m into each room (0.55 m for a key piece that fits nowhere else: bed,
-    // fridge, counter, sofa, desk); the front door: 1.6 m wide, 2 m deep
-    const KEY = ['bed', 'fridge', 'counter', 'sofa', 'desk'];
+    // fridge, counter, sofa, desk, toilet, sink, washer, dryer); the front door: 1.6 m wide, 2 m deep
+    const KEY = ['bed', 'fridge', 'counter', 'sofa', 'desk', 'toilet', 'sink', 'washer', 'dryer'];
     for (const fl of d.plan.floors) {
       for (const o of fl.doors) {
         const h = o.w / 2;
@@ -83,8 +84,9 @@ test('furniture stands in its room, clear of walls, doors, windows and other fur
 });
 
 test('each room kind gets its furniture', () => {
-  const NEED = { bedroom: ['bed'], kitchen: ['counter', 'fridge'], bathroom: ['tub', 'cabinet'], living: ['sofa'], garage: ['rack', 'bench'], office: ['desk'], dining: ['table'] };
-  const ANY = { bathroom: true, garage: true };
+  // toilet, sink (vanity), washer and dryer: the library models made for this (2026-12-22)
+  const NEED = { bedroom: ['bed'], kitchen: ['counter', 'fridge'], bathroom: ['toilet', 'sink'], half_bath: ['toilet', 'sink'], laundry: ['washer', 'dryer'], living: ['sofa'], garage: ['rack', 'bench'], office: ['desk'], dining: ['table'] };
+  const ANY = { garage: true };
   dnas.forEach((d, i) => {
     const F = furn(lays[i]);
     for (const r of rooms(d)) {
@@ -127,4 +129,21 @@ test('stairs: steps climb from the lower floor to the upper floor', () => {
     for (const p of slab) assert.ok(!hit(foot(p), [x1, z1, x2, z2], 0.05), `${d.id} a ${p.kind} over the stairs`);
   });
   assert.ok(n >= 4);
+});
+
+test('upright dining chairs stand round the tables and face them', () => {
+  let n = 0;
+  lays.forEach((lay) => {
+    const tables = lay.parts.filter((p) => p.kind === 'table');
+    for (const c of lay.parts.filter((p) => p.kind === 'dining_chair')) {
+      n++;
+      assert.equal(c.model, 'props/dining_chair');
+      const t = tables.find((q) => q.base === c.base && Math.hypot(q.x - c.x, q.z - c.z) < Math.max(q.w, q.d) / 2 + 0.6);
+      assert.ok(t, `${lay.door}: a dining chair with no table`);
+      // the chair front (+z of the model) points at the table: (sin rot, cos rot)
+      const fx = Math.sin(c.rot), fz = Math.cos(c.rot), tx = t.x - c.x, tz = t.z - c.z;
+      assert.ok((fx * tx + fz * tz) / Math.hypot(tx, tz) > 0.99, `${lay.door}: a chair looks away from its table`);
+    }
+  });
+  assert.ok(n > 40, `only ${n} dining chairs`);
 });

@@ -130,7 +130,8 @@ def check_dna(lay, did, o):
                 assert not overlap(foot(f), foot(w)), ('in a wall', f['kind'], f['room'])
     for i, a in enumerate(furn):
         for b in furn[i + 1:]:
-            assert a['base'] != b['base'] or not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
+            stacked = abs(b['y'] - (a['y'] + a['h'])) < 1e-6 or abs(a['y'] - (b['y'] + b['h'])) < 1e-6  # a dryer on the washer
+            assert a['base'] != b['base'] or stacked or not overlap(foot(a), foot(b)), ('overlap', a['kind'], b['kind'])
     ex = lay['start']['x']  # the 1.6 x 2 m inside the front door is clear
     for p in [f for f in furn if f['base'] == 0] + [q for q in lay['parts'] if q['group'] == 'prop' and q['y'] == q['base'] == 0 and q['kind'] not in ('rug', 'clothes_pile', 'magazine', 'old_phone', 'paper_scatter', 'mail_pile')]:  # flat things may lie there
         assert not overlap(foot(p), (ex - 0.8, ex + 0.8, -2.0, 0.0), 0.0), ('blocks the door', p['kind'])
@@ -138,7 +139,7 @@ def check_dna(lay, did, o):
     assert len(det) == len(lay['parts'])
     floor = [p for p in det if p.get('poly')]  # the ground floor: the footprint in Blender x, y
     assert len(floor) == 1 and len(floor[0]['poly']) == len(dna['exterior']['footprint'])
-    up = [(p, q) for p, q in zip(lay['parts'], det) if p['group'] == 'fixture' and p['base'] > 0]
+    up = [(p, q) for p, q in zip(lay['parts'], det) if p['group'] == 'fixture' and p['base'] > 0 and p['y'] == p['base']]  # not a dryer on a washer
     assert all(abs(q['loc'][2] - (o[2] + p['base'] + I.FINISH_TOP)) < 1e-6 for p, q in up)  # on the upper floor
     assert len(I.parts(lay, o, 'whitebox')) == len([p for p in lay['parts'] if p['group'] != 'finish'])
     st = lay['start']  # E at the start point goes back out
