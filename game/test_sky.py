@@ -9,7 +9,7 @@ az = lambda d: deg(math.atan2(d[0], d[1])) % 360  # from north, to the east
 at = lambda day, h, m=0: day * 1440 + h * 60 + m
 
 # sunrise and sunset, minutes after midnight, from src/sun.js sunTimes(day)
-SUN_JS = {0: (443.52, 991.65), 27: (467.49, 990.09), 117: (375.26, 1101.52), 209: (264.62, 1202.66)}
+SUN_JS = {0: (442.75, 994.07), 27: (468.52, 990.70), 117: (373.12, 1104.31), 209: (262.75, 1203.67)}
 for day, (rise, sset) in SUN_JS.items():
     for want, sign in ((rise, 1), (sset, -1)):
         near = min(range(int(want) - 30, int(want) + 30), key=lambda m: abs(alt(sm.sun_dir(day * 1440 + m)) + 0.833))
