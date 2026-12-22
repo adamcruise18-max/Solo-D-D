@@ -251,12 +251,60 @@ def import_world(world, houses):
         if os.path.exists(p):
             before = set(bpy.data.objects)
             bpy.ops.import_scene.gltf(filepath=p)
-            for o in [o for o in bpy.data.objects if o not in before]:
-                if o.name.startswith(OLD_BUILDINGS):
-                    bpy.data.objects.remove(o)
-                else:
-                    wobjs.append(o)
+            new = [o for o in bpy.data.objects if o not in before]
+            old = [o for o in new if o.name.startswith(OLD_BUILDINGS)]
+            spots = [h for o in old for h in footprints(o)]
+            for o in old:
+                bpy.data.objects.remove(o)
+            wobjs += [o for o in new if o not in old]
+            if spots:
+                import build_ground as G
+                # The chimneys and roof units of the old buildings are props. Take them out
+                # with their buildings, or they float in the air.
+                G.clear(wobjs, spots, prefix='props', pad=0.6)
     return wobjs
+
+
+def hull(pts):
+    """Convex hull of 2D points, counter-clockwise (monotone chain)."""
+    pts = sorted(set(pts))
+    if len(pts) < 3:
+        return pts
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and ((out[-1][0] - out[-2][0]) * (p[1] - out[-2][1])
+                                     - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0])) <= 0:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+    return half(pts) + half(pts[::-1])
+
+
+def footprints(ob):
+    """Plan outline (game x, z) of each mesh island of an object: one per old building."""
+    me = ob.data
+    n = len(me.vertices)
+    if not n:
+        return []
+    co = np.empty(n * 3)
+    me.vertices.foreach_get('co', co)
+    M = np.array(ob.matrix_world)
+    co = co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+    ed = np.empty(len(me.edges) * 2, np.int64)
+    me.edges.foreach_get('vertices', ed)
+    root = list(range(n))
+    def f(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+    for a, b in ed.reshape(-1, 2):
+        root[f(a)] = f(b)
+    isl = {}
+    for i in range(n):
+        isl.setdefault(f(i), []).append((round(co[i, 0], 2), round(-co[i, 1], 2)))
+    return [h for h in (hull(v) for v in isl.values()) if len(h) >= 3]
 
 
 def game_ground(wobjs, sites, log=print):
