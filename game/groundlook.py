@@ -191,21 +191,10 @@ def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=None):
     if long_m is None:
         return gone, n
     co, flat = np.asarray(co, float), np.asarray(flat)
-    ci = np.repeat(isl, sizes)
-    P = co[flat]
-    k = int(isl.max()) + 1
-    lo = np.full((k, 3), np.inf)
-    hi = np.full((k, 3), -np.inf)
-    np.minimum.at(lo, ci, P)
-    np.maximum.at(hi, ci, P)
-    ext = hi - lo
-    lng = ~hit & (np.maximum(ext[:, 0], ext[:, 2]) > long_m) & (ext[:, 1] <= LONG_H)
-    fi = np.nonzero(lng[isl])[0]
+    fi = np.nonzero(_long_low(co, flat, sizes, isl, hit, long_m)[isl])[0]
     if not len(fi):
         return gone, n
-    first = np.cumsum(sizes) - sizes
-    sums = np.add.reduceat(P, first, axis=0)[fi]
-    c = sums / sizes[fi][:, None]
+    c = _centres(co, flat, sizes)[fi]
     fin = np.zeros(len(fi), bool)
     for poly in polys:
         q = np.asarray(poly, float)
@@ -221,6 +210,46 @@ def cut_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=None):
     gone = gone.copy()
     gone[fi[fin]] = True
     return gone, n + len(np.unique(isl[fi[fin]]))
+
+
+def _long_low(co, flat, sizes, isl, hit, long_m):
+    """Per island: longer than long_m in plan, at most LONG_H tall, and not taken whole."""
+    ci = np.repeat(isl, sizes)
+    P = co[flat]
+    k = int(isl.max()) + 1
+    lo = np.full((k, 3), np.inf)
+    hi = np.full((k, 3), -np.inf)
+    np.minimum.at(lo, ci, P)
+    np.maximum.at(hi, ci, P)
+    ext = hi - lo
+    return ~hit & (np.maximum(ext[:, 0], ext[:, 2]) > long_m) & (ext[:, 1] <= LONG_H)
+
+
+def _centres(co, flat, sizes):
+    """Mean corner of every face."""
+    first = np.cumsum(sizes) - sizes
+    return np.add.reduceat(co[flat], first, axis=0) / np.asarray(sizes)[:, None]
+
+
+def long_faces(co, flat, sizes, polys, keep=None, pad=0.0, long_m=8.0, near=25.0):
+    """Faces of long low islands (cut face by face) with a corner within `near` m of a polygon box."""
+    sizes = np.asarray(sizes)
+    if not len(sizes) or not polys:
+        return np.zeros(0, int)
+    co, flat = np.asarray(co, float), np.asarray(flat)
+    _, _, isl, hit = _cut_islands(co, flat, sizes, polys, keep, pad)
+    fi = np.nonzero(_long_low(co, flat, sizes, isl, hit, long_m)[isl])[0]
+    if not len(fi):
+        return fi
+    first = np.cumsum(sizes) - sizes
+    flo = np.minimum.reduceat(co[flat][:, [0, 2]], first, axis=0)[fi]
+    fhi = np.maximum.reduceat(co[flat][:, [0, 2]], first, axis=0)[fi]
+    ok = np.zeros(len(fi), bool)
+    for poly in polys:
+        q = np.asarray(poly, float)
+        lo, hi = q.min(0) - pad - near, q.max(0) + pad + near
+        ok |= (fhi >= lo).all(1) & (flo <= hi).all(1)
+    return fi[ok]
 
 
 def _cut_islands(co, flat, sizes, polys, keep, pad):

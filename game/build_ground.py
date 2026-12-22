@@ -9,12 +9,14 @@ or another scene build runs. Pure parts: game/groundlook.py.
     grade(objs, buildings, apron=4.0, bank=0.5) -> {'corners': n, 'max_cut': m}
     plan_polygon(place, pts), lot_polygon(place, lot)   (from groundlook)
 """
+import math
+
 import bmesh
 import numpy as np
 
 import build_yard
-from groundlook import (building_sites, classify, cut_faces, grade_heights, grass_at, keys_for, lot_polygon,  # noqa: F401
-                        lowest_under, plan_polygon, tree_faces, tree_points)
+from groundlook import (building_sites, classify, cut_faces, grade_heights, grass_at, keys_for, long_faces,  # noqa: F401
+                        lot_polygon, lowest_under, plan_polygon, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -115,6 +117,35 @@ def texture(objs, grass='grass_winter', root=None):
 LONG_M = 8.0  # m: long low props (fences) longer than this end at the lot edge (prefix props only)
 
 
+SPLIT_M = 1.0  # m: long props are cut face by face; their edges are split into pieces this long first
+
+
+def _split_long(ob, faces, step=SPLIT_M):
+    """Split the edges longer than step of these faces (polygon numbers) into pieces of at most step."""
+    if not len(faces):
+        return 0
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.faces.ensure_lookup_table()
+    by = {}
+    for i in faces:
+        for e in bm.faces[int(i)].edges:
+            n = math.ceil(e.calc_length() / step) - 1
+            if n > 0:
+                by.setdefault(n, set()).add(e)
+    done = 0
+    for n, es in sorted(by.items()):
+        es = [e for e in es if e.is_valid]
+        if es:
+            bmesh.ops.subdivide_edges(bm, edges=es, cuts=n, use_grid_fill=True)
+            done += len(es)
+    if done:
+        bm.to_mesh(ob.data)
+        ob.data.update()
+    bm.free()
+    return done
+
+
 def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto'):
     """Take out the islands of the named objects that stand in the polygons (game x, z)."""
     pre = (prefix,) if isinstance(prefix, str) else tuple(prefix)
@@ -125,6 +156,8 @@ def clear(objs, polys, keep=None, prefix='props', pad=0.0, long_m='auto'):
         if ob.type != 'MESH' or not ob.name.startswith(pre) or not len(ob.data.polygons):
             continue
         co, flat, sizes = _game_arrays(ob)
+        if long_m and _split_long(ob, long_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m)):
+            co, flat, sizes = _game_arrays(ob)
         _cut(ob, *cut_faces(co, flat, sizes, polys, keep=keep, pad=pad, long_m=long_m), tot)
     return tot
 
