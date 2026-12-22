@@ -5,6 +5,8 @@ Buildings with a prebuilt inside are home (ring 0) and every door of game/interi
 with a stage. Each inside is built at an origin under its street door (game/interiors.py frame:
 plan (x, y, z) -> Blender (ox + x, oy - z, oz + y)). Two insides that would touch get other
 depths, so no wall of one house shows in another."""
+import os
+
 import interiors as I
 
 GAP = 1.0     # metres kept free between two insides
@@ -113,7 +115,10 @@ class Plugins:
     """Optional modules of other threads (game/sky.py, game/look.py). call(fn, *args) runs fn in
     each module that has it. A module that raises is printed once and turned off."""
 
-    def __init__(self, names=PLUGINS):
+    def __init__(self, names=None):
+        if names is None:  # LL_PLUGINS=sky,look (default), 'sky', or 'none' (speed tests)
+            env = os.environ.get('LL_PLUGINS')
+            names = PLUGINS if env is None else tuple(n for n in env.split(',') if n and n != 'none')
         self.mods = {}
         for n in names:
             try:

@@ -4,6 +4,7 @@ screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in
 
     LL_AUTOPLAY=block  : 3 houses with pictures, then in and out of every house, then save inside
     LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
+    LL_AUTOPLAY=speed  : frame times at home, on the street at 5 houses and inside 3 (PC speed test)
 """
 import json
 import math
@@ -62,8 +63,23 @@ def _shot(name):
     bge.render.makeScreenshot(os.path.join(OUT, name + '.png'))
 
 
+_dt = []  # frame times (s) of the measure now running
+
+
+def _speed_plan(ring1):
+    P = [('vsync_off', None), ('wait_s', 20), ('measure', 'home street')]
+    for did in ring1[:5]:
+        P += [('door', did), ('wait_s', 3), ('measure', 'street ' + did)]
+    for did in ring1[:3]:
+        P += [('door', did), ('enter', did), ('wait_s', 3), ('measure', 'inside ' + did),
+              ('room', 0), ('wait_s', 2), ('measure', 'room ' + did), ('leave', None)]
+    return P + [('end', None)]
+
+
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
+    if os.environ.get('LL_AUTOPLAY') == 'speed':
+        return _speed_plan(ring1)
     P = [('wait', 90), ('fps', 'start'), ('shot', 'outside_home')]
     if os.environ.get('LL_AUTOPLAY') == 'resume':
         return [('wait', 60), ('check_resume', None), ('shot', 'resume_inside'), ('end', None)]
@@ -81,8 +97,15 @@ def _plan(m, sc):
 
 def step(m, sc):
     s = _s
+    now = time.perf_counter()
+    if s.get('last') is not None and s.get('measuring'):
+        _dt.append(now - s['last'])
+    s['last'] = now
     if s['plan'] is None:
         s['plan'] = _plan(m, sc)
+        s['rep']['look'] = os.environ.get('LL_LOOK', 'auto')
+        s['rep']['plugins'] = sorted(m._plugins.mods)
+        s['rep']['size'] = [bge.render.getWindowWidth(), bge.render.getWindowHeight()]
     if s['wait'] > 0:
         s['wait'] -= 1
         return
@@ -96,6 +119,23 @@ def step(m, sc):
     try:
         if act == 'wait':
             s['wait'] = arg
+        elif act == 'wait_s':
+            s['until'] = now + arg
+        elif act == 'vsync_off':
+            bge.render.setVsync(bge.render.VSYNC_OFF)
+        elif act == 'measure':  # 5 s of frame times where the player stands now
+            if not s.get('measuring'):
+                _dt.clear()
+                s['measuring'], s['until'] = True, now + float(os.environ.get('LL_SPEED_S', '5'))
+                s['i'] -= 1  # come back to this step when the 5 s are over
+            else:
+                s['measuring'] = False
+                d = sorted(_dt) or [0.0]
+                rep.setdefault('speed', []).append({
+                    'at': arg, 'frames': len(_dt), 'fps': round(len(_dt) / max(sum(_dt), 1e-6), 1),
+                    'avg_fps_bge': round(bge.logic.getAverageFrameRate(), 1),
+                    'ms_p50': round(1000 * d[len(d) // 2], 1), 'ms_p95': round(1000 * d[int(len(d) * .95)], 1),
+                    'ms_max': round(1000 * d[-1], 1)})
         elif act == 'fps':
             rep['fps'].append({'at': arg, 'fps': round(bge.logic.getAverageFrameRate(), 1)})
         elif act == 'shot':

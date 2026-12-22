@@ -105,4 +105,10 @@ assert H.search_prompt(rooms, o, (8.0, 22.0, -47.3), rs) == ('E  Search the bedr
 assert H.search_prompt(rooms, o, (8.0, 22.0, -50.0), rs) == ('The kitchen is searched', None)
 assert H.search_prompt(rooms, o, (8.0, 19.0, -50.0), rs) == (None, None)
 assert H.search_prompt(rooms, o, (8.0, 22.0, -50.0), None) == (None, None), 'home: no search'
+# 10. LL_PLUGINS picks the plug-ins (speed tests): 'none' loads none
+os.environ['LL_PLUGINS'] = 'none'
+assert H.Plugins().mods == {}
+os.environ['LL_PLUGINS'] = 'no_such_module_xyz'
+assert H.Plugins().mods == {}
+del os.environ['LL_PLUGINS']
 print('home block ok:', len(B), 'buildings,', len({o[2] for o in O.values()}), 'depths')
