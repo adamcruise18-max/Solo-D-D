@@ -644,7 +644,10 @@
      "r9",
      "r14"
     ],
-    "rise": 1.35
+    "rise": 1.35,
+    "up": "-x",
+    "landing": 0,
+    "risers": 8
    }
   ]
  },
@@ -866,7 +869,7 @@
   "hall closet"
  ],
  "scores": {
-  "max_similarity": 0.588,
+  "max_similarity": 0.533,
   "nearest": [
    {
     "id": "536b8cc0ec6e",
@@ -882,7 +885,7 @@
    },
    {
     "id": "e65b73b3fb7a",
-    "score": 0.41
+    "score": 0.38
    },
    {
     "id": "296c927b44ee",
@@ -890,7 +893,7 @@
    },
    {
     "id": "cd334234ae78",
-    "score": 0.421
+    "score": 0.426
    },
    {
     "id": "147bbcda6efe",
@@ -898,7 +901,7 @@
    },
    {
     "id": "07bdcbdfe078",
-    "score": 0.588
+    "score": 0.528
    },
    {
     "id": "68b399ed610e",
@@ -922,7 +925,7 @@
    },
    {
     "id": "598248505a91",
-    "score": 0.532
+    "score": 0.533
    },
    {
     "id": "dbb334081248",
@@ -930,12 +933,12 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.507,
-   "roof": 0.85,
-   "openings": 0.456,
-   "details": 0.788,
-   "materials": 0.25,
-   "proportions": 0.799,
+   "silhouette": 0.509,
+   "roof": 0.83,
+   "openings": 0.1,
+   "details": 0.769,
+   "materials": 0.4,
+   "proportions": 0.689,
    "colours": 0
   }
  },
@@ -944,7 +947,6 @@
   "errors": [],
   "warnings": [],
   "repairs": [
-   "no hall to r9 (stairs): door from r7 (kitchen)",
    "no hall to r4 (family): door from r1 (garage)",
    "r11 (bedroom) has no outside wall: made it a office"
   ]

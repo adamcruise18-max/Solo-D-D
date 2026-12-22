@@ -671,7 +671,7 @@
   "hall closet"
  ],
  "scores": {
-  "max_similarity": 0.644,
+  "max_similarity": 0.741,
   "nearest": [
    {
     "id": "fb37d3099257",
@@ -691,7 +691,7 @@
    },
    {
     "id": "07bdcbdfe078",
-    "score": 0.411
+    "score": 0.471
    },
    {
     "id": "dbbcb76258d7",
@@ -703,7 +703,7 @@
    },
    {
     "id": "cd334234ae78",
-    "score": 0.294
+    "score": 0.3
    },
    {
     "id": "598248505a91",
@@ -719,7 +719,7 @@
    },
    {
     "id": "e65b73b3fb7a",
-    "score": 0.606
+    "score": 0.741
    },
    {
     "id": "5fc6ffec2111",
@@ -735,12 +735,12 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.869,
-   "roof": 0.85,
-   "openings": 0.456,
-   "details": 0.467,
-   "materials": 0.4,
-   "proportions": 0.785,
+   "silhouette": 0.862,
+   "roof": 0.8,
+   "openings": 0.933,
+   "details": 0.494,
+   "materials": 0.75,
+   "proportions": 0.767,
    "colours": 0
   }
  },

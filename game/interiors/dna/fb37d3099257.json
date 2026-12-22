@@ -554,7 +554,7 @@
   "garage"
  ],
  "scores": {
-  "max_similarity": 0.69,
+  "max_similarity": 0.724,
   "nearest": [
    {
     "id": "dbb334081248",
@@ -562,7 +562,7 @@
    },
    {
     "id": "07bdcbdfe078",
-    "score": 0.393
+    "score": 0.454
    },
    {
     "id": "a35d08b1857a",
@@ -574,7 +574,7 @@
    },
    {
     "id": "cd334234ae78",
-    "score": 0.44
+    "score": 0.444
    },
    {
     "id": "dbbcb76258d7",
@@ -594,7 +594,7 @@
    },
    {
     "id": "e65b73b3fb7a",
-    "score": 0.641
+    "score": 0.724
    },
    {
     "id": "b6720a16d3f4",
@@ -618,13 +618,13 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.817,
+   "silhouette": 0.954,
    "roof": 0.8,
-   "openings": 0.671,
-   "details": 0.521,
+   "openings": 0.471,
+   "details": 0.961,
    "materials": 0.15,
-   "proportions": 0.974,
-   "colours": 0.7
+   "proportions": 0.961,
+   "colours": 0
   }
  },
  "validation": {

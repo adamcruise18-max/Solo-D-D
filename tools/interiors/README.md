@@ -2,15 +2,21 @@
 
 Plan: `design/interiors-pass-plan.md`. Stages per building: white box, basic models, detail, QA.
 
-    node tools/interiors/layout.mjs                 # game/interiors/home.json + order.json
+    node tools/interiors/dna.mjs                    # game/interiors/dna/<door id>.json (house DNA)
+    node tools/interiors/layout.mjs                 # home.json, houses/<door id>.json, order.json
     python game/test_interiors.py                   # layout checks (no bpy)
     python tools/interiors/render.py OUT --stage whitebox|basic|detail   # QA pictures (bpy 5.3, CPU Cycles)
-    python tools/interiors/render.py OUT --ring 1                    # a top picture of every ring 1 house
+    python tools/interiors/render.py OUT --ring 1                    # a top picture of each floor of every ring 1 house
+    python tools/interiors/render.py OUT --door ID [--top] [--rooms 'kitchen,bedroom']  # one house
     python tools/interiors/sync_assets.py LIBRARY   # fill git-ignored game/assets/ on a PC
 
 - `game/interiors/home.json`: ring 0. The part list from `buildHome()` (the rules' own plan),
   plus the room props of the web game (`sets.json`). Plan frame: door at x=0, z=0, the house
   goes to -z.
+- `game/interiors/houses/<door id>.json`: ring 1. A house with a DNA file is built from its own
+  plan by `dnadress.mjs`: walls cut by the plan's doors and windows (glass, outside door panels),
+  floors and ceilings per room, a straight stair flight, furniture by room kind. Same frame as
+  the DNA plan (front wall line z = 0, house to -z). Parts on an upper floor carry `base`.
 - `game/interiors/order.json`: the 413 building doors in the 3 x 3 cells round home, nearest
   first, with `ring` and `stage`. Ring 1 (the home cell) has 44.
 - `game/interiors.py`: plan to Blender maths, the part list per stage, door helpers. Pure Python.

@@ -450,15 +450,15 @@
   "bathroom"
  ],
  "scores": {
-  "max_similarity": 0.778,
+  "max_similarity": 0.69,
   "nearest": [
    {
     "id": "07bdcbdfe078",
-    "score": 0.419
+    "score": 0.478
    },
    {
     "id": "cd334234ae78",
-    "score": 0.341
+    "score": 0.345
    },
    {
     "id": "dbbcb76258d7",
@@ -470,7 +470,7 @@
    },
    {
     "id": "598248505a91",
-    "score": 0.417
+    "score": 0.418
    },
    {
     "id": "fb37d3099257",
@@ -478,7 +478,7 @@
    },
    {
     "id": "e65b73b3fb7a",
-    "score": 0.778
+    "score": 0.665
    },
    {
     "id": "296c927b44ee",
@@ -514,13 +514,13 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.828,
-   "roof": 1,
-   "openings": 0.5,
-   "details": 0.814,
-   "materials": 0.75,
-   "proportions": 0.986,
-   "colours": 0
+   "silhouette": 0.817,
+   "roof": 0.8,
+   "openings": 0.671,
+   "details": 0.521,
+   "materials": 0.15,
+   "proportions": 0.974,
+   "colours": 0.7
   }
  },
  "validation": {

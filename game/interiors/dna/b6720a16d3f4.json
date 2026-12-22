@@ -675,7 +675,7 @@
   "laundry room"
  ],
  "scores": {
-  "max_similarity": 0.649,
+  "max_similarity": 0.706,
   "nearest": [
    {
     "id": "d510c50c6b3d",
@@ -715,7 +715,7 @@
    },
    {
     "id": "07bdcbdfe078",
-    "score": 0.646
+    "score": 0.706
    },
    {
     "id": "296c927b44ee",
@@ -731,7 +731,7 @@
    },
    {
     "id": "cd334234ae78",
-    "score": 0.395
+    "score": 0.4
    },
    {
     "id": "598248505a91",
@@ -739,13 +739,13 @@
    }
   ],
   "by_part": {
-   "silhouette": 0.635,
-   "roof": 0.98,
-   "openings": 0.764,
-   "details": 0.479,
-   "materials": 0.75,
-   "proportions": 0.331,
-   "colours": 0
+   "silhouette": 0.865,
+   "roof": 0.96,
+   "openings": 0.528,
+   "details": 0.763,
+   "materials": 0,
+   "proportions": 0.969,
+   "colours": 0.15
   }
  },
  "validation": {
