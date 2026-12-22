@@ -96,5 +96,27 @@ class StreetEdge(unittest.TestCase):
         self.assertEqual(a['lot']['z0'], b['lot']['z0'])
 
 
+class Needles(unittest.TestCase):
+    def test_conifers_drop_needles(self):
+        for n in range(30):
+            y = Y.yard({'id': f'b:fir{n}', 'w': 12, 'd': 9, 'year': 1955, 'garage': 'right', 'garage_w': 5.5, 'door_x': 0})
+            firs = [p for p in y['parts'] if p['kind'] == 'plant' and p['species'] in Y.NEEDLE_TREES]
+            mats = {(round(p['x'], 3), round(p['z'], 3)) for p in y['parts'] if p.get('material') == 'needles'}
+            for f in firs:
+                self.assertIn((round(f['x'], 3), round(f['z'], 3)), mats)
+            if firs:
+                return
+        self.fail('no conifer in 30 old yards')
+
+    def test_needles_keep_other_values(self):
+        # Needle patches use no random draws: with no needle trees, the other parts are the same.
+        h = {'id': 'b:fir1', 'w': 12, 'd': 9, 'year': 1955}
+        with_n = [p for p in Y.yard(h)['parts'] if p.get('material') != 'needles']
+        keep, Y.NEEDLE_TREES = Y.NEEDLE_TREES, set()
+        try:
+            self.assertEqual(with_n, Y.yard(h)['parts'])
+        finally:
+            Y.NEEDLE_TREES = keep
+
 if __name__ == '__main__':
     unittest.main()

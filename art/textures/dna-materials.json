@@ -78,14 +78,12 @@
    "metal": 0
   },
   "stone_veneer": {
-   "set": "pavers/PavingStones128",
-   "alts": [],
+   "set": "stone_veneer/StoneVeneer_LL",
    "tile_m": 1.0,
    "tint": false,
    "cat": "stone",
    "metal": 0,
-   "missing": true,
-   "note": "stand-in until a stone veneer set is downloaded"
+   "note": "made set (tools/textures/procedural.py)"
   },
   "concrete": {
    "set": "concrete_tiltup/Concrete042A",
@@ -126,14 +124,12 @@
    "note": "tint = shingle colour; follows the slope"
   },
   "roof_shake": {
-   "set": "siding_shingle/WoodSiding013",
-   "alts": [],
+   "set": "roof_shake/CedarShake_LL",
    "tile_m": 1.0,
    "tint": false,
    "cat": "roofing",
    "metal": 0,
-   "missing": true,
-   "note": "stand-in: wall shingles"
+   "note": "made set (tools/textures/procedural.py)"
   },
   "roof_metal": {
    "set": "roof_metal/CorrugatedSteel005",
@@ -378,6 +374,14 @@
    "tint": false,
    "cat": "bark",
    "metal": 0
+  },
+  "needles": {
+   "set": "needles/PineNeedles_LL",
+   "tile_m": 1.0,
+   "tint": false,
+   "cat": "leaves",
+   "metal": 0,
+   "note": "ground under Douglas fir and cedar"
   }
  },
  "palettes": {

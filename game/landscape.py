@@ -28,6 +28,7 @@ TREE_GAP = {'douglas_fir': 5.0, 'western_red_cedar': 4.5, 'bigleaf_maple': 5.0} 
 TREE_GAP_DEFAULT = 3.0
 DRIVE_GAP = 2.0
 DOOR_GAP = 0.8
+NEEDLE_TREES = {'douglas_fir', 'western_red_cedar'}  # drop needle litter (ground key 'needles')
 SPECIES_BY_ERA = [  # (to year, weights): older lots keep native trees
     (1959, {'douglas_fir': 30, 'bigleaf_maple': 20, 'flowering_cherry': 15, 'japanese_maple': 10,
             'paper_birch': 10, 'western_red_cedar': 15}),
@@ -198,6 +199,9 @@ def yard(h, months=0):
         if t['bare']:
             parts.append({'kind': 'ground', 'material': 'leaves_wet', 'x': t['x'], 'z': t['z'],
                           'w': t['w'] * 1.2, 'd': t['d'] * 1.2, 'h': .01, 'rot': rnd.uniform(0, 180)})
+        elif t['species'] in NEEDLE_TREES:  # needle litter to the drip line; no random draw
+            parts.append({'kind': 'ground', 'material': 'needles', 'x': t['x'], 'z': t['z'],
+                          'w': t['w'] * .9, 'd': t['d'] * .9, 'h': .012, 'rot': (t['x'] * 37 + t['z'] * 11) % 180})
 
     # Back fence, gate side, hedges.
     if year >= 1970 and rnd.random() < .75 or year < 1970 and rnd.random() < .5:
