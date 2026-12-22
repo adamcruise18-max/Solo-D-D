@@ -53,13 +53,15 @@ def split_tris(pco, faces):
 
 class Palette(unittest.TestCase):
     def test_palette_is_the_street_builder_palette(self):
-        src = open(os.path.join(ROOT, 'src/render/streets/geometry.js'), encoding='utf8').read()
+        with open(os.path.join(ROOT, 'src/render/streets/geometry.js'), encoding='utf8') as f:
+            src = f.read()
         js = dict(re.findall(r'(\w+): col\(0x([0-9a-f]{6})\)', src))
         for name, (hexcol, _surface) in G.PALETTE.items():
             self.assertEqual(int(js[name], 16), hexcol, name)
 
     def test_surfaces_have_contract_keys(self):
-        mats = json.load(open(os.path.join(ROOT, 'art/textures/dna-materials.json'), encoding='utf8'))['materials']
+        with open(os.path.join(ROOT, 'art/textures/dna-materials.json'), encoding='utf8') as f:
+            mats = json.load(f)['materials']
         for surface, key in G.SURFACE_KEY.items():
             if key is not None:
                 self.assertIn(key, mats, surface)

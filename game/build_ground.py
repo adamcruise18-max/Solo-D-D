@@ -1,0 +1,111 @@
+"""World-cell ground textures, and the cut of props or old houses inside polygons.
+Spec: design/world-ground.md. bpy and bmesh only (no bpy.ops), so it runs where make_blend.py
+or another scene build runs. Pure parts: game/groundlook.py.
+
+    texture(objs, grass='grass_winter', root=None) -> {contract key or None: faces}
+    clear(objs, polys, keep=None, prefix='props', pad=0.0) -> {'islands': n, 'faces': n}
+    plan_polygon(place, pts), lot_polygon(place, lot)   (from groundlook)
+"""
+import bmesh
+import numpy as np
+
+import build_yard
+from groundlook import classify, cut_faces, keys_for, lot_polygon, plan_polygon  # noqa: F401
+
+OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
+
+
+def _loops(me):
+    """Loop numbers of all faces, face after face, and corners per face."""
+    n = len(me.polygons)
+    starts = np.empty(n, np.int64)
+    sizes = np.empty(n, np.int64)
+    me.polygons.foreach_get('loop_start', starts)
+    me.polygons.foreach_get('loop_total', sizes)
+    first = np.cumsum(sizes) - sizes
+    order = np.repeat(starts, sizes) + (np.arange(int(sizes.sum())) - np.repeat(first, sizes))
+    return order, sizes
+
+
+def _verts(me):
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get('co', co)
+    return co.reshape(-1, 3)
+
+
+def _game_arrays(ob):
+    """Object -> (co in game metres: x east, y up, z south; corners face after face; sizes)."""
+    me = ob.data
+    order, sizes = _loops(me)
+    vi = np.empty(len(me.loops), np.int64)
+    me.loops.foreach_get('vertex_index', vi)
+    M = np.array(ob.matrix_world)
+    co = _verts(me) @ M[:3, :3].T + M[:3, 3]
+    return np.c_[co[:, 0], co[:, 2], -co[:, 1]], vi[order], sizes
+
+
+def texture(objs, grass='grass_winter', root=None):
+    """Library ground materials by vertex colour, and top-view UVs in object metres."""
+    out = {}
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith('ground'):
+            continue
+        me = ob.data
+        ca = me.color_attributes.get('Color') or (me.color_attributes[0] if len(me.color_attributes) else None)
+        if ca is None or not len(me.polygons):
+            continue
+        order, sizes = _loops(me)
+        vi = np.empty(len(me.loops), np.int64)
+        me.loops.foreach_get('vertex_index', vi)
+        cols = np.empty(len(ca.data) * 4)
+        ca.data.foreach_get('color', cols)  # linear for byte and float colours
+        cols = cols.reshape(-1, 4)[:, :3]
+        corner = cols[order] if ca.domain == 'CORNER' else cols[vi[order]]
+        first = np.cumsum(sizes) - sizes
+        face = np.add.reduceat(corner, first, axis=0) / sizes[:, None]
+        keys = keys_for(classify(face), grass)
+        if not len(me.materials):
+            me.materials.append(None)
+        cur = np.empty(len(me.polygons), np.int64)
+        me.polygons.foreach_get('material_index', cur)
+        slot = {}
+        for key in sorted({k for k in keys if k}):
+            mat = build_yard.ground_mat(key, root)
+            names = [m.name if m else None for m in me.materials]
+            if mat.name not in names:
+                me.materials.append(mat)
+                names.append(mat.name)
+            slot[key] = names.index(mat.name)
+        new = np.array([slot[k] if k else c for k, c in zip(keys, cur)], np.int64)
+        me.polygons.foreach_set('material_index', new)
+        uv = me.uv_layers.get('UVMap') or me.uv_layers.new(name='UVMap')
+        me.uv_layers.active = uv
+        uv.active_render = True
+        uv.data.foreach_set('uv', _verts(me)[vi][:, :2].ravel())
+        me.update()
+        for k in keys:
+            out[k] = out.get(k, 0) + 1
+    return out
+
+
+def clear(objs, polys, keep=None, prefix='props', pad=0.0):
+    """Take out the islands of the named objects that stand in the polygons (game x, z)."""
+    pre = (prefix,) if isinstance(prefix, str) else tuple(prefix)
+    tot = {'islands': 0, 'faces': 0}
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith(pre) or not len(ob.data.polygons):
+            continue
+        co, flat, sizes = _game_arrays(ob)
+        gone, n = cut_faces(co, flat, sizes, polys, keep=keep, pad=pad)
+        if not n:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(gone)[0]], context='FACES')
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.update()
+        tot['islands'] += n
+        tot['faces'] += int(gone.sum())
+    return tot
