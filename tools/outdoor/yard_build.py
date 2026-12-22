@@ -2,7 +2,7 @@
 
     python tools/outdoor/yard_build.py SHELL_DIR DNA_DIR OUT_DIR [--months 0] [--samples 24]
         [--size 1400] [--only id,id] [--views id,id] [--no-render] [--world game/world] [--blend name]
-        [--outside game/interiors/outside] [--game-look [--grass]]
+        [--outside game/interiors/outside] [--game-look [--grass]] [--aerial]
 
 SHELL_DIR: white-box shells (/mnt/project-files/blender/houses/ring1: <id>.glb + manifest.json).
 Buildings that are not houses (manifest 'use' shop, office, school, portable, civic) read their
@@ -12,7 +12,8 @@ apply the Texture DNA materials (game/build_exterior.apply), make the yard (game
 with the lot front at the map street edge, drop yard parts that land in another house or on a
 road, and build it on the lidar ground (game/build_yard.py). Writes houses_ring1.blend,
 yards_check.json and QA renders (overview + close views, overcast, CPU Cycles). --game-look: ground
-library materials and new street trees as in the game (game/build_homeblock.py); --grass adds 3D grass.
+library materials and new street trees as in the game (game/build_homeblock.py); --grass adds 3D grass. --aerial adds a
+view from above of each close-view lot.
 """
 import json
 import math
@@ -524,6 +525,11 @@ def main():
         front = to_world(pl, 1, .8)  # just in front of the front wall: the lines of sight end here
         eye = clear_eye(sc, eyes, Vector((front[0], -front[1], gfn(*front) + 2.2)))
         shots.append((f"house_{h['id']}", camera(sc, 'cam_' + h['id'], tuple(eye), tuple(at), 26)))
+        if '--aerial' in sys.argv:  # a view from above, to see the whole lot
+            r = 16 if h.get('use', 'house') == 'house' else 30
+            e, a2 = to_world(pl, -.5 * r, fz + r), to_world(pl, 0, -.3 * r)
+            shots.append((f"aerial_{h['id']}", camera(sc, 'cama_' + h['id'], (e[0], -e[1], gfn(*e) + .8 * r),
+                                                       (a2[0], -a2[1], gfn(*a2) + 1), 30)))
     for name, cam in shots:
         sc.camera = cam
         sc.render.filepath = os.path.join(out, f'{name}.png')
