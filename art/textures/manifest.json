@@ -762,6 +762,54 @@
    "res": "1024",
    "note": "made; all leaf cards in one atlas (4 x 2 sets, tools/textures/foliage.py ATLAS)",
    "lum_linear": null
+  },
+  {
+   "key": "cmu_split",
+   "assetId": "CMUSplit_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, split-face concrete block in running bond; tile 0.8128 m (2 x 4 blocks); same files in photo/ and toon/",
+   "lum_linear": 0.5314
+  },
+  {
+   "key": "roof_tpo",
+   "assetId": "RoofTPO_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, TPO single-ply roof membrane, 3 m sheets with a welded lap, dirt and dry ponding rings; same files in photo/ and toon/",
+   "lum_linear": 0.495
+  },
+  {
+   "key": "roof_standing_seam",
+   "assetId": "StandingSeam_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, standing seam metal, 45 cm pans; near white for tint; same files in photo/ and toon/",
+   "lum_linear": 0.7151
+  },
+  {
+   "key": "rollup_door",
+   "assetId": "RollupDoor_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, rolling steel door, 40 slats and a bottom bar; UV 0..1 = one door; near white for tint; same files in photo/ and toon/",
+   "lum_linear": 0.5699
+  },
+  {
+   "key": "alu_anodized",
+   "assetId": "BrushedAlu_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, brushed aluminium (storefront frames, caps, metal doors, sign panels); near white for tint; same files in photo/ and toon/",
+   "lum_linear": 0.7254
+  },
+  {
+   "key": "awning_canvas",
+   "assetId": "Canvas_LL",
+   "source": "tools/textures/procedural.py",
+   "res": "1024",
+   "note": "made, awning canvas, plain weave with rain streaks; near white for tint; same files in photo/ and toon/",
+   "lum_linear": 0.6736
   }
  ],
  "default_look": "photo"

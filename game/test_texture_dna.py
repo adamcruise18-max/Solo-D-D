@@ -29,6 +29,23 @@ class Contract(unittest.TestCase):
                 self.assertRegex(c, r'^#[0-9a-f]{6}$', name)
 
 
+    def test_kind_rules_use_known_keys(self):
+        mats = T.contract()['materials']
+        for use in ('shop', 'office', 'school', 'civic', 'portable'):
+            for year in range(1900, 2031, 5):
+                r = T.era_rule_kind(use, year)
+                self.assertLessEqual(r['from'], year)
+                for k in list(r['walls']) + list(r['roof_flat']) + list(r['roof_pitched']):
+                    self.assertIn(k, mats, use)
+
+    def test_kind_palettes_are_hex(self):
+        for use in ('shop', 'office', 'school', 'civic', 'portable'):
+            name, p = T.palette_kind(use)
+            for part in ('body', 'block', 'trim', 'door', 'sign', 'awning', 'rollup'):
+                for c in p[part]:
+                    self.assertRegex(c, r'^#[0-9a-f]{6}$', f'{name} {part}')
+
+
 class Dna(unittest.TestCase):
     H = {'id': 'b:test1', 'year': 1976, 'condition': .3}
 
@@ -92,6 +109,88 @@ class Dna(unittest.TestCase):
 
 
 FROZEN_WALL_UV = [0.829, 0.506]  # value before porch and chimney were added
+
+# Houses of many kinds; the hash is their Texture DNA before the rules for other buildings came.
+HOUSES = [
+    {'id': 'b:h1', 'year': 1925, 'condition': .7},
+    {'id': 'b:h2', 'year': 1958, 'condition': .2, 'walls': {'primary': 'brick_veneer', 'accent': 'siding_lap_wood'}},
+    {'id': 'b:h3', 'year': 1976, 'condition': .5, 'roof': {'material': 'roof_shake'},
+     'renovations': [{'year': 1998, 'what': 'reside', 'material': 'siding_lap_vinyl'}], 'avoid_colors': ['#97a585']},
+    {'id': 'b:h4', 'year': 1994, 'condition': .1, 'renovations': [{'year': 2015, 'what': 'reroof'}],
+     'north_faces': ['north', 2]},
+    {'id': 'b:h5', 'year': 2011, 'condition': .9, 'use': 'house'},
+]
+HOUSES_HASH = 'b40806d3640d'
+
+
+def kind(use, **kw):
+    return dict({'id': f'b:k_{use}', 'use': use, 'year': 1985, 'condition': .4, 'walls': None, 'roof': None}, **kw)
+
+
+class Kinds(unittest.TestCase):
+    def test_houses_do_not_change(self):
+        import hashlib
+        h = hashlib.sha256()
+        for house in HOUSES:
+            for months in (0, 6, 30):
+                h.update(json.dumps(T.texture_dna(house, months), sort_keys=True).encode())
+        self.assertEqual(h.hexdigest()[:12], HOUSES_HASH)
+        self.assertNotIn('sign', T.texture_dna(HOUSES[4])['surfaces'])  # 'house' is not a kind
+
+    def test_shop_parts(self):
+        d = T.texture_dna(kind('shop'))
+        s = d['surfaces']
+        r = T.era_rule_kind('shop', 1985)
+        self.assertEqual(d['use'], 'shop')
+        self.assertIn(s['wall_primary']['material'], r['walls'])
+        self.assertEqual(d['roof_shape'], 'flat')
+        self.assertIn(s['roof']['material'], ('roof_membrane', 'roof_tpo'))
+        self.assertEqual(s['trim']['material'], 'alu_anodized')
+        self.assertEqual(s['door']['material'], 'alu_anodized')
+        self.assertEqual(s['garage_door']['material'], 'rollup_door')
+        self.assertEqual(s['sign']['material'], 'sign_panel')
+        self.assertIn(s['awning']['material'], ('awning_canvas', 'roof_standing_seam'))
+        self.assertTrue(set(s) <= set(T.SURFACES))
+
+    def test_same_building_same_dna(self):
+        self.assertEqual(T.texture_dna(kind('school')), T.texture_dna(kind('school')))
+
+    def test_school_and_civic_doors_are_painted_metal(self):
+        for use in ('school', 'civic', 'portable'):
+            self.assertEqual(T.texture_dna(kind(use))['surfaces']['door']['material'], 'door_metal')
+
+    def test_wood_walls_get_painted_trim(self):
+        d = T.texture_dna(kind('civic', walls={'primary': 'siding_lap_wood'}))
+        self.assertEqual(d['surfaces']['wall_primary']['material'], 'siding_lap_wood')
+        self.assertEqual(d['why']['wall_primary'], 'from DNA')
+        self.assertEqual(d['surfaces']['trim']['material'], 'trim_paint')
+
+    def test_block_walls_use_block_colours(self):
+        d = T.texture_dna(kind('shop', walls={'primary': 'cmu_split'}))
+        self.assertIn(d['colors']['block'], T.palette_kind('shop')[1]['block'])
+
+    def test_flat_roof_uses_the_last_new_roof(self):
+        old = T.texture_dna(kind('shop', year=1960, renovations=[{'year': 1972, 'what': 'reroof'}]))
+        self.assertEqual(old['surfaces']['roof']['material'], 'roof_membrane')  # 1960-1979: gravel only
+        self.assertEqual(old['roof_age'], 2026 - 1972)
+        new = T.texture_dna(kind('shop', year=1960, renovations=[{'year': 2012, 'what': 'reroof'}]))
+        self.assertIn('2012', new['why']['roof'])
+
+    def test_pitched_roof_from_the_dna_shape(self):
+        d = T.texture_dna(kind('shop', roof_shape='pitched'))
+        self.assertIn(d['surfaces']['roof']['material'], T.era_rule_kind('shop', 1985)['roof_pitched'])
+        self.assertEqual(T.texture_dna(kind('civic'))['roof_shape'], 'pitched')
+
+    def test_office_shares_shop_rules(self):
+        self.assertIs(T.era_rule_kind('office', 1985), T.era_rule_kind('shop', 1985))
+
+    def test_roof_is_flat(self):
+        self.assertTrue(T.roof_is_flat({'type': 'flat'}))
+        self.assertTrue(T.roof_is_flat({'type': 'gable', 'pitch_deg': 2}))
+        self.assertFalse(T.roof_is_flat({'type': 'hip', 'pitch_deg': 25}))
+
+    def test_portable_ramp_is_painted_wood(self):
+        self.assertEqual(T.texture_dna(kind('portable'))['surfaces']['porch']['material'], 'trim_paint')
 
 
 if __name__ == '__main__':
