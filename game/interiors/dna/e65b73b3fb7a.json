@@ -34,7 +34,7 @@
   "driveway_side": "right"
  },
  "arch": {
-  "style": "ranch",
+  "style": "traditional",
   "era": {
    "built": 1974,
    "period": "1965-1980",
@@ -78,42 +78,45 @@
    "type": "gable",
    "pitch_deg": 25,
    "ridge": "x",
-   "overhang_m": 0.5,
+   "overhang_m": 0.4,
    "material": "roof_comp",
-   "colour": "#3b3b3a",
+   "colour": "#3f4448",
    "dormers": 0,
    "chimney": null,
    "skylights": 0,
    "gutters": true,
    "solar": false
   },
-  "symmetry": "asymmetric",
+  "symmetry": "near",
   "materials": {
    "primary": "siding_lap_vinyl",
    "secondary": null,
    "accent": null
   },
   "colours": {
-   "family": "green",
-   "wall": "#4f5d4a",
-   "trim": "#d9d2bd",
-   "door": "#2e2a24"
+   "family": "cream",
+   "wall": "#cbbf9f",
+   "trim": "#4a4038",
+   "door": "#5a2e24"
   },
   "windows": {
-   "style": "slider",
+   "style": "double_hung",
    "frame": "vinyl",
    "shutters": false,
    "grids": "none"
   },
   "entrance": {
-   "type": "recessed",
-   "door_style": "three_light",
+   "type": "covered_stoop",
+   "door_style": "flush",
    "covered": true,
    "x": 0,
    "z": 0,
    "w": 0.9,
    "steps": 3,
-   "porch": null
+   "porch": [
+    4.41,
+    1.2
+   ]
   },
   "garage": {
    "type": "attached",
@@ -126,7 +129,7 @@
    ],
    "door_wall": 2
   },
-  "decoration": 0.26,
+  "decoration": 0.44,
   "renovations": [
    {
     "year": 2006,
@@ -145,18 +148,18 @@
    {
     "year": 2013,
     "what": "siding",
-    "from": "siding_lap_vinyl",
+    "from": "siding_lap_wood",
     "to": "siding_lap_vinyl"
    }
   ],
   "condition": {
-   "maintenance": 0.85,
-   "weathering": 0.3
+   "maintenance": 0.86,
+   "weathering": 0.29
   },
   "value": "economical",
   "landscape": {
    "lawn": "front_back",
-   "trees": 2,
+   "trees": 3,
    "shrubs": 5,
    "beds": 1,
    "fence": "back",
@@ -165,9 +168,9 @@
   },
   "reasons": {
    "stories": "map height 4.6 m less roof rise 1.7 m: walls 2.9 m, one storey",
-   "style": "ranch: 1965-1980 mix, less of what the street has already; fits one storey and a gabled roof",
+   "style": "traditional: 1965-1980 mix, less of what the street has already; fits one storey and a gabled roof",
    "era": "no year-built data: no street name: built 1965-1980 (no year-built data yet); this house about 1974",
-   "materials": "siding lap vinyl: common for ranch in 1965-1980 (new siding in a remodel)",
+   "materials": "siding lap vinyl: common for traditional in 1965-1980 (new siding in a remodel)",
    "size": "56 m2 (603 ft2) heated: small, 1 bedroom",
    "roof": "map roof gabled: gable; pitch 25 deg from rise 1.7 m over 7.3 m",
    "garage": "no garage wing: a 1-car bay at the end of the main block, away from the door"
@@ -309,7 +312,7 @@
       "w": 1.2,
       "h": 1.2,
       "sill": 0.85,
-      "kind": "slider",
+      "kind": "double_hung",
       "wall": "z"
      },
      {
@@ -319,7 +322,7 @@
       "w": 0.8,
       "h": 0.5,
       "sill": 1.5,
-      "kind": "slider",
+      "kind": "double_hung",
       "wall": "x"
      },
      {
@@ -329,7 +332,7 @@
       "w": 0.7,
       "h": 1,
       "sill": 1.05,
-      "kind": "slider",
+      "kind": "double_hung",
       "wall": "x"
      },
      {
@@ -339,7 +342,7 @@
       "w": 1.8,
       "h": 1.3,
       "sill": 0.75,
-      "kind": "slider",
+      "kind": "double_hung",
       "wall": "z"
      },
      {
@@ -349,7 +352,7 @@
       "w": 0.89,
       "h": 1.3,
       "sill": 0.75,
-      "kind": "slider",
+      "kind": "double_hung",
       "wall": "z"
      },
      {
@@ -359,7 +362,7 @@
       "w": 0.6,
       "h": 0.6,
       "sill": 1.4,
-      "kind": "slider",
+      "kind": "double_hung",
       "wall": "x"
      }
     ]
@@ -394,9 +397,9 @@
    "type": "gable",
    "pitch_deg": 25,
    "ridge_deg": 0,
-   "overhang_m": 0.5,
+   "overhang_m": 0.4,
    "material": "roof_comp",
-   "colour": "#3b3b3a",
+   "colour": "#3f4448",
    "parts": [
     {
      "rect": [
@@ -418,7 +421,7 @@
     "w": 1.2,
     "h": 1.2,
     "sill": 0.85,
-    "style": "slider"
+    "style": "double_hung"
    },
    {
     "wall": 3,
@@ -427,7 +430,7 @@
     "w": 0.8,
     "h": 0.5,
     "sill": 1.5,
-    "style": "slider"
+    "style": "double_hung"
    },
    {
     "wall": 1,
@@ -436,7 +439,7 @@
     "w": 0.7,
     "h": 1,
     "sill": 1.05,
-    "style": "slider"
+    "style": "double_hung"
    },
    {
     "wall": 2,
@@ -445,7 +448,7 @@
     "w": 1.8,
     "h": 1.3,
     "sill": 0.75,
-    "style": "slider"
+    "style": "double_hung"
    },
    {
     "wall": 2,
@@ -454,7 +457,7 @@
     "w": 0.89,
     "h": 1.3,
     "sill": 0.75,
-    "style": "slider"
+    "style": "double_hung"
    },
    {
     "wall": 1,
@@ -463,7 +466,7 @@
     "w": 0.6,
     "h": 0.6,
     "sill": 1.4,
-    "style": "slider"
+    "style": "double_hung"
    }
   ],
   "doors": [
@@ -506,7 +509,14 @@
     "kind": "garage"
    }
   },
-  "porch": null,
+  "porch": {
+   "wall": 2,
+   "from": 4.41,
+   "to": 7.01,
+   "depth": 1.2,
+   "roof": true,
+   "steps": 3
+  },
   "chimney": null,
   "dormers": []
  },
@@ -518,76 +528,76 @@
   "garage"
  ],
  "scores": {
-  "max_similarity": 0.778,
+  "max_similarity": 0.724,
   "nearest": [
    {
     "id": "cd334234ae78",
-    "score": 0.415
+    "score": 0.291
    },
    {
     "id": "8d45334d1ee1",
-    "score": 0.357
+    "score": 0.493
    },
    {
     "id": "07bdcbdfe078",
-    "score": 0.42
+    "score": 0.472
    },
    {
     "id": "a35d08b1857a",
-    "score": 0.778
+    "score": 0.665
    },
    {
     "id": "68b399ed610e",
-    "score": 0.459
+    "score": 0.413
    },
    {
     "id": "296c927b44ee",
-    "score": 0.584
+    "score": 0.448
    },
    {
     "id": "e37d638fd039",
-    "score": 0.489
+    "score": 0.401
    },
    {
     "id": "c8827ee62c4b",
-    "score": 0.471
+    "score": 0.388
    },
    {
     "id": "536b8cc0ec6e",
-    "score": 0.767
+    "score": 0.721
    },
    {
     "id": "147bbcda6efe",
-    "score": 0.354
+    "score": 0.426
    },
    {
     "id": "dbbcb76258d7",
-    "score": 0.333
+    "score": 0.22
    },
    {
     "id": "598248505a91",
-    "score": 0.379
+    "score": 0.428
    },
    {
     "id": "fb37d3099257",
-    "score": 0.641
+    "score": 0.724
    },
    {
     "id": "5092f1fdb6c0",
-    "score": 0.41
+    "score": 0.38
    },
    {
     "id": "b691bde97b72",
-    "score": 0.622
+    "score": 0.539
    }
   ],
   "by_part": {
-   "silhouette": 0.828,
-   "roof": 1,
-   "openings": 0.5,
-   "details": 0.814,
-   "materials": 0.75,
-   "proportions": 0.986,
+   "silhouette": 0.954,
+   "roof": 0.8,
+   "openings": 0.471,
+   "details": 0.961,
+   "materials": 0.15,
+   "proportions": 0.961,
    "colours": 0
   }
  },
@@ -600,14 +610,14 @@
  "texture": {
   "id": "e65b73b3fb7a",
   "year": 1974,
-  "condition": 0.85,
+  "condition": 0.86,
   "walls": {
    "primary": "siding_lap_vinyl",
    "accent": null
   },
   "roof": {
    "material": "roof_comp",
-   "colour": "#3b3b3a"
+   "colour": "#3f4448"
   },
   "renovations": [
    {
@@ -640,6 +650,6 @@
   "garage": "right",
   "garage_w": 3.6,
   "door_x": 0,
-  "upkeep": 0.85
+  "upkeep": 0.86
  }
 }

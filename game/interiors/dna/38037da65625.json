@@ -896,7 +896,7 @@
   "office"
  ],
  "scores": {
-  "max_similarity": 0.747,
+  "max_similarity": 0.748,
   "nearest": [
    {
     "id": "2e281c7a54a4",
@@ -932,7 +932,7 @@
    },
    {
     "id": "b3c242694f6a",
-    "score": 0.747
+    "score": 0.748
    },
    {
     "id": "64b495c6e366",
@@ -962,7 +962,7 @@
   "by_part": {
    "silhouette": 0.822,
    "roof": 0.86,
-   "openings": 0.957,
+   "openings": 0.969,
    "details": 0.847,
    "materials": 0.4,
    "proportions": 0.585,

@@ -105,3 +105,36 @@ test('the bigger the house, the more bedrooms (size drives the program)', () => 
   assert.ok(avg(big) > avg(small), `${avg(big)} vs ${avg(small)}`);
   for (const d of small) assert.ok(beds(d) <= 2, `${d.id} small house with ${beds(d)} bedrooms`);
 });
+
+test('stairs go from a room on the lower floor up to the upper hall (a straight flight fits)', () => {
+  let n = 0;
+  for (const d of all.filter((q) => q.plan.floors.length > 1)) {
+    n++;
+    const st = d.plan.stairs[0];
+    assert.ok(st && ['+x', '-x', '+z', '-z'].includes(st.up), `${d.id} no way up`);
+    const [f0, f1] = d.plan.floors;
+    const s0 = f0.rooms.find((r) => r.id === st.rooms[0]), s1 = f1.rooms.find((r) => r.id === st.rooms[1]);
+    assert.ok(s0 && s1 && s0.kind === 'stairs' && s1.kind === 'stairs', `${d.id} stairs rooms`);
+    assert.deepEqual(s0.rect, s1.rect, `${d.id} the stairs are not one above the other`);
+    const ax = st.up[1] === 'x' ? 0 : 1, sign = st.up[0] === '+' ? 1 : -1;
+    const lo = s0.rect[ax], hi = s0.rect[ax + 2];
+    const bottom = sign > 0 ? lo : hi, top = sign > 0 ? hi : lo;
+    // enough run for steps of 0.19 m or less with treads of 0.24 m or more
+    const risers = Math.ceil(st.rise / 0.19 - 1e-9);
+    assert.equal(st.risers, risers, d.id);
+    assert.ok(hi - lo - st.landing >= (risers - 1) * 0.24 - 0.01, `${d.id} stairs ${(hi - lo).toFixed(2)} m for ${risers} steps`);
+    const at = (o) => (ax === 0 ? o.x : o.z);
+    const endWall = ax === 0 ? 'x' : 'z';
+    const d0 = f0.doors.filter((o) => o.a === s0.id || o.b === s0.id);
+    const d1 = f1.doors.filter((o) => o.a === s1.id || o.b === s1.id);
+    assert.ok(d0.length && d1.length, `${d.id} stairs with no door`);
+    // lower floor: in at the bottom end, or from the side onto the flat landing before the first step
+    for (const o of d0) {
+      if (o.wall === endWall) assert.ok(Math.abs(at(o) - bottom) < 0.01, `${d.id} lower stairs door is not at the bottom`);
+      else assert.ok(Math.abs(at(o) - bottom) + o.w / 2 <= st.landing + 0.01, `${d.id} side door to the stairs is not on the landing`);
+    }
+    // upper floor: out at the top end only
+    for (const o of d1) assert.ok(o.wall === endWall && Math.abs(at(o) - top) < 0.01, `${d.id} upper stairs door is not at the top`);
+  }
+  assert.ok(n >= 4, `only ${n} houses with two floors`);
+});

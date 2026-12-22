@@ -83,7 +83,12 @@ corner goes back to the real street-cell polygon corner within 2 cm (test/housed
       "doors": [ { "a": "out", "b": "r0", "x": 0, "z": 0, "w": 0.9, "wall": "z" } ],  // wall: the wall runs along x ("z" const) or z
       "windows": [ { "room": "r0", "x": -3.0, "z": 0, "w": 1.8, "h": 1.2, "sill": 0.8, "kind": "picture", "wall": "z" } ]
     } ],
-    "stairs": [ { "from": 0, "to": 1, "rect": [-1, -6, 0, -2.5] } ]
+    "stairs": [ { "from": 0, "to": 1, "rect": [-0.55, -14.95, 0.55, -10.55], "rooms": ["r9", "r16"],
+                  "rise": 2.7, "risers": 15, "up": "+z", "landing": 1.04 } ]
+    // one straight flight: "up" is the way up (from the bottom end to the top end); "landing" is
+    // the flat floor before the first step (a side door at the bottom opens onto it; 0 when the
+    // door is in the bottom end). The lower stairs room has its doors at the bottom, the upper
+    // stairs room its door at the top end, into the upper hall.
   },
   "exterior": {                       // for the building shell (white-box thread)
     "footprint": [[-15.31, 0.0], [5.25, 0.0], ...],   // plan frame, the real polygon, CCW seen from above
