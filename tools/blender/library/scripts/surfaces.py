@@ -113,6 +113,20 @@ SURF = {
 }
 
 
+# Kenney furniture kit materials by name, in its pale toy palette -> real colors (2026-12-22 review:
+# pink-beige wood and pink fabric read as toys next to the photo textures).
+_OAK = "#9c6a41"
+KENNEY_REAL = {
+    "wood": {a: _OAK for a in ("wooden_chair", "dining_chair", "chair", "bench", "cabinet", "sink", "desk",
+                               "dresser", "table", "bed", "bookshelf", "counter", "checkout", "sofa",
+                               "proj_med_cabinet", "wall_frame", "wall_clock")},
+    "carpet": {"sofa": "#6d6760", "chair": "#6d6760", "bed": "#7d8a9a", "rug": "#8a4b3c", "office_chair": "#3a3d42"},
+    "carpetDarker": {"rug": "#5e3229"},
+    "carpetWhite": {"bed": "#d9d4c8"},
+}
+for _a in ("cardboard_box", "box_stack"):  # Kenney boxes use the wood material as cardboard
+    KENNEY_REAL["wood"][_a] = "#b48c5c"
+
 # Colors that are far from the real thing (Kenney palette): old hex -> real hex.
 RECOLOR = {
     "firewood": {"#f2be9e": "#7a5638", "#fbedde": "#d9b48a"},  # bark, cut ends
@@ -291,7 +305,8 @@ def apply(o, aid):
             continue
         # a material shared by two assets must not be dressed twice in one run
         if m.get("surface") != s:
-            new = RECOLOR.get(aid, {}).get(_hex(_bsdf(m).inputs["Base Color"].default_value))
+            new = RECOLOR.get(aid, {}).get(_hex(_bsdf(m).inputs["Base Color"].default_value)) \
+                or KENNEY_REAL.get(m.name.split(".")[0], {}).get(aid)
             if new:
                 h = new.lstrip("#")
                 lin = [(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)

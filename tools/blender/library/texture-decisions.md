@@ -5,3 +5,5 @@
 - Firewood sides now use a bark photo (Bark014) in place of the wood pattern.
 - New models for the 44 house insides: fixtures/toilet, fixtures/sink (a vanity cabinet with a basin, from Kenney kitchenSink, 55 x 76 x 86 cm), fixtures/washer, fixtures/dryer (70 x 69 x 98 cm), props/dining-chair (upright). props/chair stays as the knocked-over chair: it is by design ("Fallen chair").
 - Bake paused 06:55 to 07:45 UTC for the home block speed test.
+- Review 2026-12-22: the weakest assets were the Kenney furniture kit in its toy palette (pale pink-beige wood, pink fabric). Wood is now oak (#9c6a41); sofa and fallen-chair cushion grey-brown, bed blue-grey with off-white sheets, rug rust red, office chair black, Kenney cardboard boxes kraft brown. 20 assets rebaked.
+- Trash bag and trash pile: rebuilt as smooth, lumpy, tied bags (street close-ups).
