@@ -538,12 +538,25 @@ function dressRoom(r, ctx) {
     const out = [];
     if (nx < 1 || nz < 1) return out;
     const x0 = (inner[0] + inner[2]) / 2 - ((nx - 1) * gx) / 2, z0 = (inner[1] + inner[3]) / 2 - ((nz - 1) * gz) / 2;
-    for (let k = 0; k < nz && out.length < n; k++) {
-      for (let i = 0; i < nx && out.length < n; i++) {
-        const q = { x: r3(x0 + i * gx), z: r3(z0 + k * gz), w: w0, d: d0, rot };
-        if (fits(foot(q), h)) out.push(put({ group, model: `${lib}/${kind}`, kind, ...q, h }));
-      }
+    // fewer pieces than places: cx x cz rows spread evenly over the whole room (with the room's
+    // shape), not the first rows only; then any place left, if some did not fit
+    let cx = nx, cz = nz;
+    if (n < nx * nz) {
+      cz = Math.min(nz, Math.max(1, Math.round(Math.sqrt((n * nz) / nx))));
+      cx = Math.min(nx, Math.ceil(n / cz));
+      cz = Math.min(nz, Math.ceil(n / cx));
     }
+    const at = (c, k, g, i) => (c > 1 ? (i * (k - 1) * g) / (c - 1) : ((k - 1) * g) / 2);
+    const tried = new Set();
+    const tryAt = (x, z) => {
+      const key = `${r3(x)},${r3(z)}`;
+      if (tried.has(key) || out.length >= n) return;
+      tried.add(key);
+      const q = { x: r3(x), z: r3(z), w: w0, d: d0, rot };
+      if (fits(foot(q), h)) out.push(put({ group, model: `${lib}/${kind}`, kind, ...q, h }));
+    };
+    for (let k = 0; k < cz; k++) for (let i = 0; i < cx; i++) tryAt(x0 + at(cx, nx, gx, i), z0 + at(cz, nz, gz, k));
+    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) tryAt(x0 + i * gx, z0 + k * gz);
     return out;
   };
   // a chair at a desk, facing it
@@ -814,9 +827,9 @@ function dressRoom(r, ctx) {
       // the serving line on a wall, long tables in rows, chairs at some
       must(() => wall('fixture', 'counter', { widths: [2.0, 1.6, 1.2] }));
       wall('fixture', 'counter', { widths: [2.0, 1.6] });
-      const ts = grid('fixture', 'table', Math.max(1, Math.min(24, Math.floor(area / 14))), { size: [2.4, 0.75, 0.9], gx: 1.4, gz: 1.6, margin: 1.4 });
+      const ts = grid('fixture', 'table', Math.max(1, Math.min(60, Math.floor(area / 14))), { size: [2.4, 0.75, 0.9], gx: 1.4, gz: 1.6, margin: 1.4 });
       if (!ts.length) must(() => middle('fixture', 'table', [[1.2, 0.75, 1.2], [0.9, 0.75, 0.9]]));
-      for (const t of ts.slice(0, 10)) seat(t, 2);
+      ts.forEach((t, i) => { if (i % 2 === 0) seat(t, 2); });
       if (maybe(0.7)) loose('trash_pile');
       if (maybe(0.5)) loose('trash_bag');
       hang('wall_clock', 2.4);
@@ -827,8 +840,9 @@ function dressRoom(r, ctx) {
       for (let i = 0; i < Math.min(16, Math.floor(area / 8)); i++) wall('prop', 'bookshelf');
       const desk = wall('fixture', 'desk', { widths: [2.4, 1.8] });
       if (desk) deskChair(desk);
-      const ts = grid('fixture', 'table', Math.min(6, Math.floor(area / 25)), { size: [1.8, 0.75, 0.9], gx: 1.6, gz: 1.6, margin: 1.6 });
+      const ts = grid('fixture', 'table', Math.min(12, Math.floor(area / 25)), { size: [1.8, 0.75, 0.9], gx: 1.6, gz: 1.6, margin: 1.6 });
       for (const t of ts) seat(t, 2);
+      if (area >= 60) grid('prop', 'bookshelf', Math.min(60, Math.floor(area / 25)), { dir: '+z', gx: 0.1, gz: 1.4, margin: 1.4 });
       if (maybe(0.6)) loose('paper_scatter');
       break;
     }
@@ -860,7 +874,7 @@ function dressRoom(r, ctx) {
     case 'assembly': {
       // rows of benches that face the far end (the stage)
       const dir = facing();
-      const rows = grid('fixture', 'bench', Math.max(1, Math.min(40, Math.floor(area / 6))), { dir, gx: 0.3, gz: 0.3, margin: 1.4 });
+      const rows = grid('fixture', 'bench', Math.max(1, Math.min(120, Math.floor(area / 6))), { dir, gx: 0.3, gz: 0.3, margin: 1.4 });
       if (!rows.length) must(() => wall('fixture', 'bench', { widths: [2.0, 1.4] }));
       if (maybe(0.6)) loose('paper_scatter');
       if (maybe(0.4)) loose('trash_pile');

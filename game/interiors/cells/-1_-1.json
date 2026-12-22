@@ -380,15 +380,15 @@
    "id": "e369c6b7a70e",
    "cat": "shop",
    "file": "houses/e369c6b7a70e.json",
-   "bytes": 35075,
-   "parts": 214,
+   "bytes": 34591,
+   "parts": 211,
    "rooms": 16,
    "floors": 2,
    "groups": {
     "shell": 129,
     "finish": 15,
-    "fixture": 32,
-    "prop": 38
+    "fixture": 31,
+    "prop": 36
    }
   },
   {
@@ -814,18 +814,18 @@
  ],
  "totals": {
   "doors": 54,
-  "bytes": 2001004,
-  "parts": 12597,
+  "bytes": 2000520,
+  "parts": 12594,
   "groups": {
    "shell": 7872,
    "finish": 895,
-   "fixture": 1510,
-   "prop": 2320
+   "fixture": 1509,
+   "prop": 2318
   },
   "models": {
    "fixtures/bed": 131,
    "fixtures/bench": 25,
-   "fixtures/cabinet": 184,
+   "fixtures/cabinet": 183,
    "fixtures/checkout": 2,
    "fixtures/counter": 99,
    "fixtures/desk": 60,
@@ -849,7 +849,7 @@
    "props/dish_stack": 51,
    "props/fire_extinguisher": 2,
    "props/hose_reel": 11,
-   "props/kids_toy": 50,
+   "props/kids_toy": 49,
    "props/kitchen_counter_items": 53,
    "props/lamp": 130,
    "props/magazine": 60,
@@ -861,14 +861,14 @@
    "props/potted_plant_dead": 97,
    "props/register": 2,
    "props/rug": 228,
-   "props/shoes": 146,
+   "props/shoes": 145,
    "props/shopping_cart": 2,
    "props/traffic_cone": 12,
-   "props/trash_bag": 43,
+   "props/trash_bag": 42,
    "props/tv": 97,
    "props/wall_clock": 44,
    "props/wall_frame": 294,
-   "props/wet_floor_sign": 1
+   "props/wet_floor_sign": 2
   }
  }
 }

@@ -5,7 +5,7 @@
    "id": "d31774cd9243",
    "cat": "civic",
    "file": "houses/d31774cd9243.json",
-   "bytes": 163286,
+   "bytes": 163282,
    "parts": 1016,
    "rooms": 69,
    "floors": 2,
@@ -20,15 +20,15 @@
    "id": "a62f3b331fc0",
    "cat": "shop",
    "file": "houses/a62f3b331fc0.json",
-   "bytes": 15036,
-   "parts": 90,
+   "bytes": 14539,
+   "parts": 87,
    "rooms": 6,
    "floors": 1,
    "groups": {
     "shell": 51,
     "finish": 6,
     "fixture": 21,
-    "prop": 12
+    "prop": 9
    }
   },
   {
@@ -409,13 +409,13 @@
  ],
  "totals": {
   "doors": 27,
-  "bytes": 1077566,
-  "parts": 6760,
+  "bytes": 1077065,
+  "parts": 6757,
   "groups": {
    "shell": 4266,
    "finish": 482,
    "fixture": 804,
-   "prop": 1208
+   "prop": 1205
   },
   "models": {
    "fixtures/bed": 65,
@@ -437,7 +437,7 @@
    "props/basket": 31,
    "props/bookshelf": 94,
    "props/box_stack": 21,
-   "props/cardboard_box": 130,
+   "props/cardboard_box": 129,
    "props/chair": 3,
    "props/clothes_pile": 66,
    "props/dining_chair": 84,
@@ -459,11 +459,11 @@
    "props/shoes": 60,
    "props/shopping_cart": 1,
    "props/traffic_cone": 5,
-   "props/trash_bag": 23,
+   "props/trash_bag": 22,
    "props/tv": 43,
    "props/wall_clock": 25,
    "props/wall_frame": 150,
-   "props/wet_floor_sign": 2
+   "props/wet_floor_sign": 1
   }
  }
 }
