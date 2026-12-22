@@ -113,7 +113,9 @@ id) and 2 civic buildings (kind 5). No door has a place id.
   only through the room it was cut from. A living, family or dining room narrower than 2.0 to
   2.2 m is a hall (the entry if the front door opens into it). A bathroom narrower than 2 m
   cannot be a way through (no room for the toilet beside the path): if its far part has no hall or
-  bedroom next to it, a short hall leads to the bathroom at the far end. Ring 1 keeps its plans
+  bedroom next to it, a short hall leads to the bathroom at the far end. A utility room,
+  storage room or mudroom entered only through a bathroom trades places with it when it is big
+  enough for one. Ring 1 keeps its plans
   (frozen). Inside doors sit 0.15 m from a corner when the wall is long enough, not in the
   middle, so furniture fits.
 - **Bedrooms need windows** (QA of batches 1 and 2: 118 bedrooms in 101 houses had no outside
@@ -129,7 +131,7 @@ id) and 2 civic buildings (kind 5). No door has a place id.
   bonus room and a game room. A walk-in closet of 12 m2 or more is a sitting room. Ring 1 keeps
   its plans: `node tools/interiors/dna.mjs --revise` changes only the room kinds and names of
   saved DNA (`reviseRooms`), never the outside, so the shells, textures and yards stay right.
-- **Key furniture.** When a bed, fridge, counter, sofa, desk, toilet, sink, washer or dryer fits nowhere, it may come to
+- **Key furniture.** When a bed, fridge, counter, sofa, desk, dining table, toilet, sink, washer or dryer fits nowhere, it may come to
   0.55 m of a door gap (not 0.9 m); the path between the doors stays clear. A bed can stand
   with its long side to the wall. A narrow half bath gets a small wall sink, 0.32 m deep. No
   piece goes into a wall or a step (a footprint jog can bring an outer wall into a room corner).

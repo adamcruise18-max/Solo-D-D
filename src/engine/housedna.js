@@ -1065,6 +1065,21 @@ function finishPlan(g, a, P, rng) {
     for (const f of P.floors) f.rooms = f.rooms.filter((q) => q !== r);
     P.repairs.push(`${r.name}: no way in, left out`);
   }
+  // A utility room, storage room or mudroom entered only through a bathroom trades places with
+  // the bathroom when it is big enough for one: the bathroom is then a dead end and the way
+  // through is the other room (a small bathroom has no room for a path past the toilet).
+  for (const f of P.floors) {
+    const ways = (r) => f.doors.filter((o) => o.a === r.id || o.b === r.id);
+    for (const B of f.rooms.filter((q) => (q.kind === 'bathroom' || q.kind === 'half_bath') && !q.ensuiteOf && !q.ensuiteOfId)) {
+      if (ways(B).length < 2) continue;
+      const [m, A] = B.kind === 'half_bath' ? [1.0, 2.2] : [1.5, 3.5];
+      const D = f.rooms.find((q) => ['utility', 'storage', 'mudroom'].includes(q.kind) && ways(q).length === 1 && [ways(q)[0].a, ways(q)[0].b].includes(B.id)
+        && Math.min(W(q.rect), Dp(q.rect)) >= m && area(q.rect) >= A);
+      if (!D) continue;
+      [B.kind, D.kind] = [D.kind, B.kind]; [B.name, D.name] = [D.name, B.name]; [B.label, D.label] = [D.label, B.label];
+      P.repairs.push(`${B.id} (${B.kind}) was entered only through ${D.id} (${D.kind}): they trade places`);
+    }
+  }
   // outside doors: garage door, back door
   const used = [];
   const e0 = poly[g.doorEdge], e1 = poly[(g.doorEdge + 1) % poly.length], eL = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]);

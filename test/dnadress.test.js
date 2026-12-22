@@ -60,7 +60,7 @@ test('furniture stands in its room, clear of walls, doors, windows and other fur
     }));
     // door gaps: 0.9 m into each room (0.55 m for a key piece that fits nowhere else: bed,
     // fridge, counter, sofa, desk, toilet, sink, washer, dryer); the front door: 1.6 m wide, 2 m deep
-    const KEY = ['bed', 'fridge', 'counter', 'sofa', 'desk', 'toilet', 'sink', 'washer', 'dryer'];
+    const KEY = ['bed', 'fridge', 'counter', 'sofa', 'desk', 'table', 'toilet', 'sink', 'washer', 'dryer'];
     for (const fl of d.plan.floors) {
       for (const o of fl.doors) {
         const h = o.w / 2;

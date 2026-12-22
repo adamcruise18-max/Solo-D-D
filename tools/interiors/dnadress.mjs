@@ -553,7 +553,8 @@ function dressRoom(r, ctx) {
       break;
     }
     case 'dining': {
-      const t = middle('fixture', 'table', [[1.2, 0.75, 1.2], [0.9, 0.75, 0.9]]);
+      // a key piece: a dining room with doors on all four sides may bring it closer to a door
+      const t = must(() => middle('fixture', 'table', [[1.2, 0.75, 1.2], [0.9, 0.75, 0.9]]));
       if (t) {
         onTop('mail_pile', t, -0.25); onTop('dish_stack', t, 0.25);
         seat(t, 4);
