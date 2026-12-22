@@ -290,10 +290,10 @@ def texture_dna_kind(house, months, use):
         surf['trim'] = surface('trim_paint', rnd, paint_w, dirt * .5, 0, 'walls', weather_rgb(hex_rgb(trim), paint_w))
     else:     # storefront frames, mullions and parapet caps
         surf['trim'] = surface('alu_anodized', rnd, alu_w, dirt * .5, 0, 'walls', weather_rgb(hex_rgb(trim), alu_w))
-    if store:  # storefront door: aluminium frame round the glass
-        surf['door'] = surface('alu_anodized', rnd, alu_w, dirt * .3, 0, 'covered', weather_rgb(hex_rgb(trim), alu_w))
-    else:      # painted hollow metal door
-        surf['door'] = surface('door_metal', rnd, paint_w * .7, dirt * .3, 0, 'covered', weather_rgb(hex_rgb(door), paint_w * .7))
+    # Painted hollow metal doors (a shop's glass front door is in 'glass' and 'trim'; its 'door'
+    # is the service door at the back, painted like the wall).
+    surf['door'] = surface('door_metal', rnd, paint_w * .7, dirt * .3, 0, 'covered',
+                           weather_rgb(hex_rgb(wall_col if store else door), paint_w * .7))
     surf['garage_door'] = surface('rollup_door', rnd, paint_w, dirt, 0, 'walls', weather_rgb(hex_rgb(rollup), paint_w))
     surf['foundation'] = surface('concrete_found', rnd, min(1, cond + collapse * .3), min(1, dirt + .2), moss * .5, 'ground')
     if use == 'portable':  # wood ramp and landing

@@ -146,7 +146,7 @@ class Kinds(unittest.TestCase):
         self.assertEqual(d['roof_shape'], 'flat')
         self.assertIn(s['roof']['material'], ('roof_membrane', 'roof_tpo'))
         self.assertEqual(s['trim']['material'], 'alu_anodized')
-        self.assertEqual(s['door']['material'], 'alu_anodized')
+        self.assertEqual(s['door']['material'], 'door_metal')  # the service door; the glass door is 'glass'
         self.assertEqual(s['garage_door']['material'], 'rollup_door')
         self.assertEqual(s['sign']['material'], 'sign_panel')
         self.assertIn(s['awning']['material'], ('awning_canvas', 'roof_standing_seam'))
@@ -155,8 +155,8 @@ class Kinds(unittest.TestCase):
     def test_same_building_same_dna(self):
         self.assertEqual(T.texture_dna(kind('school')), T.texture_dna(kind('school')))
 
-    def test_school_and_civic_doors_are_painted_metal(self):
-        for use in ('school', 'civic', 'portable'):
+    def test_doors_are_painted_metal(self):
+        for use in ('shop', 'office', 'school', 'civic', 'portable'):
             self.assertEqual(T.texture_dna(kind(use))['surfaces']['door']['material'], 'door_metal')
 
     def test_wood_walls_get_painted_trim(self):

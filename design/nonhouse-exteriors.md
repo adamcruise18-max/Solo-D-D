@@ -47,6 +47,7 @@ flat roof) and 5 portables. The mesh names are the house names plus `sign` and `
 | `roof` | flat roof (shops, school) | gravel built-up roof (before 1985) or TPO membrane |
 | `trim` | mullions, parapet caps, frames | anodised aluminium (dark bronze or clear); houses keep paint |
 | `glass` | storefront glass | glass, as houses |
+| `door` | service and double doors (a shop's glass door is `glass` + `trim`) | painted hollow metal |
 | `garage_door` | loading doors | rolling steel door |
 | `sign` | blank sign band over a shop front | paint (commercial palette) |
 | `awning` | canopy over a shop front | standing seam metal or fabric |
@@ -61,6 +62,13 @@ Portables: T1-11 or metal panel walls and a metal roof.
 | `RoofTPO_LL` | `roof_tpo` | single-ply roof membrane with welded seams, dirt and ponding marks |
 | `StandingSeam_LL` | `roof_standing_seam` | metal pans with a raised seam every 45 cm |
 | `RollupDoor_LL` | `rollup_door` | rolling steel door, 75 mm slats |
+| `BrushedAlu_LL` | `alu_anodized`, `door_metal`, `sign_panel` | aluminium frames and caps; painted metal doors and sign bands |
+| `Canvas_LL` | `awning_canvas` | fabric awnings |
+
+Status (2026-12-22): done on the branch. `texture_dna()` reads `use` and `roof_shape`; the
+contract has `era_rules_kind` and `palettes_kind`. A flat roof uses the rule of its last new roof.
+Fix: one-piece parts (doors, garage doors) get UV 0..1 per piece (`build_exterior.fit_uv`); before,
+the door picture repeated every metre.
 
 `roof_membrane` (gravel, built-up roof) stays as it is: 8 ring 1 houses use it.
 
@@ -70,15 +78,34 @@ A `commercial` palette: muted tans, greys, warm whites and dark accents (no bran
 
 ## 2. Lots for non-house buildings
 
-`landscape.lot(dna, months)` gives parts in the same shape as `landscape.yard()`, so
-`build_yard.build()` draws them:
+The shells thread writes the outside of the 13 buildings from the map:
+`game/interiors/outside/<door id>.json` (`outside/1`: `place`, `exterior` with `use`, `footprint`,
+`doors` with `kind` glass, double, service or rollup, `sign`, `awning`, `annexes`). Ring 2 has 5
+shops (149-254 m2), 2 civic buildings side by side (734 m2 flat roof, 59 m2 gable), the school (809
+m2 plus a wing) and 5 portables beside it.
 
-- commercial: planting strips (bark mulch, laurel, juniper, arborvitae), one tree island, a
-  block dumpster enclosure, bollards at the doors. The parking asphalt and the aisles are map
-  roads (ground thread); this thread adds no paving.
-- school: lawn fields, chain-link fence along the field, a flag pole, bike racks, trees.
-- civic: lawn, shrub beds, a sign, trees.
-- Months: weeds in cracks and taller grass, as for houses.
+`landscape.lot(b, months)` gives parts in the same shape as `landscape.yard()`, so
+`build_yard.build()` draws them and `yard_build.check_parts()` drops parts in a building or on a
+road. `b` = the outside block (`id`, `use`, `footprint`, `annexes`, `doors`) plus `year` and
+`upkeep` (from the DNA texture block when it exists) and `front_m` (map street edge). Plan frame:
+main door at 0, 0; out from the door = +z.
+
+- **shop, office**: a concrete apron 2.4 m deep along every wall that faces the front (2 m or
+  longer), all ending on one line; steel bollards 1 m high every 2 m at the apron edge in front of
+  the storefront (not in front of a door); a planting bed (bark mulch, juniper, laurel, boxwood)
+  at each end of the apron; a dumpster enclosure (split-face block, 1.8 m, three sides, open away
+  from the building) beside the service door, with a steel dumpster and a concrete pad.
+  Parking asphalt and aisles are map roads (ground thread): no paving here.
+- **school**: a concrete entry plaza 10 x 6 m, a 9 m flag pole and a bike rack at its corners,
+  shrub beds along the main wall, 3 to 5 trees 8-14 m out, a short walk from each other door.
+  No field fences (no parcel data; the map draws the grounds).
+- **portable**: a concrete walk from the door.
+- **civic**: a walk from the main door to the street (or 8 m), an entry apron, shrub beds along
+  the main wall, lawn both sides of the walk, a monument sign (brick base, blank panel) by the
+  street end of the walk, 2 trees; a flag pole on half of them.
+- **months**: as house yards (longer grass, dirt patches, leaves).
+- New props made in code in `build_yard.py`: bollard, flag pole, bike rack, dumpster, enclosure,
+  monument sign.
 
 ## 3. Order
 
