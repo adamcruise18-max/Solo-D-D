@@ -16,8 +16,9 @@ UPDATE_S = 0.25           # real seconds between changes of the sky
 WEATHER_S = 20.0          # real seconds to blend to a new weather
 MIN_PER_S = 12 / 60       # game minutes in one real second (main.py TIME_SCALE)
 CLOUD_TURN = 0.0016       # radians the clouds turn in one game minute, for wind 1
+INSIDE = 0.01             # sky light in a building: the rooms are under the ground, with no real shade
 STATE = {}
-_s = {'t': None, 'look': None, 'turn': 0.0, 'last': None, 'next': 0.0, 'nodes': None}
+_s = {'t': None, 'look': None, 'turn': 0.0, 'last': None, 'next': 0.0, 'inside': False}
 
 
 # ---------- shader ----------
@@ -189,7 +190,7 @@ def _shader(world):
     col = g.mix(col, hor, hz)
     ground = g.dot(hor, (0.33, 0.34, 0.33)) * (0.17, 0.16, 0.13)   # grass and streets, for reflections
     col = g.mix(col, _E(g, ground.sock, True), g.step(-0.01, -0.16, dz))
-    bg = g.new('ShaderNodeBackground')
+    bg = g.new('ShaderNodeBackground', name='LL light')
     g.put(bg.inputs['Color'], col); bg.inputs['Strength'].default_value = 1.0
     out = g.new('ShaderNodeOutputWorld')
     tree.links.new(bg.outputs[0], out.inputs[0])
@@ -205,7 +206,7 @@ def _cloud_light(d, turn):
     return [side * v for v in (max(x, 0) ** 2 / r, max(y, 0) ** 2 / r, min(x, 0) ** 2 / r, min(y, 0) ** 2 / r)] + [top]
 
 
-def _apply(world, st, look, turn):
+def _apply(world, st, look, turn, light=1.0):
     nodes = world.node_tree.nodes
 
     def put(name, *v):
@@ -228,8 +229,7 @@ def _apply(world, st, look, turn):
     put('cover', *(min(1.0, look[k]) for k in KINDS))
     put('c_sun', *st['c_sun']); put('c_amb', *st['c_amb'])
     put('haze', look['haze'], -1.0 / max(look['haze_h'], 0.01)); put('horizon', *st['horizon'])
-    last = nodes['LL sun'].inputs[0]
-    last.default_value = last.default_value          # one plain write: Blender sees all the changes
+    nodes['LL light'].inputs['Strength'].default_value = light   # one plain write: Blender sees all the changes
 
 
 def _lamp(st, look):
@@ -289,11 +289,16 @@ def frame(scene, view, inside=None):
         # same speed for all parts: about WEATHER_S from one weather to the next
         _s['look'] = sm.blend(_s['look'], goal, 1 - math.exp(-3 * dt / WEATHER_S))
         _s['turn'] += CLOUD_TURN * step * _s['look']['wind']
+    if bool(inside) != _s['inside']:                    # through a door: change at once
+        _s['inside'], _s['next'] = bool(inside), 0.0
     if now < _s['next']:
         return STATE
     _s['next'] = now + UPDATE_S
     st = sm.sky_state(_s['t'], _s['look'])
-    _apply(bpy.context.scene.world, st, _s['look'], _s['turn'])
+    light = INSIDE if inside else 1.0
+    if inside:                                          # no sun, no fog in the rooms
+        st.update(sun_str=0.0, fog=0.0, horizon=tuple(c * light for c in st['horizon']))
+    _apply(bpy.context.scene.world, st, _s['look'], _s['turn'], light)
     q = _lamp(st, _s['look'])
     if 'Sun' in scene.objects:
         scene.objects['Sun'].worldOrientation = q.to_matrix()

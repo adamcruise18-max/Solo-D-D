@@ -10,7 +10,8 @@ SHOTS = [  # name, day, hour, weather, yaw (deg from north), pitch
     ('noon', 27, 12, 'clear', 200, 14), ('sunset', 27, 16.1, 'clear', 230, 12), ('afterglow', 27, 16.85, 'clear', 235, 14),
     ('dawn', 27, 7.6, 'cloudy', 125, 14), ('cloudy', 27, 14, 'cloudy', 20, 16), ('rain', 27, 12, 'rain', 180, 14),
     ('storm', 27, 13, 'windstorm', 200, 14), ('snow', 27, 12, 'snow', 180, 14), ('fullmoon', 29, 21, 'clear', 95, 35),
-    ('orion', 14, 23, 'clear', 150, 38)]
+    ('orion', 14, 23, 'clear', 150, 38),
+    ('inside', 27, 12, 'clear', 200, 14), ('outside', 27, 12, 'clear', 200, 14)]  # inside: almost black; outside: as noon
 _n = {'i': -1, 'wait': 0, 'cost': [], 't0': None, 'frames': 0}
 
 
@@ -67,7 +68,7 @@ def frame(cont):
         sky.MIN_PER_S = 24
         s['view'] = {'time': 27 * 1440 + 360 + int(real * 24), 'weather': {'type': 'clear' if real < 25 else 'rain'}}
         sc.objects['Eye'].worldOrientation = Euler((math.radians(104), 0, -math.radians(120 + real * 2.2))).to_matrix()
-    t = time.perf_counter(); sky.frame(sc, s['view'], None); s['cost'].append(time.perf_counter() - t)
+    t = time.perf_counter(); sky.frame(sc, s['view'], 'door' if out and SHOTS[s['i']][0] == 'inside' else None); s['cost'].append(time.perf_counter() - t)
 
 
 def _end(bge, s):

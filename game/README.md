@@ -150,6 +150,8 @@ for Aloha. There is no city glow.
   packs them in the `.blend`. Star data: d3-celestial, BSD 3-clause, (c) 2015 Olaf Frohn
   (`game/sky_data/LICENSE-stars.txt`).
 - **Change a weather:** edit its line in `LOOKS`. No image has to be made again.
+- **Insides:** while `inside` is set, the sky light is 1 % (`INSIDE`), the sun and `fog` are 0. The room lamps
+  give the light.
 - **Speed:** write shader numbers with `foreach_set`, then one plain write. A plain write for each number
   costs 0.5 ms each. The sky changes 4 times a second (`UPDATE_S`).
 - **Tests:** `python game/test_sky.py`; `game/skytest.py` (real UPBGE: pictures or speed);
