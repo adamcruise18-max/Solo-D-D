@@ -518,9 +518,9 @@ class Blender(unittest.TestCase):
         self.assertEqual(len(props.data.polygons), 18, 'the bin, the bench and the coping next door stay')
         self.assertAlmostEqual(out['grade']['max_cut'], 1.0 - (0.5 + 0.45 - 0.2), places=5)
         self.assertEqual(out['sink']['islands'], 1)
-        zs = sorted((props.matrix_world @ v.co).z for v in props.data.vertices)
-        self.assertAlmostEqual(zs[0], 0.75, places=4)   # the bench stands on the cut ground
-        self.assertAlmostEqual(zs[-1], 2.0, places=4)   # the bin has no ground under it here: it does not move
+        vs = [props.matrix_world @ v.co for v in props.data.vertices]
+        self.assertAlmostEqual(min(v.z for v in vs), 0.75, places=4)              # the bench stands on the cut ground
+        self.assertAlmostEqual(max(v.z for v in vs if v.x > 11.9), 2.0, places=4)  # the bin has no ground under it: it stays
 
     def test_old_windows(self):
         co, tris = sill(10, 5)

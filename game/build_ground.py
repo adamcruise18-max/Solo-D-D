@@ -19,7 +19,7 @@ import numpy as np
 import build_yard
 from groundlook import (WINDOW_COLOURS, building_sites, classify, cut_faces, door_zones,  # noqa: F401
                         bases, grade_heights, grass_at, hull, islands, keys_for, linear, long_faces, lot_polygon,
-                        lowest_under, plan_polygon, sill_windows, tree_faces, tree_points)
+                        lowest_under, near_many, plan_polygon, sill_windows, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 
 OLD_HOUSES = ('wallsHouse', 'wallsPlain', 'wallsShop', 'roofs')  # old street buildings of a cell
@@ -265,6 +265,37 @@ def sink(objs, before, after, prefix=('props',) + OLD_HOUSES, long_m=SINK_LONG):
     return tot
 
 
+def _on_standing(objs, near, pad=0.5, reach=10.0):
+    """keep(x, z) for the parts step: True within pad of an old building island that stays
+    (only islands within reach metres of the polygons in near are looked at)."""
+    if not near:
+        return None
+    box = np.array([[*np.min(q, 0), *np.max(q, 0)] for q in map(np.asarray, near)])
+    lo, hi = box[:, :2].min(0) - reach, box[:, 2:].max(0) + reach
+    hulls = []
+    for ob in objs:
+        if ob.type != 'MESH' or not ob.name.startswith(OLD_HOUSES) or not len(ob.data.polygons):
+            continue
+        co, flat, sizes = _game_arrays(ob)
+        isl = islands(co, flat, sizes)
+        ci = np.repeat(isl, sizes)
+        for k in np.unique(isl):
+            p = co[flat[ci == k]][:, [0, 2]]
+            a, b = p.min(0), p.max(0)
+            if (b < lo).any() or (a > hi).any():
+                continue
+            if not ((box[:, 0] <= b[0] + reach) & (box[:, 2] >= a[0] - reach) &
+                    (box[:, 1] <= b[1] + reach) & (box[:, 3] >= a[1] - reach)).any():
+                continue
+            h = hull(p)
+            if len(h) > 2:
+                hulls.append((a - pad, b + pad, h))
+    if not hulls:
+        return None
+    return lambda x, z: any(a[0] <= x <= b[0] and a[1] <= z <= b[1] and near_many(h, [x], [z], pad)[0]
+                            for a, b, h in hulls)
+
+
 def shell_ground(objs, shells):
     """All ground steps for a list of shells [(place, exterior)], in order (spec: design/world-ground.md):
     old buildings under them and in front of their doors, props in the footprints, parts of the old
@@ -276,7 +307,8 @@ def shell_ground(objs, shells):
     out = {'old': clear(objs, feet, prefix=OLD_HOUSES, pad=1.0, taken=taken),
            'doors': clear(objs, zones, prefix=OLD_HOUSES, meet=True, taken=taken),
            'props': clear(objs, feet, pad=0.5)}
-    out['parts'] = clear(objs, [t for t in taken if len(t) > 2], pad=0.7, long_m=None)
+    out['parts'] = clear(objs, [t for t in taken if len(t) > 2], pad=0.7, long_m=None,
+                         keep=_on_standing(objs, [t for t in taken if len(t) > 2]))
     gobjs = [o for o in objs if o.type == 'MESH' and o.name.startswith('ground')]
     before = _ground_tris(gobjs)
     out['grade'] = grade(gobjs, sites)
