@@ -4,6 +4,52 @@ import { groundChunks, isBuilt, roomShell, readPlaces, placeBoxes, planFor, toGa
 import { readGlb, writeGlb } from '../tools/blender/glb.mjs';
 import { CATEGORIES } from '../src/data/places.js';
 
+// Point in a chunk building footprint (outer ring p, holes ph, other parts px).
+function inRing(r, x, z) {
+  let c = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, zi] = r[i], [xj, zj] = r[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+const inPart = (q, x, z) => inRing(q.p, x, z) && !(q.ph ?? []).some((h) => inRing(h, x, z));
+const inBuilding = (b, x, z) => [b, ...(b.px ?? [])].some((q) => inPart(q, x, z));
+// Every building triangle is a wall (upright, a point just in front of it is outside every
+// footprint and a point just behind it is inside one) or a roof (flat, facing up).
+function checkFacing(meshes, buildings) {
+  for (const m of meshes.filter((q) => q.name.startsWith('bld_'))) {
+    const P = m.positions, I = m.indices;
+    for (let k = 0; k < I.length; k += 3) {
+      const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
+      const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const L = Math.hypot(...n), mx = (P[a] + P[b] + P[c]) / 3, mz = (P[a + 2] + P[b + 2] + P[c + 2]) / 3;
+      if (Math.abs(n[1]) < 1e-9 * L) {
+        const h = Math.hypot(n[0], n[2]), ox = (0.05 * n[0]) / h, oz = (0.05 * n[2]) / h;
+        assert.ok(!buildings.some((q) => inBuilding(q, mx + ox, mz + oz)), `${m.name} wall ${k / 3} faces in`);
+        assert.ok(buildings.some((q) => inBuilding(q, mx - ox, mz - oz)), `${m.name} wall ${k / 3} has no building behind it`);
+      } else {
+        assert.ok(n[1] > 0 && Math.hypot(n[0], n[2]) < 1e-9 * L, `${m.name} triangle ${k / 3} is not a flat roof facing up`);
+      }
+    }
+  }
+}
+// The lowest vertex at every wall corner is under the ground mesh there.
+function checkBase(meshes, hm) {
+  const low = new Map();
+  for (const m of meshes.filter((q) => q.name.startsWith('bld_'))) {
+    for (let k = 0; k < m.positions.length; k += 3) {
+      const key = `${m.positions[k]},${m.positions[k + 2]}`;
+      low.set(key, Math.min(low.get(key) ?? Infinity, m.positions[k + 1]));
+    }
+  }
+  for (const [key, y] of low) {
+    const [x, z] = key.split(',').map(Number);
+    assert.ok(y < hm(x, z), `base at ${key} is above the ground`);
+  }
+}
+
 test('white-box ground leaves out the built 6 km cells and fills the 15-mile circle', () => {
   const chunks = groundChunks();
   let cells = 0;
@@ -92,23 +138,48 @@ test('white-box streets: buildings face out and up, sit on the ground mesh, road
   assert.deepEqual(tint('school').length, 4);
   const house = meshes.find((m) => m.name === 'bld_house');
   assert.equal(house.positions.length / 3, 8, 'one house (the skipped one is left out)');
-  // Every triangle: walls face away from the centre, roofs face up.
-  for (const m of meshes.filter((q) => q.name.startsWith('bld_'))) {
-    const P = m.positions, I = m.indices;
-    let cx = 0, cz = 0;
-    for (let k = 0; k < P.length; k += 3) { cx += P[k]; cz += P[k + 2]; }
-    cx /= P.length / 3; cz /= P.length / 3;
-    for (let k = 0; k < I.length; k += 3) {
-      const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
-      const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
-      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      const mx = (P[a] + P[b] + P[c]) / 3 - cx, mz = (P[a + 2] + P[b + 2] + P[c + 2]) / 3 - cz;
-      assert.ok(n[1] > 1e-9 || n[0] * mx + n[2] * mz > 0, `${m.name} triangle ${k / 3} faces in or down`);
-    }
-  }
+  checkFacing(meshes, data.buildings);
   // Road: up-facing, 0.25 m above the ground mesh.
   const road = meshes.find((m) => m.name === 'road_residential');
   assert.ok(Math.abs(road.positions[1] - (hm(road.positions[0], road.positions[2]) + 0.25)) < 1e-6);
-  // Base of a building is under its lowest corner.
-  assert.ok(house.positions[1] < Math.min(hm(0, 0), hm(10, 8)));
+  checkBase(meshes, hm);
+});
+
+test('white-box streets: courtyards stay open, every part of a building is built', async () => {
+  const { buildingMeshes, toMeshes } = await import('../tools/whitebox/streets.mjs');
+  const hm = (x, z) => x / 50 - z / 80;
+  const data = {
+    buildings: [
+      { t: 'apartments', p: [[0, 0], [40, 0], [40, 40], [0, 40]], ph: [[[10, 10], [10, 30], [30, 30], [30, 10]]], h: 9 },
+      { t: 'school', p: [[100, 0], [100, 20], [120, 20], [120, 0]], px: [{ p: [[130, 0], [140, 0], [140, 10], [130, 10]], ph: [[[133, 3], [137, 3], [137, 7], [133, 7]]] }], h: 7 },
+    ],
+    roads: [],
+  };
+  const meshes = toMeshes(buildingMeshes(data, hm));
+  checkFacing(meshes, data.buildings);
+  checkBase(meshes, hm);
+  const apt = meshes.find((m) => m.name === 'bld_apartments'), school = meshes.find((m) => m.name === 'bld_school');
+  assert.equal(apt.positions.length / 3, 16, 'outer ring and courtyard ring, base and top');
+  assert.equal(school.positions.length / 3, 24, 'two parts and one hole');
+  // Roof area = footprint area minus holes (all parts).
+  const roofArea = (m) => {
+    let s = 0; const P = m.positions, I = m.indices;
+    for (let k = 0; k < I.length; k += 3) {
+      const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
+      if (P[a + 1] !== P[b + 1] || P[a + 1] !== P[c + 1]) continue;
+      s += Math.abs((P[b] - P[a]) * (P[c + 2] - P[a + 2]) - (P[c] - P[a]) * (P[b + 2] - P[a + 2])) / 2;
+    }
+    return s;
+  };
+  assert.ok(Math.abs(roofArea(apt) - (1600 - 400)) < 1e-6);
+  assert.ok(Math.abs(roofArea(school) - (400 + 100 - 16)) < 1e-6);
+  // One base and one top for all parts of a building.
+  const ys = new Set(school.positions.filter((_, k) => k % 3 === 1));
+  assert.equal(ys.size, 2);
+});
+
+test('white-box manifest totals count place boxes in chunks with no street file', async () => {
+  const { totalsOf } = await import('../tools/whitebox/whitebox.mjs');
+  const outer = [{ cells: 2, buildings: 10 }, { cells: 3, places: 4 }, { cells: 1, places: 0 }];
+  assert.deepEqual(totalsOf(outer, [1, 2], 10), { chunks: 3, cells: 6, places: 4, buildings: 10, rooms: 2 });
 });

@@ -2,7 +2,8 @@
 // Spec: tools/whitebox/README.md, labels: tools/streets/LABELS.md.
 import { ShapeUtils, Vector2 } from 'three';
 
-// Label tints (linear RGB). Game places (a store with a `use`) get GAME.
+// Label tints (linear RGB). Every game place (a building with a `use`: a store, school, clinic...)
+// gets GAME, so the game places stand out from the rest of the map.
 const T = {
   house: [0.62, 0.62, 0.6], apartments: [0.5, 0.5, 0.5], mobile_home: [0.62, 0.62, 0.6], shed: [0.36, 0.36, 0.36],
   store: [0.3, 0.42, 0.62], restaurant: [0.42, 0.47, 0.55], office: [0.42, 0.47, 0.55], bank: [0.42, 0.47, 0.55],
@@ -46,30 +47,49 @@ function triUp(m, a, b, c) {
   if (s > 0) m.idx.push(a, c, b); else m.idx.push(a, b, c);
 }
 
-/** Building meshes of one chunk, grouped by label. hm = ground height; skip(x, z) = true leaves a building out. */
+const area2 = (r) => { let s = 0; for (let k = 0; k < r.length; k++) { const [x1, z1] = r[k], [x2, z2] = r[(k + 1) % r.length]; s += x1 * z2 - x2 * z1; } return s; };
+// Walls face out of the solid when the outer ring has a negative shoelace sum and holes a positive one.
+const orient = (r, sign) => (Math.sign(area2(r)) === sign ? r : [...r].reverse());
+
+/** One part (outer ring p, holes ph) as an upright prism from base to top: walls and a flat roof. */
+function prism(m, part, base, top) {
+  const rings = [orient(part.p, -1), ...(part.ph ?? []).filter((h) => h.length >= 3).map((h) => orient(h, 1))];
+  const o = m.pos.length / 3;
+  let off = o;
+  for (const r of rings) {
+    const n = r.length;
+    for (const [x, z] of r) m.pos.push(x, base, z);
+    for (const [x, z] of r) m.pos.push(x, top, z);
+    for (let k = 0; k < n; k++) {
+      const a = off + k, b = off + ((k + 1) % n);
+      m.idx.push(a, b, b + n, a, b + n, a + n);
+    }
+    off += 2 * n;
+  }
+  // Roof: earcut numbers the outer ring first, then the holes; map them to the top vertices.
+  const tops = [];
+  off = o;
+  for (const r of rings) { for (let k = 0; k < r.length; k++) tops.push(off + r.length + k); off += 2 * r.length; }
+  const v2 = (r) => r.map(([x, z]) => new Vector2(x, z));
+  const tris = ShapeUtils.triangulateShape(v2(rings[0]), rings.slice(1).map(v2));
+  for (const [a, b, c] of tris) triUp(m, tops[a], tops[b], tops[c]);
+}
+
+/** Building meshes of one chunk, grouped by label. A building is its biggest part `p` with holes `ph`
+ *  (courtyards) and its other parts `px` (tools/streets/README.md). hm = ground height;
+ *  skip(x, z) = true leaves a building out. */
 export function buildingMeshes(data, hm, skip = () => false, map = new Map()) {
   for (const b of data.buildings) {
-    let ring = b.p;
-    if (!ring || ring.length < 3) continue;
-    let cx = 0, cz = 0, s = 0;
-    for (let k = 0; k < ring.length; k++) {
-      const [x1, z1] = ring[k], [x2, z2] = ring[(k + 1) % ring.length];
-      s += x1 * z2 - x2 * z1; cx += x1; cz += z1;
-    }
-    if (skip(cx / ring.length, cz / ring.length)) continue;
-    if (s > 0) ring = [...ring].reverse(); // walls face out when the shoelace sum is negative
-    const hs = ring.map(([x, z]) => hm(x, z));
+    if (!b.p || b.p.length < 3) continue;
+    let cx = 0, cz = 0;
+    for (const [x, z] of b.p) { cx += x; cz += z; }
+    if (skip(cx / b.p.length, cz / b.p.length)) continue;
+    const parts = [b, ...(b.px ?? [])].filter((q) => q.p && q.p.length >= 3);
+    // One base (under the lowest corner) and one top for all parts of a building.
+    const hs = parts.flatMap((q) => q.p.map(([x, z]) => hm(x, z)));
     const base = Math.min(...hs) - 0.3, top = Math.max(...hs) + heightOf(b);
     const m = bucket(map, b.u ? `bld_${b.t}_${b.u}` : `bld_${b.t}`, tint(b.t, b.u));
-    const o = m.pos.length / 3, n = ring.length;
-    for (const [x, z] of ring) m.pos.push(x, base, z);
-    for (const [x, z] of ring) m.pos.push(x, top, z);
-    for (let k = 0; k < n; k++) {
-      const a = o + k, bb = o + ((k + 1) % n);
-      m.idx.push(a, bb, bb + n, a, bb + n, a + n);
-    }
-    const tris = ShapeUtils.triangulateShape(ring.map(([x, z]) => new Vector2(x, z)), []);
-    for (const [a, bb, c] of tris) triUp(m, o + n + a, o + n + bb, o + n + c);
+    for (const q of parts) prism(m, q, base, top);
   }
   return map;
 }

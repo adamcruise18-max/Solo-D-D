@@ -93,8 +93,32 @@ test('house shell: every roof type builds, and the glb has the named parts', () 
 
 test('house shell: plan frame to world follows the DNA schema formula', async () => {
   const { planToWorld } = await import('../tools/houses/shell.mjs');
-  const w = { door: [17.15, 1.338], normal: [-1, 0] }; // door faces west
-  assert.deepEqual(planToWorld(w, 0, 0), [17.15, 1.338]);
-  const [x, z] = planToWorld(w, 0, -5); // 5 m into the house = 5 m east
-  assert.ok(Math.abs(x - 22.15) < 1e-9 && Math.abs(z - 1.338) < 1e-9);
+  const place = { x: 10, z: 20, yaw_deg: 90 };
+  const [x0, z0] = planToWorld(place, 0, 0);
+  assert.ok(Math.abs(x0 - 10) < 1e-9 && Math.abs(z0 - 20) < 1e-9);
+  const [x, z] = planToWorld(place, 0, -5); // yaw 90: plan -z goes to world +x
+  assert.ok(Math.abs(x - 15) < 1e-9 && Math.abs(z - 20) < 1e-9);
+});
+
+test('house shell: a real DNA file (interiors schema): rect roof parts, garage door kind, porch roof flag, ground', async () => {
+  const { houseGround } = await import('../tools/houses/shell.mjs');
+  const real = JSON.parse(fs.readFileSync(new URL('./fixtures/houses/07bdcbdfe078.json', import.meta.url)));
+  const e = real.exterior;
+  const sh = buildShell(e, { low: -0.8 });
+  const m = Object.fromEntries(sh.meshes().map((q) => [q.name, q]));
+  for (const n of ['walls', 'roof', 'garage_door', 'door', 'glass', 'chimney']) assert.ok(m[n], n);
+  assert.equal(roofParts(e).length, e.roof.parts.length);
+  // Foundation reaches the low ground.
+  let minY = Infinity; for (let k = 1; k < m.foundation.positions.length; k += 3) minY = Math.min(minY, m.foundation.positions[k]);
+  assert.ok(minY <= -1.1 + 1e-6);
+  // The garage door hole goes down to the floor of the garage (ground level, not the house floor).
+  const g = e.doors.find((d) => d.kind === 'garage');
+  const { A, a, n } = edge(e.footprint, g.wall);
+  const gd = m.garage_door.positions; let gy = Infinity; for (let k = 1; k < gd.length; k += 3) gy = Math.min(gy, gd[k]);
+  assert.ok(Math.abs(gy) < 1e-6);
+  // Ground: a slope of 1 m per 10 m along world x.
+  const hf = (x) => x / 10;
+  const gr = houseGround(real, hf);
+  assert.ok(gr.low <= 0);
+  assert.ok(A && a && n);
 });
