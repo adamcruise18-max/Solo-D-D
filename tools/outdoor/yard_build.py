@@ -1,7 +1,7 @@
 """Ring 1 houses with materials and yards, on the real ground (design/yards-and-exteriors.md 6.2).
 
     python tools/outdoor/yard_build.py SHELL_DIR DNA_DIR OUT_DIR [--months 0] [--samples 24]
-        [--size 1400] [--only id,id] [--no-render] [--world game/world]
+        [--size 1400] [--only id,id] [--views id,id] [--no-render] [--world game/world]
 
 SHELL_DIR: white-box shells (/mnt/project-files/blender/houses/ring1: <id>.glb + manifest.json).
 DNA_DIR: house DNA (game/interiors/dna). For each house: import the shell, put it at its place,
@@ -299,7 +299,8 @@ def main():
     g0 = gfn(cx, cz)
     shots = [('overview', camera(sc, 'cam_over', (cx, -(cz + span * .75), g0 + span * .55), (cx, -cz, g0), 24))]
     pick = sorted(houses, key=lambda h: dna[h['id']]['texture']['year'])
-    for h in [pick[0], pick[len(pick) // 2], pick[-1]] if len(pick) > 2 else pick:
+    views = [h for h in houses if h['id'] in set(arg('--views', '').split(','))]
+    for h in views or ([pick[0], pick[len(pick) // 2], pick[-1]] if len(pick) > 2 else pick):
         pl = h['place']
         fz = (dna[h['id']]['yard'].get('z_front') or 0) + 9
         eye, aim = to_world(pl, -7, fz), to_world(pl, 1, -3)

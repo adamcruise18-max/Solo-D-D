@@ -69,5 +69,14 @@ class Build(unittest.TestCase):
             self.assertAlmostEqual(o.scale.z * 2, p['h'], places=4)
 
 
+    def test_patches_are_round(self):
+        p = {'kind': 'ground', 'material': 'needles', 'x': 0, 'z': -12, 'w': 4, 'd': 4, 'h': .012, 'rot': 0}
+        objs = B.build({'id': 'b:round', 'parts': [p]}, self.parent, cube_mesh)
+        faces = objs[0].data.polygons
+        self.assertLess(len(faces), 8 * 8)  # some corner cells are gone
+        for f in faces:
+            self.assertLessEqual((f.center.x / 2) ** 2 + ((-f.center.y + 12) / 2) ** 2, 1.0)
+
+
 if __name__ == '__main__':
     unittest.main()

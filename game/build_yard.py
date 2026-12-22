@@ -26,6 +26,7 @@ POST_GAP = 2.4  # fence post spacing (m)
 TREES = {'douglas_fir', 'western_red_cedar', 'bigleaf_maple', 'red_maple', 'flowering_cherry',
          'japanese_maple', 'paper_birch'}
 CAN_RGB = ((.2, .35, .2), (.15, .2, .35))  # green yard debris, blue recycling
+ROUND = {'dirt_mud', 'leaves_wet', 'needles'}  # patches drawn as blobs, not boxes
 _FLAT = lambda x, z: 0.0  # noqa: E731
 
 
@@ -73,9 +74,17 @@ def _dims(me):
 def _ground(p, name, ground, cut, mat, parent, coll):
     """A grid that follows the ground; faces where cut() is True are left out."""
     w, d = p['w'], p['d']
-    nx, nz = max(1, math.ceil(w / CELL)), max(1, math.ceil(d / CELL))
+    round_ = p['material'] in ROUND
+    step = min(CELL, max(.15, min(w, d) / 8)) if round_ else CELL
+    nx, nz = max(1, math.ceil(w / step)), max(1, math.ceil(d / step))
     a = math.radians(p.get('rot', 0))
     c, s = math.cos(a), math.sin(a)
+    phase = (p['x'] * 13 + p['z'] * 7) % (2 * math.pi)
+
+    def outside(i, j):  # round patches: a blob inside the box, edge radius 85-100 %
+        u, v = (i + .5) / nx * 2 - 1, (j + .5) / nz * 2 - 1
+        r = 1 - .15 * (.5 + .5 * math.sin(3 * math.atan2(v, u) + phase))
+        return u * u + v * v > r * r
 
     def plan(i, j):  # same turn as a Blender z rotation of the part
         u, v = -w / 2 + w * i / nx, -d / 2 + d * j / nz
@@ -84,6 +93,8 @@ def _ground(p, name, ground, cut, mat, parent, coll):
     verts, faces, used = [], [], {}
     for j in range(nz):
         for i in range(nx):
+            if round_ and outside(i, j):
+                continue
             cx, cz = plan(i + .5, j + .5)
             if cut and cut(cx, cz):
                 continue
