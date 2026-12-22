@@ -13,10 +13,11 @@ LEVELS = {
     'high': {'gi': True, 'gi_size': '1', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2},
 }
 ORDER = ('low', 'medium', 'high')
-DEFAULT = 'medium'
+DEFAULT = 'high'
 WARMUP = 15.0    # seconds after the start that are not counted (shaders compile)
 SLOW_FPS = 40.0
 SLOW_S = 5.0     # the game must be slow for this long before the level goes down
+WORTH = 0.92     # a lower level stays only if the frame time falls to this part or less
 
 
 def params(sky, inside):
@@ -37,7 +38,7 @@ LAMP_M, LAMP_FLOORS = 25.0, 7.0  # the lamps of a house: this near to the eye, s
 
 LAMP_DAY, LAMP_NIGHT = 2.2, 0.6
 GAIN_MAX = 20.0      # the most the eye opens in the dark
-GAIN_LIGHT = 0.6     # light level (horizon + part of the sun) that needs no gain
+GAIN_LIGHT = 0.75    # light level (horizon + part of the sun) that needs no gain
 GAIN_POWER = 0.8     # less than 1: a dark night stays darker than a bright night
 GAIN_ROOM = 2.0      # rooms at night
 GAIN_S = 1.5         # seconds for the eye to change
@@ -75,21 +76,39 @@ def room_light(sky):
 
 
 class Quality:
-    """The look level. With no fixed level it goes down one step when the game stays slow."""
+    """The look level. With no fixed level it goes down one step when the game stays slow. If the
+    lower level is not faster, the look is not the reason: the level goes back up and stays."""
 
     def __init__(self, fixed=None):
         self.fixed = fixed in LEVELS
         self.level = fixed if self.fixed else DEFAULT
-        self._age = self._slow = 0.0
+        self._age, self._slow, self._frames = 0.0, 0.0, 0
+        self._wait, self._before = WARMUP, None
+
+    def _go(self, step, wait):
+        self.level = ORDER[ORDER.index(self.level) + step]
+        self._age, self._slow, self._frames, self._wait = 0.0, 0.0, 0, wait
+        return True
 
     def tick(self, dt):
         """Give the frame time in seconds. Returns True when the level changed."""
         self._age += dt
-        if self.fixed or self._age < WARMUP:
+        if self.fixed or self._age < self._wait:
             return False
-        self._slow = self._slow + dt if dt > 1.0 / SLOW_FPS else 0.0
-        i = ORDER.index(self.level)
-        if self._slow < SLOW_S or i == 0:
+        if dt <= 1.0 / SLOW_FPS:
+            self._slow, self._frames = 0.0, 0
+            if self._before and self._age > self._wait + SLOW_S:
+                self._before = None  # the lower level is fast enough
             return False
-        self.level, self._slow, self._age = ORDER[i - 1], 0.0, 0.0
-        return True
+        self._slow, self._frames = self._slow + dt, self._frames + 1
+        if self._slow < SLOW_S:
+            return False
+        mean = self._slow / self._frames
+        if self._before and mean > self._before * WORTH:
+            self.fixed = True
+            return self._go(1, 0.0)
+        if self.level == ORDER[0]:
+            self.fixed = True
+            return False
+        self._before = mean
+        return self._go(-1, 2.0)

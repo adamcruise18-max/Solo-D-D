@@ -76,26 +76,40 @@ class Quality(unittest.TestCase):
             q.tick(1.0 / fps)
         return q.level
 
-    def test_starts_at_medium_and_stays_when_fast(self):
-        self.assertEqual(self.run_fps(m.Quality(), 60, 30), 'medium')
+    def test_starts_high_and_stays_when_fast(self):
+        self.assertEqual(self.run_fps(m.Quality(), 60, 30), 'high')
 
-    def test_slow_game_goes_down_one_level(self):
-        self.assertEqual(self.run_fps(m.Quality(), 25, m.WARMUP + m.SLOW_S + 1), 'low')
+    def play(self, fps_of, seconds=120):
+        """Play with a frame rate that depends on the level."""
+        q, t = m.Quality(), 0.0
+        while t < seconds:
+            dt = 1.0 / fps_of[q.level]
+            q.tick(dt)
+            t += dt
+        return q.level
+
+    def test_goes_down_until_it_is_fast(self):
+        self.assertEqual(self.play({'high': 20, 'medium': 50, 'low': 60}), 'medium')
+        self.assertEqual(self.play({'high': 15, 'medium': 25, 'low': 60}), 'low')
+
+    def test_slow_scene_keeps_the_good_look(self):
+        # RX 7600S, 2026-12-22: 80 ms a frame at every level, so a lower level does not help
+        self.assertEqual(self.play({'high': 12, 'medium': 12.4, 'low': 12.8}), 'high')
 
     def test_short_stutter_does_nothing(self):
         q = m.Quality()
         self.run_fps(q, 60, m.WARMUP + 1)
         self.run_fps(q, 10, m.SLOW_S / 2)
-        self.assertEqual(self.run_fps(q, 60, 5), 'medium')
+        self.assertEqual(self.run_fps(q, 60, 5), 'high')
 
     def test_slow_start_is_not_counted(self):
-        self.assertEqual(self.run_fps(m.Quality(), 5, m.WARMUP - 1), 'medium')
+        self.assertEqual(self.run_fps(m.Quality(), 5, m.WARMUP - 1), 'high')
 
     def test_fixed_level_does_not_change(self):
         self.assertEqual(self.run_fps(m.Quality('high'), 10, 60), 'high')
 
     def test_unknown_level_is_the_default(self):
-        self.assertEqual(m.Quality('ultra').level, 'medium')
+        self.assertEqual(m.Quality('ultra').level, m.DEFAULT)
 
     def test_every_level_has_the_same_keys(self):
         self.assertEqual(len({tuple(sorted(v)) for v in m.LEVELS.values()}), 1)

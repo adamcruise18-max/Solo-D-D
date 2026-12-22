@@ -5,7 +5,7 @@ import os, time
 import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
-       'lamps': None, 'power': {}, 'on': set(), 'place': 0, 'gain': None}
+       'lamps': None, 'on': set(), 'place': 0, 'gain': None}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -23,8 +23,10 @@ void main(void)
   if (z >= 1.0) {
     // a sky pixel on an edge holds some colour of the object next to it: fog it like the object
     vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
-    z = min(min(texture(bgl_DepthTexture, uv + vec2(px.x, 0.0)).x, texture(bgl_DepthTexture, uv - vec2(px.x, 0.0)).x),
-            min(texture(bgl_DepthTexture, uv + vec2(0.0, px.y)).x, texture(bgl_DepthTexture, uv - vec2(0.0, px.y)).x));
+    for (int i = 0; i < 12; i++) {
+      float a = float(i) * 2.0944 + float(i / 3) * 0.5236;  // 4 rings of 3
+      z = min(z, texture(bgl_DepthTexture, uv + vec2(cos(a), sin(a)) * px * (1.0 + float(i / 3) * 0.6)).x);
+    }
   }
   if (z < 1.0 && u_fog.w > 0.0) {
     float n = u_lens.z, f = u_lens.w;
@@ -149,14 +151,23 @@ def frame(sc, view, inside=None, sky=None):
     _lamps(sc, cam, sky, inside)
 
 
+def refresh(sc):
+    """Read the room lamps of the scene again. Call it after an inside is loaded or freed."""
+    _st['lamps'] = None
+
+
 def _lamps(sc, cam, sky, inside):
     """Room lamps: only those of this house are on (hundreds of lamps with shadows are slow and
     grainy), and they follow the daylight."""
     if _st['lamps'] is None:
         lamps = [o for o in sc.objects if '_light' in o.name and o.blenderObject.type == 'LIGHT']
+        for o in lamps:  # the strength as built stays on the lamp, so that a second read is right
+            data = o.blenderObject.data
+            if 'll_power' not in data:
+                data['ll_power'] = data.energy
         _st['lamps'] = [(o.name, tuple(o.worldPosition)) for o in lamps]
         _st['on'] = {o.name for o in lamps}
-        _st['power'] = {o.name: o.blenderObject.data.energy for o in lamps}
+        _st['place'] = 0
     level, colour = model.room_light(sky)
     place = (inside, round(level, 2))
     if place == _st['place']:
@@ -164,12 +175,12 @@ def _lamps(sc, cam, sky, inside):
     _st['place'] = place
     on = model.near_lamps(_st['lamps'], cam.worldPosition) if inside else set()
     for name, _ in _st['lamps']:
-        if name not in on and name not in _st['on']:
+        if (name not in on and name not in _st['on']) or name not in sc.objects:
             continue
         o = sc.objects[name]
         o.visible = name in on
         data = o.blenderObject.data  # a hidden lamp still shines in Eevee, so the energy goes to 0
-        data.energy, data.color = _st['power'][name] * level * (name in on), colour
+        data.energy, data.color = data['ll_power'] * level * (name in on), colour
     _st['on'] = on
 
 
