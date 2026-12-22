@@ -5,7 +5,7 @@ import os, time
 import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
-       'lamps': None, 'power': {}, 'place': 0}
+       'lamps': None, 'power': {}, 'on': set(), 'place': 0}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -116,6 +116,7 @@ def _add(sc, i, text):
 def frame(sc, view, inside=None, sky=None):
     """Update the fog from the sky state and watch the frame rate. `sc` is the bge scene."""
     if OFF:
+        _lamps(sc, sc.active_camera, sky, inside)  # main.py leaves the lamps to this module
         return
     now = time.perf_counter()
     if _st['q'] is None:
@@ -149,6 +150,7 @@ def _lamps(sc, cam, sky, inside):
     if _st['lamps'] is None:
         lamps = [o for o in sc.objects if '_light' in o.name and o.blenderObject.type == 'LIGHT']
         _st['lamps'] = [(o.name, tuple(o.worldPosition)) for o in lamps]
+        _st['on'] = {o.name for o in lamps}
         _st['power'] = {o.name: o.blenderObject.data.energy for o in lamps}
     level, colour = model.room_light(sky)
     place = (inside, round(level, 2))
@@ -157,11 +159,13 @@ def _lamps(sc, cam, sky, inside):
     _st['place'] = place
     on = model.near_lamps(_st['lamps'], cam.worldPosition) if inside else set()
     for name, _ in _st['lamps']:
+        if name not in on and name not in _st['on']:
+            continue
         o = sc.objects[name]
         o.visible = name in on
-        if name in on:
-            data = o.blenderObject.data  # UPBGE 0.50 lamps have no energy in the bge API
-            data.energy, data.color = _st['power'][name] * level, colour
+        data = o.blenderObject.data  # a hidden lamp still shines in Eevee, so the energy goes to 0
+        data.energy, data.color = _st['power'][name] * level * (name in on), colour
+    _st['on'] = on
 
 
 def _vec(v):
