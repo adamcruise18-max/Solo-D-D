@@ -13,7 +13,7 @@ import bmesh
 import numpy as np
 
 import build_yard
-from groundlook import (classify, cut_faces, grade_heights, grass_at, keys_for, lot_polygon,  # noqa: F401
+from groundlook import (building_sites, classify, cut_faces, grade_heights, grass_at, keys_for, lot_polygon,  # noqa: F401
                         plan_polygon, tree_faces, tree_points)
 from groundlook import grass_map as _grass_map
 

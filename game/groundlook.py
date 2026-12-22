@@ -367,3 +367,10 @@ def grade_heights(xz, y, buildings, apron=4.0, bank=0.5):
     cut = np.maximum(0.0, base - gcap)
     out[hit] = y[hit] - cut[grp]
     return out
+
+
+def building_sites(place, exterior):
+    """One shell -> [(world footprint, floor_y)] for grade(): the main block and its annexes."""
+    fh = exterior.get('foundation_h', 0.45)
+    return [(plan_polygon(place, b['footprint']), place['ground_y'] + b.get('foundation_h', fh))
+            for b in [exterior] + list(exterior.get('annexes') or [])]
