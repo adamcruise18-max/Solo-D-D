@@ -67,7 +67,8 @@ assert H.rules_index({}, 5, R) is None
 
 # 6. every rules room (house DNA search_rooms) has a layout room; halls and stairs need none
 for b in B[1:]:
-    dna = I.load(os.path.join(HERE, 'interiors', 'dna', b['id'] + '.json'))
+    p = os.path.join(HERE, 'interiors', 'dna', b['id'] + '.json')  # houses; places/: shops, school, civic
+    dna = I.load(p if os.path.exists(p) else os.path.join(HERE, 'interiors', 'places', b['id'] + '.json'))
     got = {H.rules_index(r, i, dna['search_rooms']) for i, r in enumerate(b['layout']['rooms'])}
     assert got - {None} == set(range(len(dna['search_rooms']))), b['id']
 

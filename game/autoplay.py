@@ -91,7 +91,8 @@ def _speed_plan(ring1):
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
     if os.environ.get('LL_AUTOPLAY') == 'speed':
-        return _speed_plan(ring1)
+        # LL_SPEED_DOORS=id,id,...: the doors to stand at and go into (default: the first ring 1 doors)
+        return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
     P = [('wait', 90), ('fps', 'start'), ('shot', 'outside_home')]
     if os.environ.get('LL_AUTOPLAY') == 'resume':
         return [('wait', 60), ('check_resume', None), ('shot', 'resume_inside'), ('end', None)]

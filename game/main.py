@@ -27,6 +27,7 @@ _msg, _msg_until = [], 0.0
 _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
+_grass_wait = [0]       # ticks until grass.reset() after a grass block came or went (stream)
 _rooms = None           # rules rooms() of the house you are in (cache)
 _bld = {}               # door id -> (building, inside origin), for insides that load later
 _stream = None          # game/stream.py: insides from game/stream/ (LL_STREAM builds)
@@ -39,7 +40,8 @@ MSG_SECONDS = 5.0
 AUTOPLAY = os.environ.get('LL_AUTOPLAY')
 WEATHER = os.environ.get('LL_WEATHER')  # speed tests: the sky and look plug-ins see this weather type
 SAVE = os.environ.get('LL_SAVE') or os.path.join(HERE, 'save.json')  # F5 and load at start
-DNA = os.path.join(HERE, 'interiors', 'dna')  # house DNA files (interiors thread)
+DNA = (os.path.join(HERE, 'interiors', 'dna'),     # house DNA files (interiors thread)
+       os.path.join(HERE, 'interiors', 'places'))  # shops, school, civic: place DNA, same search_rooms
 
 
 def frame(cont):
@@ -81,10 +83,15 @@ def frame(cont):
     player.frame(sc, ui_open)
     if _stream is not None:
         p = sc.objects['Player'].worldPosition
-        _stream.tick(p.x, p.y, _inside['door']['id'] if _inside else None)
+        x, y = (_inside['door']['x'], _inside['door']['y']) if _inside else (p.x, p.y)  # inside: from its door
+        _stream.tick(x, y, _inside['door']['id'] if _inside else None)
         if bge.logic.keyboard.inputs[bge.events.ESCKEY].activated and not ui_open:
             stream.quit_game()  # the engine's own exit crashes after streaming (game/stream.py)
-    if grass is not None and not _inside:
+    if _grass_wait[0]:
+        _grass_wait[0] -= 1
+        if not _grass_wait[0] and grass is not None:
+            grass.reset()
+    elif grass is not None and not _inside:
         p = sc.objects['Player'].worldPosition
         grass.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
@@ -148,10 +155,14 @@ def _start_stream(sc):
     globals()['stream'] = S
     _stream = S.Stream(sc, STREAM_INDEX, on_load=_on_load, on_free=_on_free)
     bge.logic.setExitKey(bge.events.PAUSEKEY)  # ESC is handled in frame()
-    print('Last Light: streaming %d insides' % len(_stream.pieces), flush=True)
+    kinds = [p.get('kind', 'inside') for p in _stream.pieces.values()]
+    print('Last Light: streaming %d insides, %d grass blocks' % (kinds.count('inside'), kinds.count('grass')), flush=True)
 
 
 def _on_load(pid, objs):
+    if pid not in _bld:  # a grass block: grass.frame reads the chunk list again
+        _grass_wait[0] = 2
+        return
     b, o = _bld[pid]
     p = _pre[pid] = {'b': b, 'o': o, 'objs': objs, 'stream': True}
     _show(p, False)
@@ -159,6 +170,9 @@ def _on_load(pid, objs):
 
 
 def _on_free(pid):
+    if pid not in _bld:  # its chunks end this tick: no grass.frame until they are gone
+        _grass_wait[0] = 2
+        return
     _pre.pop(pid, None)
     _plugins.call('refresh', bge.logic.getCurrentScene())
 

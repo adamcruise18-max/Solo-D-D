@@ -52,13 +52,19 @@ def prompt(d, home, visited):
 
 
 def dna_rooms(folder, door_id):
-    """search_rooms of game/interiors/dna/<door id>.json, or None (no file, bad file).
-    The rules check the list again (3 to 12 names)."""
+    """search_rooms of <folder>/<door id>.json, or None (no file, bad file). folder may be a
+    list: the first folder with the file wins (houses: interiors/dna, shops, school and civic
+    buildings: interiors/places). The rules check the list again (3 to 12 names)."""
     if not re.fullmatch(r'[A-Za-z0-9_-]+', str(door_id)):
         return None
-    try:
-        with open(os.path.join(folder, door_id + '.json'), encoding='utf8') as f:
-            rooms = json.load(f).get('search_rooms')
-    except (OSError, ValueError, AttributeError):
-        return None
-    return rooms if isinstance(rooms, list) else None
+    for d in ([folder] if isinstance(folder, str) else folder):
+        p = os.path.join(d, door_id + '.json')
+        if not os.path.exists(p):
+            continue
+        try:
+            with open(p, encoding='utf8') as f:
+                rooms = json.load(f).get('search_rooms')
+        except (OSError, ValueError, AttributeError):
+            return None
+        return rooms if isinstance(rooms, list) else None
+    return None

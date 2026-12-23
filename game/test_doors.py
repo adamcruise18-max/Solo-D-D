@@ -37,4 +37,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert dna_rooms(tmp, 'd1') == ['kitchen', 'bedroom', 'bathroom']
     assert dna_rooms(tmp, 'none') is None and dna_rooms(tmp, 'bad') is None
     assert dna_rooms(tmp, '../d1') is None, 'door ids are plain names'
+    other = os.path.join(tmp, 'places'); os.makedirs(other)
+    with open(os.path.join(other, 's1.json'), 'w') as f:
+        json.dump({'id': 's1', 'search_rooms': ['sales floor', 'stock room', 'office']}, f)
+    assert dna_rooms((tmp, other), 's1') == ['sales floor', 'stock room', 'office'], 'second folder (places)'
+    assert dna_rooms((tmp, other), 'd1') == ['kitchen', 'bedroom', 'bathroom']
 print('doors ok:', len(dd), 'doors')

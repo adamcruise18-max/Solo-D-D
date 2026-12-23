@@ -63,6 +63,28 @@ the loaded set by distance (memory grows only as far as the player walks).
 - The main file holds 14,965 objects: 11,540 of them and 603 of the 615 lights are the 45 hidden
   insides. Streaming the insides (one or a few loaded) is also the first speed fix.
 
+## Ring 2 build and grass blocks (2026-12-23)
+
+The first full ring 2 build (`LL_RINGS=2 LL_STREAM=1 LL_JOIN=1`, 410 outsides, 411 insides):
+- main file 1,093 MB (ring 1: 232 MB), 410 inside files 344 MB, 326 images 151 MB.
+- Grass is most of the main file: 2,253 chunks, 18.2 M triangles (ring 1: 498 chunks, 3.5 M),
+  all in memory, though `grass.frame` shows only the chunks within 20 m.
+- So grass streams next, by block:
+
+| Part | File | Loads | Unloads |
+|---|---|---|---|
+| Grass of one 64 m block (up to 16 chunks of 16 m) | `game/stream/gr_<i>_<j>.blend` | within 30 m of the block edge | past 45 m, at most 12 blocks |
+
+- `build_stream.export_grass()` runs last (after the plug-ins), so the grass material in each
+  file is the same as the one in the main file. Index pieces: `kind 'grass'`, `x`, `y` = block
+  centre, `r` = half its diagonal (the plan measures to the block edge).
+- The main file keeps the grass materials (fake user). After a load, `stream.py` maps the
+  appended copies (`name.001`) of the index's `shared` materials back to the main file ones, so
+  a block load compiles no new shader. Copies and images with 0 users go with the free jobs.
+- `main.py`: a grass load or free calls `grass.reset()` (the chunk list is read again). Inside a
+  building, the stream measures from its door, so the grass near the door stays loaded.
+- `grass.py` (plants thread) does not change.
+
 ## Tests
 - `game/test_cells.py`: cell keys, hysteresis (no load/unload flip at an edge), caps, home
   in the start set, inside drop never while inside.
