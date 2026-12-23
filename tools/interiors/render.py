@@ -98,15 +98,20 @@ def main():
     sc.collection.objects.link(cam)
     sc.camera = cam
     shots = []
-    if lay.get('source') == 'dna':  # from the room's first door, 0.5 m in, looking at the middle
+    if lay.get('source') in I.PLAN_SOURCES:  # from the room's first door, 0.5 m in, looking at the middle
         for r in lay['rooms']:
             if r['kind'] == 'stairs' and r['floor'] > 0:
                 continue
             a = r['area']
             mx, mz = (a['x1'] + a['x2']) / 2, (a['z1'] + a['z2']) / 2
-            dx, dz = mx - r['door']['x'], mz - r['door']['z']
-            n = math.hypot(dx, dz) or 1
-            shots.append((r['label'], r['door']['x'] + dx / n * 0.5, r['door']['z'] + dz / n * 0.5, math.atan2(-dx, -dz), r['y']))
+            # 0.5 m in from the door, square to the wall it is in (toward the middle of a long
+            # hall from a side door would put the camera in that wall), then look at the middle
+            ex = min(abs(r['door']['x'] - a['x1']), abs(r['door']['x'] - a['x2']))
+            ez = min(abs(r['door']['z'] - a['z1']), abs(r['door']['z'] - a['z2']))
+            cx = r['door']['x'] + (math.copysign(0.5, mx - r['door']['x']) if ex <= ez else 0)
+            cz = r['door']['z'] + (math.copysign(0.5, mz - r['door']['z']) if ez < ex else 0)
+            dx, dz = mx - cx, mz - cz
+            shots.append((r['label'], cx, cz, math.atan2(-dx, -dz), r['y']))
         shots.append(('entry', lay['start']['x'], lay['start']['z'] + 0.6, 0.0, 0))
     else:
         for r in lay['rooms']:
