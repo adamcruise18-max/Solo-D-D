@@ -36,6 +36,7 @@ class Stream:
         self.pieces = {p['id']: p for p in idx['pieces']}
         self.plan = C.Plan(idx['pieces'], kinds=idx.get('kinds'), keep=keep, **idx.get('plan', {}))
         self.on_load, self.on_free = on_load, on_free
+        self.shared = set(idx.get('shared', ()))  # materials the main file keeps (grass)
         self.live = {}   # id -> {'col', 'objs', 'data'}
         self.jobs = []   # [tick, 'col' | 'data', entry]
         self.t = 0
@@ -61,6 +62,7 @@ class Stream:
             return self.live[pid]['objs']
         p = self.pieces[pid]
         t = time.perf_counter()
+        imgs = set(bpy.data.images.keys())
         try:
             with bpy.data.libraries.load(os.path.join(self.dir, p['file']), link=False) as (src, dst):
                 dst.collections = [p['coll']]
@@ -70,6 +72,8 @@ class Stream:
             data = {('mesh', o.data.name) for o in col.all_objects if o.type == 'MESH' and o.data}
             data |= {('light', o.data.name) for o in col.all_objects if o.type == 'LIGHT' and o.data}
             names = [o.name for o in col.all_objects]
+            self._share(col)
+            data |= {('image', n) for n in bpy.data.images.keys() if n not in imgs}
             bpy.context.scene.collection.children.link(col)
             self.sc.convertBlenderCollection(col, False)
         except Exception as e:  # noqa: BLE001 (a bad file must not stop the game)
@@ -86,6 +90,16 @@ class Stream:
         if self.on_load:
             self.on_load(pid, objs)
         return objs
+
+    def _share(self, col):
+        """The appended copy 'name.001' of a shared material -> the main file one: no new shader."""
+        mats = {s.material for o in col.all_objects for s in o.material_slots if s.material}
+        for m in mats:
+            base = m.name.rsplit('.', 1)[0]
+            main = bpy.data.materials.get(base)
+            if base in self.shared and main is not None and main is not m:
+                m.user_remap(main)
+                bpy.data.materials.remove(m)
 
     def free(self, pid):
         e = self.live.pop(pid, None)
@@ -117,13 +131,13 @@ class Stream:
                     bpy.data.collections.remove(col)
                     self.jobs.append([self.t + LAG, 'data', e])
                 else:
-                    for kind_, name in e['data']:
-                        coll = bpy.data.meshes if kind_ == 'mesh' else bpy.data.lights
+                    for m in [m for m in bpy.data.materials if m.users == 0]:
+                        bpy.data.materials.remove(m)
+                    for kind_, name in sorted(e['data']):  # images last: the materials went first
+                        coll = {'mesh': bpy.data.meshes, 'light': bpy.data.lights, 'image': bpy.data.images}[kind_]
                         d = coll.get(name)
                         if d is not None and d.users == 0:
                             coll.remove(d)
-                    for m in [m for m in bpy.data.materials if m.users == 0]:
-                        bpy.data.materials.remove(m)
             except Exception as ex:  # noqa: BLE001
                 self.stats['errors'].append('free: %r' % ex)
 

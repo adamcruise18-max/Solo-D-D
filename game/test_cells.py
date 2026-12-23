@@ -67,4 +67,21 @@ assert run(P, 0, 0, set())[0] == {'i', 'o'}
 # 10. unknown ids in loaded (old pieces) are freed
 P = C.Plan([piece('a', 1)])
 assert P.step(0, 0, {'a', 'zz'}) == ('free', 'zz')
+
+# 11. grass blocks: every 16 m chunk that grass.frame can show (20 m from its edge) is in a
+# wanted block, wherever the player stands on a 7 m grid (walk speed: one step a tick)
+B, half = C.GRASS_BLOCK_M, C.GRASS_BLOCK_M / 2
+blocks = [{'id': (i, j), 'kind': 'grass', 'x': (i + .5) * B, 'y': (j + .5) * B, 'r': half * 2 ** .5}
+          for i in range(-4, 4) for j in range(-4, 4)]
+P = C.Plan(blocks, kinds={'grass': C.GRASS_PLAN})
+for px in range(-150, 151, 7):
+    for py in range(-150, 151, 7):
+        want = P.wanted(px, py, set())
+        assert len(want) <= C.GRASS_PLAN['max_loaded'], (px, py, len(want))
+        for ci in range(int((px - 40) // 16), int((px + 40) // 16) + 1):
+            for cj in range(int((py - 40) // 16), int((py + 40) // 16) + 1):
+                dx = max(abs(px - (ci + .5) * 16) - 8, 0)
+                dy = max(abs(py - (cj + .5) * 16) - 8, 0)
+                if dx * dx + dy * dy < 400:
+                    assert (int(ci * 16 // B), int(cj * 16 // B)) in want, (px, py, ci, cj)
 print('cells ok')

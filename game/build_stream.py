@@ -7,6 +7,7 @@ build time only (game/make_blend.py).
    out of the main file. game/stream/index.json lists the pieces for game/stream.py.
 """
 import json
+import math
 import os
 import shutil
 
@@ -119,6 +120,66 @@ def export_insides(blds, origins, log=print, main_path=None):
     for b in blds:
         ex.add(b)
     return ex.end()
+
+
+from cells import GRASS_BLOCK_M, GRASS_PLAN  # noqa: E402
+
+
+def grass_blocks(names, block_m=GRASS_BLOCK_M):
+    """{(i, j): [chunk names]} for the grass chunk names (grass.parse_name) in blocks of block_m."""
+    import grass
+    out = {}
+    for n in names:
+        p = grass.parse_name(n)
+        if p:
+            out.setdefault((math.floor(p[0] / block_m), math.floor(p[1] / block_m)), []).append(n)
+    return out
+
+
+def export_grass(log=print, block_m=GRASS_BLOCK_M):
+    """Grass chunks to game/stream/gr_<i>_<j>.blend, one file per block, and out of the main file.
+    Run last, after the plug-ins: the grass material in the files is then the main file one.
+    Adds the pieces, the 'grass' plan and the 'shared' materials to index.json."""
+    path = os.path.join(STREAM, 'index.json')
+    with open(path, encoding='utf8') as fh:
+        idx = json.load(fh)
+    blocks = grass_blocks([o.name for o in bpy.data.objects], block_m)
+    shared = set()
+    for names in blocks.values():
+        for n in names:
+            shared |= {s.material.name for s in bpy.data.objects[n].material_slots if s.material}
+    for name in shared:
+        bpy.data.materials[name].use_fake_user = True  # stays in the main file for the loads
+    old = {}
+    for img in bpy.data.images:
+        if img.source == 'FILE' and img.filepath.startswith('//textures/'):
+            old[img.name] = img.filepath
+            img.filepath = '//../textures/' + img.filepath[len('//textures/'):]
+    size, half = 0, block_m / 2
+    for (i, j), names in sorted(blocks.items()):
+        col = bpy.data.collections.new('Grass %d %d' % (i, j))
+        objs = [bpy.data.objects[n] for n in names]
+        for o in objs:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            col.objects.link(o)
+        flatten(col)
+        f = 'gr_%d_%d.blend' % (i, j)
+        bpy.data.libraries.write(os.path.join(STREAM, f), {col}, path_remap='NONE', compress=True)
+        size += os.path.getsize(os.path.join(STREAM, f))
+        idx['pieces'].append({'id': 'grass:%d:%d' % (i, j), 'kind': 'grass', 'file': f, 'coll': col.name,
+                              'x': (i + .5) * block_m, 'y': (j + .5) * block_m, 'r': round(half * math.sqrt(2), 3)})
+        _remove(col)
+    for name, fp in old.items():
+        if name in bpy.data.images:
+            bpy.data.images[name].filepath = fp
+    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    idx.setdefault('kinds', {})['grass'] = GRASS_PLAN
+    idx['shared'] = sorted(set(idx.get('shared', [])) | shared)
+    with open(path, 'w', encoding='utf8') as fh:
+        json.dump(idx, fh, indent=1)
+    log('stream: grass in %d block files (%.1f MB), shared %s' % (len(blocks), size / 1e6, sorted(shared)))
+    return len(blocks)
 
 
 def build(main_path, spawn_z, log=print):

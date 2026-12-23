@@ -115,6 +115,8 @@ def make():
             # blenderplayer renders through the saved 3D View: it must look through the camera
             a.spaces[0].region_3d.view_perspective = 'CAMERA'
     if os.environ.get('LL_STREAM'):  # insides are in game/stream/, images in game/textures/ (design/cell-streaming.md)
+        import build_stream
+        build_stream.export_grass()  # last: after the plug-ins changed the grass material
         bpy.ops.file.make_paths_relative()
     elif os.environ.get('LL_PACK'):  # one .blend with every image in it (to copy to another PC)
         bpy.ops.file.pack_all()
