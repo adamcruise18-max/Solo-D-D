@@ -130,6 +130,25 @@ def join_houses(sc, log=print):
     log('join: %d houses, objects %d -> %d' % (len(roots), before, sum(1 for _ in sc.objects)))
 
 
+def join_inside(col):
+    """All meshes of one inside collection (build_stream export, LL_JOIN) into one object per
+    physics type: '<col>_solid' and '<col>_soft'. Shared meshes are copied in too: a stream file
+    then loads a few objects, not thousands (the school has about 10,700 parts).
+    Lights and other objects stay. Returns (objects before, objects after)."""
+    before = len(col.all_objects)
+    meshes = [o for o in col.all_objects if o.type == 'MESH']
+    groups = {}
+    for o in meshes:
+        groups.setdefault(_phys(o), []).append(o)
+    gone = []
+    for phys, objs in groups.items():
+        ob = join(objs, '%s_%s' % (col.name, phys.lower()), gone=gone)
+        if ob is not None and hasattr(ob, 'game'):
+            ob.game.physics_type = phys
+    bpy.data.batch_remove(gone)
+    return before, len(col.all_objects)
+
+
 def join_street_plants(sc, log=print):
     tiles = {}
     for o in sc.objects:
