@@ -148,8 +148,8 @@ class Exporter:
             self.objs[0] += n0
             self.objs[1] += n1
         # images loaded after begin() (inside textures) are not in textures/ yet
-        for name, fp in localize_col_images(col, prefix='//../textures/').items():
-            self.old.setdefault(name, fp)
+        for img, fp in localize_col_images(col, prefix='//../textures/').items():
+            self.old.setdefault(img, fp)
         f = 'in_%s.blend' % safe(b['layout']['key'])
         path = os.path.join(STREAM, f)
         bpy.data.libraries.write(path, {col}, path_remap='NONE', compress=True)
