@@ -2,7 +2,8 @@
 
 Every object costs the engine time each frame, seen or not. So at build time:
 - each house outside (shell and yard, all under its 'house_<id>' empty) becomes one object
-  for the parts you bump into and one for the parts you walk through;
+  for the parts you bump into and one for the parts you walk through; parts whose mesh is
+  shared (yard plants) stay apart, so their mesh is in memory once;
 - the street plants become one object per TILE_M square.
 The physics type of each part (STATIC or NO_COLLISION, set by build_homeblock) decides its
 group, so collisions stay as they were. Names: '<root>_solid', '<root>_soft', 'street_plants_<i>_<j>'.
@@ -56,7 +57,9 @@ def join_houses(sc, log=print):
     before = sum(1 for _ in sc.objects)
     tmp = _tmp_scene()
     for r in roots:
-        parts = [o for o in r.children_recursive if o.type == 'MESH']
+        # a mesh used by more objects (yard plants: 3 meshes per species) stays an instance:
+        # a join would copy it into each house (ring 2: 4.8 M of the 5.4 M house faces)
+        parts = [o for o in r.children_recursive if o.type == 'MESH' and o.data and o.data.users == 1]
         soft = [o for o in parts if _phys(o) == 'NO_COLLISION']  # both lists before a join removes objects
         groups = (('solid', 'STATIC', [o for o in parts if o not in soft]), ('soft', 'NO_COLLISION', soft))
         for kind, phys, objs in groups:
