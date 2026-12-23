@@ -1,0 +1,490 @@
+"""Cloth and soft objects (design/object-physics.md). numpy only: no bge, no bpy.
+
+A Body is a grid of points: sheet() makes one flat layer (open blanket, tarp), lattice() makes a
+small box of points round a soft model (pillow, coat, rope). World.step() moves all awake bodies
+by STEP seconds. Method: position-based dynamics with small substeps. Links keep the point
+distances. Shape matching pulls a body back to its rest shape (weak for cloth, strong for a pillow).
+Colliders are boxes, balls, capsules and distance grids. A collider with a mass gets the
+push back: see react().
+
+The links of one group never share a point, so numpy can solve each group in one go.
+"""
+import itertools
+import numpy as np
+
+STEP = 1 / 30           # seconds for each solver step
+SUBSTEPS = 5
+GRAVITY = 9.81
+DRAG = 0.8              # speed lost per second (air and cloth friction inside)
+MAX_SPEED = 8.0         # m/s, for each point
+SLEEP_SPEED = 0.03      # m/s, mean speed of a still body
+SLEEP_TIME = 0.6        # seconds still before sleep
+SKIN = 0.012            # cloth stays this far from a solid surface
+PUSH_KEEP = 0.002       # a push out of a solid deeper than this (m) adds no speed
+HEFT = 6.0              # cloth points push a solid as if they were this much heavier (firmness)
+BOUNCE_OUT = 0.1       # m/s, most speed that a soft thing gives back to a solid
+SINK_DRAG = 0.85        # part of its speed that a solid keeps each step while it is in soft things
+MAX_PUSH = 0.03         # most push for each substep, m
+
+
+# ---------- colliders ----------
+
+class Collider:
+    """A solid. pos and rot (3x3, columns are the local axes) place it; mass None = it does not react."""
+    friction = 0.6
+
+    def __init__(self, lo, hi, mass=None):
+        self.lo, self.hi = np.array(lo, float), np.array(hi, float)   # local bounds
+        self.mass = mass
+        self.pos = np.zeros(3); self.old = np.zeros(3); self.rot = np.eye(3); self.vel = np.zeros(3)
+        self.moved = 0.0        # distance of the last move()
+        self.impulse = np.zeros(3)
+        self.touch = False      # a body touched it in the last step
+        self._bounds()
+
+    def move(self, pos, rot=None):
+        pos = np.array(pos, float)
+        self.moved = float(np.abs(pos - self.pos).max())
+        if rot is not None:
+            rot = np.array(rot, float)
+            self.moved += float(np.abs(rot - self.rot).max()) * float(np.abs(self.hi).max())
+            self.rot = rot
+        self.pos = pos
+        self._bounds()
+
+    def place(self, pos, rot=None):
+        """Move with no sweep (a jump: reset, first placement)."""
+        self.move(pos, rot)
+        self.old = self.pos.copy()
+
+    def _bounds(self):
+        c = np.array(list(itertools.product(*zip(self.lo, self.hi)))) @ self.rot.T
+        self.wlo, self.whi = c.min(0) + self.pos, c.max(0) + self.pos
+
+    def react(self, vel):
+        """The new speed of this solid after the push of cloth since the last call. A soft thing
+        stops a solid and holds it, but does not throw it back (BOUNCE_OUT)."""
+        j = np.sqrt((self.impulse ** 2).sum())
+        vel = np.array(vel, float)
+        if j > 1e-9:
+            n = self.impulse / j
+            was = float(vel @ n)
+            vel += n * (min(was + j / self.mass, max(was, BOUNCE_OUT)) - was)
+            vel *= SINK_DRAG
+        self.impulse = np.zeros(3)
+        return vel
+
+
+class Box(Collider):
+    def __init__(self, lo, hi, mass=None):
+        super().__init__(lo, hi, mass)
+        self.c = (self.lo + self.hi) / 2; self.h = (self.hi - self.lo) / 2
+
+    def sample(self, q):
+        """Signed distance and outward normal at the local points q."""
+        p = q - self.c
+        a = np.abs(p) - self.h
+        out = np.maximum(a, 0)
+        l = np.sqrt((out * out).sum(1))
+        far = l > 1e-9
+        k = a.argmax(1)
+        n = np.zeros_like(q)
+        n[np.arange(len(q)), k] = 1
+        n[far] = out[far] / l[far, None]
+        d = np.where(far, l, a.max(1))
+        return d, n * np.where(p < 0, -1.0, 1.0)
+
+
+class Ball(Collider):
+    def __init__(self, r, mass=None):
+        super().__init__((-r,) * 3, (r,) * 3, mass)
+        self.r = r
+
+    def sample(self, q):
+        l = np.sqrt((q * q).sum(1)) + 1e-9
+        return l - self.r, q / l[:, None]
+
+
+class Capsule(Collider):
+    """Upright capsule, r wide, from z0 to z1 (the player; pos is at the feet)."""
+    def __init__(self, r, z0, z1, mass=None):
+        super().__init__((-r, -r, z0), (r, r, z1), mass)
+        self.r, self.a, self.b = r, z0 + r, z1 - r
+
+    def sample(self, q):
+        p = q.copy()
+        p[:, 2] -= np.clip(q[:, 2], self.a, self.b)
+        l = np.sqrt((p * p).sum(1)) + 1e-9
+        return l - self.r, p / l[:, None]
+
+
+class Grid(Collider):
+    """Distance grid of a model: d[i, j, k] is the signed distance at origin + (i, j, k) * cell."""
+    def __init__(self, d, origin, cell, mass=None):
+        self.cell, self.origin = float(cell), np.array(origin, float)
+        n = np.array(d.shape)
+        g = np.stack(np.gradient(d.astype(np.float32), self.cell), -1)
+        self.data = np.concatenate([d[..., None], g], -1).reshape(-1, 4).astype(np.float32)
+        self.n = n
+        self.stride = np.array([n[1] * n[2], n[2], 1])
+        self.corner = np.array(list(itertools.product((0, 1), repeat=3)))
+        super().__init__(self.origin, self.origin + (n - 1) * self.cell, mass)
+
+    def sample(self, q):
+        g = (q - self.origin) / self.cell
+        ok = ((g >= 0) & (g < self.n - 1)).all(1)
+        d = np.full(len(q), 1.0); nrm = np.zeros_like(q); nrm[:, 2] = 1
+        if ok.any():
+            g = g[ok]
+            i = g.astype(int); f = g - i
+            base = i @ self.stride
+            v = np.zeros((len(g), 4))
+            for c in self.corner:
+                w = np.where(c, f, 1 - f).prod(1)
+                v += self.data[base + c @ self.stride] * w[:, None]
+            l = np.sqrt((v[:, 1:] ** 2).sum(1)) + 1e-6
+            d[ok] = v[:, 0]; nrm[ok] = v[:, 1:] / l[:, None]
+        return d, nrm
+
+
+def box_grid(half, cell, mass=None):
+    """Distance grid of a box (tests)."""
+    half = np.array(half, float)
+    lo = -half - 2 * cell
+    n = np.ceil((half * 2 + 4 * cell) / cell).astype(int) + 1
+    ax = [lo[i] + np.arange(n[i]) * cell for i in range(3)]
+    q = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
+    return Grid(Box(-half, half).sample(q)[0].reshape(n), lo, cell, mass)
+
+
+# ---------- bodies ----------
+
+class Body:
+    """Points in rows of dims[0] x dims[1] x dims[2]; rest is the shape at rest, centre at 0."""
+    def __init__(self, rest, dims, spacing, mass, links, shape, radius, gap, self_hit, pinned):
+        self.rest, self.dims, self.spacing = rest, dims, spacing
+        self.links = links              # list of groups: (i, j, length, k stretch, k squeeze)
+        self.shape = shape * shape * 0.5
+        self.radius = radius            # distance to solids
+        self.gap = gap                  # half distance to points of cloth
+        self.self_hit = self_hit
+        self.mass = mass
+        n = len(rest)
+        self.w = np.full(n, n / mass); self.w[pinned] = 0
+        self.x = rest.copy(); self.v = np.zeros_like(rest)
+        self.quads = surface_quads(dims)
+        self.hold = {}                  # point index -> world target (the player holds it)
+        self.asleep = False; self.still = 0.0; self.speed = 0.0
+        self.touching = set()           # colliders with a mass that it touched in the last step
+        self.frame = np.eye(3)          # turn of the body from rest
+
+    def place(self, pos, rot=None):
+        self.x[:] = self.rest @ (np.eye(3) if rot is None else np.array(rot, float)).T + np.array(pos, float)
+        self.v[:] = 0
+        self.hold.clear()
+        self.wake()
+
+    def wake(self):
+        self.asleep = False; self.still = 0.0
+
+    def nearest(self, p):
+        return int(((self.x - np.array(p, float)) ** 2).sum(1).argmin())
+
+
+def surface_quads(dims):
+    """Corner indices of the outside faces of the point grid (one face when it is a sheet)."""
+    idx = np.arange(int(np.prod(dims))).reshape(dims)
+    faces = [idx[:, :, 0]] if dims[2] == 1 else [idx[0], idx[-1], idx[:, 0], idx[:, -1], idx[:, :, 0], idx[:, :, -1]]
+    out = [np.stack([f[:-1, :-1], f[1:, :-1], f[1:, 1:], f[:-1, 1:]], -1).reshape(-1, 4) for f in faces]
+    return np.concatenate(out)
+
+
+def make_links(rest, dims, kinds):
+    """Link groups for offsets (di, dj, dk) with (k stretch, k squeeze). No group shares a point."""
+    idx = np.arange(len(rest)).reshape(dims)
+    ijk = np.stack(np.meshgrid(*[np.arange(n) for n in dims], indexing='ij'), -1).reshape(-1, 3)
+    out = []
+    for off, (ks, kc) in kinds:
+        off = np.array(off)
+        to = ijk + off
+        ok = ((to >= 0) & (to < dims)).all(1)
+        if not ok.any():
+            continue
+        a, b = ijk[ok], to[ok]
+        ax = int(np.nonzero(off)[0][0])
+        even = (a[:, ax] // abs(off[ax])) % 2 == 0
+        for m in (even, ~even):
+            if m.any():
+                i, j = idx[tuple(a[m].T)], idx[tuple(b[m].T)]
+                L = np.linalg.norm(rest[j] - rest[i], axis=1)
+                out.append((i, j, L, np.full(len(i), ks), np.full(len(i), kc)))
+    return out
+
+
+def grid_points(size, dims):
+    ax = [np.linspace(-s / 2, s / 2, n) if n > 1 else np.zeros(1) for s, n in zip(size, dims)]
+    return np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
+
+
+def sheet(sx, sy, spacing, mass, bend=0.02):
+    """One flat layer of cloth, sx by sy metres. bend: 0 = silk, 0.3 = stiff tarp."""
+    dims = (int(round(sx / spacing)) + 1, int(round(sy / spacing)) + 1, 1)
+    rest = grid_points((sx, sy, 0), dims)
+    kinds = [((1, 1, 0), (.25, .05)), ((1, -1, 0), (.25, .05)),
+             ((2, 0, 0), (.3, bend)), ((0, 2, 0), (.3, bend)),
+             ((1, 0, 0), (1, .8)), ((0, 1, 0), (1, .8))]
+    sp = (sx / (dims[0] - 1), sy / (dims[1] - 1), 0)
+    return Body(rest, dims, sp, mass, make_links(rest, dims, kinds), 0.0, SKIN, SKIN, True, [])
+
+
+def lattice(size, spacing, mass, shape, pin_top=False, most=9):
+    """A box of points round a soft model. shape: 0.02 = hangs like cloth, 0.5 = firm pillow."""
+    dims = tuple(int(min(most, max(2, round(s / spacing) + 1))) for s in size)
+    rest = grid_points(size, dims)
+    k = min(.8, .15 + shape)
+    thin = int(np.argmin(size))         # across the thin side it keeps its thickness
+    kinds = []
+    for off in ((1, 1, 0), (1, -1, 0), (1, 0, 1), (1, 0, -1), (0, 1, 1), (0, 1, -1)):
+        kinds.append((off, (.5 * k, .5 * k) if off[thin] == 0 else (.12 * k, .12 * k)))
+    for a in range(3):
+        off = tuple(int(a == b) for b in range(3))
+        kinds.append((off, (.8, .8) if a == thin else (.8, .25 * k)))
+    sp = tuple(s / (n - 1) for s, n in zip(size, dims))
+    pinned = np.nonzero(rest[:, 2] > size[2] / 2 - 1e-6)[0] if pin_top else []
+    flat = sorted(sp)[1]                # spacing along the wide sides
+    return Body(rest, dims, sp, mass, make_links(rest, dims, kinds), shape, SKIN / 3, .4 * flat, False, pinned)
+
+
+# ---------- world ----------
+
+class World:
+    def __init__(self, colliders=()):
+        self.colliders = list(colliders)
+        self.bodies = []
+        self.solved = 0         # steps that did work
+        self._key = None
+
+    def add(self, body, pos, rot=None):
+        body.place(pos, rot)
+        self.bodies.append(body)
+        return body
+
+    def add_collider(self, c, pos, rot=None):
+        c.place(pos, rot)
+        self.colliders.append(c)
+        return c
+
+    # -- setup of one step --
+
+    def _wake(self):
+        """Wake a body when a moving solid, a hold or a moving body is near it."""
+        lo = {b: b.x.min(0) - .03 for b in self.bodies}
+        hi = {b: b.x.max(0) + .03 for b in self.bodies}
+        near = lambda b, l, h: bool((lo[b] < h).all() and (hi[b] > l).all())
+        busy = [b for b in self.bodies if not b.asleep and b.speed > .15]
+        solid = [c for c in self.colliders if c.moved > .001]
+        for b in self.bodies:
+            if b.asleep and (b.hold or any(near(b, c.wlo, c.whi) for c in solid)
+                             or any(near(b, lo[a], hi[a]) for a in busy)):
+                b.wake()
+        return lo, hi, near
+
+    def _gather(self, awake):
+        """One big array for all awake bodies, and their links merged group by group."""
+        key = tuple(map(id, awake))
+        if key == self._key:
+            return
+        self._key = key
+        X = np.concatenate([b.x for b in awake]); V = np.concatenate([b.v for b in awake])
+        for b in self.bodies:           # a sleeping body keeps its own arrays
+            if b.asleep:
+                b.x, b.v = b.x.copy(), b.v.copy()
+        a = 0
+        parts = []
+        for b in awake:
+            b.at = a
+            b.x, b.v = X[a:a + len(b.x)], V[a:a + len(b.x)]
+            parts.append([(i + a, j + a, L, s, q) for i, j, L, s, q in b.links])
+            a += len(b.x)
+        self.X, self.V = X, V
+        self.W0 = np.concatenate([b.w for b in awake])
+        self.M = np.where(self.W0 > 0, 1 / np.maximum(self.W0, 1e-9), 0)
+        self.groups = [tuple(np.concatenate(c) for c in zip(*[g for g in row if g is not None]))
+                       for row in itertools.zip_longest(*parts)]
+
+    def _pairs(self, awake, near, lo, hi):
+        """Points of cloth that are close to other cloth: (i, j, least distance)."""
+        out = []
+
+        def close(xa, xb, d):
+            r = ((xa[:, None] - xb[None]) ** 2).sum(2)
+            return np.nonzero(r < (d * 1.6) ** 2)
+        for n, a in enumerate(awake):
+            if a.self_hit:
+                d = .42 * min(a.spacing[:2])
+                i, j = close(a.x, a.x, d)
+                m = i < j
+                i, j = i[m], j[m]
+                m = ((a.rest[i] - a.rest[j]) ** 2).sum(1) > (d * 2.6) ** 2   # not its own neighbours
+                out.append((i[m] + a.at, j[m] + a.at, np.full(m.sum(), d)))
+            for b in awake[n + 1:]:
+                if near(a, lo[b], hi[b]):
+                    d = a.gap + b.gap
+                    i, j = close(a.x, b.x, d)
+                    out.append((i + a.at, j + b.at, np.full(len(i), d)))
+        if not out:
+            return None
+        i, j, d = (np.concatenate(c) for c in zip(*out))
+        if not len(i):
+            return None
+        cnt = np.bincount(i, minlength=len(self.X)) + np.bincount(j, minlength=len(self.X))
+        return i, j, d, 1 / np.maximum(cnt, 1)
+
+    # -- one step --
+
+    def step(self):
+        lo, hi, near = self._wake()
+        awake = [b for b in self.bodies if not b.asleep]
+        for c in self.colliders:
+            c.touch = False
+        if not awake:
+            self._settle()
+            return
+        self.solved += 1
+        self._gather(awake)
+        X, V = self.X, self.V
+        h = STEP / SUBSTEPS
+        W = self.W0
+        held = [(b.at + i, p) for b in awake for i, p in b.hold.items()]
+        if held:
+            W = W.copy()
+            hi_ = np.array([i for i, _ in held]); goal = np.array([p for _, p in held], float)
+            W[hi_] = 0
+            start = X[hi_].copy()
+            far = goal - start
+            l = np.linalg.norm(far, axis=1, keepdims=True)
+            goal = start + far * np.minimum(1, MAX_SPEED * .6 * STEP / np.maximum(l, 1e-9))
+        links = [(i, j, L, s, q, W[i][:, None], W[j][:, None], W[i] + W[j] + 1e-9) for i, j, L, s, q in self.groups]
+        solids = []
+        R = np.concatenate([np.full(len(b.x), b.radius) for b in awake])
+        for c in self.colliders:
+            bs = [b for b in awake if near(b, np.minimum(c.wlo, c.wlo - c.pos + c.old), np.maximum(c.whi, c.whi - c.pos + c.old))]
+            if bs:
+                solids.append((c, bs, np.concatenate([np.arange(b.at, b.at + len(b.x)) for b in bs]),
+                               np.concatenate([b.quads + b.at for b in bs])))
+            for b in awake:
+                b.touching.discard(c)
+        pairs = self._pairs(awake, near, lo, hi)
+        begin = X.copy()
+        free = (W > 0)[:, None]
+        drag = max(0.0, 1 - DRAG * h)
+        for s in range(SUBSTEPS):
+            V *= drag
+            V[:, 2] -= GRAVITY * h
+            V *= free
+            old = X.copy()
+            X += V * h
+            if held:
+                X[hi_] = start + (goal - start) * ((s + 1) / SUBSTEPS)
+            for b in awake:
+                if b.shape:
+                    self._match(b)
+            for i, j, L, ks, kc, wi, wj, ww in links:
+                d = X[j] - X[i]
+                l = np.sqrt(np.einsum('ij,ij->i', d, d)) + 1e-9
+                e = l - L
+                d *= (e * np.where(e > 0, ks, kc) / (l * ww))[:, None]
+                X[i] += d * wi
+                X[j] -= d * wj
+            if pairs:
+                self._push_pairs(pairs, W, old)
+            t = (s + 1) / SUBSTEPS
+            for c, bs, pts, quads in solids:
+                self._collide(c, bs, pts, quads, R, W, old, h, t)
+            V[:] = (X - old) / h
+            sp = np.sqrt((V * V).sum(1))
+            fast = sp > MAX_SPEED
+            if fast.any():
+                V[fast] *= (MAX_SPEED / sp[fast])[:, None]
+        self._settle()
+        # the speed that the eye sees: links and contacts can shake a point inside one step
+        net = np.sqrt(((X - begin) ** 2).sum(1)) / STEP
+        for b in awake:
+            b.speed = float(net[b.at:b.at + len(b.x)].mean())
+            quiet = b.speed < SLEEP_SPEED and not b.hold and all(c.moved < .002 for c in b.touching)
+            b.still = b.still + STEP if quiet else 0.0
+            if b.still > SLEEP_TIME:
+                b.asleep = True; b.v[:] = 0; b.speed = 0.0
+
+    def _settle(self):
+        for c in self.colliders:
+            c.old = c.pos.copy()
+            c.moved = 0.0
+
+    def _match(self, b):
+        """Pull a body to its rest shape, turned and moved to fit (shape matching)."""
+        c = b.x.mean(0)
+        A = (b.x - c).T @ b.rest
+        U, _, Vt = np.linalg.svd(A)
+        if np.linalg.det(U @ Vt) < 0:
+            U[:, 2] *= -1
+        b.frame = U @ Vt
+        b.x += (b.rest @ b.frame.T + c - b.x) * (b.shape * (b.w > 0))[:, None]
+
+    def _push_pairs(self, pairs, W, old):
+        X = self.X
+        i, j, dmin, share = pairs
+        d = X[j] - X[i]
+        l = np.sqrt(np.einsum('ij,ij->i', d, d)) + 1e-9
+        m = l < dmin
+        if not m.any():
+            return
+        i, j = i[m], j[m]
+        d = d[m] * ((dmin[m] - l[m]) / (l[m] * (W[i] + W[j] + 1e-9)))[:, None]
+        rel = ((X[j] - old[j]) - (X[i] - old[i])) * (.3 / (W[i] + W[j] + 1e-9))[:, None]   # cloth on cloth friction
+        n = len(X)
+        for k in range(3):
+            f = d[:, k] - rel[:, k]
+            X[:, k] += (np.bincount(j, f * W[j], n) - np.bincount(i, f * W[i], n)) * share
+
+    def _collide(self, c, bs, pts, quads, R, W, old, h, t):
+        X = self.X
+        at = c.old + (c.pos - c.old) * t
+        go = (c.pos - c.old) / SUBSTEPS
+        lo, hi = c.wlo - c.pos + at - .03, c.whi - c.pos + at + .03
+        for four in (False, True):      # the points, then the middle of each face
+            if four:
+                P = (X[quads[:, 0]] + X[quads[:, 1]] + X[quads[:, 2]] + X[quads[:, 3]]) / 4
+            else:
+                P = X[pts]
+            m = np.nonzero(((P > lo) & (P < hi)).all(1))[0]
+            if not len(m):
+                continue
+            d, n = c.sample((P[m] - at) @ c.rot)
+            who = quads[m] if four else pts[m][:, None]
+            pen = R[who[:, 0]] - d
+            k = pen > 0
+            if not k.any():
+                continue
+            who = who[k]
+            pen = np.minimum(pen[k], MAX_PUSH)[:, None]
+            n = n[k] @ c.rot.T
+            for col in who.T:
+                w = (W[col] > 0)[:, None]
+                push = n * pen * w
+                X[col] += push
+                # a deep push puts the point back with no speed
+                deep = n * np.maximum(pen - PUSH_KEEP, 0) * w
+                if c.mass is None:
+                    old[col] += deep
+                slide = X[col] - old[col] - go
+                slide -= n * (slide * n).sum(1)[:, None]
+                l = np.sqrt((slide * slide).sum(1))[:, None] + 1e-9
+                X[col] -= slide * np.minimum(1, c.friction * pen / l) * w
+                if c.mass is not None:
+                    c.impulse -= (push * self.M[col][:, None]).sum(0) * (HEFT / h)
+            if c.mass is not None:
+                c.touch = True
+                for b in bs:
+                    if ((who[:, 0] >= b.at) & (who[:, 0] < b.at + len(b.x))).any():
+                        b.touching.add(c)
