@@ -34,7 +34,7 @@ assert not inside.any(), b.x[inside]
 assert b.x[:, 2].min() > -.01
 # cloth does not stretch like rubber
 e = np.linalg.norm(np.diff(P, axis=0), axis=2)
-assert e.mean() < b.spacing[0] * 1.03 and e.max() < b.spacing[0] * 1.4, (e.mean(), e.max())
+assert e.mean() < b.spacing[0] * 1.03 and e.max() < b.spacing[0] * 1.25, (e.mean(), e.max())
 # still things sleep, and a sleeping world does no work
 run(w, 6)
 assert b.asleep
@@ -61,6 +61,26 @@ def fold(i):
 run(w, 2, fold); b.hold.clear(); run(w, 3)
 assert np.ptp(b.x[:, 0]) < .95, 'the sheet stays folded'
 assert b.x[:, 2].max() > .03, 'two layers are thicker than one'
+
+# a hand lifts a sheet off a box: the sheet does not whip into a ball, and it hangs below the hand
+w, b = sheet_over_box()
+top = b.x[b.x[:, 2].argmax()].copy()
+eye = np.array([0, 1.0, 1.7])
+g = sm.Grip(b, np.nonzero(np.linalg.norm(b.x - top, axis=1) < .11)[0], eye)
+fast = [0]
+
+
+def lift(i):
+    g.move(eye, (0, .1, 1.7), sm.STEP)
+    fast[0] = max(fast[0], b.speed)
+
+
+run(w, 1.5, lift)
+assert fast[0] < 2.0, fast
+assert g.at[2] - b.x[:, 2].mean() > .4, 'it hangs from the hand'
+run(w, 3, lift)
+assert b.speed < .25 and np.ptp(b.x[:, 0]) < 1.0 and np.ptp(b.x[:, 2]) > .8, (b.speed, np.ptp(b.x, axis=0))
+assert np.ptp(b.x[list(g.off)], axis=0).max() < .09, 'the hand closes on the cloth'
 
 # a pillow falls, squashes and gets its shape back
 w = sm.World([FLOOR()])
@@ -95,6 +115,24 @@ log = []
 run(w, 4, lambda i: (fall(i), log.append(rock.pos[2])))
 assert .10 < rock.pos[2] < .23, np.round(log, 2)
 assert abs(rock.vel[2]) < .15, rock.vel
+
+# the same with a small heavy rock and the order of UPBGE: gravity comes in two ticks, then the push
+w = sm.World([FLOOR()])
+b = w.add(sm.lattice((.66, .44, .17), .08, mass=.8, shape=.4), (0, 0, .12))
+rock = w.add_collider(sm.box_grid((.09, .08, .07), .02, mass=2.8), (0, 0, .5))
+
+
+def ticks(i):
+    p = rock.pos.copy()
+    for _ in range(2):
+        rock.vel = rock.vel + np.array([0, 0, -9.81 * sm.STEP / 2]); p = p + rock.vel * sm.STEP / 2
+        if p[2] < .07:
+            p[2] = .07; rock.vel[2] = max(rock.vel[2], 0)
+    rock.move(p)
+
+
+run(w, 5, lambda i: (setattr(rock, 'vel', rock.react(rock.vel)), ticks(i)))
+assert .11 < rock.pos[2] < .24, rock.pos
 
 # a pillow lies on a pillow, not in it
 w = sm.World([FLOOR()])

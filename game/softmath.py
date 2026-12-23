@@ -18,14 +18,22 @@ EPS = np.float32(1e-9)
 NEAR = 1.6              # look for close points this much farther than they may touch
 GRAVITY = 9.81
 DRAG = 0.8              # speed lost per second (air and cloth friction inside)
+AIR = 0.9               # air drag on the flat side of a sheet, 1/m (a blanket falls at about 3 m/s)
+CALM = 0.35             # part of a sheet point's speed that comes from its neighbours (no crumpling)
+HAND_SPEED = 1.2        # m/s, how fast the hand lifts cloth
+ARM_LAG = 0.8           # m, a hand that is farther behind than this goes faster
+PINCH = 0.3             # the hand closes the held cloth to this part of its width
 MAX_SPEED = 8.0         # m/s, for each point
 SLEEP_SPEED = 0.045     # m/s, mean speed of a still body
 SLEEP_TIME = 0.6        # seconds still before sleep
 SKIN = 0.012            # cloth stays this far from a solid surface
 PUSH_KEEP = 0.002       # a push out of a solid deeper than this (m) adds no speed
+PUSH_KEEP_SHEET = 0.006 # the same for a sheet (a small value stretches it at sharp edges)
 HEFT = 6.0              # cloth points push a solid as if they were this much heavier (firmness)
+FIRM = 75.0            # N/m for each dented point: how strongly a pillow (shape 1) carries a solid
 SINK_SPEED = 0.6         # m/s, how fast a light solid may sink into a pillow
-BOUNCE_OUT = 0.1       # m/s, most speed that a soft thing gives back to a solid
+BOUNCE_OUT = 0.05      # m/s, most speed that a soft thing gives back to a solid
+CARRY = GRAVITY * STEP * 0.75   # m/s up that Bullet takes away again in its two ticks before the next push
 SINK_DRAG = 0.85        # part of its speed that a solid keeps each step while it is in soft things
 CORE = 0.75             # size of the firm middle of a pillow, part of its full size
 GRIP = 0.6              # the same for its speed along the soft surface (friction)
@@ -45,6 +53,7 @@ class Collider:
         self.pos = np.zeros(3); self.old = np.zeros(3); self.rot = np.eye(3); self.vel = np.zeros(3)
         self.moved = 0.0        # distance of the last move()
         self.impulse = np.zeros(3)
+        self.lift = 0.0         # upward push of a dented pillow (N s)
         self.soft = 0.0         # weight of the pillows (not sheets) that it touched in the last step
         self.touch = False      # a body touched it in the last step
         self._bounds()
@@ -78,7 +87,7 @@ class Collider:
         # the cloth, or a blanket would throw a chair over.
         j = np.array([push[0] / HEFT, push[1] / HEFT, push[2] if push[2] > 0 else push[2] / HEFT])
         if j[2] > 0:
-            j[2] = min(j[2] / self.mass, max(BOUNCE_OUT - vel[2], 0)) * self.mass
+            j[2] = min(j[2] / self.mass, max(BOUNCE_OUT - vel[2], 0)) * self.mass     # slow it down
             vel[2] = max(vel[2], -SINK_SPEED * (1 + self.mass / (4 * self.soft + 1e-3))) if self.soft else vel[2]
         side = j[:2] / self.mass
         l = float(np.hypot(*side))
@@ -88,6 +97,9 @@ class Collider:
         vel += j / self.mass
         if push[2] > 0:
             vel *= (GRIP, GRIP, SINK_DRAG)
+        if self.lift:                   # the spring of the dent holds the weight
+            vel[2] = max(vel[2], min(vel[2] + self.lift / self.mass, CARRY + BOUNCE_OUT))
+            self.lift = 0.0
         return vel
 
 
@@ -182,6 +194,7 @@ class Body:
         self.rest, self.dims, self.spacing = rest, dims, spacing
         self.links = links              # list of groups: (i, j, length, k stretch, k squeeze)
         self.shape = shape * shape * 0.5
+        self.firm = shape * FIRM
         self.radius = radius            # distance to solids
         self.gap = gap                  # half distance to points of cloth
         self.self_hit = self_hit
@@ -244,8 +257,8 @@ def grid_points(size, dims):
     return np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3)
 
 
-def sheet(sx, sy, spacing, mass, bend=0.02):
-    """One flat layer of cloth, sx by sy metres. bend: 0 = silk, 0.3 = stiff tarp."""
+def sheet(sx, sy, spacing, mass, bend=0.06):
+    """One flat layer of cloth, sx by sy metres. bend: 0 = silk, 0.06 = blanket, 0.12 = tarp."""
     dims = (int(round(sx / spacing)) + 1, int(round(sy / spacing)) + 1, 1)
     rest = grid_points((sx, sy, 0), dims)
     kinds = [((1, 1, 0), (.25, .05)), ((1, -1, 0), (.25, .05)),
@@ -278,6 +291,32 @@ def lattice(size, spacing, mass, shape, pin_top=False, most=9):
 
 
 # ---------- world ----------
+
+class Grip:
+    """A hand that holds points of a body. It closes on the cloth and lifts it calmly: a hand that
+    pulls at full speed whips the cloth into a ball. It walks with the player."""
+    def __init__(self, body, points, eye):
+        c = body.x[points].mean(0)
+        self.body = body
+        self.off = {int(i): (body.x[i] - c) for i in points}
+        self.at = c.astype(float)                   # the hand
+        self.eye = np.array(eye, float)
+        self.size = 1.0
+        self.close = PINCH if body.self_hit else 1.0
+
+    def move(self, eye, goal, dt):
+        """Bring the hand nearer to goal and give the body its targets. All places are in the world."""
+        eye = np.array(eye, float)
+        self.at += eye - self.eye                   # the player walks: the hand goes with them
+        self.eye = eye
+        d = np.asarray(goal, float) - self.at
+        l = float(np.sqrt((d * d).sum()))
+        speed = min(l * 5, HAND_SPEED) + max(l - ARM_LAG, 0) * 8
+        self.at += d * min(1.0, speed * dt / max(l, 1e-9))
+        self.at[2] = max(self.at[2], .1)
+        self.size += (self.close - self.size) * min(1.0, dt * 5)
+        self.body.hold = {i: self.at + o * self.size for i, o in self.off.items()}
+
 
 class World:
     def __init__(self, colliders=()):
@@ -339,6 +378,7 @@ class World:
         self.self_gap = cat(lambda b: .42 * min(b.spacing[:2])).astype(np.float32)
         self.rest = np.concatenate([b.rest for b in awake])
         self.radius = cat(lambda b: b.radius).astype(np.float32)
+        self.keep = cat(lambda b: PUSH_KEEP_SHEET if b.self_hit else PUSH_KEEP).astype(np.float32)
         self.M = np.where(self.W0 > 0, 1 / np.maximum(self.W0, 1e-9), 0)
         self.groups = [tuple(np.concatenate(c) for c in zip(*[g for g in row if g is not None]))
                        for row in itertools.zip_longest(*parts)]
@@ -422,6 +462,9 @@ class World:
             far = goal - start
             l = np.linalg.norm(far, axis=1, keepdims=True)
             goal = start + far * np.minimum(1, MAX_SPEED * .6 * STEP / np.maximum(l, 1e-9))
+        for b in awake:
+            if b.self_hit:
+                self._cloth_air(b)
         links = [(i, j, L, s, q, W[i][:, None], W[j][:, None], W[i] + W[j] + EPS) for i, j, L, s, q in self.groups]
         for b in awake:
             b.touching.clear()
@@ -482,6 +525,11 @@ class World:
             fast = sp > MAX_SPEED
             if fast.any():
                 V[fast] *= (MAX_SPEED / sp[fast])[:, None]
+        for c, bs, _, _ in solids:
+            if c.mass is not None:
+                for b in bs:
+                    if b.core and c in b.touching:
+                        self._carry(b, c)
         self._settle()
         # the speed that the eye sees: links and contacts can shake a point inside one step
         net = np.sqrt(((X - begin) ** 2).sum(1)) / STEP
@@ -503,6 +551,22 @@ class World:
         for c in self.colliders:
             c.old = c.pos.copy()
             c.moved = 0.0
+
+    def _cloth_air(self, b):
+        """Air holds back the flat side of a sheet, and neighbours calm each other."""
+        n = b.dims[:2]
+        x, v = b.x.reshape(*n, 3), b.v.reshape(*n, 3)
+        s = np.zeros_like(v); k = np.zeros((*n, 1), np.float32)
+        s[1:] += v[:-1]; s[:-1] += v[1:]; s[:, 1:] += v[:, :-1]; s[:, :-1] += v[:, 1:]
+        k[1:] += 1; k[:-1] += 1; k[:, 1:] += 1; k[:, :-1] += 1
+        v += (s / k - v) * CALM
+        a = np.empty_like(x); c = np.empty_like(x)
+        a[1:-1] = x[2:] - x[:-2]; a[0] = x[1] - x[0]; a[-1] = x[-1] - x[-2]
+        c[:, 1:-1] = x[:, 2:] - x[:, :-2]; c[:, 0] = x[:, 1] - x[:, 0]; c[:, -1] = x[:, -1] - x[:, -2]
+        m = np.cross(a, c)
+        m /= np.sqrt((m * m).sum(-1))[..., None] + EPS
+        f = (v * m).sum(-1)[..., None]
+        v -= m * f * np.minimum(AIR * np.abs(f) * STEP, .8)
 
     def _match(self, b):
         """Pull a body to its rest shape, turned and moved to fit (shape matching)."""
@@ -529,6 +593,13 @@ class World:
         for k in range(3):
             f = d[:, k] - rel[:, k]
             X[:, k] += (np.bincount(j, f * W[j], n) - np.bincount(i, f * W[i], n)) * share
+
+    def _carry(self, b, c):
+        """The deeper the dent, the stronger a pillow carries the solid in it (a spring). The point
+        pushes alone only slow the solid down, and it would sink to the floor."""
+        m = ((b.x[:, :2] > c.wlo[:2] - .04) & (b.x[:, :2] < c.whi[:2] + .04)).all(1)
+        dent = (b.rest[m] @ b.frame.T)[:, 2] + b.x[:, 2].mean() - b.x[m, 2]
+        c.lift += b.firm * float(np.maximum(dent, 0).sum()) * STEP
 
     def _push_core(self, b, pts, W, old):
         """Keep the points of other cloth out of the firm middle of b, and push b back."""
@@ -578,7 +649,7 @@ class World:
                 push = n * pen * w
                 X[col] += push
                 # a deep push puts the point back with no speed
-                deep = n * np.maximum(pen - PUSH_KEEP, 0) * w
+                deep = n * np.maximum(pen - self.keep[col][:, None], 0) * w
                 if c.mass is None:
                     old[col] += deep
                 slide = X[col] - old[col] - go
@@ -634,7 +705,7 @@ def spline(n, fine):
 
 class SheetSkin:
     """A smooth closed mesh (two sides and a rim) for a sheet: faces() and uv() once, verts() each frame."""
-    def __init__(self, body, thick=0.01, fine=2):
+    def __init__(self, body, thick=0.01, fine=3):
         nx, ny, _ = self.dims = body.dims
         self.A, self.B = spline(nx, fine), spline(ny, fine).T
         self.n = (len(self.A), self.B.shape[1])

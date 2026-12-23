@@ -15,6 +15,7 @@ import softmath as sm
 
 REACH = 2.4             # m, how far the player can take a thing
 HOLD = 0.95             # m in front of the eye
+HAND_LOW = 0.1          # m, cloth hangs from a hand a bit lower than the look line
 LIFT = 25.0             # kg
 THROW = 6.0             # m/s for light things
 MAX_STEPS = 2           # solver steps in one tick at a low frame rate (then cloth goes slower)
@@ -96,7 +97,7 @@ class Physics:
         self.by_object = {s.ob.name: s for s in self.stiff}
         self.player = self.world.add_collider(sm.Capsule(.32, .05, 1.8), (0, 0, 0))
         self.acc = 0.0
-        self.held = None        # (Stiff, None) or (Soft, {point: offset})
+        self.held = None        # (Stiff, None) or (Soft, softmath.Grip)
         self.ms = 0.0           # last cost of one step, for the speed line
 
     # -- each tick --
@@ -200,8 +201,7 @@ class Physics:
             pts = [int(i) for i in np.nonzero((d < max(r, float(d.min()) + 1e-4)) & (b.w > 0))[0]]
             if not pts:
                 return False
-            c = b.x[pts].mean(0)
-            self.held = (s, {i: b.x[i] - c for i in pts})
+            self.held = (s, sm.Grip(b, pts, np.array(eye.worldPosition)))
             b.wake()
         else:
             s.freeze(False)
@@ -211,12 +211,14 @@ class Physics:
     def _hands(self, eye, dt):
         if not self.held:
             return
-        s, pts = self.held
+        s, grip = self.held
         goal = np.array(eye.worldPosition) - np.array(eye.worldOrientation.col[2]) * HOLD
         goal[2] = max(goal[2], .1)
-        if pts is not None:
-            s.body.hold = {i: goal + o for i, o in pts.items()}
-            if s.row['kind'] == 'hung' and np.linalg.norm(s.body.x[next(iter(pts))] - goal) > .5:
+        if grip is not None:
+            if s.row['kind'] == 'sheet':
+                goal = goal - np.array(eye.worldOrientation.col[1]) * HAND_LOW
+            grip.move(eye.worldPosition, goal, dt)
+            if s.row['kind'] == 'hung' and np.linalg.norm(s.body.x[next(iter(grip.off))] - goal) > .5:
                 self.drop()
         else:
             v = (goal - np.array(s.ob.worldPosition)) * 12
@@ -232,10 +234,10 @@ class Physics:
     def throw(self, eye):
         if not self.held:
             return
-        s, pts = self.held
+        s, grip = self.held
         self.drop()
         v = -np.array(eye.worldOrientation.col[2]) * THROW / math.sqrt(1 + s.row['kg'] / 3) + (0, 0, 1.0)
-        if pts is None:
+        if grip is None:
             s.ob.worldLinearVelocity = v.tolist()
         elif s.row['kind'] != 'hung':
             s.body.v[:] = v

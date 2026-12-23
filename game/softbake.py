@@ -137,7 +137,7 @@ class Bake:
                           'spacing': spacing or float(np.clip(max(size) / 7, .03, .2)),
                           'shape': row.get('shape', KINDS['shape'].get(row['kind'], .3))})
 
-    def sheet(self, name, sx, sy, kg, pos, material, coll, thick=.01, bend=.02, spacing=.075):
+    def sheet(self, name, sx, sy, kg, pos, material, coll, thick=.01, bend=.06, spacing=.075):
         """An open blanket or tarp that starts flat at pos and falls."""
         import softmath as sm
         b = sm.sheet(sx, sy, spacing, kg, bend)
