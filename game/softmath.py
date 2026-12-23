@@ -19,7 +19,7 @@ NEAR = 1.6              # look for close points this much farther than they may 
 GRAVITY = 9.81
 DRAG = 0.8              # speed lost per second (air and cloth friction inside)
 MAX_SPEED = 8.0         # m/s, for each point
-SLEEP_SPEED = 0.03      # m/s, mean speed of a still body
+SLEEP_SPEED = 0.045     # m/s, mean speed of a still body
 SLEEP_TIME = 0.6        # seconds still before sleep
 SKIN = 0.012            # cloth stays this far from a solid surface
 PUSH_KEEP = 0.002       # a push out of a solid deeper than this (m) adds no speed
@@ -27,6 +27,7 @@ HEFT = 6.0              # cloth points push a solid as if they were this much he
 SINK_SPEED = 0.6         # m/s, how fast a light solid may sink into a pillow
 BOUNCE_OUT = 0.1       # m/s, most speed that a soft thing gives back to a solid
 SINK_DRAG = 0.85        # part of its speed that a solid keeps each step while it is in soft things
+CORE = 0.75             # size of the firm middle of a pillow, part of its full size
 GRIP = 0.6              # the same for its speed along the soft surface (friction)
 MAX_PUSH = 0.03         # most push for each substep, m
 
@@ -189,6 +190,7 @@ class Body:
         self.w = np.full(n, n / mass, np.float32); self.w[pinned] = 0
         self.x = rest.copy(); self.v = np.zeros_like(rest)
         self.quads = surface_quads(dims)
+        self.core = None                # Box inside a firm body: other cloth cannot sink through it
         self.hold = {}                  # point index -> world target (the player holds it)
         self.asleep = False; self.still = 0.0; self.speed = 0.0
         self.touching = set()           # colliders with a mass that it touched in the last step
@@ -268,7 +270,11 @@ def lattice(size, spacing, mass, shape, pin_top=False, most=9):
     sp = tuple(s / (n - 1) for s, n in zip(size, dims))
     pinned = np.nonzero(rest[:, 2] > size[2] / 2 - 1e-6)[0] if pin_top else []
     flat = sorted(sp)[1]                # spacing along the wide sides
-    return Body(rest, dims, sp, mass, make_links(rest, dims, kinds), shape, SKIN / 3, .4 * flat, False, pinned)
+    b = Body(rest, dims, sp, mass, make_links(rest, dims, kinds), shape, SKIN / 3, .4 * flat, False, pinned)
+    if shape >= .2 and not len(pinned):
+        half = np.array(size) * CORE / 2
+        b.core = Box(-half, half)
+    return b
 
 
 # ---------- world ----------
@@ -298,7 +304,7 @@ class World:
         lo = {b: b.x.min(0) - .03 for b in self.bodies}
         hi = {b: b.x.max(0) + .03 for b in self.bodies}
         near = lambda b, l, h: bool((lo[b] < h).all() and (hi[b] > l).all())
-        busy = [b for b in self.bodies if not b.asleep and b.speed > .15]
+        busy = [b for b in self.bodies if not b.asleep and b.speed > .06]
         solid = [c for c in self.colliders if c.moved > .001]
         for b in self.bodies:
             if b.asleep and (b.hold or any(near(b, c.wlo, c.whi) for c in solid)
@@ -439,6 +445,9 @@ class World:
         if self._near is None or self.solved % 2 == 0:      # new neighbours at 15 Hz
             self._near = (self._pairs(awake),)
         pairs = self._near[0]
+        solids.sort(key=lambda s: s[0].flat)        # the floor comes last: nothing pushes cloth through it
+        cores = [(b, np.concatenate([np.arange(a.at, a.at + len(a.x)) for a in o]))
+                 for b in awake if b.core for o in [[a for a in awake if a is not b and near(a, lo[b], hi[b])]] if o]
         begin = X.copy()
         free = (W > 0)[:, None]
         drag = max(0.0, 1 - DRAG * h)
@@ -463,6 +472,8 @@ class World:
                 X[j] = b - d * wj
             if pairs:
                 self._push_pairs(pairs, W, old)
+            for b, pts in cores:
+                self._push_core(b, pts, W, old)
             t = (s + 1) / SUBSTEPS
             for c, bs, pts, quads in solids:
                 self._collide(c, bs, pts, quads if s % 2 == 0 else None, W, old, h, t)
@@ -478,8 +489,15 @@ class World:
             b.speed = float(net[b.at:b.at + len(b.x)].mean())
             quiet = b.speed < SLEEP_SPEED and not b.hold and all(c.moved < .002 for c in b.touching)
             b.still = b.still + STEP if quiet else 0.0
-            if b.still > SLEEP_TIME:
-                b.asleep = True; b.v[:] = 0; b.speed = 0.0
+        # things that lie on each other go to sleep together: a sleeping one does not hold the other
+        ready = {b for b in awake if b.still > SLEEP_TIME}
+        more = True
+        while more:
+            stay = {b for b in ready if any(a is not b and a not in ready and near(a, lo[b], hi[b]) for a in awake)}
+            ready -= stay
+            more = bool(stay)
+        for b in ready:
+            b.asleep = True; b.v[:] = 0; b.speed = 0.0
 
     def _settle(self):
         for c in self.colliders:
@@ -512,6 +530,24 @@ class World:
             f = d[:, k] - rel[:, k]
             X[:, k] += (np.bincount(j, f * W[j], n) - np.bincount(i, f * W[i], n)) * share
 
+    def _push_core(self, b, pts, W, old):
+        """Keep the points of other cloth out of the firm middle of b, and push b back."""
+        X = self.X
+        c = b.x.mean(0)
+        R = b.frame.astype(np.float32)
+        d, n = b.core.sample((X[pts] - c) @ R)
+        m = d < 0
+        if not m.any():
+            return
+        i = pts[m]
+        push = (n[m] @ R.T * np.minimum(-d[m], MAX_PUSH)[:, None] * (W[i] > 0)[:, None]).astype(np.float32)
+        ma = float(self.M[i].sum()); share = b.mass / (ma + b.mass)
+        X[i] += push * share
+        back = (push * self.M[i][:, None]).sum(0) * share / b.mass * (b.w > 0)[:, None]
+        b.x -= back
+        old[i] += push * share * .8         # most of this push adds no speed, or the two would hop
+        old[b.at:b.at + len(b.x)] -= back * .8
+
     def _collide(self, c, bs, pts, quads, W, old, h, t):
         X, R = self.X, self.radius
         at = c.old + (c.pos - c.old) * t
@@ -534,7 +570,7 @@ class World:
             if not k.any():
                 continue
             who = who[k]
-            pen = np.minimum(pen[k], MAX_PUSH)[:, None]
+            pen = (pen[k] if c.flat else np.minimum(pen[k], MAX_PUSH))[:, None]
             n = (n[k] @ c.rot.T).astype(np.float32)
             pen = pen.astype(np.float32)
             for col in who.T:

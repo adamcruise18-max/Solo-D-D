@@ -51,7 +51,9 @@ def script(scene, phys):
         yield 2
         yield name
     # hands: lift the blanket off the chair, and drop it on the floor
-    look(scene, (-2.6, 1.5), (-2.6, .2, .85))
+    cloth = next(s for s in p.soft if s.row['name'] == 'test/blanket2').body.x
+    top = cloth[cloth[:, 2].argmax()] - (0, CY, 0)
+    look(scene, (-2.6, 1.5), top)
     yield 2
     r['take_blanket'] = p.take(eye) and p.held[0].row['name']
     for k in range(30):
@@ -59,7 +61,8 @@ def script(scene, phys):
         yield 2
     yield 'lift'
     p.throw(eye)
-    yield 20
+    yield 150
+    look(scene, (-2.6, 2.3), (-2.6, -.8, .1))
     yield 'thrown'
     # walk through the curtain
     for k in range(50):
@@ -68,16 +71,18 @@ def script(scene, phys):
     look(scene, (.3, -2.6 + 1.9), (.3, -3.6, 1.0))
     yield 'walk'
     # a stiff thing thrown at the pillow
-    look(scene, (4.55, 1.3), (4.55, 0, .3))
+    rock = next(s for s in p.stiff if s.row['name'] == 'test/rock3').ob
+    look(scene, (4.55, 1.1), (rock.worldPosition.x, rock.worldPosition.y - CY, rock.worldPosition.z + .05))
     yield 2
     r['take_rock'] = p.take(eye) and p.held[0].row['name']
+    look(scene, (4.55, .95), (4.55, 0, 1.0))
     yield 40
     yield 'rock_up'
     p.drop()
     yield 60
     yield 'rock_drop'
     yield 240
-    r['awake_end'] = [s.row['name'] for s in p.soft if not s.body.asleep]
+    r['awake_end'] = [(s.row['name'], round(s.body.speed, 3), len(s.body.touching)) for s in p.soft if not s.body.asleep]
     p.reset()
     yield 30
     r['reset_ok'] = all((s.ob.worldPosition - s.start[0]).length < 1.5 for s in p.stiff)
@@ -113,7 +118,7 @@ def step(scene, phys):
             bge.logic.setRender(True)
             bge.render.makeScreenshot(os.path.join(OUT, g + '.png'))
             _s['rep']['pictures'].append(g)
-            _s['wait'] = 11
+            _s['wait'] = 4
             _s['pic'] = True
     else:
         bge.logic.setRender(False)

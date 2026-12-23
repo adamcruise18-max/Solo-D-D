@@ -170,8 +170,14 @@ class Physics:
         if ob and ob.name != 'Player':
             far = float(np.linalg.norm(np.array(p) - at)) + .06
             s = self.by_object.get(ob.name)
-            if s and s.row['kg'] <= LIFT:
-                best = (s, np.array(p))
+            if s:
+                # the hull also covers the air under a chair back: go on to the real surface
+                t = np.arange(far - .06, REACH, .015)
+                d, _ = s.c.sample((at + fwd * t[:, None] - s.c.pos) @ s.c.rot)
+                hit = np.nonzero(d < .015)[0]
+                far = float(t[hit[0]]) + .01 if len(hit) else REACH
+                if len(hit) and s.row['kg'] <= LIFT:
+                    best = (s, at + fwd * far)
         for s in self.soft:
             d = s.body.x - at
             along = d @ fwd

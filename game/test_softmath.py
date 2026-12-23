@@ -96,6 +96,15 @@ run(w, 4, lambda i: (fall(i), log.append(rock.pos[2])))
 assert .10 < rock.pos[2] < .23, np.round(log, 2)
 assert abs(rock.vel[2]) < .15, rock.vel
 
+# a pillow lies on a pillow, not in it
+w = sm.World([FLOOR()])
+a = w.add(sm.lattice((.66, .44, .17), .08, mass=.8, shape=.4), (0, 0, .1))
+b = w.add(sm.lattice((.66, .44, .17), .08, mass=.8, shape=.4), (.05, .05, .5))
+run(w, 5)
+assert b.x[:, 2].mean() > a.x[:, 2].mean() + .1, (a.x[:, 2].mean(), b.x[:, 2].mean())
+assert min(a.x[:, 2].min(), b.x[:, 2].min()) > -.01
+assert a.asleep and b.asleep
+
 # the pins of a curtain stay
 w = sm.World([FLOOR()])
 b = w.add(sm.lattice((1.6, .15, 1.5), .15, mass=1.5, shape=.02, pin_top=True), (0, 0, 1.2))
