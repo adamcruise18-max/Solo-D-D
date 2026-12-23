@@ -30,6 +30,9 @@ assert all(y0 + 1.5 <= q['y'] - q['d'] / 2 and q['y'] + q['d'] / 2 <= y1 - 1.5 f
 sx, sy, yaw = p['spawn']
 assert x0 < sx < x1 and y0 < sy < y1 and yaw == 0
 assert all(abs(sx - q['x']) > q['w'] / 2 + 0.5 or abs(sy - q['y']) > q['d'] / 2 + 0.5 for q in ped)
+# the physics test area is inside the room, behind the start point, and free of pedestals
+tx, ty = p['test']
+assert y0 + 3 <= ty <= sy - 3 and all(q['y'] - q['d'] / 2 > ty + 4 for q in ped)
 # same input gives the same room
 assert plan(A) == p and plan(list(reversed(A))) == p
 assert label('items', 'canned_food') == 'canned_food\nitems'

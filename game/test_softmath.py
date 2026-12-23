@@ -119,6 +119,21 @@ d, n = G.sample(q)
 assert np.allclose(d, (.05, .05, -.05, .03), atol=.012), d
 assert n[0][0] > .9 and n[1][1] > .9 and n[2][2] > .9
 
+# the picture mesh follows the points
+b = sm.lattice((.6, .4, .2), .1, mass=1, shape=.3)
+q = np.random.default_rng(1).uniform(-1, 1, (50, 3)) * (.3, .2, .1)
+assert np.allclose(sm.LatticeSkin(b, q).verts(b.rest + (1, 2, 3)), q + (1, 2, 3), atol=1e-4)
+b = sm.sheet(1.0, .5, .1, mass=1)
+k = sm.SheetSkin(b, thick=.02)
+v = k.verts(b.rest)
+assert np.allclose(np.ptp(v, axis=0), (1.0, .5, .02), atol=1e-4)
+f = k.faces()
+e = np.sort(np.concatenate([f[:, [i, (i + 1) % 4]] for i in range(4)]), axis=1)
+assert (np.unique(e, axis=0, return_counts=True)[1] == 2).all(), 'the sheet mesh is closed'
+tri = v[f]
+assert (np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]) * (tri.mean(1) - v.mean(0))).sum() > 0, 'faces look out'
+assert len(k.uv()) == len(v)
+
 # speed (report only: it depends on the machine)
 w = sm.World([FLOOR(), sm.Box((-.3, -.3, 0), (.3, .3, .5))])
 for i in range(3):

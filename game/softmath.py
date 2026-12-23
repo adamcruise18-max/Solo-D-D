@@ -24,6 +24,7 @@ SLEEP_TIME = 0.6        # seconds still before sleep
 SKIN = 0.012            # cloth stays this far from a solid surface
 PUSH_KEEP = 0.002       # a push out of a solid deeper than this (m) adds no speed
 HEFT = 6.0              # cloth points push a solid as if they were this much heavier (firmness)
+SINK_SPEED = 0.6         # m/s, how fast a light solid may sink into a pillow
 BOUNCE_OUT = 0.1       # m/s, most speed that a soft thing gives back to a solid
 SINK_DRAG = 0.85        # part of its speed that a solid keeps each step while it is in soft things
 GRIP = 0.6              # the same for its speed along the soft surface (friction)
@@ -43,6 +44,7 @@ class Collider:
         self.pos = np.zeros(3); self.old = np.zeros(3); self.rot = np.eye(3); self.vel = np.zeros(3)
         self.moved = 0.0        # distance of the last move()
         self.impulse = np.zeros(3)
+        self.soft = 0.0         # weight of the pillows (not sheets) that it touched in the last step
         self.touch = False      # a body touched it in the last step
         self._bounds()
 
@@ -68,15 +70,23 @@ class Collider:
     def react(self, vel):
         """The new speed of this solid after the push of cloth since the last call. A soft thing
         stops a solid and holds it, but does not throw it back (BOUNCE_OUT)."""
-        j = np.sqrt((self.impulse ** 2).sum())
         vel = np.array(vel, float)
-        if j > 1e-9:
-            n = self.impulse / j
-            was = float(vel @ n)
-            vel += n * (min(was + j / self.mass, max(was, BOUNCE_OUT)) - was)
-            along = n * float(vel @ n)
-            vel = along * SINK_DRAG + (vel - along) * GRIP
+        push = self.impulse
         self.impulse = np.zeros(3)
+        # up: cloth and pillows carry the solid (HEFT). Sideways and down: only the real weight of
+        # the cloth, or a blanket would throw a chair over.
+        j = np.array([push[0] / HEFT, push[1] / HEFT, push[2] if push[2] > 0 else push[2] / HEFT])
+        if j[2] > 0:
+            j[2] = min(j[2] / self.mass, max(BOUNCE_OUT - vel[2], 0)) * self.mass
+            vel[2] = max(vel[2], -SINK_SPEED * (1 + self.mass / (4 * self.soft + 1e-3))) if self.soft else vel[2]
+        side = j[:2] / self.mass
+        l = float(np.hypot(*side))
+        if l > .3:
+            j[:2] *= .3 / l
+        j[2] = max(j[2], -.1 * self.mass)
+        vel += j / self.mass
+        if push[2] > 0:
+            vel *= (GRIP, GRIP, SINK_DRAG)
         return vel
 
 
@@ -269,6 +279,7 @@ class World:
         self.bodies = []
         self.solved = 0         # steps that did work
         self._key = None
+        self._lo = self._hi = None
 
     def add(self, body, pos, rot=None):
         body.place(pos, rot)
@@ -362,13 +373,32 @@ class World:
         cnt = np.bincount(i, minlength=len(X)) + np.bincount(j, minlength=len(X))
         return i, j, least, (1 / np.maximum(cnt, 1)).astype(np.float32)
 
+    def _reach(self, awake, r):
+        """The colliders near any awake body. Bounds of all colliders sit in one array, so a room
+        with hundreds of solids costs almost nothing."""
+        hit = np.zeros(len(self.colliders), bool)
+        for b in awake:
+            hit |= ((self._lo < b.x.max(0) + r) & (self._hi > b.x.min(0) - r)).all(1)
+        return [self.colliders[k] for k in np.nonzero(hit)[0]]
+
     # -- one step --
 
+    def _bounds(self):
+        n = len(self.colliders)
+        if self._lo is None or len(self._lo) != n:
+            self._lo = np.array([c.wlo for c in self.colliders]).reshape(n, 3)
+            self._hi = np.array([c.whi for c in self.colliders]).reshape(n, 3)
+        for k, c in enumerate(self.colliders):
+            if c.moved:
+                self._lo[k] = np.minimum(c.wlo, c.wlo - c.pos + c.old)
+                self._hi[k] = np.maximum(c.whi, c.whi - c.pos + c.old)
+
     def step(self):
+        self._bounds()
         lo, hi, near = self._wake()
         awake = [b for b in self.bodies if not b.asleep]
         for c in self.colliders:
-            c.touch = False
+            c.touch = False; c.soft = 0.0
         if not awake:
             self._settle()
             return
@@ -387,13 +417,13 @@ class World:
             l = np.linalg.norm(far, axis=1, keepdims=True)
             goal = start + far * np.minimum(1, MAX_SPEED * .6 * STEP / np.maximum(l, 1e-9))
         links = [(i, j, L, s, q, W[i][:, None], W[j][:, None], W[i] + W[j] + EPS) for i, j, L, s, q in self.groups]
+        for b in awake:
+            b.touching.clear()
         reach = .03 + STEP * float(np.sqrt((V * V).sum(1).max())) + GRAVITY * STEP * STEP
         solids = []
-        for c in self.colliders:
+        for c in self._reach(awake, reach):
             lo_, hi_ = np.minimum(c.wlo, c.wlo - c.pos + c.old), np.maximum(c.whi, c.whi - c.pos + c.old)
             bs = [b for b in awake if near(b, lo_ - reach, hi_ + reach)]
-            for b in awake:
-                b.touching.discard(c)
             if not bs:
                 continue
             pts = np.concatenate([np.arange(b.at, b.at + len(b.x)) for b in bs])
@@ -525,4 +555,79 @@ class World:
                 c.touch = True
                 for b in bs:
                     if ((who[:, 0] >= b.at) & (who[:, 0] < b.at + len(b.x))).any():
-                        b.touching.add(c)
+                        if c not in b.touching:
+                            b.touching.add(c)
+                            c.soft += b.mass if b.shape > 1e-3 else 0
+
+
+# ---------- pictures: the mesh that follows the points ----------
+
+class LatticeSkin:
+    """Moves the vertices of a model with the point grid round it (verts: model at rest, centre at 0)."""
+    def __init__(self, body, verts):
+        dims = np.array(body.dims)
+        lo = body.rest.min(0); size = np.maximum(np.ptp(body.rest, axis=0), 1e-6)
+        g = np.clip((np.asarray(verts, float) - lo) / size, 0, 1) * (dims - 1)
+        i = np.minimum(g.astype(int), dims - 2); f = g - i
+        idx = np.arange(int(dims.prod())).reshape(dims)
+        W = np.zeros((len(g), int(dims.prod())), np.float32)
+        for c in itertools.product((0, 1), repeat=3):
+            W[np.arange(len(g)), idx[tuple((i + c).T)]] += np.where(c, f, 1 - f).prod(1)
+        self.W = W
+
+    def verts(self, x):
+        return self.W @ x
+
+
+def spline(n, fine):
+    """Weights (m, n): a smooth line through n points with `fine` steps between two points."""
+    t = np.arange((n - 1) * fine + 1) / fine
+    i = np.minimum(t.astype(int), n - 2); f = t - i
+    cr = [(-f + 2 * f**2 - f**3) / 2, (2 - 5 * f**2 + 3 * f**3) / 2, (f + 4 * f**2 - 3 * f**3) / 2, (f**3 - f**2) / 2]
+    W = np.zeros((len(t), n))
+    r = np.arange(len(t))
+    for k, w in zip(range(-1, 3), cr):
+        j = i + k
+        # past the edge: the line goes on straight (p[-1] = 2 p[0] - p[1])
+        lo, hi, ok = j < 0, j > n - 1, (j >= 0) & (j < n)
+        np.add.at(W, (r[ok], j[ok]), w[ok])
+        np.add.at(W, (r[lo], 0), 2 * w[lo]); np.add.at(W, (r[lo], 1), -w[lo])
+        np.add.at(W, (r[hi], n - 1), 2 * w[hi]); np.add.at(W, (r[hi], n - 2), -w[hi])
+    return W.astype(np.float32)
+
+
+class SheetSkin:
+    """A smooth closed mesh (two sides and a rim) for a sheet: faces() and uv() once, verts() each frame."""
+    def __init__(self, body, thick=0.01, fine=2):
+        nx, ny, _ = self.dims = body.dims
+        self.A, self.B = spline(nx, fine), spline(ny, fine).T
+        self.n = (len(self.A), self.B.shape[1])
+        self.thick = thick
+
+    def verts(self, x):
+        P = x.reshape(self.dims[0], self.dims[1], 3)
+        Q = np.empty((*self.n, 3), np.float32)
+        for k in range(3):
+            Q[..., k] = self.A @ P[..., k] @ self.B
+        a, b = np.empty_like(Q), np.empty_like(Q)
+        a[1:-1] = Q[2:] - Q[:-2]; a[0] = Q[1] - Q[0]; a[-1] = Q[-1] - Q[-2]
+        b[:, 1:-1] = Q[:, 2:] - Q[:, :-2]; b[:, 0] = Q[:, 1] - Q[:, 0]; b[:, -1] = Q[:, -1] - Q[:, -2]
+        n = np.stack([a[..., 1] * b[..., 2] - a[..., 2] * b[..., 1], a[..., 2] * b[..., 0] - a[..., 0] * b[..., 2],
+                      a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]], -1)
+        n *= (self.thick / 2) / (np.sqrt((n * n).sum(-1)) + 1e-9)[..., None]
+        return np.concatenate([(Q + n).reshape(-1, 3), (Q - n).reshape(-1, 3)])
+
+    def faces(self):
+        U, V = self.n
+        i = np.arange(U * V).reshape(U, V)
+        top = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
+        rim = np.concatenate([i[:-1, 0], i[-1, :-1], i[:0:-1, -1], i[0, :0:-1]])
+        nxt = np.roll(rim, -1)
+        side = np.stack([rim, rim + U * V, nxt + U * V, nxt], -1)
+        return np.concatenate([top, top[:, ::-1] + U * V, side])
+
+    def uv(self):
+        """(u, v) of each vertex, 0 to 1 over the sheet."""
+        U, V = self.n
+        g = np.stack(np.meshgrid(np.linspace(0, 1, U), np.linspace(0, 1, V), indexing='ij'), -1).reshape(-1, 2)
+        return np.concatenate([g, g])

@@ -30,7 +30,12 @@ def build():
     area = max(win.screen.areas, key=lambda a: a.width * a.height)
     area.type = 'LOGIC_EDITOR'
     with bpy.context.temp_override(window=win, area=area, region=area.regions[-1]):
-        make(logic=True)
+        try:
+            make(logic=True)
+        except Exception:  # close Blender, or devroom.bat waits for ever
+            import traceback
+            traceback.print_exc()
+            sys.stdout.flush(); os._exit(1)
     bpy.ops.wm.quit_blender()
 
 
@@ -38,6 +43,7 @@ def phys(o, kind):
     """UPBGE physics type; plain bpy (cloud preview) has no game settings."""
     if hasattr(o, 'game'):
         o.game.physics_type = kind
+        o.game.collision_margin = 0.002  # the default (0.04) makes small things hop at the start
     return o
 
 
@@ -135,7 +141,8 @@ def material_parts(objs):
 
 
 def import_asset(path, coll):
-    """Import one .glb under an empty; return (empty, lo, hi) with the world box of its meshes."""
+    """Import one .glb under an empty; return (empty, lo, hi, report, meshes) with the
+    world box of its meshes."""
     from mathutils import Vector
     from blendutil import vc_material
     before = set(bpy.data.objects)
@@ -161,7 +168,7 @@ def import_asset(path, coll):
     from devmaterials import check
     meshes = [o for o in new if o.type == 'MESH']
     report = check(material_parts(meshes), uv=all(len(o.data.uv_layers) for o in meshes))
-    return root, lo, hi, report
+    return root, lo, hi, report, meshes
 
 
 def make(logic):
@@ -182,13 +189,17 @@ def make(logic):
 
     # 1. import every asset and measure it
     got = []
+    models = {}
+    from softbake import Bake
+    bake = Bake()       # object physics (design/object-physics.md)
     ASSETS = assets_dir()
     print('dev room: assets from', ASSETS, flush=True)
     for group in ('items', 'props', 'fixtures'):
         d = os.path.join(ASSETS, group)
         for f in sorted(os.listdir(d)):
             if f.endswith('.glb'):
-                root, lo, hi, rep = import_asset(os.path.join(d, f), coll)
+                root, lo, hi, rep, meshes = import_asset(os.path.join(d, f), coll)
+                models[group + '/' + f[:-4]] = meshes
                 got.append((group, f[:-4], root, lo, hi, rep))
     p = plan([(g, n, hi[0] - lo[0], hi[1] - lo[1]) for g, n, _, lo, hi, _r in got])
     by = {(q['group'], q['name']): q for q in p['pedestals']}
@@ -203,6 +214,7 @@ def make(logic):
         x, y, w, d, h = q['x'], q['y'], q['w'], q['d'], q['h']
         ped = box('pedestal:%s/%s' % (g, n), (x - w / 2, y - d / 2, 0), (x + w / 2, y + d / 2, h), stone, coll)
         phys(ped, 'STATIC')
+        bake.box((x - w / 2, y - d / 2, 0), (x + w / 2, y + d / 2, h))
         text('name:%s/%s' % (g, n), q['label'], x, y - d / 2 - 0.002, h * 0.62, w * 0.92, ink, coll)
         # back plate: the PBR maps (C colour, R rough, M metal, N normal, AO, E emit, A alpha)
         bk = text('maps:%s/%s' % (g, n), plate(rep), x, y + d / 2 + 0.002, h * 0.55, w * 0.92,
@@ -212,7 +224,18 @@ def make(logic):
         dx = x - (lo[0] + hi[0]) / 2; dy = y - (lo[1] + hi[1]) / 2; dz = h - lo[2]
         root.location = (dx, dy, dz)
         root['asset'] = '%s/%s' % (g, n)
-        wire_box('hitbox:%s/%s' % (g, n), (lo[0] + dx, lo[1] + dy, h), (hi[0] + dx, hi[1] + dy, hi[2] + dz), wire, coll)
+        hb = wire_box('hitbox:%s/%s' % (g, n), (lo[0] + dx, lo[1] + dy, h), (hi[0] + dx, hi[1] + dy, hi[2] + dz), wire, coll)
+        # physics: soft, stiff or fixed (game/physics_kinds.json). The hitbox moves with a stiff thing
+        bpy.context.view_layer.update()
+        name = '%s/%s' % (g, n)
+        if len(models[name]) == 1:
+            body = bake.asset(name, name, models[name][0], coll)
+            models[name] = models[name][0]
+            if body.name.startswith('body:'):
+                bpy.context.view_layer.update()
+                hb.parent = body; hb.matrix_parent_inverse = body.matrix_world.inverted()
+        else:
+            print('dev room: no physics, more than one mesh:', name, flush=True)
 
     with open(os.path.join(HERE, 'devroom-report.json'), 'w', encoding='utf8') as f:
         json.dump(report, f, indent=1, sort_keys=True)
@@ -222,11 +245,13 @@ def make(logic):
     # 3. room: floor, four walls, light
     x0, y0, x1, y1 = p['room']
     phys(box('Floor', (x0, y0, -0.2), (x1, y1, 0), floor_m, coll), 'STATIC')
+    bake.box((x0, y0, -1), (x1, y1, 0), flat=True)
     for nm, lo_, hi_ in (('WallS', (x0 - 0.2, y0 - 0.2, 0), (x1 + 0.2, y0, 4)),
                          ('WallN', (x0 - 0.2, y1, 0), (x1 + 0.2, y1 + 0.2, 4)),
                          ('WallW', (x0 - 0.2, y0, 0), (x0, y1, 4)),
                          ('WallE', (x1, y0, 0), (x1 + 0.2, y1, 4))):
         wall = phys(box(nm, lo_, hi_, wall_m, coll), 'STATIC')
+        bake.box(lo_, hi_, flat=True)
         if hasattr(wall, 'visible_shadow'):
             wall.visible_shadow = False  # a low sun must not put the whole room in shade
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
@@ -247,11 +272,18 @@ def make(logic):
         bg.inputs['Color'].default_value = (0.6, 0.62, 0.66, 1)
         bg.inputs['Strength'].default_value = 1.0
 
+    import devtest
+    devtest.build(bake, models, p['test'], coll)
+    bake.save(os.path.join(HERE, 'devroom-physics.npz'))
+
     sx, sy, yaw = p['spawn']
     if logic:
         add_player(sc, sx, sy, 0.0, yaw)
     print('dev room: %d assets, room %.1f x %.1f m' % (len(got), x1 - x0, y1 - y0), flush=True)
     if logic:
+        # at a low frame rate Bullet must still take small steps, or things fall through the floor
+        sc.game_settings.physics_step_max = 8
+        sc.game_settings.physics_step_sub = 3
         add_logic(sc, 'devroom.frame')
         player_view_and_save(os.path.join(HERE, 'devroom.blend'))
     return p

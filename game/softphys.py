@@ -1,0 +1,248 @@
+"""Soft and stiff objects in the running game (design/object-physics.md). UPBGE only.
+
+setup(scene, path) reads the file from game/softbake.py. frame(scene, eye) runs once per logic tick:
+it moves the cloth (game/softmath.py), draws it, and passes the pushes between cloth and Bullet.
+take(eye), drop(), throw(eye) and reset() are the player's hands."""
+import json
+import math
+import time
+
+import bge
+import bpy
+import numpy as np
+
+import softmath as sm
+
+REACH = 2.4             # m, how far the player can take a thing
+HOLD = 0.95             # m in front of the eye
+LIFT = 25.0             # kg
+THROW = 6.0             # m/s for light things
+MAX_STEPS = 2           # solver steps in one tick at a low frame rate (then cloth goes slower)
+
+
+class Soft:
+    """One soft object: points, picture mesh, game object."""
+    def __init__(self, ob, row):
+        self.ob, self.row = ob, row
+        self.me = ob.blenderObject.data
+        if row['kind'] == 'sheet':
+            self.body = sm.sheet(*row['size'], row['spacing'], row['kg'], row['bend'])
+            self.skin = sm.SheetSkin(self.body, row['thick'])
+        else:
+            hung = row['kind'] == 'hung'
+            self.body = sm.lattice(row['size'], row['spacing'], row['kg'], row['shape'], pin_top=hung, most=13 if hung else 9)
+            v = np.empty(len(self.me.vertices) * 3, np.float32)
+            self.me.vertices.foreach_get('co', v)
+            self.skin = sm.LatticeSkin(self.body, v.reshape(-1, 3))
+        self.old = None
+        self.shown = False      # the picture shows the still shape
+
+    def draw(self, t):
+        b = self.body
+        if b.asleep and self.shown:
+            return
+        x = b.x if self.old is None or b.asleep else self.old + (b.x - self.old) * t
+        c = x.mean(0)
+        self.me.vertices.foreach_set('co', self.skin.verts(x - c).astype(np.float32).ravel())
+        self.me.update()
+        self.ob.worldPosition = c.tolist()
+        self.shown = b.asleep
+
+
+class Stiff:
+    """One rigid body of Bullet and its distance grid for the cloth."""
+    def __init__(self, ob, row, grid):
+        self.ob, self.row, self.c = ob, row, grid
+        self.start = (ob.worldPosition.copy(), ob.worldOrientation.copy())
+        self.frozen = False
+        ob.visible = False
+        grid.place(ob.worldPosition, ob.worldOrientation)
+
+    def freeze(self, on):
+        """Cloth that sleeps does not push. So a still thing that lies on it must sleep too."""
+        if on != self.frozen:
+            self.frozen = on
+            if on:
+                self.ob.worldLinearVelocity = (0, 0, 0); self.ob.worldAngularVelocity = (0, 0, 0)
+                self.ob.suspendDynamics()
+            else:
+                self.ob.restoreDynamics()
+
+
+class Physics:
+    def __init__(self, scene, path):
+        f = np.load(path)
+        meta = json.loads(str(f['meta']))
+        self.world = sm.World()
+        self.soft, self.stiff = [], []
+        for b in meta['boxes']:
+            c = sm.Box(b['lo'], b['hi']); c.flat = b['flat']
+            self.world.colliders.append(c)
+        for r in meta['rows']:
+            if r['kind'] in ('fixed', 'stiff'):
+                o = f['o:' + r['grid']]
+                g = sm.Grid(f['d:' + r['grid']].astype(np.float32), o[:3], o[3], r.get('kg'))
+                g.friction = r.get('friction', .6)
+                if r['kind'] == 'fixed':
+                    self.world.add_collider(g, r['pos'])
+                else:
+                    self.world.colliders.append(g)
+                    self.stiff.append(Stiff(scene.objects['body:' + r['name']], r, g))
+            else:
+                s = Soft(scene.objects['soft:' + r['name']], r)
+                self.world.add(s.body, r['pos'])
+                self.soft.append(s)
+        self.by_collider = {s.c: s for s in self.stiff}
+        self.by_object = {s.ob.name: s for s in self.stiff}
+        self.player = self.world.add_collider(sm.Capsule(.32, .05, 1.8), (0, 0, 0))
+        self.acc = 0.0
+        self.held = None        # (Stiff, None) or (Soft, {point: offset})
+        self.ms = 0.0           # last cost of one step, for the speed line
+
+    # -- each tick --
+
+    def frame(self, scene, eye, dt):
+        self._hands(eye, dt)
+        self.acc = min(self.acc + dt, sm.STEP * MAX_STEPS)
+        while self.acc >= sm.STEP:
+            self.acc -= sm.STEP
+            t = time.perf_counter()
+            self._step(scene)
+            self.ms = (time.perf_counter() - t) * 1e3
+        for s in self.soft:
+            s.draw(self.acc / sm.STEP)
+
+    def _step(self, scene):
+        pl = scene.objects.get('Player')
+        if pl:
+            x, y, z = pl.worldPosition
+            self.player.move((x, y, z - .9))
+        for s in self.stiff:
+            if s.frozen:
+                continue
+            p = s.ob.worldPosition
+            if max(abs(p[i] - s.c.pos[i]) for i in range(3)) > 3e-4 or s.ob.worldAngularVelocity.length > .05:
+                s.c.move(p, s.ob.worldOrientation)
+            if pl and self.player.moved > .002:
+                self._kick(s)
+        for s in self.soft:
+            s.old = s.body.x.copy()
+        self.world.step()
+        rest = set()
+        for s in self.soft:
+            if s.body.asleep:
+                rest |= s.body.touching
+        for s in self.soft:
+            if not s.body.asleep:
+                rest -= s.body.touching
+        for s in self.stiff:
+            if s.c.touch and not s.frozen:
+                s.ob.worldLinearVelocity = s.c.react(s.ob.worldLinearVelocity).tolist()
+                s.ob.worldAngularVelocity = s.ob.worldAngularVelocity * .7
+            s.freeze(s.c in rest and not (self.held and self.held[0] is s))
+
+    def _kick(self, s):
+        """The player's feet push loose stiff things (the character of Bullet does not)."""
+        d = s.c.pos - self.player.pos
+        if d[2] > 1.5 or abs(d[0]) > 1.2 or abs(d[1]) > 1.2 or s.row['kg'] > 60:
+            return
+        q = np.array([[self.player.pos[0], self.player.pos[1], s.c.pos[2]]])
+        dist, n = s.c.sample((q - s.c.pos) @ s.c.rot)
+        if dist[0] < .45:
+            s.freeze(False)
+            away = -(s.c.rot @ n[0]); away[2] = 0
+            l = np.linalg.norm(away)
+            if l > .1:
+                v = s.ob.worldLinearVelocity
+                away /= l
+                speed = 1.6 / (1 + s.row['kg'] / 12)
+                more = speed - float(np.dot(away, v))
+                if more > 0:
+                    s.ob.worldLinearVelocity = (v[0] + away[0] * more, v[1] + away[1] * more, v[2])
+
+    # -- the player's hands --
+
+    def aim(self, eye):
+        """(thing, hit point) that the player looks at, or None."""
+        at = np.array(eye.worldPosition); fwd = -np.array(eye.worldOrientation.col[2])
+        best, far = None, REACH
+        ob, p, _ = eye.rayCast((at + fwd * REACH).tolist(), eye.worldPosition, REACH, '', 0, 0, 0)
+        if ob and ob.name != 'Player':
+            far = float(np.linalg.norm(np.array(p) - at)) + .06
+            s = self.by_object.get(ob.name)
+            if s and s.row['kg'] <= LIFT:
+                best = (s, np.array(p))
+        for s in self.soft:
+            d = s.body.x - at
+            along = d @ fwd
+            off = np.sqrt(np.maximum((d * d).sum(1) - along * along, 0))
+            ok = (off < .6 * s.body.gap + .04) & (along > .1) & (along < far)
+            if ok.any() and s.row['kind'] != 'fixed':
+                i = int(np.where(ok, along, 9).argmin())
+                far = float(along[i]); best = (s, s.body.x[i].copy())
+        return best
+
+    def take(self, eye):
+        got = self.aim(eye)
+        if not got:
+            return False
+        s, p = got
+        if isinstance(s, Soft):
+            b = s.body
+            r = .11 if s.row['kind'] == 'sheet' else max(.35 * max(s.row['size']), .05)
+            d = np.linalg.norm(b.x - p, axis=1)
+            pts = [int(i) for i in np.nonzero((d < max(r, float(d.min()) + 1e-4)) & (b.w > 0))[0]]
+            if not pts:
+                return False
+            c = b.x[pts].mean(0)
+            self.held = (s, {i: b.x[i] - c for i in pts})
+            b.wake()
+        else:
+            s.freeze(False)
+            self.held = (s, None)
+        return True
+
+    def _hands(self, eye, dt):
+        if not self.held:
+            return
+        s, pts = self.held
+        goal = np.array(eye.worldPosition) - np.array(eye.worldOrientation.col[2]) * HOLD
+        goal[2] = max(goal[2], .1)
+        if pts is not None:
+            s.body.hold = {i: goal + o for i, o in pts.items()}
+            if s.row['kind'] == 'hung' and np.linalg.norm(s.body.x[next(iter(pts))] - goal) > .5:
+                self.drop()
+        else:
+            v = (goal - np.array(s.ob.worldPosition)) * 12
+            l = np.linalg.norm(v)
+            s.ob.worldLinearVelocity = (v * min(1, 5 / max(l, 1e-6))).tolist()
+            s.ob.worldAngularVelocity = s.ob.worldAngularVelocity * .8
+
+    def drop(self):
+        if self.held and self.held[1] is not None:
+            self.held[0].body.hold = {}
+        self.held = None
+
+    def throw(self, eye):
+        if not self.held:
+            return
+        s, pts = self.held
+        self.drop()
+        v = -np.array(eye.worldOrientation.col[2]) * THROW / math.sqrt(1 + s.row['kg'] / 3) + (0, 0, 1.0)
+        if pts is None:
+            s.ob.worldLinearVelocity = v.tolist()
+        elif s.row['kind'] != 'hung':
+            s.body.v[:] = v
+
+    def reset(self):
+        self.drop()
+        for s in self.stiff:
+            s.freeze(False)
+            s.ob.worldPosition, s.ob.worldOrientation = s.start
+            s.ob.worldLinearVelocity = (0, 0, 0); s.ob.worldAngularVelocity = (0, 0, 0)
+            s.c.place(s.ob.worldPosition, s.ob.worldOrientation)
+        for s in self.soft:
+            s.body.place(s.row['pos']); s.old = None; s.shown = False
+
+    def awake(self):
+        return sum(not s.body.asleep for s in self.soft)
