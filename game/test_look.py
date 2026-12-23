@@ -157,5 +157,30 @@ class Quality(unittest.TestCase):
         self.assertEqual(len({tuple(sorted(v)) for v in m.LEVELS.values()}), 1)
 
 
+class Levels(unittest.TestCase):
+    def go(self, q, fps, inside, seconds=40):
+        for _ in range(int(fps * seconds)):
+            q.tick(1.0 / fps, inside)
+        return q.level
+
+    def test_a_slow_street_does_not_set_the_rooms(self):
+        q = m.Levels()
+        self.assertEqual(self.go(q, 60, False), 'high')
+        self.assertEqual(self.go(q, 60, True), m.DEFAULT_ROOM)
+        self.assertEqual(self.go(q, 60, False), 'high')
+        self.go(q, 20, False)  # slow at every level: the street keeps its good look for ever
+        self.assertEqual(self.go(q, 60, True), m.DEFAULT_ROOM)
+
+    def test_the_first_tick_and_a_door_tell_the_level(self):
+        q = m.Levels()
+        self.assertTrue(q.tick(0.0, None))
+        self.assertFalse(q.tick(0.02, None))
+        self.assertTrue(q.tick(0.5, 'house'))
+
+    def test_a_fixed_level_is_for_all_places(self):
+        q = m.Levels('low')
+        self.assertEqual((self.go(q, 10, False), self.go(q, 10, 'house')), ('low', 'low'))
+
+
 if __name__ == '__main__':
     unittest.main()
