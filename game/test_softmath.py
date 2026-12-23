@@ -4,7 +4,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import softmath as sm
 
-FLOOR = lambda: sm.Box((-5, -5, -1), (5, 5, 0))
+def FLOOR():
+    f = sm.Box((-5, -5, -1), (5, 5, 0)); f.flat = True
+    return f
 
 
 def run(w, seconds, each=None):

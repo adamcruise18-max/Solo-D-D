@@ -14,6 +14,8 @@ import numpy as np
 
 STEP = 1 / 30           # seconds for each solver step
 SUBSTEPS = 5
+EPS = np.float32(1e-9)
+NEAR = 1.6              # look for close points this much farther than they may touch
 GRAVITY = 9.81
 DRAG = 0.8              # speed lost per second (air and cloth friction inside)
 MAX_SPEED = 8.0         # m/s, for each point
@@ -24,6 +26,7 @@ PUSH_KEEP = 0.002       # a push out of a solid deeper than this (m) adds no spe
 HEFT = 6.0              # cloth points push a solid as if they were this much heavier (firmness)
 BOUNCE_OUT = 0.1       # m/s, most speed that a soft thing gives back to a solid
 SINK_DRAG = 0.85        # part of its speed that a solid keeps each step while it is in soft things
+GRIP = 0.6              # the same for its speed along the soft surface (friction)
 MAX_PUSH = 0.03         # most push for each substep, m
 
 
@@ -32,6 +35,7 @@ MAX_PUSH = 0.03         # most push for each substep, m
 class Collider:
     """A solid. pos and rot (3x3, columns are the local axes) place it; mass None = it does not react."""
     friction = 0.6
+    flat = False            # True: a big flat solid (floor, wall); test the points only
 
     def __init__(self, lo, hi, mass=None):
         self.lo, self.hi = np.array(lo, float), np.array(hi, float)   # local bounds
@@ -70,7 +74,8 @@ class Collider:
             n = self.impulse / j
             was = float(vel @ n)
             vel += n * (min(was + j / self.mass, max(was, BOUNCE_OUT)) - was)
-            vel *= SINK_DRAG
+            along = n * float(vel @ n)
+            vel = along * SINK_DRAG + (vel - along) * GRIP
         self.impulse = np.zeros(3)
         return vel
 
@@ -162,6 +167,7 @@ def box_grid(half, cell, mass=None):
 class Body:
     """Points in rows of dims[0] x dims[1] x dims[2]; rest is the shape at rest, centre at 0."""
     def __init__(self, rest, dims, spacing, mass, links, shape, radius, gap, self_hit, pinned):
+        rest = rest.astype(np.float32)
         self.rest, self.dims, self.spacing = rest, dims, spacing
         self.links = links              # list of groups: (i, j, length, k stretch, k squeeze)
         self.shape = shape * shape * 0.5
@@ -170,7 +176,7 @@ class Body:
         self.self_hit = self_hit
         self.mass = mass
         n = len(rest)
-        self.w = np.full(n, n / mass); self.w[pinned] = 0
+        self.w = np.full(n, n / mass, np.float32); self.w[pinned] = 0
         self.x = rest.copy(); self.v = np.zeros_like(rest)
         self.quads = surface_quads(dims)
         self.hold = {}                  # point index -> world target (the player holds it)
@@ -217,7 +223,7 @@ def make_links(rest, dims, kinds):
             if m.any():
                 i, j = idx[tuple(a[m].T)], idx[tuple(b[m].T)]
                 L = np.linalg.norm(rest[j] - rest[i], axis=1)
-                out.append((i, j, L, np.full(len(i), ks), np.full(len(i), kc)))
+                out.append((i, j, L.astype(np.float32), np.full(len(i), ks, np.float32), np.full(len(i), kc, np.float32)))
     return out
 
 
@@ -295,6 +301,7 @@ class World:
         if key == self._key:
             return
         self._key = key
+        self._near = None
         X = np.concatenate([b.x for b in awake]); V = np.concatenate([b.v for b in awake])
         for b in self.bodies:           # a sleeping body keeps its own arrays
             if b.asleep:
@@ -308,37 +315,52 @@ class World:
             a += len(b.x)
         self.X, self.V = X, V
         self.W0 = np.concatenate([b.w for b in awake])
+        cat = lambda f: np.concatenate([np.full(len(b.x), f(b)) for b in awake])
+        self.own = cat(lambda b: b.at)
+        self.gap = cat(lambda b: b.gap).astype(np.float32)
+        self.self_hit = cat(lambda b: b.self_hit)
+        self.self_gap = cat(lambda b: .42 * min(b.spacing[:2])).astype(np.float32)
+        self.rest = np.concatenate([b.rest for b in awake])
+        self.radius = cat(lambda b: b.radius).astype(np.float32)
         self.M = np.where(self.W0 > 0, 1 / np.maximum(self.W0, 1e-9), 0)
         self.groups = [tuple(np.concatenate(c) for c in zip(*[g for g in row if g is not None]))
                        for row in itertools.zip_longest(*parts)]
 
-    def _pairs(self, awake, near, lo, hi):
-        """Points of cloth that are close to other cloth: (i, j, least distance)."""
-        out = []
-
-        def close(xa, xb, d):
-            r = ((xa[:, None] - xb[None]) ** 2).sum(2)
-            return np.nonzero(r < (d * 1.6) ** 2)
-        for n, a in enumerate(awake):
-            if a.self_hit:
-                d = .42 * min(a.spacing[:2])
-                i, j = close(a.x, a.x, d)
+    def _pairs(self, awake):
+        """Points of cloth that are close to other cloth: (i, j, least distance, share). One
+        sorted grid of cells for all points, so the cost grows with the points, not their square."""
+        X, own, gap = self.X, self.own, self.gap
+        size = float(gap.max()) * 2 * NEAR
+        c = np.floor((X - X.min(0)) / size).astype(np.int64) + 1
+        ny, nz = int(c[:, 1].max()) + 2, int(c[:, 2].max()) + 2
+        key = (c[:, 0] * ny + c[:, 1]) * nz + c[:, 2]
+        order = np.argsort(key)
+        ks = key[order]
+        I, J = [], []
+        for dx, dy in ((0, 0), (0, 1), (1, -1), (1, 0), (1, 1)):    # half of the cells round a point
+            k = ks + (dx * ny + dy) * nz
+            a = np.searchsorted(ks, k - 1, 'left'); n = np.searchsorted(ks, k + 1, 'right') - a
+            i = np.repeat(np.arange(len(ks)), n)
+            j = np.arange(len(i)) - np.repeat(np.cumsum(n) - n, n) + np.repeat(a, n)
+            if dx == dy == 0:
                 m = i < j
                 i, j = i[m], j[m]
-                m = ((a.rest[i] - a.rest[j]) ** 2).sum(1) > (d * 2.6) ** 2   # not its own neighbours
-                out.append((i[m] + a.at, j[m] + a.at, np.full(m.sum(), d)))
-            for b in awake[n + 1:]:
-                if near(a, lo[b], hi[b]):
-                    d = a.gap + b.gap
-                    i, j = close(a.x, b.x, d)
-                    out.append((i + a.at, j + b.at, np.full(len(i), d)))
-        if not out:
-            return None
-        i, j, d = (np.concatenate(c) for c in zip(*out))
+            I.append(order[i]); J.append(order[j])
+        i, j = np.concatenate(I), np.concatenate(J)
+        same = own[i] == own[j]
+        m = ~same | self.self_hit[i]
+        i, j, same = i[m], j[m], same[m]
+        d = X[i] - X[j]
+        least = np.where(same, self.self_gap[i], gap[i] + gap[j])
+        m = np.einsum('ij,ij->i', d, d) < (least * NEAR) ** 2
+        i, j, same, least = i[m], j[m], same[m], least[m]
+        r = self.rest[i] - self.rest[j]
+        m = ~same | (np.einsum('ij,ij->i', r, r) > (least * 2.6) ** 2)      # not its own neighbours
+        i, j, least = i[m], j[m], least[m]
         if not len(i):
             return None
-        cnt = np.bincount(i, minlength=len(self.X)) + np.bincount(j, minlength=len(self.X))
-        return i, j, d, 1 / np.maximum(cnt, 1)
+        cnt = np.bincount(i, minlength=len(X)) + np.bincount(j, minlength=len(X))
+        return i, j, least, (1 / np.maximum(cnt, 1)).astype(np.float32)
 
     # -- one step --
 
@@ -358,23 +380,35 @@ class World:
         held = [(b.at + i, p) for b in awake for i, p in b.hold.items()]
         if held:
             W = W.copy()
-            hi_ = np.array([i for i, _ in held]); goal = np.array([p for _, p in held], float)
-            W[hi_] = 0
-            start = X[hi_].copy()
+            hx = np.array([i for i, _ in held]); goal = np.array([p for _, p in held], np.float32)
+            W[hx] = 0
+            start = X[hx].copy()
             far = goal - start
             l = np.linalg.norm(far, axis=1, keepdims=True)
             goal = start + far * np.minimum(1, MAX_SPEED * .6 * STEP / np.maximum(l, 1e-9))
-        links = [(i, j, L, s, q, W[i][:, None], W[j][:, None], W[i] + W[j] + 1e-9) for i, j, L, s, q in self.groups]
+        links = [(i, j, L, s, q, W[i][:, None], W[j][:, None], W[i] + W[j] + EPS) for i, j, L, s, q in self.groups]
+        reach = .03 + STEP * float(np.sqrt((V * V).sum(1).max())) + GRAVITY * STEP * STEP
         solids = []
-        R = np.concatenate([np.full(len(b.x), b.radius) for b in awake])
         for c in self.colliders:
-            bs = [b for b in awake if near(b, np.minimum(c.wlo, c.wlo - c.pos + c.old), np.maximum(c.whi, c.whi - c.pos + c.old))]
-            if bs:
-                solids.append((c, bs, np.concatenate([np.arange(b.at, b.at + len(b.x)) for b in bs]),
-                               np.concatenate([b.quads + b.at for b in bs])))
+            lo_, hi_ = np.minimum(c.wlo, c.wlo - c.pos + c.old), np.maximum(c.whi, c.whi - c.pos + c.old)
+            bs = [b for b in awake if near(b, lo_ - reach, hi_ + reach)]
             for b in awake:
                 b.touching.discard(c)
-        pairs = self._pairs(awake, near, lo, hi)
+            if not bs:
+                continue
+            pts = np.concatenate([np.arange(b.at, b.at + len(b.x)) for b in bs])
+            pts = pts[((X[pts] > lo_ - reach) & (X[pts] < hi_ + reach)).all(1)]
+            if not len(pts):
+                continue
+            quads = None
+            if not c.flat:
+                quads = np.concatenate([b.quads + b.at for b in bs])
+                hit = np.zeros(len(X), bool); hit[pts] = True
+                quads = quads[hit[quads].any(1)]
+            solids.append((c, bs, pts, quads))
+        if self._near is None or self.solved % 2 == 0:      # new neighbours at 15 Hz
+            self._near = (self._pairs(awake),)
+        pairs = self._near[0]
         begin = X.copy()
         free = (W > 0)[:, None]
         drag = max(0.0, 1 - DRAG * h)
@@ -385,22 +419,23 @@ class World:
             old = X.copy()
             X += V * h
             if held:
-                X[hi_] = start + (goal - start) * ((s + 1) / SUBSTEPS)
+                X[hx] = start + (goal - start) * ((s + 1) / SUBSTEPS)
             for b in awake:
                 if b.shape:
                     self._match(b)
             for i, j, L, ks, kc, wi, wj, ww in links:
-                d = X[j] - X[i]
-                l = np.sqrt(np.einsum('ij,ij->i', d, d)) + 1e-9
+                a, b = X.take(i, 0), X.take(j, 0)
+                d = b - a
+                l = np.sqrt(np.einsum('ij,ij->i', d, d)) + EPS
                 e = l - L
                 d *= (e * np.where(e > 0, ks, kc) / (l * ww))[:, None]
-                X[i] += d * wi
-                X[j] -= d * wj
+                X[i] = a + d * wi
+                X[j] = b - d * wj
             if pairs:
                 self._push_pairs(pairs, W, old)
             t = (s + 1) / SUBSTEPS
             for c, bs, pts, quads in solids:
-                self._collide(c, bs, pts, quads, R, W, old, h, t)
+                self._collide(c, bs, pts, quads if s % 2 == 0 else None, W, old, h, t)
             V[:] = (X - old) / h
             sp = np.sqrt((V * V).sum(1))
             fast = sp > MAX_SPEED
@@ -429,7 +464,7 @@ class World:
         if np.linalg.det(U @ Vt) < 0:
             U[:, 2] *= -1
         b.frame = U @ Vt
-        b.x += (b.rest @ b.frame.T + c - b.x) * (b.shape * (b.w > 0))[:, None]
+        b.x += (b.rest @ b.frame.T.astype(np.float32) + c - b.x) * (b.shape * (b.w > 0)).astype(np.float32)[:, None]
 
     def _push_pairs(self, pairs, W, old):
         X = self.X
@@ -447,13 +482,15 @@ class World:
             f = d[:, k] - rel[:, k]
             X[:, k] += (np.bincount(j, f * W[j], n) - np.bincount(i, f * W[i], n)) * share
 
-    def _collide(self, c, bs, pts, quads, R, W, old, h, t):
-        X = self.X
+    def _collide(self, c, bs, pts, quads, W, old, h, t):
+        X, R = self.X, self.radius
         at = c.old + (c.pos - c.old) * t
-        go = (c.pos - c.old) / SUBSTEPS
+        go = ((c.pos - c.old) / SUBSTEPS).astype(np.float32)
         lo, hi = c.wlo - c.pos + at - .03, c.whi - c.pos + at + .03
         for four in (False, True):      # the points, then the middle of each face
             if four:
+                if quads is None:
+                    continue
                 P = (X[quads[:, 0]] + X[quads[:, 1]] + X[quads[:, 2]] + X[quads[:, 3]]) / 4
             else:
                 P = X[pts]
@@ -468,7 +505,8 @@ class World:
                 continue
             who = who[k]
             pen = np.minimum(pen[k], MAX_PUSH)[:, None]
-            n = n[k] @ c.rot.T
+            n = (n[k] @ c.rot.T).astype(np.float32)
+            pen = pen.astype(np.float32)
             for col in who.T:
                 w = (W[col] > 0)[:, None]
                 push = n * pen * w
