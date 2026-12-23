@@ -14,6 +14,7 @@ LEVELS = {
 }
 ORDER = ('low', 'medium', 'high')
 DEFAULT = 'high'
+DEFAULT_ROOM = 'medium'  # rooms look the same at 'high', but it costs a third more
 WARMUP = 15.0    # seconds after the start that are not counted (shaders compile)
 SLOW_FPS = 40.0
 SLOW_S = 5.0     # the game must be slow for this long before the level goes down
@@ -114,9 +115,9 @@ class Quality:
     """The look level. With no fixed level it goes down one step when the game stays slow. If the
     lower level is not faster, the look is not the reason: the level goes back up and stays."""
 
-    def __init__(self, fixed=None):
+    def __init__(self, fixed=None, start=DEFAULT):
         self.fixed = fixed in LEVELS
-        self.level = fixed if self.fixed else DEFAULT
+        self.level = fixed if self.fixed else start
         self._age, self._slow, self._frames = 0.0, 0.0, 0
         self._wait, self._before = WARMUP, None
 
@@ -147,3 +148,22 @@ class Quality:
             return False
         self._before = mean
         return self._go(-1, 2.0)
+
+
+class Levels:
+    """One Quality for the streets and one for the rooms. Their costs differ, so a slow street must
+    not set the level of the rooms, and the other way round."""
+
+    def __init__(self, fixed=None):
+        self._q = {False: Quality(fixed), True: Quality(fixed, DEFAULT_ROOM)}
+        self._in = None
+        self.level = None
+
+    def tick(self, dt, inside):
+        """Give the frame time in seconds and the place. Returns True when the level changed."""
+        q = self._q[bool(inside)]
+        if self._in == bool(inside):  # the frame of a door is slow: it does not count
+            q.tick(dt)
+        self._in = bool(inside)
+        old, self.level = self.level, q.level
+        return self.level != old

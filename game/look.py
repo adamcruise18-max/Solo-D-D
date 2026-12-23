@@ -142,16 +142,14 @@ def frame(sc, view, inside=None, sky=None):
         return
     now = time.perf_counter()
     if _st['q'] is None:
-        import bpy
-        _st['q'] = model.Quality(os.environ.get('LL_LOOK'))
-        apply_level(bpy.context.scene, _st['q'].level)
+        _st['q'] = model.Levels(os.environ.get('LL_LOOK'))
         _st['fog'], _st['edge'] = _add(sc, 0, FOG), _add(sc, 1, EDGE)
-    elif _st['q'].tick(now - _st['last']):
-        import bpy
-        apply_level(bpy.context.scene, _st['q'].level)
-        print('Last Light: look level', _st['q'].level, flush=True)
     dt = now - _st['last'] if _st['last'] else 0.0
     _st['last'] = now
+    if _st['q'].tick(dt, inside):
+        import bpy
+        apply_level(bpy.context.scene, _st['q'].level)
+        print('Last Light: look level', _st['q'].level, 'inside' if inside else 'outside', flush=True)
 
     if view and not inside:
         import weathered

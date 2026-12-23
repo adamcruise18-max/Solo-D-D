@@ -24,6 +24,8 @@ Adam (2026-12-22): "do something that would just improve the overall quality of 
 look.py does not touch the World or the Sun object. It works without a sky state (default day values).
 
 ## Quality levels
+Streets and rooms each have their own level (`look_model.Levels`). Rooms start at `medium`: they look
+the same as at `high`, and `high` costs about a third more there. A slow street does not change the rooms.
 `low`: contrast, fog, edges. `medium`: + fast GI at half size. `high`: + fast GI at full size, 2 shadow rays.
 The game starts at high. If the frame rate stays under 40 fps for 5 s, it goes down one level. If the
 lower level is not at least 8% faster, the look is not the reason, so it goes back up and stays there.
