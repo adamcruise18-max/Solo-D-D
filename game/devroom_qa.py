@@ -1,0 +1,133 @@
+"""Cloud check of the dev room physics (design/object-physics.md). devroom.py calls step() each tick
+when LL_AUTOPLAY=physics: it looks at each test, uses the player's hands, takes pictures and writes
+report.json to LL_QA_OUT, then ends the game. LL_QA_ONLY=name,name runs only those pictures."""
+import json
+import math
+import os
+import time
+
+import bge
+import numpy as np
+
+import player
+from devlayout import TEST_DEPTH, WALL
+
+OUT = os.environ.get('LL_QA_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qa-out')
+CY = -WALL - TEST_DEPTH / 2     # middle of the test area
+TIC = 1 / 60
+_s = {'n': 0, 'gen': None, 'wait': 0, 'rep': {'pictures': [], 'step_ms': [], 'errors': []}}
+
+
+def look(scene, at, to):
+    """Stand at (x, y) of the test area and look at (x, y, z)."""
+    dx, dy = to[0] - at[0], to[1] - at[1]
+    player.set_pose(scene, at[0], CY + at[1], .95, math.atan2(-dx, dy))
+    player._state['pitch'] = math.atan2(to[2] - 1.65, math.hypot(dx, dy))
+    from mathutils import Euler
+    scene.objects['Eye'].localOrientation = Euler((math.pi / 2 + player._state['pitch'], 0, 0)).to_matrix()
+
+
+def script(scene, phys):
+    """Yields the number of ticks to run, or a picture name."""
+    P = lambda: phys['p']
+    eye = scene.objects['Eye']
+    r = _s['rep']
+    look(scene, (0, 3.9), (0, 0, .8))
+    yield 2
+    p = P()
+    yield 'start'
+    for k in range(10):
+        yield 24
+        r['step_ms'].append([p.awake(), round(p.ms, 2)])
+    r['awake_after_4s'] = [s.row['name'] for s in p.soft if not s.body.asleep]
+    r['moved_stiff'] = sorted((round((s.ob.worldPosition - s.start[0]).length, 2), s.row['name']) for s in p.stiff
+                              if not s.row['name'].startswith('test/') and (s.ob.worldPosition - s.start[0]).length > .05)[-12:]
+    r['under_floor'] = [s.row['name'] for s in p.stiff if s.ob.worldPosition.z < 0]
+    r['soft_z'] = {s.row['name']: [round(float(v), 2) for v in (s.body.x[:, 2].min(), s.body.x[:, 2].max())] for s in p.soft if s.row['name'].startswith('test/')}
+    for name, at, to in (('bed', (-3.7, 1.9), (-5.2, -.1, .6)), ('chair', (-1.5, 1.5), (-2.6, 0, .5)),
+                         ('barrel', (.9, 1.5), (-.3, 0, .5)), ('table', (2.4, 1.7), (2.4, 0, .7)),
+                         ('pillows', (5.0, 1.7), (5.0, 0, .15)), ('curtain', (0, -.9), (0, -2.6, 1.0))):
+        look(scene, at, to)
+        yield 2
+        yield name
+    # hands: lift the blanket off the chair, and drop it on the floor
+    cloth = next(s for s in p.soft if s.row['name'] == 'test/blanket2').body.x
+    top = cloth[cloth[:, 2].argmax()] - (0, CY, 0)
+    look(scene, (-2.6, 1.5), top)
+    yield 2
+    r['take_blanket'] = p.take(eye) and p.held[0].row['name']
+    for k in range(30):
+        look(scene, (-2.6, 1.5 + k * .03), (-2.6, .2, .85 + k * .03))
+        yield 2
+    yield 'lift'
+    p.throw(eye)
+    yield 150
+    look(scene, (-2.6, 2.3), (-2.6, -.8, .1))
+    yield 'thrown'
+    # walk through the curtain
+    for k in range(50):
+        look(scene, (.45, -1.6 - k * .02), (.45, -3.6, 1.2))
+        yield 2
+    look(scene, (.3, -2.6 + 1.9), (.3, -3.6, 1.0))
+    yield 'walk'
+    # a stiff thing thrown at the pillow
+    rock = next(s for s in p.stiff if s.row['name'] == 'test/rock3').ob
+    look(scene, (4.55, 1.1), (rock.worldPosition.x, rock.worldPosition.y - CY, rock.worldPosition.z + .05))
+    yield 2
+    r['take_rock'] = p.take(eye) and p.held[0].row['name']
+    look(scene, (4.55, .95), (4.55, 0, 1.0))
+    yield 40
+    yield 'rock_up'
+    p.drop()
+    yield 60
+    yield 'rock_drop'
+    yield 240
+    r['awake_end'] = [(s.row['name'], round(s.body.speed, 3), len(s.body.touching)) for s in p.soft if not s.body.asleep]
+    p.reset()
+    yield 30
+    r['reset_ok'] = all((s.ob.worldPosition - s.start[0]).length < 1.5 for s in p.stiff)
+
+
+def step(scene, phys):
+    if phys['failed']:
+        _s['rep']['errors'].append('physics failed, see the log')
+        return finish()
+    if _s['gen'] is None:
+        os.makedirs(OUT, exist_ok=True)
+        _s['gen'] = script(scene, phys)
+        _s['only'] = [x for x in os.environ.get('LL_QA_ONLY', '').split(',') if x]
+        _s['t'] = time.time()
+        bge.logic.setUseExternalClock(True)     # one tick is 1/60 s here, also when a tick is slow
+        _s['clock'] = bge.logic.getClockTime()
+    _s['clock'] += TIC * 1.01     # a bit more than one tick, or a frame can run no tick and stop here
+    bge.logic.setClockTime(_s['clock'])
+    if _s['wait'] > 0:
+        _s['wait'] -= 1
+        return
+    try:
+        g = next(_s['gen'])
+    except StopIteration:
+        return finish()
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        _s['rep']['errors'].append(repr(e))
+        return finish()
+    if isinstance(g, str):
+        if not _s['only'] or g in _s['only']:
+            bge.logic.setRender(True)
+            bge.render.makeScreenshot(os.path.join(OUT, g + '.png'))
+            _s['rep']['pictures'].append(g)
+            _s['wait'] = 4
+            _s['pic'] = True
+    else:
+        bge.logic.setRender(False)
+        _s['wait'] = g
+
+
+def finish():
+    _s['rep']['seconds'] = round(time.time() - _s.get('t', time.time()))
+    with open(os.path.join(OUT, 'report.json'), 'w', encoding='utf8') as f:
+        f.write('{\n' + ',\n'.join('"%s": %s' % (k, json.dumps(v)) for k, v in _s['rep'].items()) + '\n}\n')
+    print('dev room physics check:', OUT, flush=True)
+    os._exit(0)

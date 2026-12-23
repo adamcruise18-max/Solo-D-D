@@ -17,9 +17,11 @@ docs/consistency-failures.md
 game/last-light.blend
 game/assets/
 game/devroom.blend
+game/devroom.blend1
 game/devroom-assets.txt
 game/devroom-preview.png
 game/devroom-report.json
 game/skytest.blend
 game/stream/
 game/textures/
+game/devroom-physics.npz

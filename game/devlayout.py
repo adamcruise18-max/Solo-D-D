@@ -2,7 +2,7 @@
 
 plan(assets) puts each asset on its own pedestal, 2 ft (0.6096 m) tall, in rows by group.
 assets: (group, name, w, d) with w, d the asset footprint in metres (x and y).
-Rows run along +x and step along +y. The player starts at the south wall and looks +y (yaw 0).
+Rows run along +x and step along +y. The player starts south of the first row and looks +y (yaw 0). The physics test area is behind.
 """
 PEDESTAL_H = 0.6096   # 2 feet
 MARGIN = 0.08         # pedestal top edge round the asset
@@ -11,6 +11,7 @@ GAP = 1.2             # walk space between pedestals in a row
 AISLE = 2.0           # walk space between rows
 ROW_LEN = 16.0        # longest row
 WALL = 2.5            # walk space between the pedestals and the walls
+TEST_DEPTH = 8.0      # physics test area south of the start point (design/object-physics.md)
 GROUPS = ('items', 'props', 'fixtures')
 
 
@@ -20,7 +21,7 @@ def label(group, name):
 
 
 def plan(assets):
-    """Return {'pedestals': [...], 'room': (x0, y0, x1, y1), 'spawn': (x, y, yaw)}."""
+    """Return {'pedestals': [...], 'room': (x0, y0, x1, y1), 'spawn': (x, y, yaw), 'test': (x, y)}."""
     order = {g: i for i, g in enumerate(GROUPS)}
     items = sorted(assets, key=lambda a: (order.get(a[0], len(GROUPS)), a[0], a[1]))
     ped, row, x, y, depth, cur = [], 0, 0.0, 0.0, 0.0, None
@@ -44,7 +45,7 @@ def plan(assets):
         if q['row'] == row:
             q['y'] = y + depth / 2
     if not ped:
-        return {'pedestals': [], 'room': (-WALL, -WALL, WALL, WALL), 'spawn': (0.0, 0.0, 0)}
+        return {'pedestals': [], 'room': (-WALL, -WALL, WALL, WALL), 'spawn': (0.0, 0.0, 0), 'test': (0.0, 0.0)}
     # centre the rows on x = 0
     width = max(q['x'] + q['w'] / 2 for q in ped)
     for q in ped:
@@ -52,10 +53,12 @@ def plan(assets):
         q['y'] = round(q['y'], 4)
     x0 = min(q['x'] - q['w'] / 2 for q in ped) - WALL
     x1 = max(q['x'] + q['w'] / 2 for q in ped) + WALL
-    y0 = -WALL
+    start = -WALL + 1.2
+    y0 = -WALL - TEST_DEPTH
     y1 = max(q['y'] + q['d'] / 2 for q in ped) + WALL
     room = tuple(round(v, 4) for v in (x0, y0, x1, y1))
-    return {'pedestals': ped, 'room': room, 'spawn': (0.0, round(y0 + 1.2, 4), 0)}
+    return {'pedestals': ped, 'room': room, 'spawn': (0.0, round(start, 4), 0),
+            'test': (0.0, round(y0 + TEST_DEPTH / 2, 4))}
 
 
 def box_edges(lo, hi):

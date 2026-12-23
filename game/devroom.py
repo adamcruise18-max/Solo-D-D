@@ -1,5 +1,7 @@
 # Dev room logic (game/README.md "Dev room"), run by game/devroom.blend every tick.
 # Walk and look like the game (game/player.py). H shows or hides the hitbox wireframes.
+# E takes or drops the thing you look at, left click throws it, R puts all things back, F3 shows
+# the speed (design/object-physics.md, game/softphys.py).
 # Keys 1 to 5 change the light: sun, overcast, sunset, night, interior (devmaterials.LIGHTS).
 import os, sys
 import bge
@@ -24,9 +26,64 @@ def set_light(scene, name):
     print('dev room light:', name, flush=True)
 
 
+_phys = {'p': None, 'failed': False, 't': None, 'speed': False, 'line': '', 'dt': 1 / 60}
+
+
+def _draw():
+    """A small aim dot, the key help and (F3) the speed."""
+    import blf
+    W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
+    p = _phys['p']
+    blf.enable(0, blf.SHADOW); blf.shadow(0, 3, 0, 0, 0, .9)
+    for size, x, y, text in ((22, W / 2 - 5, H / 2 - 7, '+'), (14, 14, 14, _phys['line'])):
+        blf.size(0, size); blf.color(0, 1, 1, 1, .9); blf.position(0, x, y, 0); blf.draw(0, text)
+    blf.disable(0, blf.SHADOW)
+
+
+def physics(scene):
+    """Soft and stiff things. If this fails, the room still works as a viewer."""
+    if _phys['failed']:
+        return
+    try:
+        if _phys['p'] is None:
+            import softphys
+            _phys['p'] = softphys.Physics(scene, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'devroom-physics.npz'))
+            scene.post_draw.append(_draw)
+        p, eye = _phys['p'], scene.objects['Eye']
+        now = bge.logic.getClockTime()
+        dt = 1 / 60 if os.environ.get('LL_AUTOPLAY') == 'physics' else min(.1, now - (_phys['t'] if _phys['t'] is not None else now))
+        _phys['t'] = now
+        _phys['dt'] += (dt - _phys['dt']) * .05
+        kb, ms = bge.logic.keyboard.inputs, bge.logic.mouse.inputs
+        if kb[bge.events.EKEY].activated:
+            if p.held:
+                p.drop()
+            else:
+                p.take(eye)
+        if ms[bge.events.LEFTMOUSE].activated:
+            p.throw(eye)
+        if kb[bge.events.RKEY].activated:
+            p.reset()
+        if kb[bge.events.F3KEY].activated:
+            _phys['speed'] = not _phys['speed']
+        p.frame(scene, eye, dt)
+        _phys['line'] = 'E drop   Left click throw' if p.held else 'E take   R put all back   Test area: behind the start point'
+        if _phys['speed']:
+            _phys['line'] = '%.0f fps   cloth step %.1f ms   %d soft things move   ' % (1 / max(_phys['dt'], 1e-3), p.ms if p.awake() else 0, p.awake()) + _phys['line']
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        _phys['failed'] = True
+
+
 def frame(cont):
     scene = bge.logic.getCurrentScene()
-    player.frame(scene, False)
+    if os.environ.get('LL_AUTOPLAY') == 'physics':
+        import devroom_qa
+        devroom_qa.step(scene, _phys)       # cloud check: moves the player and takes pictures
+    else:
+        player.frame(scene, False)
+    physics(scene)
     kb = bge.logic.keyboard.inputs
     if kb[bge.events.HKEY].activated:
         for o in scene.objects:

@@ -154,6 +154,18 @@ A room to walk round and look at every item, prop and fixture in 3D, to comment 
 - Keys 1 to 5 change the light to check the materials: sun, overcast, sunset (low sun from
   the side, long shadows), night (moonlight), interior (ceiling lamps). The walls cast no shadow.
 - Walk and look like the game: W A S D, Shift, Space, mouse. Esc quits.
+- **Object physics (Adam 2026-12-23, `design/object-physics.md`):** cloth folds and lies over
+  solid things, pillows squash, and wood, stone and metal stay stiff. The test area is behind
+  the start point (bed, chair, barrel, table, pillows, curtain). E takes or drops the thing you
+  look at (up to 25 kg), left click throws it, R puts all things back, F3 shows the speed.
+  - `game/physics_kinds.json`: one row for each asset: `stiff`, `soft`, `limp`, `hung` or `fixed`,
+    weight, material, and `shape` (0.02 hangs like cloth, 0.8 is almost stiff). Change it here.
+  - `game/softmath.py`: the cloth solver (numpy, no Blender; test `game/test_softmath.py`).
+    `game/softbake.py`: build time (hulls, distance grids in `game/devroom-physics.npz`).
+    `game/softphys.py`: in the game. `game/devtest.py`: the test area.
+  - Check with pictures: `LL_AUTOPLAY=physics` (`game/devroom_qa.py`), output in `LL_QA_OUT`.
+  - Bullet: keep the collision margin at 2 mm. The UPBGE default (40 mm) makes small things hop.
+    At a low frame rate Bullet needs substeps (`physics_step_sub`), or things fall through the floor.
 - **Assets by reference:** the .glb files are read from their owner's folder each time the room
   is built, never copied. Folder: `LL_ASSETS`, else the first line of `game/devroom-assets.txt`
   (not in git), else `/mnt/project-files/blender` (cloud). It holds `items/`, `props/`, `fixtures/`.
