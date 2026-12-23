@@ -169,6 +169,8 @@ def insides(sc, spawn_z, log=print, stream=None):
     if ex:
         ex.begin()
     for b in H.in_game(blds):  # origins over all buildings, insides only of the rings in the game
+        if ex and ex.reused(b):
+            continue
         coll, solid, _info = BI.build(HERE, stage=None if lib_ok else 'whitebox', origin=O[b['id']],
                                       library=lib, door_id=b['id'], coll_name='Interior ' + b['layout']['key'])
         ids = {o.name for o in solid}

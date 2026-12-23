@@ -65,15 +65,28 @@ class Exporter:
     def begin(self):
         """After the models are loaded, before the first inside: images to game/textures/."""
         localize_images(self.main_path, self.log)
-        if os.path.isdir(STREAM):
+        self.reuse = bool(os.environ.get('LL_STREAM_REUSE')) and os.path.isdir(STREAM)
+        if os.path.isdir(STREAM) and not self.reuse:
             shutil.rmtree(STREAM)
-        os.makedirs(STREAM)
+        os.makedirs(STREAM, exist_ok=True)
         # image paths as seen from game/stream/: an append moves them back to game/ (relative rebase)
         for img in bpy.data.images:
             if img.source == 'FILE' and img.filepath.startswith('//textures/'):
                 self.old[img.name] = img.filepath
                 img.filepath = '//../textures/' + img.filepath[len('//textures/'):]
         self.on = True
+
+    def reused(self, b):
+        """LL_STREAM_REUSE=1 (a build that stopped after its insides): b's file from the last build
+        is kept and b's inside is not built again. True if so."""
+        f = 'in_%s.blend' % safe(b['layout']['key'])
+        if not getattr(self, 'reuse', False) or not os.path.exists(os.path.join(STREAM, f)):
+            return False
+        self.size += os.path.getsize(os.path.join(STREAM, f))
+        self.pieces.append({'id': b['id'], 'kind': 'inside', 'file': f, 'coll': 'Interior ' + b['layout']['key'],
+                            'x': round(b['door']['x'], 3), 'y': round(-b['door']['z'], 3), 'r': 0.0,
+                            'origin': [round(v, 3) for v in self.origins[b['id']]]})
+        return True
 
     def add(self, b):
         """Write building b's inside collection to its file and take it out of the scene."""
