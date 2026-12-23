@@ -51,7 +51,7 @@ def join(objs, name, tmp=None, gone=None):
         return a
     inv = a.matrix_world.inverted()
     mats, slot_of = [], {}
-    V, L, LS, LT, MI, attrs = [], [], [], [], [], {}
+    V, L, LS, LT, MI, N, attrs = [], [], [], [], [], [], {}
     spec = {}
     for o in objs:
         for at in o.data.attributes:
@@ -64,6 +64,10 @@ def join(objs, name, tmp=None, gone=None):
         co = _get(me.vertices, 'co', n_v, 3).reshape(-1, 3)
         M = np.array(inv @ o.matrix_world, np.float32)
         V.append(co @ M[:3, :3].T + M[:3, 3])
+        # corner normals as the part shows them (custom normals, sharp edges, smooth faces):
+        # the joined mesh gets them as custom normals, so its shading does not change
+        cn = _get(me.corner_normals, 'vector', n_l, 3).reshape(-1, 3) @ np.linalg.inv(M[:3, :3])
+        N.append(cn / np.maximum(np.linalg.norm(cn, axis=1, keepdims=True), 1e-12))
         L.append(_get(me.loops, 'vertex_index', n_l, 1, np.int32) + nv)
         LS.append(_get(me.polygons, 'loop_start', n_p, 1, np.int32) + nl)
         LT.append(_get(me.polygons, 'loop_total', n_p, 1, np.int32))
@@ -102,14 +106,22 @@ def join(objs, name, tmp=None, gone=None):
         at = out.attributes.get(k) or out.attributes.new(k, dt, dom)
         at.data.foreach_set(_KEY.get(dt, 'value'), np.concatenate(attrs[k]))
     out.update(calc_edges=True)
-    a.data = out
-    rest = objs[1:]
+    out.normals_split_custom_set(np.concatenate(N))
+    # a new object, not the first part with a new mesh: the game kept that part's old bounds
+    # (a floor), so most of the joined mesh was culled
+    ob = bpy.data.objects.new(name, out)
+    for c in a.users_collection:
+        c.objects.link(ob)
+    ob.parent = a.parent
+    ob.matrix_parent_inverse = a.matrix_parent_inverse.copy()
+    ob.matrix_world = a.matrix_world.copy()
+    if hasattr(a, 'game'):
+        ob.game.physics_type = a.game.physics_type
     if gone is None:
-        bpy.data.batch_remove(rest)
+        bpy.data.batch_remove(objs)
     else:
-        gone.extend(rest)
-    a.name = name
-    return a
+        gone.extend(objs)
+    return ob
 
 
 def join_houses(sc, log=print):
@@ -136,6 +148,7 @@ def join_inside(col):
     then loads a few objects, not thousands (the school has about 10,700 parts).
     Lights and other objects stay. Returns (objects before, objects after)."""
     before = len(col.all_objects)
+    bpy.context.view_layer.update()  # matrix_world of new or just appended objects is not set before this
     meshes = [o for o in col.all_objects if o.type == 'MESH']
     groups = {}
     for o in meshes:

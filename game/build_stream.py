@@ -91,6 +91,7 @@ def _remove(col):
 def flatten(col):
     """No parents and no empties in a stream file: convertBlenderCollection does not convert
     children ("Object's children are not converted during runtime"), and empties only cost time."""
+    bpy.context.view_layer.update()  # matrix_world of new objects is set only by this
     for o in list(col.all_objects):
         if o.parent is not None:
             m = o.matrix_world.copy()
