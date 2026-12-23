@@ -21,6 +21,9 @@ import bpy
 import cells as C
 
 EVERY = 10   # ticks between two plan steps (one load or one free per step)
+LINK = not os.environ.get('LL_STREAM_APPEND')  # link, not append: an append remaps over the whole
+# main file (ring 2: 42 s for one inside, link 0.2 s); a free then removes the library in one go
+SLICE_MS = 8.0  # a staged load converts objects for at most this long in one tick
 LAG = 2      # ticks between the steps of a free
 
 
@@ -40,7 +43,9 @@ class Stream:
         self.live = {}   # id -> {'col', 'objs', 'data'}
         self.jobs = []   # [tick, 'col' | 'data', entry]
         self.t = 0
-        self.stats = {'loads': 0, 'frees': 0, 'load_ms_max': 0.0, 'free_ms_max': 0.0, 'errors': []}
+        self.stats = {'loads': 0, 'frees': 0, 'load_ms_max': 0.0, 'free_ms_max': 0.0, 'errors': [],
+                      'read_ms_max': 0.0, 'tick_ms_max': 0.0}
+        self.busy = None  # staged load: {'pid', 'col', 'names', 'data', 'done', 'objs', 't0', 'ms'}
 
     def has(self, pid):
         return pid in self.pieces
@@ -49,47 +54,109 @@ class Stream:
         """Call each logic tick with the player's x, y (Blender frame). Returns the step done."""
         self.t += 1
         self._jobs()
+        if self.busy is not None:
+            if inside is not None and inside == self.busy['pid']:
+                self._finish(self.busy, None)  # the player is in it: no more waiting
+            else:
+                self._finish(self.busy, SLICE_MS)
+            return None
         if self.t % EVERY:
             return None
         s = self.plan.step(x, y, set(self.live), inside)
         if s:
-            (self.load if s[0] == 'load' else self.free)(s[1])
+            if s[0] == 'load':
+                self.start(s[1])
+            else:
+                self.free(s[1])
         return s
 
-    def load(self, pid):
-        """Load piece pid now (the frame waits). Returns its game objects, or None."""
-        if pid in self.live:
-            return self.live[pid]['objs']
+    def _read(self, pid):
+        """Append piece pid's collection from its file (bpy only, no game objects yet)."""
         p = self.pieces[pid]
         t = time.perf_counter()
         imgs = set(bpy.data.images.keys())
         try:
-            with bpy.data.libraries.load(os.path.join(self.dir, p['file']), link=False) as (src, dst):
+            with bpy.data.libraries.load(os.path.join(self.dir, p['file']), link=LINK) as (src, dst):
                 dst.collections = [p['coll']]
+            t_lib = time.perf_counter()
             col = dst.collections[0]
             if col is None:
                 raise KeyError('no collection %r in %s' % (p['coll'], p['file']))
             data = {('mesh', o.data.name) for o in col.all_objects if o.type == 'MESH' and o.data}
             data |= {('light', o.data.name) for o in col.all_objects if o.type == 'LIGHT' and o.data}
             names = [o.name for o in col.all_objects]
-            self._share(col)
+            if col.library is not None:  # linked: the free removes the library and all its data
+                data = {('lib', col.library.name)}
+            else:
+                self._share(col)
             data |= {('image', n) for n in bpy.data.images.keys() if n not in imgs}
+            t_share = time.perf_counter()
             bpy.context.scene.collection.children.link(col)
-            self.sc.convertBlenderCollection(col, False)
         except Exception as e:  # noqa: BLE001 (a bad file must not stop the game)
             self.stats['errors'].append('%s: %r' % (pid, e))
             self.log('stream: load failed', pid, repr(e))
             self.pieces.pop(pid, None)
             self.plan.pieces.pop(pid, None)
             return None
-        objs = [self.sc.objects[n] for n in names if n in self.sc.objects]
-        self.live[pid] = {'col': col, 'objs': objs, 'data': data}
+        t_end = time.perf_counter()
+        ms = 1000 * (t_end - t)
+        if os.environ.get('LL_STREAM_LOG'):
+            self.log('stream: read %s %d objects: file %.0f ms, share %.0f ms, link %.0f ms' % (
+                pid, len(names), 1000 * (t_lib - t), 1000 * (t_share - t_lib), 1000 * (t_end - t_share)))
+        self.stats['read_ms_max'] = max(self.stats['read_ms_max'], round(ms, 1))
+        return {'pid': pid, 'col': col, 'names': names, 'data': data, 'done': 0, 'objs': [], 'ms': ms}
+
+    def start(self, pid):
+        """Begin a staged load: read the file now, convert the objects over the next ticks."""
+        if pid in self.live or self.busy is not None:
+            return
+        b = self._read(pid)
+        if b is not None:
+            self.busy = b
+
+    def _finish(self, b, budget_ms):
+        """Convert b's objects, for at most budget_ms (None: all). Done: the piece is live."""
+        t = time.perf_counter()
+        try:
+            while b['done'] < len(b['names']):
+                ob = bpy.data.objects.get(b['names'][b['done']])
+                b['done'] += 1
+                if ob is not None:
+                    kx = self.sc.convertBlenderObject(ob)
+                    if kx is not None:
+                        b['objs'].append(kx)
+                if budget_ms is not None and 1000 * (time.perf_counter() - t) > budget_ms:
+                    break
+        except Exception as e:  # noqa: BLE001
+            self.stats['errors'].append('%s: %r' % (b['pid'], e))
         ms = 1000 * (time.perf_counter() - t)
+        b['ms'] += ms
+        self.stats['tick_ms_max'] = max(self.stats['tick_ms_max'], round(ms, 1))
+        if b['done'] < len(b['names']):
+            return False
+        self.busy = None
+        self.live[b['pid']] = {'col': b['col'], 'objs': b['objs'], 'data': b['data']}
         self.stats['loads'] += 1
-        self.stats['load_ms_max'] = max(self.stats['load_ms_max'], round(ms, 1))
+        self.stats['load_ms_max'] = max(self.stats['load_ms_max'], round(b['ms'], 1))
+        if os.environ.get('LL_STREAM_LOG'):
+            self.log('stream: live %s in %.0f ms' % (b['pid'], b['ms']))
         if self.on_load:
-            self.on_load(pid, objs)
-        return objs
+            self.on_load(b['pid'], b['objs'])
+        return True
+
+    def load(self, pid):
+        """Load piece pid now (the frame waits). Returns its game objects, or None."""
+        if pid in self.live:
+            return self.live[pid]['objs']
+        b = self.busy if self.busy is not None and self.busy['pid'] == pid else None
+        if b is None:
+            if self.busy is not None:
+                self._finish(self.busy, None)
+            b = self._read(pid)
+            if b is None:
+                return None
+        self._finish(b, None)
+        return b['objs']
 
     def _share(self, col):
         """The appended copy 'name.001' of a shared material -> the main file one: no new shader."""
@@ -120,7 +187,12 @@ class Stream:
             self.jobs.remove(job)
             _, kind, e = job
             try:
-                if kind == 'col':
+                if kind == 'col' and e['col'].library is not None:
+                    col = e['col']
+                    if col.name in bpy.context.scene.collection.children:
+                        bpy.context.scene.collection.children.unlink(col)
+                    self.jobs.append([self.t + LAG, 'data', e])
+                elif kind == 'col':
                     col = e['col']
                     for o in list(col.all_objects):  # objects that had no game object
                         bpy.data.objects.remove(o)
@@ -130,6 +202,9 @@ class Stream:
                         bpy.data.collections.remove(c)
                     bpy.data.collections.remove(col)
                     self.jobs.append([self.t + LAG, 'data', e])
+                elif any(k == 'lib' for k, _ in e['data']):
+                    libs = [bpy.data.libraries.get(n) for k, n in e['data'] if k == 'lib']
+                    bpy.data.batch_remove([lb for lb in libs if lb is not None])
                 else:
                     for m in [m for m in bpy.data.materials if m.users == 0]:
                         bpy.data.materials.remove(m)
