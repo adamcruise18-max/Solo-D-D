@@ -30,6 +30,9 @@ follows them. An open sheet has its own mesh.
 - Solver step 30 Hz with small substeps. The picture blends between steps.
 - A thing that is still goes to sleep and costs no time. The player, or a moving thing near it, wakes it.
 - Soft and stiff push each other: a rock makes a dent in a pillow, and the pillow holds the rock.
+- A pillow is a spring: the deeper the dent, the more it holds (`FIRM`).
+- The hand (`Grip`) moves calmly and closes on the cloth. Air holds back the flat side of a sheet.
+  So a held blanket hangs in folds and does not become a ball.
 - `softmath.py` has no `bge` and no `bpy`. The same input gives the same result.
 - This is a picture and feel system. It does not change saves or game rules.
 

@@ -136,8 +136,8 @@ def build(bake, models, centre, coll):
         bake.asset(name, asset, o, coll)
         return o
 
-    red = fabric('BlanketRed', plaid('plaid_red', (.42, .03, .03), (.03, .03, .05), (.75, .6, .3)))
-    blue = fabric('BlanketBlue', plaid('plaid_blue', (.08, .14, .32), (.02, .03, .07), (.7, .7, .65)))
+    red = fabric('BlanketRed', plaid('plaid_red', (.42, .03, .03), (.09, .03, .05), (.75, .6, .3)))
+    blue = fabric('BlanketBlue', plaid('plaid_blue', (.1, .18, .38), (.04, .07, .16), (.7, .7, .65)))
     tick = fabric('PillowTick', stripes('ticking', (.78, .74, .66), (.12, .2, .42)), bump=.08)
     tarp = fabric('TarpBlue', rgb=(.04, .12, .3), rough=.38, bump=.1, scale=150)
     stone = fabric('Rock', rgb=(.3, .29, .27), rough=.9, bump=.6, scale=14, noisy=True)

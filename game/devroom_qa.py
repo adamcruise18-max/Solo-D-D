@@ -1,6 +1,6 @@
 """Cloud check of the dev room physics (design/object-physics.md). devroom.py calls step() each tick
 when LL_AUTOPLAY=physics: it looks at each test, uses the player's hands, takes pictures and writes
-report.json to LL_QA_OUT, then ends the game. LL_QA_ONLY=name,name runs only those pictures."""
+report.json to LL_QA_OUT, then ends the game. LL_QA_ONLY=name,name takes only those pictures."""
 import json
 import math
 import os
@@ -44,7 +44,8 @@ def script(scene, phys):
                               if not s.row['name'].startswith('test/') and (s.ob.worldPosition - s.start[0]).length > .05)[-12:]
     r['under_floor'] = [s.row['name'] for s in p.stiff if s.ob.worldPosition.z < 0]
     r['soft_z'] = {s.row['name']: [round(float(v), 2) for v in (s.body.x[:, 2].min(), s.body.x[:, 2].max())] for s in p.soft if s.row['name'].startswith('test/')}
-    for name, at, to in (('bed', (-3.7, 1.9), (-5.2, -.1, .6)), ('chair', (-1.5, 1.5), (-2.6, 0, .5)),
+    looks = os.environ.get('LL_QA_PART') != 'hands'     # LL_QA_PART=hands: only the last half
+    for name, at, to in () if not looks else (('bed', (-3.7, 1.9), (-5.2, -.1, .6)), ('chair', (-1.5, 1.5), (-2.6, 0, .5)),
                          ('barrel', (.9, 1.5), (-.3, 0, .5)), ('table', (2.4, 1.7), (2.4, 0, .7)),
                          ('pillows', (5.0, 1.7), (5.0, 0, .15)), ('curtain', (0, -.9), (0, -2.6, 1.0))):
         look(scene, at, to)
@@ -60,6 +61,21 @@ def script(scene, phys):
         look(scene, (-2.6, 1.5 + k * .03), (-2.6, .2, .85 + k * .03))
         yield 2
     yield 'lift'
+    for k in range(60):     # step back, it hangs free, then look down a little
+        look(scene, (-2.6 + k * .01, 2.37 + k * .02), (-2.6 + k * .01, .2, 1.72 - k * .012))
+        yield 1
+    yield 'hold1'
+    yield 60
+    yield 'hold2'
+    hands, p._hands = p._hands, lambda *a: None       # the hand stays: walk round the blanket and look at it
+    g = p.held[0].body.x.mean(0) - (0, CY, 0)
+    look(scene, (g[0] - 1.7, g[1] + .5), g)
+    yield 40
+    yield 'hold_side'
+    look(scene, (-2.0, 3.57), (-2.0, .2, 1.0))
+    yield 2
+    p._hands = hands
+    r['held_speed'] = p.held and round(p.held[0].body.speed, 3)
     p.throw(eye)
     yield 150
     look(scene, (-2.6, 2.3), (-2.6, -.8, .1))
