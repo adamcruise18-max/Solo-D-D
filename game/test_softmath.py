@@ -1,0 +1,127 @@
+# Soft body solver (design/object-physics.md). python game/test_softmath.py
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import softmath as sm
+
+FLOOR = lambda: sm.Box((-5, -5, -1), (5, 5, 0))
+
+
+def run(w, seconds, each=None):
+    for i in range(int(round(seconds / sm.STEP))):
+        w.step()
+        if each:
+            each(i)
+
+
+def sheet_over_box():
+    w = sm.World([FLOOR(), sm.Box((-.3, -.3, 0), (.3, .3, .5))])
+    b = w.add(sm.sheet(1.5, 1.5, 0.075, mass=1.2), (0, 0, .8))
+    run(w, 6)
+    return w, b
+
+
+# a sheet drapes over a box: held in the middle, hanging at the edges, never inside the box
+w, b = sheet_over_box()
+P = b.x.reshape(b.dims[0], b.dims[1], 3)
+mid = P[b.dims[0] // 2, b.dims[1] // 2]
+assert .49 < mid[2] < .56, mid
+assert P[0, b.dims[1] // 2, 2] < .25 and P[b.dims[0] // 2, 0, 2] < .25
+inside = (np.abs(b.x[:, :2]) < .285).all(1) & (b.x[:, 2] < .485)
+assert not inside.any(), b.x[inside]
+assert b.x[:, 2].min() > -.01
+# cloth does not stretch like rubber
+e = np.linalg.norm(np.diff(P, axis=0), axis=2)
+assert e.max() < b.spacing[0] * 1.15, e.max()
+# still things sleep, and a sleeping world does no work
+run(w, 6)
+assert b.asleep
+n = w.solved
+run(w, 1)
+assert w.solved == n
+# the same input gives the same result
+w2, b2 = sheet_over_box(); w3, b3 = sheet_over_box()
+assert np.array_equal(b2.x, b3.x)
+
+# folded cloth keeps layers apart: a sheet pushed together does not fall into itself
+w = sm.World([FLOOR()])
+b = w.add(sm.sheet(1.2, .8, 0.075, mass=.8), (0, 0, .03))
+hold = [b.nearest((.6, y, 0)) for y in (-.35, 0, .35)]
+
+
+def fold(i):
+    t = min(1.0, i * sm.STEP / 1.5)
+    a = np.pi * t
+    for h, y in zip(hold, (-.35, 0, .35)):
+        b.hold[h] = (.6 * np.cos(a), y, .04 + .6 * np.sin(a) * .8)
+
+
+run(w, 2, fold); b.hold.clear(); run(w, 3)
+assert np.ptp(b.x[:, 0]) < .95, 'the sheet stays folded'
+assert b.x[:, 2].max() > .045, 'two layers are thicker than one'
+
+# a pillow falls, squashes and gets its shape back
+w = sm.World([FLOOR()])
+b = w.add(sm.lattice((.6, .4, .14), 0.09, mass=.8, shape=.5), (0, 0, .7))
+low = []
+run(w, 4, lambda i: low.append(np.ptp(b.x[:, 2])))
+s = np.ptp(b.x, axis=0)
+assert np.allclose(s, (.6, .4, .14), atol=.03), s
+
+# a limp thing hangs over an edge, a stiffer one hangs less
+drop = []
+for shape in (.02, .9):
+    w = sm.World([FLOOR(), sm.Box((-1, -.5, 0), (0, .5, .6))])
+    b = w.add(sm.lattice((.8, .3, .05), 0.08, mass=.5, shape=shape), (-.1, 0, .66))
+    run(w, 3)
+    drop.append(b.x[:, 2].min())
+assert drop[0] < drop[1] - .08, drop
+
+# a pillow holds a rock: the rock makes a dent and does not reach the floor
+w = sm.World([FLOOR()])
+b = w.add(sm.lattice((.6, .4, .14), 0.07, mass=.8, shape=.4), (0, 0, .08))
+run(w, 2)
+rock = w.add_collider(sm.Ball(.09, mass=2.0), (0, 0, .5))
+
+
+def fall(i):  # a simple rigid body in place of Bullet
+    J = rock.take_impulse()
+    rock.vel = rock.vel + np.array([0, 0, -9.81 * sm.STEP]) + J / rock.mass
+    rock.move(rock.pos + rock.vel * sm.STEP)
+
+
+run(w, 4, fall)
+assert .10 < rock.pos[2] < .23, rock.pos
+assert abs(rock.vel[2]) < .15, rock.vel
+
+# the pins of a curtain stay
+w = sm.World([FLOOR()])
+b = w.add(sm.lattice((1.6, .15, 1.5), .15, mass=1.5, shape=.02, pin_top=True), (0, 0, 1.2))
+top = b.x[b.w == 0].copy()
+walker = w.add_collider(sm.Capsule(.35, .1, 1.8), (.4, -1, 0))
+moved = [0]
+
+
+def walk(i):
+    walker.move(walker.pos + np.array([0, .04, 0])); moved[0] = max(moved[0], b.x[:, 1].max())
+
+
+run(w, 1.5, walk)
+assert len(top) and np.allclose(top, b.x[b.w == 0])
+assert moved[0] > .3, 'the player pushes the curtain'
+
+# a distance grid gives the same answer as the box it was made from
+G = sm.box_grid((.2, .3, .1), .03)
+q = np.array([[.25, 0, 0], [0, .35, 0], [0, 0, .05], [0, 0, .3]])
+d, n = G.sample(q)
+assert np.allclose(d, (.05, .05, -.05, .2), atol=.012), d
+assert n[0][0] > .9 and n[1][1] > .9 and n[2][2] > .9
+
+# speed (report only: it depends on the machine)
+w = sm.World([FLOOR(), sm.Box((-.3, -.3, 0), (.3, .3, .5))])
+for i in range(3):
+    w.add(sm.sheet(1.8, 1.5, .075, mass=1.2), (i * 3 - 3, 0, .8))
+for i in range(4):
+    w.add(sm.lattice((.6, .4, .14), 0.09, mass=.8, shape=.5), (0, i - 2, 1.5))
+t = time.perf_counter(); run(w, 2)
+print('soft solver ok: %d points, %.2f ms a step' % (sum(len(b.x) for b in w.bodies), 500 * sm.STEP * (time.perf_counter() - t)))
