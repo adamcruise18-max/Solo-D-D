@@ -11,7 +11,7 @@ import interiors as I
 
 GAP = 1.0     # metres kept free between two insides
 TIER = 4.0    # metres between two depths, on top of the inside height
-PLUGINS = ('sky', 'look')  # game/sky.py, game/look.py (sky and render look threads)
+PLUGINS = ('sky', 'look', 'sound')  # game/sky.py, game/look.py (sky and render look threads), game/sound.py
 
 
 MAX_RING = int(os.environ.get('LL_RINGS', '1'))  # insides built into the game: home (0) and ring 1

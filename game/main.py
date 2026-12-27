@@ -110,6 +110,7 @@ def frame(cont):
     text = None if ui_open else _doors_frame(sc)
     pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
     _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
+    _plugins.call('tick', sc, pv, _inside, paused, only='sound')
     hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
@@ -378,6 +379,7 @@ def enter(sc, d, z):
     d = _as_house(d)
     if not (home or opens(d)):
         _say(['The door is locked.'])
+        _plugins.call('event', 'locked')  # game/sound.py
         return False
     res = _rules.door({'id': d['id'], 'kind': d['kind'], 'street': d.get('street'),
                        'place': d.get('place'), 'name': d.get('name'), 'home': home,
@@ -387,6 +389,8 @@ def enter(sc, d, z):
     if res.get('inside'):
         _go_in(sc, d, z)
         save()  # autosave at each door (QA B7)
+    else:
+        _plugins.call('event', 'locked')
     _view = _rules.view()
     return bool(res.get('inside'))
 
