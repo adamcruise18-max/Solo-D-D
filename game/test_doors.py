@@ -43,3 +43,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert dna_rooms((tmp, other), 's1') == ['sales floor', 'stock room', 'office'], 'second folder (places)'
     assert dna_rooms((tmp, other), 'd1') == ['kitchen', 'bedroom', 'bathroom']
 print('doors ok:', len(dd), 'doors')
+
+# QA: "E Go outside" in a prebuilt inside needs the exit in view, not only near
+from doors import looks_at
+assert looks_at(0, 0, 0.0, 0, 2), 'yaw 0 looks +Y at a point ahead'
+assert not looks_at(0, 0, math.pi, 0, 2), 'back to it'
+assert not looks_at(0, 0, math.pi / 2, 0, 2), 'side on (90 degrees)'
+assert looks_at(0, 0, 0.0, 0, 0.01), 'standing on it: yes'
+print('looks_at ok')
