@@ -159,3 +159,30 @@ test('rules bundle: view().light tells if the flashlight is on (QA H9)', () => {
   v = JSON.parse(LL.act('action', 'flashlight', null, null));
   assert.equal(v.light.on, !was, 'L toggles it');
 });
+
+test('rules bundle: a locked house door gives choices first: kick with odds, window, leave (QA H10)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  LL.newGame(42);
+  LL.outside();
+  const door = (id, how) => JSON.parse(LL.door(JSON.stringify({ id, kind: 0, street: 'Elm', ...(how ? { how } : {}) })));
+  let locked = null, open = null;
+  for (let i = 0; i < 60 && !(locked && open); i++) {
+    const id = `h${i}`;
+    const st = JSON.parse(LL.save());
+    const r = door(id);
+    if (r.locked && !locked) locked = { id, r };
+    if (!r.locked && r.inside && !open) open = id;
+    LL.load(JSON.stringify(st));
+  }
+  assert.ok(locked && open, 'some doors are locked, some are not');
+  assert.equal(locked.r.inside, false, 'a locked door does not open by itself');
+  assert.ok(locked.r.kick > 0 && locked.r.kick < 100, 'kick odds in %');
+  assert.equal(door(locked.id).locked, true, 'asking again: still locked, same answer');
+  const w = door(locked.id, 'window');
+  assert.equal(w.inside, true, 'the window always gets you in');
+  LL.leave();
+  assert.equal(door(locked.id).inside, true, 'a second visit goes back in');
+});
