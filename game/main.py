@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from ll_rules import Rules
 import savefile
+import homeacts
 from ui import inventory, hud, menu
 import player
 import rooms
@@ -30,6 +31,8 @@ _msg, _msg_until = [], 0.0
 _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
+_home_table = None      # home actions by room (game/interiors/home_actions.json)
+_show_log = [False]     # J: the last lines of the message log
 _start_pose = []        # player pose at the start: new game and load from the death screen
 _grass_wait = [0]       # ticks until grass.reset() after a grass block came or went (stream)
 _rooms = None           # rules rooms() of the house you are in (cache)
@@ -111,7 +114,12 @@ def frame(cont):
     pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
     _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
     _plugins.call('tick', sc, pv, _inside, paused, only='sound')
-    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
+    if bge.logic.keyboard.inputs[bge.events.JKEY].activated and not ui_open:
+        _show_log[0] = not _show_log[0]  # J: message log (QA step 2)
+    msg = _msg if time.perf_counter() < _msg_until else None
+    if _show_log[0]:
+        msg = ['Log (J to close):'] + [e['text'] for e in _view['log'][-6:]]
+    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg)
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
     if AUTOPLAY:
@@ -323,6 +331,35 @@ def _search_frame(p, pos, e):
     return text
 
 
+_NUM_KEYS = ('ONEKEY', 'TWOKEY', 'THREEKEY', 'FOURKEY')
+
+
+def _home_frame(p, pos):
+    """At home: the rules actions of the room you stand in (game/homeacts.py); key N does number N."""
+    global _view, _home_table
+    if _home_table is None:
+        _home_table = homeacts.load()
+    hit = H.room_at(p['b']['layout'], p['o'], *pos)
+    ch = homeacts.choices(_view['actions'], hit[1].get('label') if hit else None, _home_table)
+    kb = bge.logic.keyboard.inputs
+    for c in ch:
+        if kb[getattr(bge.events, _NUM_KEYS[c['key'] - 1])].activated:
+            home_do(c)
+            break
+    return homeacts.prompt(ch)
+
+
+def home_do(c):
+    """Do home choice c (homeacts.choices) and show what the rules wrote in the log."""
+    global _view
+    before = _view['log'][-1] if _view['log'] else None
+    _view = _rules.act('action', c['id'], homeacts.arg(c['id']))
+    log = _view['log']
+    new = log[log.index(before) + 1:] if before in log else log[-2:]
+    _say([e['text'] for e in new] or [c['label'] + '.'])
+    _plugins.call('event', c['id'])  # sounds (game/sound.py), when there is one
+
+
 def _resume_inside(v):
     """A save made inside a house: go back into that room."""
     loc = v['location']
@@ -347,6 +384,8 @@ def _doors_frame(sc):
             feet = z - capsule_centre(0.0)
             ex = _inside['exit']
             if not (I.near((x, y, feet), ex) and looks_at(x, y, yaw, ex[0], ex[1])):
+                if _view['location'].get('kind') == 'home':
+                    return _home_frame(p, (x, y, feet))
                 return _search_frame(p, (x, y, feet), e)
         elif not door_ahead([_inside['inner']], x, y, yaw):
             return None

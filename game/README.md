@@ -224,3 +224,14 @@ room lamps. Numbers are in `game/look_model.py` (test `game/test_look.py`). It r
 that `sky.frame` returns. `LL_LOOK=low|medium|high` sets a fixed level; `LL_LOOK=off` stops all
 but the room lamps. `game/weathered.py` makes the ground wet in rain (with puddles) and white in snow.
 Pictures from fixed cameras: `tools/look/README.md`.
+
+## Home actions and the message log (QA step 2)
+
+- At home, the prompt lists the rules actions of the room you stand in (`view()['actions']`,
+  only the enabled ones). Keys 1 to 4 do them. The rooms and their actions are data:
+  `game/interiors/home_actions.json`; the code is `game/homeacts.py` (pure, `game/test_homeacts.py`).
+  Sleep is a full night (8 h). Each action also calls `Plugins.call('event', id)` for sounds.
+- J shows the last 6 lines of the message log; J again closes it.
+- QA run: `LL_AUTOPLAY=home` (kitchen, living room, garage, bedroom, then the log), pictures in
+  `production/qa/evidence/home/`.
+
