@@ -32,6 +32,7 @@ _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
 _home_table = None      # home actions by room (game/interiors/home_actions.json)
+_fade = {'t': None, 'do': None}  # sleep and rest: fade to black, act, fade back (QA H4)
 _show_log = [False]     # J: the last lines of the message log
 _start_pose = []        # player pose at the start: new game and load from the death screen
 _grass_wait = [0]       # ticks until grass.reset() after a grass block came or went (stream)
@@ -119,7 +120,7 @@ def frame(cont):
     msg = _msg if time.perf_counter() < _msg_until else None
     if _show_log[0]:
         msg = ['Log (J to close):'] + [e['text'] for e in _view['log'][-6:]]
-    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg)
+    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, fade=_fade_frame())
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
     if AUTOPLAY:
@@ -349,8 +350,33 @@ def _home_frame(p, pos):
     return homeacts.prompt(ch)
 
 
+FADE_IDS = ('sleep', 'rest')
+
+
 def home_do(c):
-    """Do home choice c (homeacts.choices) and show what the rules wrote in the log."""
+    """Do home choice c (homeacts.choices) and show what the rules wrote in the log.
+    Sleep and rest first fade to black (hud fade); the rules act when the screen is black."""
+    if c['id'] in FADE_IDS and _fade['t'] is None:
+        _fade['t'], _fade['do'] = time.perf_counter(), c
+        return
+    _home_act(c)
+
+
+def _fade_frame():
+    """Black over the screen (0..1) for hud.frame; does the waiting action at full black."""
+    from ui.hudmodel import fade_alpha, FADE_S
+    if _fade['t'] is None:
+        return 0.0
+    t = time.perf_counter() - _fade['t']
+    if _fade['do'] is not None and t >= FADE_S[0]:
+        c, _fade['do'] = _fade['do'], None
+        _home_act(c)
+    if t > sum(FADE_S):
+        _fade['t'] = None
+    return fade_alpha(t)
+
+
+def _home_act(c):
     global _view
     before = _view['log'][-1] if _view['log'] else None
     _view = _rules.act('action', c['id'], homeacts.arg(c['id']))
