@@ -143,3 +143,19 @@ test('rules bundle: the view tells how long the fire at home still burns', () =>
   assert.ok(v.fire > 0);
   assert.ok(JSON.parse(LL.advance(30, 'rest')).fire < v.fire, 'the fire burns down');
 });
+
+test('rules bundle: view().light tells if the flashlight is on (QA H9)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  let v = JSON.parse(LL.newGame(42));
+  assert.deepEqual(v.light, { has: false, on: false, hours: v.light.hours });
+  const t = v.here.tiles.find((e) => e.id === 'flashlight');
+  JSON.parse(LL.transfer('here', t.key, null, null, false));
+  v = JSON.parse(LL.view());
+  assert.equal(v.light.has, true);
+  const was = v.light.on;
+  v = JSON.parse(LL.act('flashlight', null, null, null));
+  assert.equal(v.light.on, !was, 'L toggles it');
+});
