@@ -77,6 +77,30 @@ for t in list(S.sm.LOOKS) + ['new_weather']:
         assert all(0 <= v <= 1 for v in S.levels(view(t, 60), i).values())
 S.levels({'weather': None}, False)
 
+# 6b. a fire: only at home, loud in the living room, soft in the other rooms, silent when it is out
+fire = lambda h, kind='home': {**view('clear'), 'fire': h, 'location': {'kind': kind}}
+near, far = S.levels(fire(2), True, 'living room')['fire'], S.levels(fire(2), True, 'kitchen')['fire']
+assert near > far > 0
+assert S.levels(fire(2), True, None)['fire'] > 0
+for v, i in ((fire(0), True), (fire(2, 'house'), True), (fire(2, 'street'), False), (view('clear'), True)):
+    assert S.levels(v, i, 'living room')['fire'] == 0
+
+# 6c. home actions: each id of interiors/home_actions.json has a sound that exists,
+# or is in the list of actions with no sound yet
+import homeacts
+ids = {a for v in homeacts.load().values() for a in v}
+assert not S.SILENT & set(S.EVENTS)
+for a in sorted(ids - S.SILENT):
+    kinds = S.sounds_for(a, False)
+    assert kinds and all(k in S.SHOTS and k in S.GAIN and t >= 0 for t, k in kinds), a
+kinds = lambda *a: [k for _t, k in S.sounds_for(*a)]
+assert 'match' in kinds('add_wood', False) and 'match' not in kinds('add_wood', True)   # a fire that burns needs no match
+assert kinds('locked', False) == ['door_locked'] and S.sounds_for('no_such_action', False) == []
+
+# 6d. sleep: the loops go down and come back
+assert S.dip(0.0) == S.dip(99.0) == 1.0 and S.dip(S.SLEEP_S / 2) < 0.2
+assert all(0 < S.dip(t / 10) <= 1 for t in range(60))
+
 # 7. fades: weather slow, door fast, no jump past the goal
 assert S.fade(0.0, 1.0, 1 / 60, False) < 0.02
 assert S.fade(0.0, 1.0, 0.5, True) > 0.8

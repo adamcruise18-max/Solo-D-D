@@ -6,6 +6,7 @@ screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in
     LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
     LL_AUTOPLAY=menu   : pause menu, quit question, death screen, new game (pictures, QA B5-B7)
     LL_AUTOPLAY=sound  : walk, run, doors and weather, to record the sound (tools/sound/qa_sound.sh)
+    LL_AUTOPLAY=sound_home : home actions and the fire, to record the sound
     LL_AUTOPLAY=speed  : frame times at home, on the street at 5 houses and inside 3 (PC speed test)
 """
 import json
@@ -103,6 +104,16 @@ def _sound_plan(m, sc):
              ('key', 'esc'), ('wait_s', 3), ('key', 'esc'), ('weather', ('snow', 5)), ('wait_s', 6)] + W(1.4, 3) + [('end', None)])
 
 
+def _sound_home_plan(m, sc):
+    """About 45 s at home: a new fire, near and far, water, a meal, a night."""
+    sc.active_camera.far = 0.3
+    P = [('weather', ('clear', 3)), ('home_stock', {'firewood': 3, 'dry_food': 3}), ('door', m._home_id), ('enter', m._home_id), ('wait_s', 3)]
+    for room, act, s in (('living room', 'add_wood', 7), ('living room', 'add_wood', 3), ('kitchen', 'fill_jug', 5), ('kitchen', 'cook', 6),
+                         ('living room', 'break_furniture', 4), ('bedroom', 'sleep', 8)):
+        P += [('home_room', room), ('wait_s', 1.5), ('home_act', act), ('wait_s', s)]
+    return P + [('end', None)]
+
+
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
     if os.environ.get('LL_AUTOPLAY') == 'speed':
@@ -110,6 +121,8 @@ def _plan(m, sc):
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
     if os.environ.get('LL_AUTOPLAY') == 'sound':
         return _sound_plan(m, sc)
+    if os.environ.get('LL_AUTOPLAY') == 'sound_home':
+        return _sound_home_plan(m, sc)
     if os.environ.get('LL_AUTOPLAY') == 'home':  # home actions by room and the log (QA step 2)
         P = [('wait', 60), ('door', m._home_id), ('enter', m._home_id), ('wait', 10)]
         P += [('home_room', 'garage'), ('drain_tank', None), ('home_room', 'kitchen'), ('home_do', 'collect_tap'), ('wait', 10),
@@ -161,7 +174,7 @@ def step(m, sc):
     if s['i'] >= len(s['plan']):
         return
     act, arg = s['plan'][s['i']]
-    if os.environ.get('LL_AUTOPLAY') == 'sound':
+    if (os.environ.get('LL_AUTOPLAY') or '').startswith('sound'):
         print('qa', '%.2f' % now, act, arg, flush=True)
     s['i'] += 1
     rep = s['rep']
@@ -231,6 +244,17 @@ def step(m, sc):
             x, y = o[0] + (a['x1'] + a['x2']) / 2, o[1] - (a['z1'] + a['z2']) / 2
             player.set_pose(sc, x, y, capsule_centre(o[2] + r.get('y', 0.0)), 0.0)
             rep.setdefault('home', []).append({'room': arg})
+        elif act == 'home_stock':  # QA only: load the game with these things in the home storage
+            g = json.loads(m._rules.save())
+            g['game']['home']['storage'].update(arg)
+            m._view = m._rules.load(json.dumps(g))
+        elif act == 'home_act':  # the action with this id, as its key does; an error when the room does not offer it
+            import homeacts
+            p = m._inside['pre']
+            x, y, z, _ = player.pose(sc)
+            room = H.room_at(p['b']['layout'], p['o'], x, y, z - capsule_centre(0.0))[1].get('label')
+            m.home_do(next(c for c in homeacts.choices(m._view['actions'], room, homeacts.load()) if c['id'] == arg))
+            print('qa fire', m._view.get('fire'), m._msg, flush=True)
         elif act == 'home_do':
             import homeacts
             x, y, z, _ = player.pose(sc)

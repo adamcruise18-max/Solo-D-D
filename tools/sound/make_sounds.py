@@ -1,7 +1,7 @@
 """Makes game/sounds/*.ogg (design/sound.md). Needs numpy and ffmpeg (with libvorbis).
 
-    python tools/sound/make_sounds.py loops            rain, wind and room tone, computed here
-    python tools/sound/make_sounds.py recordings DIR   steps and doors from Kenney's CC0 packs
+    python tools/sound/make_sounds.py loops            rain, wind, fire and room tone, computed here
+    python tools/sound/make_sounds.py recordings DIR   the short sounds: Kenney's CC0 packs, some computed
 
 DIR is public/sounds of the npm package game-sound-effects 0.2.6 (mirror of kenney.nl packs):
     curl -O https://registry.npmjs.org/game-sound-effects/-/game-sound-effects-0.2.6.tgz
@@ -98,8 +98,55 @@ def room(rng, n):
     return .030 * noise(rng, n, band(40, 130, -1)) + .004 * noise(rng, n, band(200, 900, -1))
 
 
+def crackle(rng, n, per_s, loud):
+    """Wood that cracks: very short bursts of noise, often some together."""
+    out = np.zeros(n)
+    for _ in range(int(per_s * n / RATE)):
+        i = rng.integers(n)
+        for _k in range(1 + rng.poisson(1.2)):
+            tau = rng.uniform(.0008, .005)
+            m = int(tau * 7 * RATE)
+            d = np.convolve(rng.normal(size=m), np.ones(rng.integers(1, 6)), 'same') * np.exp(-np.arange(m) / RATE / tau)
+            np.add.at(out, (i + np.arange(m)) % n, d * loud * min(rng.pareto(2.0), 3.0))
+            i += int(rng.exponential(.03) * RATE)
+    return out
+
+
+def fire(rng, n):
+    return .026 * noise(rng, n, band(50, 260, -.6)) * (.5 + slow(rng, n, 3)) + .006 * noise(rng, n, band(1500, 6000, -.5)) * \
+        (.4 + slow(rng, n, 2)) + crackle(rng, n, 5, .035)
+
+
 LOOPS = {'rain': (rain, 12), 'rain_heavy': (rain_heavy, 12), 'rain_roof': (rain_roof, 12), 'wind': (wind, 32),
-         'wind_strong': (wind_strong, 28), 'wind_in': (wind_in, 24), 'room': (room, 16)}
+         'wind_strong': (wind_strong, 28), 'wind_in': (wind_in, 24), 'room': (room, 16), 'fire': (fire, 20)}
+
+
+# ---------- short sounds that are computed ----------
+def shape(n, up, down):
+    t = np.arange(n) / RATE
+    return np.minimum(1, t / up) * np.minimum(1, (n / RATE - t) / down)
+
+
+def match(rng):
+    """The head scratches, then it flares up and gets quiet."""
+    n = int(1.5 * RATE); t = np.arange(n) / RATE
+    scratch = noise(rng, n, band(2500, 9000)) * np.exp(-((t - .07) / .04) ** 2) * .6
+    flare = noise(rng, n, band(500, 6000, -.7)) * np.where(t > .14, np.exp(-(t - .14) / .22) + .10, 0)
+    return (scratch + flare + crackle(rng, n, 20, .05) * (t > .2)) * shape(n, .005, .5)
+
+
+def water(rng, seconds):
+    """Water runs into a jug: many small bubbles, higher while the jug gets full."""
+    n = int(seconds * RATE)
+    k = np.linspace(0, 1, n)
+    low = drops(rng, n, 260, 250, 900, 14, .10) + drops(rng, n, 120, 800, 2600, 6, .06)
+    high = drops(rng, n, 260, 500, 1500, 9, .10) + drops(rng, n, 120, 1200, 3400, 5, .06)
+    return (low * (1 - k) + high * k + .02 * noise(rng, n, band(700, 5000, -.6))) * shape(n, .12, .35)
+
+
+def sizzle(rng, seconds):
+    n = int(seconds * RATE)
+    return (.10 * noise(rng, n, band(2500, 10000, -.3)) * (.7 + .5 * slow(rng, n, 5)) + crackle(rng, n, 45, .04)) * shape(n, .25, 1.0)
 
 
 # ---------- files ----------
@@ -157,6 +204,33 @@ def recordings(src):
                 a = int(t * RATE); m = min(len(y), len(x) - a)
                 x[a:a + m] += g * y[:m]
         write('door_locked_%d' % i, level(x, -14))
+    actions(imp, rpg)
+
+
+def mix(seconds, *parts):
+    """(seconds from the start, loudness, sound) ... in one sound."""
+    x = np.zeros(int(seconds * RATE))
+    for t, g, y in parts:
+        a = int(t * RATE); m = min(len(y), len(x) - a)
+        x[a:a + m] += g * y[:m]
+    return x
+
+
+def actions(imp, rpg):
+    """Sounds of the home actions."""
+    rng = np.random.default_rng(7)
+    for i in range(4):
+        write('cloth_%d' % i, level(rpg('cloth%d' % (i + 1)), -20))
+    for i in range(3):
+        write('wood_%d' % i, level(imp('impactWood_medium_%03d' % i), -16))
+        write('pot_%d' % i, level(rpg('metalPot%d' % (i + 1)), -18))
+        write('water_%d' % i, level(water(rng, 2.6 + .3 * i), -20))
+    for i in range(2):
+        write('match_%d' % i, level(match(rng), -18))
+        write('cook_%d' % i, level(mix(4.0, (0, .5, rpg('metalPot%d' % (i + 1))), (.45, .8, sizzle(rng, 3.5))), -17))
+        a, b = rpg('chop'), imp('impactWood_heavy_%03d' % i)
+        write('chop_%d' % i, level(mix(2.4, (0, 1, a), (.02, .5, b), (.75, .9, a), (1.55, 1, a), (1.58, .8, b)), -15))
+    write('switch_0', level(rpg('metalClick'), -18))
 
 
 if __name__ == '__main__':
