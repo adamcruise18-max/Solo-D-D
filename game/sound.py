@@ -2,7 +2,8 @@
 game/homeblock.py, so an error here turns only the sound off.
 
 tick(scene, view, place, paused)   main.py, every tick; place = main._inside (None outside)
-event(name)                        main.py, for what the player does: 'locked' or a name in EVENTS
+event(name)                        main.py, for what the player does: 'locked' or a home action id
+                                   (soundmath.EVENTS)
 set_volume(v)                      0..1 for all sound (start value: LL_VOLUME)
 
 The device is the one of UPBGE (aud). All sounds are relative to the listener: no 3D places yet."""
@@ -12,12 +13,12 @@ import time
 
 import aud
 
+import homeblock
 import look_model
 import soundmath as S
 from movemath import capsule_centre
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sounds')
-EVENTS = {'locked': 'door_locked'}   # event name -> kind in soundmath.SHOTS; add home actions here
 PAUSED = 0.35                        # loops in the pause menu and on the death screen
 CLOSE_S = 0.45                       # the door closes this long after it opens
 FAST_S = 1.0                         # quick fade after a door; a slow frame (a house loads) counts as 0.1 s
@@ -25,7 +26,7 @@ CREAK_S = (30.0, 90.0)               # seconds between two creaks of a house
 FOOT_SIDE = 0.25                     # left and right foot
 LOG = os.environ.get('LL_SOUND_LOG')   # QA: print each sound
 _s = {'dev': None, 'files': {}, 'loops': {}, 'level': {}, 'steps': S.Steps(), 'pick': S.Pick(), 'ground': look_model.Ground(),
-      'last': None, 'at': None, 'place': None, 'paused': True, 'fast': 0.0, 'queue': [], 'creak': 0.0, 'foot': 1}
+      'last': None, 'at': None, 'place': None, 'paused': True, 'fast': 0.0, 'queue': [], 'creak': 0.0, 'foot': 1, 'fire': False, 'sleep': None}
 
 
 def _start():
@@ -73,8 +74,13 @@ def set_volume(v):
 
 def event(name):
     """Sound for something that the player does. An unknown name is silent."""
-    if _s['dev'] is not None and name in EVENTS:
-        _shot(EVENTS[name])
+    if _s['dev'] is None:
+        return
+    now = time.perf_counter()
+    if name == 'sleep':
+        _s['sleep'] = now
+    for later, kind in S.sounds_for(name, _s['fire']):
+        _s['queue'].append((now + later, kind))
 
 
 def _under(player):
@@ -94,6 +100,13 @@ def _step(player, how, place):
         kind = S.floor_surface(pre['b']['layout'], pre['o'], (p.x, p.y, p.z - capsule_centre(0.0))) if pre else 'wood'
     _s['foot'] = -_s['foot']
     _shot('step_' + kind, S.STEP_GAIN[how], _s['foot'] * FOOT_SIDE)
+
+
+def _room(place, view, p):
+    """Label of the room under the player, only when a fire burns at home (no other sound needs it)."""
+    pre = place.get('pre') if place and view.get('fire') else None
+    hit = homeblock.room_at(pre['b']['layout'], pre['o'], p.x, p.y, p.z - capsule_centre(0.0)) if pre else None
+    return hit[1].get('label') if hit else None
 
 
 def tick(scene, view, place, paused):
@@ -134,7 +147,13 @@ def tick(scene, view, place, paused):
     k = PAUSED if paused else 1.0
     fast = paused or _s['fast'] > 0
     _s['fast'] = max(0.0, _s['fast'] - min(dt, 0.1))
-    for n, goal in S.levels(view, key is not None).items():
+    _s['fire'] = view.get('fire', 0) > 0       # event() asks: did it burn before this action?
+    if _s['sleep'] is not None:
+        k *= S.dip(now - _s['sleep'])
+        fast = True
+        if now - _s['sleep'] > S.SLEEP_S:
+            _s['sleep'] = None
+    for n, goal in S.levels(view, key is not None, _room(place, view, p)).items():
         new = goal * k if first else S.fade(_s['level'][n], goal * k, dt, fast)
         if new != _s['level'][n]:
             _s['level'][n] = _s['loops'][n].volume = new

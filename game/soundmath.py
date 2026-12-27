@@ -6,11 +6,13 @@ import random
 import skymath as sm
 
 # ---------- files (game/sounds/<name>.ogg) ----------
-LOOPS = ('rain', 'rain_heavy', 'rain_roof', 'wind', 'wind_strong', 'wind_in', 'room')
+LOOPS = ('rain', 'rain_heavy', 'rain_roof', 'wind', 'wind_strong', 'wind_in', 'room', 'fire')
 SURFACES = ('concrete', 'grass', 'wood', 'carpet', 'snow')
-SHOTS = {'door_open': 2, 'door_close': 4, 'door_locked': 2, 'creak': 3, **{'step_' + s: 5 for s in SURFACES}}
+SHOTS = {'door_open': 2, 'door_close': 4, 'door_locked': 2, 'creak': 3,
+         'cloth': 4, 'match': 2, 'wood': 3, 'cook': 2, 'pot': 3, 'water': 3, 'chop': 2, 'switch': 1, **{'step_' + s: 5 for s in SURFACES}}
 # loudness of one-shot sounds (the files of one kind have the same loudness)
 GAIN = {'door_open': .75, 'door_close': .8, 'door_locked': .7, 'creak': .22,
+        'cloth': .45, 'match': .5, 'wood': .5, 'cook': .5, 'pot': .4, 'water': .5, 'chop': .7, 'switch': .4,
         'step_concrete': .34, 'step_grass': .36, 'step_wood': .40, 'step_carpet': .28, 'step_snow': .40}
 STEP_GAIN = {'walk': 1.0, 'run': 1.5, 'land': 1.9}
 
@@ -94,13 +96,50 @@ def floor_surface(layout, o, pos):
     return FLOOR.get(best.get('finish'), 'wood') if best else 'wood'
 
 
+# ---------- what the player does ----------
+# event name (game/sound.py event(), ids of interiors/home_actions.json) -> [(seconds later, kind in SHOTS)]
+EVENTS = {
+    'locked': [(0, 'door_locked')],
+    'sleep': [(0, 'cloth'), (.7, 'cloth'), (4.2, 'cloth')], 'rest': [(0, 'cloth')],
+    'cook': [(0, 'cook')], 'add_wood': [(0, 'wood'), (.6, 'wood')], 'break_furniture': [(0, 'chop')],
+    'heater': [(0, 'switch')],
+    'dry_clothes': [(0, 'cloth'), (.6, 'cloth'), (1.3, 'cloth')], 'store_all': [(0, 'cloth'), (.5, 'wood')],
+    'boil': [(0, 'water'), (2.7, 'pot')], 'filter_water': [(0, 'water')], 'purify': [(0, 'water')],
+    'drink_safe': [(0, 'water')], 'drink_raw': [(0, 'water')],
+    'drink_tank': [(0, 'water')], 'fill_jug': [(0, 'water')], 'collect_tap': [(0, 'water')], 'collect_toilet': [(0, 'water')],
+}
+# home actions with no sound yet: an engine and a dog need good recordings
+SILENT = {'run_generator', 'feed_stray', 'play_dog', 'treat_dog', 'dog_follow'}
+MATCH_S = 1.2     # a new fire: the match comes this long after the wood
+SLEEP_S = 4.0     # the loops go down and come back in this time
+
+
+def sounds_for(name, fire_burns):
+    """[(seconds later, kind)] for an event; an unknown name is silent."""
+    out = list(EVENTS.get(name, ()))
+    if name == 'add_wood' and not fire_burns:
+        out.append((MATCH_S, 'match'))
+    return out
+
+
+def dip(t):
+    """Loudness factor of the loops t seconds after you go to sleep."""
+    if not 0 < t < SLEEP_S:
+        return 1.0
+    return 1.0 - 0.9 * sm.smooth(0, 1.2, t) * (1 - sm.smooth(SLEEP_S - 1.5, SLEEP_S, t))
+
+
 # ---------- loops ----------
+FIRE_ROOM = 'living room'     # the fireplace
+
+
 def _ramp(a, b, x):
     return min(max((x - a) / (b - a), 0.0), 1.0)
 
 
-def levels(view, inside):
-    """{loop: loudness 0..1} for the weather of the rules view."""
+def levels(view, inside, room=None):
+    """{loop: loudness 0..1} for the weather and the fire of the rules view. room: label of the room
+    you are in, or None."""
     w = view.get('weather') or {}
     rain = sm.look_of(w.get('type', 'clear'))['rain']      # the same number that shows the drops
     mph = float(w.get('wind') or 0)
@@ -109,6 +148,8 @@ def levels(view, inside):
         out['rain_roof'] = 0.75 * rain
         out['wind_in'] = 0.05 + 0.60 * _ramp(5, 45, mph)
         out['room'] = 0.50
+        if view.get('fire', 0) > 0 and (view.get('location') or {}).get('kind') == 'home':
+            out['fire'] = 0.70 if room == FIRE_ROOM else 0.15
         return out
     out['rain'] = 0.70 * min(1.0, rain * 1.6)
     out['rain_heavy'] = 0.60 * _ramp(0.45, 1.0, rain)

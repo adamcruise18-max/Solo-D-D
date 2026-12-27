@@ -5,7 +5,7 @@ All files here are CC0 1.0 (public domain): https://creativecommons.org/publicdo
 - **Recordings:** Kenney (https://kenney.nl), packs Impact Sounds and RPG Audio, CC0. Taken from the npm package
   `game-sound-effects` 0.2.6, which gives these packs as MP3 and states CC0 for them. Changed: loudness, format.
   CC0 asks for no credit. We give it here because it is fair.
-- **Loops:** computed by `tools/sound/make_sounds.py`. No recording is in them.
+- **Loops, water and matches:** computed by `tools/sound/make_sounds.py`. No recording is in them.
 
 | File | Source | Original |
 | --- | --- | --- |
@@ -52,3 +52,24 @@ All files here are CC0 1.0 (public domain): https://creativecommons.org/publicdo
 | `wind_strong` | made for this game | computed by tools/sound/make_sounds.py |
 | `wind_in` | made for this game | computed by tools/sound/make_sounds.py |
 | `room` | made for this game | computed by tools/sound/make_sounds.py |
+| `cloth_0` | Kenney, RPG Audio | cloth1 |
+| `cloth_1` | Kenney, RPG Audio | cloth2 |
+| `cloth_2` | Kenney, RPG Audio | cloth3 |
+| `cloth_3` | Kenney, RPG Audio | cloth4 |
+| `wood_0` | Kenney, Impact Sounds | impactWood_medium_000 |
+| `wood_1` | Kenney, Impact Sounds | impactWood_medium_001 |
+| `wood_2` | Kenney, Impact Sounds | impactWood_medium_002 |
+| `cook_0` | Kenney, RPG Audio; the sizzle is made for this game | metalPot1 + computed |
+| `cook_1` | Kenney, RPG Audio; the sizzle is made for this game | metalPot2 + computed |
+| `chop_0` | Kenney, RPG Audio and Impact Sounds | chop + impactWood_heavy_000 |
+| `chop_1` | Kenney, RPG Audio and Impact Sounds | chop + impactWood_heavy_001 |
+| `switch_0` | Kenney, RPG Audio | metalClick |
+| `water_0` | made for this game | computed by tools/sound/make_sounds.py |
+| `water_1` | made for this game | computed by tools/sound/make_sounds.py |
+| `water_2` | made for this game | computed by tools/sound/make_sounds.py |
+| `match_0` | made for this game | computed by tools/sound/make_sounds.py |
+| `match_1` | made for this game | computed by tools/sound/make_sounds.py |
+| `fire` | made for this game | computed by tools/sound/make_sounds.py |
+| `pot_0` | Kenney, RPG Audio | metalPot1 |
+| `pot_1` | Kenney, RPG Audio | metalPot2 |
+| `pot_2` | Kenney, RPG Audio | metalPot3 |

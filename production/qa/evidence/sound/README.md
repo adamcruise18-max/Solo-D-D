@@ -14,3 +14,9 @@ the home (the high part of the rain goes away), the storm, the pause menu, snow.
 
 Highest peak 0.54, no clipped sample, 0 errors in the log. Nobody has listened to it yet: the numbers do not show
 if the sound feels right.
+
+## Home actions, 2026-12-27
+
+`LL_AUTOPLAY=sound_home` played at home with `view().fire` from the rules. `home-actions.png` shows the recording: a
+new fire (wood, match, then the fire loop), more wood, a jug of water, a meal, broken furniture, and a night (all
+loops go down and come back). 0 errors in the log, no clipped sample.

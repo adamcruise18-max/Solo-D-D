@@ -196,7 +196,8 @@ and `game/look.py` (render look thread). `game/homeblock.py` `Plugins` loads the
 concrete, grass, wood, carpet and snow, doors, rain, wind, and a room tone. Keep the folder `game/sounds/`
 next to the `.py` files when you copy the game.
 - `main.py` calls `tick(scene, view, _inside, paused)` each tick. `_plugins.call('event', name)` plays a
-  sound for something the player does: add the name to `EVENTS` in `sound.py`.
+  sound for something the player does: add the name to `EVENTS` in `soundmath.py`. The home actions have
+  sounds, but not the generator and the dog (`SILENT`). The fire sounds while `view()['fire']` (hours left) is more than 0.
 - Loudness: `GAIN` (steps, doors) and `levels()` (rain, wind, room) in `game/soundmath.py`.
 - `LL_VOLUME=0.5` sets the loudness. `LL_PLUGINS=sky,look` turns the sound off.
 - Files: `tools/sound/make_sounds.py` makes them. Only CC0 sounds or our own (`game/sounds/LICENSE.md`).
