@@ -7,6 +7,7 @@ import bge
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from ll_rules import Rules
+import savefile
 from ui import inventory, hud
 import player
 import rooms
@@ -51,10 +52,7 @@ def frame(cont):
     if _rules is None:
         _plugins = Plugins()
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
-        if os.path.exists(SAVE):
-            with open(SAVE, encoding='utf8') as f:
-                _rules.load(f.read())
-        else:
+        if savefile.read(SAVE, _rules.load) is None:  # no save, or all damaged (QA B8)
             _rules.new_game(int(time.time()) % (2 ** 31))
         _last = time.perf_counter()
         v = _view = _rules.view()
@@ -116,8 +114,14 @@ def frame(cont):
 
 
 def save(path=None):
-    with open(path or SAVE, 'w', encoding='utf8') as f:
-        f.write(_rules.save())
+    """Save the game (game/savefile.py: new file, then swap; the last 3 are kept)."""
+    try:
+        savefile.write(path or SAVE, _rules.save())
+        return True
+    except OSError as e:
+        print('Last Light: save failed:', e, flush=True)
+        _say(['The game could not be saved.'])
+        return False
 
 
 def _say(lines):
