@@ -29,7 +29,7 @@ def fade_alpha(t):
     return 0.0
 
 
-def layout(view, width, height, fps=None, prompt=None, message=None):
+def layout(view, width, height, fps=None, prompt=None, message=None, dot=False):
     """Everything to draw: {'texts': [(x, y, text, size, colour)], 'rects': [(x, y, w, h, colour)]}.
     Rects draw in list order: the dark panels come first. fps: frame rate to show (F3), or None.
     prompt: door text (E ...); message: lines to show. Both go in 'centre': [(y, text, size, colour)],

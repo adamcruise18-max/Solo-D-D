@@ -77,7 +77,7 @@ A dead deer, cow or rabbit: `E` cleans it, with the meat and time rules of hunti
 
 - About 1 house in 100 has a dog, and 1 in 70 a cat (by the seed and the house, so it is always the same).
   They got in and out by a pet door and lived on what they found. They are thin and afraid.
-- `E` near the pet: give it food from your pack. After that, a dog can come with you (if you have no dog
+- Keys `1` and `2` near the pet: give it food from your pack. After that, a dog can come with you (if you have no dog
   now), with the name on its tag. Or you can open the door and let it go.
 - A pet that you let go lives near that house. You can see it on the street later, give it food there,
   and ask it to come with you then.

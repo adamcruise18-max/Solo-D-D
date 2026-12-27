@@ -140,7 +140,8 @@ def frame(cont):
     msg = _msg if time.perf_counter() < _msg_until else None
     if _show_log[0]:
         msg = ['Log (J to close):'] + [e['text'] for e in _view['log'][-6:]]
-    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, fade=_fade_frame())
+    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, fade=_fade_frame(),
+              dot=bool(an and an['aim']))
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
     if AUTOPLAY:

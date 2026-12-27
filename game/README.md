@@ -242,6 +242,14 @@ Pictures from fixed cameras: `tools/look/README.md`.
 - `build_animals.py` (make_blend calls it) makes the meshes, 24 empty places `Animal_<i>`, and `AnimalPaths`,
   the Recast path map. Recast gets one joined mesh: 760 objects take minutes, one mesh takes seconds. Needle
   triangles go out, because UPBGE refuses the full map for one of them ("can't find vertex in polygon").
-- Keys: left mouse button = shoot, strike or shout. `E` = clean a dead animal, or the pet actions.
+- Keys: left mouse button = shoot, strike or shout. `E` = clean a dead animal. `1` and `2` = the pet choices.
 - `LL_ANIMALS=off` starts the game with no animals.
 - QA run: `LL_AUTOPLAY=animals` (`animals_qa.py`), with `LL_QA_SEED` and `LL_QA_DOOR` (a house with a pet).
+
+## Play
+
+Double-click `game/play.bat`. It finds `blenderplayer.exe` in a folder named `UPBGE` (or
+`upbge-*`) next to the game folder or up to 4 folders above it, or you give the UPBGE folder:
+`play.bat "C:\path\to\upbge-0.50-windows-x64"`. Keys: W A S D walk, Shift run, mouse look,
+E doors and search, 1-9 choices, left mouse button shoot or shout, L flashlight, Tab inventory, J log, F5 save, Esc pause menu.
+

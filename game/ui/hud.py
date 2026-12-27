@@ -14,6 +14,7 @@ _show_fps = False  # F3
 _prompt = None
 _message = []
 _fade = 0.0
+_dot = False
 
 
 def _draw():
@@ -48,12 +49,13 @@ def _draw():
     gpu.state.blend_set('NONE')
 
 
-def frame(view, hidden=False, prompt=None, message=None, fade=0.0):
+def frame(view, hidden=False, prompt=None, message=None, fade=0.0, dot=False):
     """Once per logic tick: keep the latest view. hidden=True while a full screen is open.
-    prompt: the door text, or None. message: lines to show now (main.py times them)."""
-    global _view, _hidden, _show_fps, _prompt, _message, _fade
+    prompt: the door text, or None. message: lines to show now (main.py times them).
+    dot: the aim dot."""
+    global _view, _hidden, _show_fps, _prompt, _message, _fade, _dot
     _fade = fade  # 0..1 black over the screen (hudmodel.fade_alpha)
-    _prompt, _message = prompt, list(message or [])
+    _prompt, _message, _dot = prompt, list(message or []), dot
     if bge.logic.keyboard.inputs[bge.events.F3KEY].activated:
         _show_fps = not _show_fps
     if view is not None:

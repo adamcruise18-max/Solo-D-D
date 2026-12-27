@@ -315,7 +315,7 @@ class Animals:
                 self._choose(pet, out, door)
             return
         for g in self.brain.groups.values():
-            if g.pet and g.id != 'stray' and any(math.hypot(a.x - p.x, a.y - p.y) < TOUCH + .8 for a in g.members):
+            if e_free and g.pet and g.id != 'stray' and any(math.hypot(a.x - p.x, a.y - p.y) < TOUCH + .8 for a in g.members):
                 pet = self.rules.pet(g.id)
                 if pet:
                     self._choose(pet, out, (g.x, g.y))

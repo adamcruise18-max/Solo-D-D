@@ -224,6 +224,8 @@ def plan(m, sc):
             A.brain.groups.clear()
             stand(m, sc, e['x'] + e['nx'] * 2, e['y'] + e['ny'] * 2, e['x'], e['y'])
             m.enter(sc, e, player.pose(sc)[2])
+            for _ in range(30):                     # a locked door: kick it until it opens
+                m._inside or m.enter(sc, e, player.pose(sc)[2], how='kick')
             yield 2
             rep['pet'] = A.pet
             a = next(a for a in A.indoor if a['id'] == 'pet#in')
