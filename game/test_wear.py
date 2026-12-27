@@ -38,6 +38,9 @@ assert len({W.wear('items/pry_bar', i) for i in IDS}) > 40                      
 assert W.mark('items/pry_bar') == 'rust' and W.mark('items/knife') == 'dirt' and W.mark('items/blanket') == 'dirt'
 assert [m for m, v in R['materials'].items() if v['mark'] == 'rust'] == ['metal']
 
+# white goods in a kept-up home are not rusty (seen in the game: rust on a washer looked wrong)
+assert all(W.mark('fixtures/' + n) == 'dirt' for n in ('fridge', 'washer', 'dryer', 'rack'))
+
 # places
 assert W.place_of('room', 0.3) == 'dry' and W.place_of('room', 0.9) == 'damp'
 assert W.place_of('garage', 0.1) == 'damp' and W.place_of('yard', 0.1) == 'outside' and W.place_of('box', 0.9) == 'closed'

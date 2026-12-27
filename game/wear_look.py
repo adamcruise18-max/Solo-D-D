@@ -162,7 +162,7 @@ def add(mat, kind, fixed=None, tile=0.5, root=None):
 
 def tile_for(size):
     """Metres of one marks image for a model of this size (its longest side)."""
-    return 0.5 * min(3.0, max(0.3, size))
+    return min(2.5, max(0.25, size))  # one image over the whole model: no repeat to see
 
 
 def show(obj, w):
