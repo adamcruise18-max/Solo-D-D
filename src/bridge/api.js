@@ -4,6 +4,7 @@
 import { newGame as makeGame, formatClock, formatDate } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
+import { enterStreet } from '../engine/streetwalk.js';
 import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms, houseSearch } from '../engine/actions.js';
 import { buildInterior, buildHome } from '../engine/interior.js';
 import { built } from '../engine/base.js';
@@ -141,11 +142,14 @@ const LL = {
     delete state.lastFound;
     return out({ ok: state.log.length > n0, text: newLines(n0), found });
   },
+  // The player is on the street (start of the game, or a save made outside the 3D insides).
+  outside() { need(); if (state.location.kind !== 'house') { enterStreet(state); gridPos.here = {}; } return out(view()); },
   visited(id) { need(); return out(!!state.houses[`b:${id}`]); },
   leave() {
     need();
     const n0 = state.log.length;
     if (state.location.kind === 'house') leaveHouse(state);
+    enterStreet(state); // out of a house or the home: on the street (weather, no home storage)
     gridPos.here = {};
     return out({ inside: false, text: newLines(n0) });
   },

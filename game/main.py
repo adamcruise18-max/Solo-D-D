@@ -259,6 +259,7 @@ def _resume_inside(v):
     """A save made inside a house: go back into that room."""
     loc = v['location']
     if loc.get('kind') != 'house':
+        _rules.outside()  # the game starts on the street in front of home (QA B2)
         return
     d = next((e for e in _doors if 'b:' + e['id'] == loc.get('id')), None)
     sc = bge.logic.getCurrentScene()

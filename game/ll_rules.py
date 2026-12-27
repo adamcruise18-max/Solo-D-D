@@ -37,6 +37,7 @@ class Rules:
     def rooms(self): return self._call('rooms')
     def search(self, i): return self._call('search', int(i))
     def leave(self): return self._call('leave')
+    def outside(self): return self._call('outside')
     def visited(self, door_id): return self._call('visited', str(door_id))
     def set_grid_pos(self, which, pos): return self._call('setGridPos', which, json.dumps(pos))
     def save(self): return self.ctx.eval('LL.save()')

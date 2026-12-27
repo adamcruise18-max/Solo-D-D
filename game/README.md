@@ -132,7 +132,9 @@ for Aloha. There is no city glow.
   `{x, z, y0, w, h, d, kind}` in game axes (door at x = 0, z = 0, room toward -z). `game/rooms.py`
   builds one mesh from them with bpy at runtime (`convertBlenderObject`), 1000 m below the home
   ground, with a lamp. The player starts 1 m inside, looking in.
-- **Leave:** E at the inside door calls `LL.leave()` (house: `leave_house`). The room is hidden
+- **Leave:** E at the inside door calls `LL.leave()` (house: `leave_house`). After it the rules
+  location is `street`, so the street weather counts and home storage does not open there.
+  At the start of the game, if the player is not in a house, `game/main.py` calls `LL.outside()`. The room is hidden
   and its physics suspended (UPBGE 0.50 crashes if bpy data is removed while the game runs; the
   same room shows again on the next visit), and the player stands 1.5 m outside the street door, looking away from it.
 - **Tests:** `game/test_doors.py` (door ahead, maths only) and `game/test_bridge.py` (door, room,
