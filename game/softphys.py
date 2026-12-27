@@ -61,6 +61,7 @@ class Stiff:
         self.hard = False       # touched a solid (not cloth) since the last tick
         self.vel = np.zeros(3)  # speed at the last tick
         self.at = np.array(ob.worldPosition)    # place at the last tick
+        self.quiet = 0          # ticks that it lies still
         self.pose = hands.pose(grid.hi - grid.lo, row['kg'], row.get('hold'))
         ob.collisionCallbacks.append(self._hit)
         ob.visible = False
@@ -132,19 +133,26 @@ class Physics:
                 s = Soft(scene.objects['soft:' + r['name']], r)
                 self.world.add(s.body, r['pos'])
                 self.soft.append(s)
+        self.hits = meta.get('hits', [])
         self.by_collider = {s.c: s for s in self.stiff}
         self.by_object = {s.ob.name: s for s in self.stiff}
         self.player = self.world.add_collider(sm.Capsule(.32, .05, 1.8), (0, 0, 0))
         self.acc = 0.0
+        self.tick = 0
         self.held = None        # (Stiff, None) or (Soft, softmath.Grip)
         self.ms = 0.0           # last cost of one step, for the speed line
 
     # -- each tick --
 
     def frame(self, scene, eye, dt):
-        for s in self.stiff:
-            if not s.frozen:
-                s.settle(dt, self.held and self.held[0] is s)
+        self.tick += 1
+        busy = []
+        for k, s in enumerate(self.stiff):
+            # a thing that lies still is looked at in each eighth tick only, or when something hits it
+            if s.frozen or s.quiet > 30 and not s.hard and (self.tick + k) % 8 and not (self.held and self.held[0] is s):
+                continue
+            busy.append(s)
+            s.settle(dt, self.held and self.held[0] is s)
         self._hands(eye, dt)
         self.acc = min(self.acc + dt, sm.STEP * MAX_STEPS)
         while self.acc >= sm.STEP:
@@ -154,8 +162,9 @@ class Physics:
             self.ms = (time.perf_counter() - t) * 1e3
         for s in self.soft:
             s.draw(self.acc / sm.STEP)
-        for s in self.stiff:
+        for s in busy:
             s.vel = np.array(s.ob.worldLinearVelocity)
+            s.quiet = s.quiet + 1 if float(s.vel @ s.vel) < 1e-4 and s.ob.worldAngularVelocity.length_squared < 1e-3 else 0
 
     def _step(self, scene):
         pl = scene.objects.get('Player')
@@ -303,6 +312,24 @@ class Physics:
             s.at = np.array(s.ob.worldPosition); s.vel = np.zeros(3)
         for s in self.soft:
             s.body.place(s.row['pos']); s.old = None; s.shown = False
+
+    def draw_hitboxes(self, eye, far=3.5):
+        """Green lines round the assets near the player. Lines cost much less than objects."""
+        from devlayout import box_edges
+        if not hasattr(self, 'lines'):
+            self.lines = []
+            for h in self.hits:
+                s = self.by_object.get('body:' + h['name'])
+                c = np.array(s.start[0] if s else (0, 0, 0))
+                self.lines.append((s, np.array(box_edges(h['lo'], h['hi'])) - c, (np.array(h['lo']) + h['hi']) / 2 - c))
+        at = np.array(eye.worldPosition)
+        for s, e, m in self.lines:
+            c = np.array(s.ob.worldPosition) if s else 0
+            if np.abs(m + c - at).max() < far:
+                if s:
+                    e = e @ np.array(s.ob.worldOrientation).T
+                for a, b in (e + c).tolist():
+                    bge.render.drawLine(a, b, (.1, 1, .3))
 
     def awake(self):
         return sum(not s.body.asleep for s in self.soft)

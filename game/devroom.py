@@ -2,11 +2,13 @@
 # Walk and look like the game (game/player.py). H shows or hides the hitbox wireframes.
 # E takes or drops the thing you look at, left click throws it, R puts all things back, F3 shows
 # the speed (design/object-physics.md, game/softphys.py).
+# F4 runs the speed test (game/devspeed.py).
 # Keys 1 to 5 change the light: sun, overcast, sunset, night, interior (devmaterials.LIGHTS).
 import os, sys
 import bge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import devspeed
 import player
 from devmaterials import LIGHT_KEYS, sun_rotation
 
@@ -26,7 +28,7 @@ def set_light(scene, name):
     print('dev room light:', name, flush=True)
 
 
-_phys = {'p': None, 'failed': False, 't': None, 'speed': False, 'line': '', 'dt': 1 / 60}
+_phys = {'p': None, 'failed': False, 't': None, 'speed': False, 'line': '', 'dt': 1 / 60, 'hits': True, 'test': False, 'speedline': ''}
 
 
 def _draw():
@@ -35,7 +37,7 @@ def _draw():
     W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
     p = _phys['p']
     blf.enable(0, blf.SHADOW); blf.shadow(0, 3, 0, 0, 0, .9)
-    for size, x, y, text in ((22, W / 2 - 5, H / 2 - 7, '+'), (14, 14, 14, _phys['line'])):
+    for size, x, y, text in ((22, W / 2 - 5, H / 2 - 7, '+'), (14, 14, 14, _phys['line']), (18, 14, 40, _phys['speedline'])):
         blf.size(0, size); blf.color(0, 1, 1, 1, .9); blf.position(0, x, y, 0); blf.draw(0, text)
     blf.disable(0, blf.SHADOW)
 
@@ -66,8 +68,13 @@ def physics(scene):
             p.reset()
         if kb[bge.events.F3KEY].activated:
             _phys['speed'] = not _phys['speed']
-        p.frame(scene, eye, dt)
-        _phys['line'] = 'E drop   Left click throw' if p.held else 'E take   R put all back   Test area: behind the start point'
+        if kb[bge.events.F4KEY].activated or _phys['test']:
+            _phys['test'] = False
+            devspeed.start(scene, _phys)
+        _phys['speedline'] = devspeed.step(scene, _phys) or ''
+        if not _phys.get('pause'):
+            p.frame(scene, eye, dt)
+        _phys['line'] = 'E drop   Left click throw' if p.held else 'E take   R put all back   F4 speed test   Test area: behind the start point'
         if _phys['speed']:
             from softcore import lib
             _phys['line'] = '%.0f fps   cloth step %.1f ms (%s solver)   %d soft things move   ' % (1 / max(_phys['dt'], 1e-3), p.ms if p.awake() else 0, 'fast' if lib else 'slow', p.awake()) + _phys['line']
@@ -87,9 +94,9 @@ def frame(cont):
     physics(scene)
     kb = bge.logic.keyboard.inputs
     if kb[bge.events.HKEY].activated:
-        for o in scene.objects:
-            if o.name.startswith('hitbox:'):
-                o.visible = not o.visible
+        _phys['hits'] = not _phys['hits']
+    if _phys['hits'] and _phys['p']:
+        _phys['p'].draw_hitboxes(scene.objects['Eye'])
     for key, name in zip(NUM_KEYS, LIGHT_KEYS):
         if kb[getattr(bge.events, key)].activated:
             try:

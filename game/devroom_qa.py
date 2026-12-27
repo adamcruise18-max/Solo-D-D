@@ -153,9 +153,7 @@ def holds(scene, phys):
     yield 2
     p = phys['p']
     names, _s['only'] = _s['only'], []
-    for o in scene.objects:
-        if o.name.startswith('hitbox:'):
-            o.visible = False
+    phys['hits'] = False
     todo = [s for s in p.stiff + p.soft if s.row['kg'] <= 25 and s.row['name'].split('/')[1] in names or not names and not s.row['name'].startswith('test')]
     for s in todo:
         if hasattr(s, 'freeze'):
@@ -192,19 +190,69 @@ def stack(scene, phys):
     yield 'stack_up'
 
 
+def speed(scene, phys):
+    """LL_QA_PART=speed: real time of a frame (ms), and the part of it in the Python physics, while
+    all is still, while the player holds a blanket, and after a throw."""
+    bge.logic.setUseExternalClock(False)
+    bge.render.setVsync(0); bge.logic.setMaxLogicFrame(1)
+    from softphys import Physics
+    cost = [0.0]
+    frame = Physics.frame
+
+    def timed(self, *a):
+        t = time.perf_counter(); frame(self, *a); cost[0] += time.perf_counter() - t
+    Physics.frame = timed
+    out = _s['rep']['speed'] = {'objects': len(scene.objects), 'meshes': sum(1 for o in scene.objects if o.visible and len(o.meshes))}
+
+    def measure(name, n=30):
+        cost[0] = 0; t = time.perf_counter()
+        for _ in range(n):
+            bge.logic.setRender(True)
+            yield -1
+        out[name] = [round((time.perf_counter() - t) / n * 1e3, 1), round(cost[0] / n * 1e3, 2)]
+    p, eye = None, scene.objects['Eye']
+    look(scene, (0, 3.9), (0, 0, .8))
+    yield 200
+    p = phys['p']
+    yield from measure('still, test area')
+    look(scene, (0, 3.9), (0, 30, 1.6))
+    yield from measure('still, all assets')
+    look(scene, (-2.2, 1.7), (-2.6, 0, 1.0))
+    s = next(s for s in p.soft if s.row['name'] == 'test/blanket2')
+    p.hold_soft(s, s.body.x[s.body.x[:, 2].argmax()], eye)
+    yield from measure('hold a blanket')
+    s = next(s for s in p.stiff if s.row['name'] == 'items/rifle')
+    p.drop(); yield 200
+    p.held = (s, None); s.ob.worldPosition = eye.worldPosition
+    yield from measure('hold a rifle')
+    p.drop()
+    look(scene, (-1.6, 5.2), (-1.6, 11, .9))     # the first rows, for a picture of the pedestals
+    yield 30
+    yield 'rows'
+    yield 5
+    phys['test'] = True         # the F4 test itself
+    for _ in range(7 * 110 + 5):
+        bge.logic.setRender(True)
+        yield -1
+    out['F4'] = phys['speedline']
+    yield 'speedtest'
+    yield 5
+
+
 def step(scene, phys):
     if phys['failed']:
         _s['rep']['errors'].append('physics failed, see the log')
         return finish()
     if _s['gen'] is None:
         os.makedirs(OUT, exist_ok=True)
-        _s['gen'] = {'throws': throws, 'holds': holds, 'stack': stack}.get(os.environ.get('LL_QA_PART'), script)(scene, phys)
+        _s['gen'] = {'throws': throws, 'holds': holds, 'stack': stack, 'speed': speed}.get(os.environ.get('LL_QA_PART'), script)(scene, phys)
         _s['only'] = [x for x in os.environ.get('LL_QA_ONLY', '').split(',') if x]
         _s['t'] = time.time()
         bge.logic.setUseExternalClock(True)     # one tick is 1/60 s here, also when a tick is slow
         _s['clock'] = bge.logic.getClockTime()
-    _s['clock'] += TIC * 1.01     # a bit more than one tick, or a frame can run no tick and stop here
-    bge.logic.setClockTime(_s['clock'])
+    if os.environ.get('LL_QA_PART') != 'speed':
+        _s['clock'] += TIC * 1.01     # a bit more than one tick, or a frame can run no tick and stop here
+        bge.logic.setClockTime(_s['clock'])
     if _s['wait'] > 0:
         _s['wait'] -= 1
         return
@@ -224,7 +272,7 @@ def step(scene, phys):
             _s['rep']['pictures'].append(g)
             _s['wait'] = 4
             _s['pic'] = True
-    else:
+    elif g >= 0:        # -1: one tick, and draw it
         bge.logic.setRender(False)
         _s['wait'] = g
 

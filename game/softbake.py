@@ -92,10 +92,14 @@ def hull(me, name):
 
 class Bake:
     def __init__(self):
-        self.rows, self.grids, self.boxes = [], {}, []
+        self.rows, self.grids, self.boxes, self.hits = [], {}, [], []
 
     def box(self, lo, hi, flat=False):
         self.boxes.append({'lo': list(lo), 'hi': list(hi), 'flat': flat})
+
+    def hitbox(self, name, lo, hi):
+        """The box round an asset, for the green lines of the dev room."""
+        self.hits.append({'name': name, 'lo': list(lo), 'hi': list(hi)})
 
     def grid(self, key, me):
         if key not in self.grids:
@@ -175,7 +179,7 @@ class Bake:
         return o
 
     def save(self, path):
-        arr = {'meta': np.array(json.dumps({'rows': self.rows, 'boxes': self.boxes}))}
+        arr = {'meta': np.array(json.dumps({'rows': self.rows, 'boxes': self.boxes, 'hits': self.hits}))}
         for k, (d, lo, cell) in self.grids.items():
             arr['d:' + k] = d; arr['o:' + k] = np.array([*lo, cell])
         np.savez_compressed(path, **arr)
