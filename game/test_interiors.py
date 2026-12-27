@@ -39,13 +39,21 @@ ROOMS = ['kitchen', 'living room', 'bedroom', 'bathroom', 'second bedroom', 'gar
 assert [r['label'] for r in lay['rooms']] == ROOMS
 
 
+def check_models(lay):
+    """Every model the layout uses is a file in the model library. The library is not in git, so
+    a machine without it (GitHub checks) can not do this one check; the last line then says so."""
+    root = I.asset_root(HERE)
+    if not os.path.isdir(root):
+        return
+    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
+    assert not missing, (root, missing)
+
+
 def check(lay):
     """Checks 3 to 5b for one building layout (home and every ring 1 house)."""
     tag = lay['key']
     # 3. every model is linked by name and found in the library (not copied into git)
-    root = I.asset_root(HERE)
-    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
-    assert not missing, (root, missing)
+    check_models(lay)
 
     # 4. the six home rooms, the rooms are inside the house, solid parts do not overlap
     W, D = lay['size']['w'], lay['size']['d']
@@ -114,9 +122,7 @@ def check_dna(lay, did, o):
     check_lamps(lay, did)
     names = sorted(r['name'] for f in dna['plan']['floors'] for r in f['rooms'])
     assert sorted(r['label'] for r in lay['rooms']) == names
-    root = I.asset_root(HERE)
-    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
-    assert not missing, (root, missing)
+    check_models(lay)
     def foot(p):
         c, s = abs(math.cos(p['rot'])), abs(math.sin(p['rot']))
         hw, hd = p['w'] / 2 * c + p['d'] / 2 * s, p['w'] / 2 * s + p['d'] / 2 * c
@@ -180,9 +186,7 @@ def check_place(lay, did, o):
     assert lay['cat'] == dna['use'] and lay['source'] == 'place-dna'
     names = sorted(r['name'] for f in dna['plan']['floors'] for r in f['rooms'])
     assert sorted(r['label'] for r in lay['rooms']) == names
-    root = I.asset_root(HERE)
-    missing = [m for m in I.models(lay) if not os.path.exists(os.path.join(root, m + '.glb'))]
-    assert not missing, (root, missing)
+    check_models(lay)
     blocks = [dna['exterior']] + dna['exterior'].get('annexes', [])
     assert len(lay['entries']) == sum(len(b['doors']) for b in blocks) and lay['entries'][0]['kind'] == 'front'
     det = I.parts(lay, o, 'detail')
@@ -257,3 +261,5 @@ n1 = sum(1 for r in rings.values() if r == 1)
 n2 = sum(1 for r in rings.values() if r == 2)
 print('interiors ok:', len(lay['parts']), 'home parts, stage', stage, '|', n1, 'ring 1 and', n2, 'ring 2 buildings,',
       n_dna, 'houses from their DNA plans,', n_place, 'shops, school and civic buildings |', len(os.listdir(cdir)), 'cell indexes')
+if not os.path.isdir(I.asset_root(HERE)):
+    print('NOT CHECKED: model files (no model library at %s)' % I.asset_root(HERE))
