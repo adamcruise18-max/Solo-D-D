@@ -16,6 +16,7 @@ HIDE = -3000.0
 MAT = 'AnimalFur'
 UNDER = -15.0       # insides are deeper than this under the map
 # metres; slope in radians. Low enough for a coyote, wide enough for a deer.
+NEEDLE = .01        # height / longest side of a path triangle that is too thin for the engine
 RECAST = {'cell_size': .4, 'cell_height': .2, 'agent_height': .9, 'agent_radius': .35, 'climb_max': .45, 'slope_max': .75}
 
 
@@ -146,11 +147,36 @@ def _islands(polys):
     return sorted(out.values(), key=len, reverse=True)
 
 
+def _clean(me):
+    """Keep the largest joined area of a path mesh, with no needle triangles. Returns the number of faces.
+    UPBGE refuses the whole mesh ("can't find vertex in polygon") for one triangle with its points
+    almost on a line. Turned edges remove most of them; the last few (< NEEDLE) go."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for _ in range(3):
+        bmesh.ops.beautify_fill(bm, faces=bm.faces[:], edges=[e for e in bm.edges if len(e.link_faces) == 2],
+                                method='ANGLE')
+    thin = [f for f in bm.faces if 2 * f.calc_area() < NEEDLE * max(e.calc_length() for e in f.edges) ** 2]
+    bmesh.ops.delete(bm, geom=thin, context='FACES')
+    bm.verts.index_update()
+    bm.faces.ensure_lookup_table()
+    keep = set(_islands([tuple(v.index for v in f.verts) for f in bm.faces])[0])
+    bmesh.ops.delete(bm, geom=[f for i, f in enumerate(bm.faces[:]) if i not in keep], context='FACES')
+    ids = bm.faces.layers.int['.recast_data']
+    for i, f in enumerate(bm.faces):
+        f[ids] = i + 1
+    bm.to_mesh(me)
+    bm.free()
+    return len(me.polygons)
+
+
 def path_map(sc, log=print):
     """The path map of the streets (Recast, which is part of UPBGE): object S.PATHS, physics NAVMESH.
     All solid outside meshes go into one mesh first: with 760 objects the operator takes minutes,
     with one it takes seconds. Only the largest joined area stays: no roofs, no closed yards."""
     t = time.time()
+    bpy.context.view_layer.update()     # the build moved objects: their matrices are old
     vs, fs, n = [], [], 0
     for o in sc.objects:
         if o.type != 'MESH' or o.game.physics_type != 'STATIC' or not o.data.polygons:
@@ -174,22 +200,23 @@ def path_map(sc, log=print):
     me.from_pydata([tuple(p) for p in np.concatenate(vs).tolist()], [], fs)
     ob = bpy.data.objects.new('nav', me)
     ts.collection.objects.link(ob)
-    with bpy.context.temp_override(scene=ts, view_layer=ts.view_layers[0], selected_objects=[ob],
+    win = bpy.context.window or bpy.context.window_manager.windows[0]
+    old, win.scene = win.scene, ts      # the operator reads the scene of the window
+    with bpy.context.temp_override(window=win, scene=ts, view_layer=ts.view_layers[0], selected_objects=[ob],
                                    selected_editable_objects=[ob], active_object=ob, object=ob):
         bpy.ops.mesh.navmesh_make()
+    win.scene = old
     nav = next((o for o in ts.objects if o.game.physics_type == 'NAVMESH'), None)
-    if nav:
-        import bmesh
-        polys = [tuple(p.vertices) for p in nav.data.polygons]
-        keep = set(_islands(polys)[0])
-        bm = bmesh.new(); bm.from_mesh(nav.data); bm.faces.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context='FACES')
-        bm.to_mesh(nav.data); bm.free()
+    if nav and nav.data.polygons:
+        n = len(nav.data.polygons)
+        keep = _clean(nav.data)
         nav.name = S.PATHS
         ts.collection.objects.unlink(nav)
         sc.collection.objects.link(nav)
         nav.hide_render = True
-        log('animals: path map of %d areas (%d with roofs and closed yards), %.1f s' % (len(keep), len(polys), time.time() - t))
+        log('animals: path map of %d areas (%d with roofs and closed yards), %.1f s' % (keep, n, time.time() - t))
+    else:
+        log('animals: no path map (no walkable ground)')
     bpy.data.objects.remove(ob); bpy.data.meshes.remove(me); bpy.data.scenes.remove(ts)
     return nav
 
