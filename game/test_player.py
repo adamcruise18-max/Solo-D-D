@@ -29,3 +29,14 @@ sp = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wo
 assert abs(sp['z'] - 0.41) < 0.1, 'spawn z is the ground height under the spawn point (0.39-0.42 m)'
 assert 0 < capsule_centre(sp['z']) - CAPSULE_HALF - sp['z'] <= 0.05
 print('spawn on the ground')
+
+
+# QA B4: the clock gets what the player did (rest, walk, run) from the metres moved
+from movemath import activity
+assert activity(0.0, 5.0) == 'rest' and activity(1.0, 0.0) == 'rest'
+assert activity(1.0, 5.0) == 'rest', 'a small step is still rest'
+assert activity(7.0, 5.0) == 'walk', '1.4 m/s'
+assert activity(17.5, 5.0) == 'heavy', '3.5 m/s run'
+assert activity(7.0, 5.0, inside=True) == 'work', 'inside: effort, but no street weather'
+assert activity(17.5, 5.0, inside=True) == 'heavy'
+print('activity ok')
