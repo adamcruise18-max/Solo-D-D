@@ -18,6 +18,7 @@
   "worked":    {"start": 0.35, "luck": 0.14, "cap": 1.0},
   "junk":      {"start": 0.55, "luck": 0.12, "cap": 1.0}
  },
+ "start_months": 3,
  "care": {"least": 0.6, "slope": 1.333},
  "damp_from": 0.8,
  "building_metal": 0.6,

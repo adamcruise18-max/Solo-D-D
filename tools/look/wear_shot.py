@@ -82,7 +82,7 @@ def items(sc):
                 if o.type == 'MESH':
                     wear_look.show(o, w)
                     for s in o.material_slots:
-                        wear_look.add(s.material, wear.mark(name), tile=.5 * max(.3, size))
+                        wear_look.add(s.material, wear.mark(name), tile=wear_look.tile_for(size))
     return camera(sc, (len(THINGS) - 1) / 2, -(len(STORIES) - 1) / 2, len(THINGS) + .3)
 
 

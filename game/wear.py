@@ -43,6 +43,16 @@ def place_of(where, condition=0.3):
     return 'damp' if where == 'garage' or condition >= rules()['damp_from'] else 'dry'
 
 
+def placed(asset, key, room, condition=0.3, shop=False):
+    """Wear at the start of the game of a model that stands in a room (room name, or None).
+    0 for a model that has no row in the table."""
+    r = rules()
+    if asset not in r['assets']:
+        return 0.0
+    where = 'garage' if 'garage' in (room or '') else 'room'
+    return wear(asset, key, condition, place_of(where, condition), r['start_months'], shop)
+
+
 def building(weathering):
     """Wear of painted metal on a building from the 'weathering' of its Texture DNA surface."""
     return round(rules()['building_metal'] * weathering, 3)

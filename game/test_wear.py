@@ -42,6 +42,12 @@ assert [m for m, v in R['materials'].items() if v['mark'] == 'rust'] == ['metal'
 assert W.place_of('room', 0.3) == 'dry' and W.place_of('room', 0.9) == 'damp'
 assert W.place_of('garage', 0.1) == 'damp' and W.place_of('yard', 0.1) == 'outside' and W.place_of('box', 0.9) == 'closed'
 
+# a piece placed in a building: the room gives the place, the time is the start of the game
+a = W.placed('props/chair', 'k', 'bedroom', 0.3)
+assert a == W.wear('props/chair', 'k', 0.3, 'dry', R['start_months'])
+assert W.placed('props/chair', 'k', 'garage', 0.3) == W.wear('props/chair', 'k', 0.3, 'damp', R['start_months']) > a
+assert W.placed('props/no_such_model', 'k', None) == 0      # a new model with no row looks new, the build goes on
+
 # how much of the surface the marks cover, and the levels of the doc
 cover = [W.cover(x / 100) for x in range(101)]
 assert cover[0] == 0 and cover == sorted(cover) and cover[-1] == R['cover']['most']
