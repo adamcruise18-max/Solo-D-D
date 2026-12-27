@@ -25,7 +25,7 @@ Then a cap: the lower one of the material cap and the use cap.
 | sealed | 0.04 | canned food, medicine, batteries |
 | household | 0.22 | books, clothes, chairs, kitchen things |
 | worked | 0.35 | pry bar, gas can, generator, lockers |
-| junk | 0.70 | broken bike, old toaster, scrap wood |
+| junk | 0.55 | broken bike, old toaster, scrap wood |
 
 - Things for sale in a shop are new, so they use `sealed`. Junk stays junk.
 - `sealed` has a cap of 0.45, so the player can always read a food or medicine label.
@@ -82,7 +82,14 @@ building (metal walls, metal roofs, roll-up doors, garage doors) uses `weatherin
 field shows. So one pair of images makes every level, on every paint colour. The wear is in the
 object color (alpha), so many objects share one material and can have different wear.
 
+Pictures from the real UPBGE player: `production/qa/evidence/wear/` (made by `tools/look/wear_shot.py`).
+
 ## Limits
 
+- Metal on building outsides uses the rules now, in the next build of the block. Items, props and
+  fixtures in rooms do not yet: `build_interior.py` must call `wear_look.add` and `wear_look.show`,
+  and `build_join.py` joins objects, which drops the object color. The home block work owns those files.
+- Each model has one kind of mark, so the tyres of a rusty bike also get rust color.
+- The extra image costs time on the graphics card. Measure it on Adam's PC with the next speed test.
 - A thing in the backpack has no id of its own, so its icon stays clean.
 - Wear does not change how an item works. That would be a game rule, and it is Adam's decision.

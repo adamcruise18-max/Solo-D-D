@@ -29,9 +29,9 @@ for n, (mat, use) in R['assets'].items():
 for i in IDS:
     assert W.wear('items/canned_food', i, condition=1, place='outside', months=600) <= 0.45          # labels stay readable
     assert W.level(W.wear('items/canned_food', i, months=3)) == 'clean'
-    assert W.level(W.wear('items/old_toaster', i, months=3)) in ('medium', 'heavy')
+    assert W.level(W.wear('items/broken_bike', i, months=3)) in ('medium', 'heavy')
     assert W.level(W.wear('items/pry_bar', i, shop=True, months=3)) == 'clean'   # new in the shop
-    assert W.level(W.wear('items/old_toaster', i, shop=True)) != 'clean'         # junk stays junk
+    assert W.level(W.wear('items/broken_bike', i, shop=True)) != 'clean'         # junk stays junk
 assert len({W.wear('items/pry_bar', i) for i in IDS}) > 40                       # not all the same
 
 # only steel rusts

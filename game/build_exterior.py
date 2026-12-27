@@ -215,6 +215,10 @@ def material(s, name=None, root=None):
     op = tex('_opacity', False)
     if op:
         L.new(op.outputs['Color'], b.inputs['Alpha'])
+    if s.get('category') == 'painted_metal':  # rust from the wear rules (design/wear-rules.md)
+        import wear
+        import wear_look
+        wear_look.add(m, 'rust', fixed=wear.building(w), tile=2.5, root=root)
     return m
 
 

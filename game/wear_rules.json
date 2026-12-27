@@ -16,7 +16,7 @@
   "sealed":    {"start": 0.04, "luck": 0.04, "cap": 0.45},
   "household": {"start": 0.22, "luck": 0.12, "cap": 1.0},
   "worked":    {"start": 0.35, "luck": 0.14, "cap": 1.0},
-  "junk":      {"start": 0.70, "luck": 0.12, "cap": 1.0}
+  "junk":      {"start": 0.55, "luck": 0.12, "cap": 1.0}
  },
  "care": {"least": 0.6, "slope": 1.333},
  "damp_from": 0.8,
@@ -75,7 +75,7 @@
   "items/metal_bin": ["metal", "worked"],
   "items/multitool": ["alloy", "household"],
   "items/oatmeal": ["paper", "sealed"],
-  "items/old_toaster": ["metal", "junk"],
+  "items/old_toaster": ["alloy", "junk"],
   "items/ors": ["plastic", "sealed"],
   "items/pain_pills": ["plastic", "sealed"],
   "items/paper_map": ["paper", "household"],

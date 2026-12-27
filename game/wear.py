@@ -17,7 +17,7 @@ def rules():
     return _rules
 
 
-def _roll(key):
+def roll(key):
     """A stable number from -1 to 1 for a text key."""
     return int(hashlib.sha256(('wear|%s' % key).encode('utf8')).hexdigest()[:8], 16) / 0xffffffff * 2 - 1
 
@@ -32,7 +32,7 @@ def wear(asset, key, condition=0.3, place='dry', months=0, shop=False):
         use = 'sealed'
     m, u = r['materials'][mat], r['uses'][use]
     care = r['care']['least'] + r['care']['slope'] * condition
-    start = max(0.0, u['start'] * care + u['luck'] * _roll('%s|%s' % (asset, key)))
+    start = max(0.0, u['start'] * care + u['luck'] * roll('%s|%s' % (asset, key)))
     return round(min(start + months * m['month'] * r['places'][place], m['cap'], u['cap']), 3)
 
 
