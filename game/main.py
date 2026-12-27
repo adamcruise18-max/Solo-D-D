@@ -33,6 +33,8 @@ _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
 _home_table = None      # home actions by room (game/interiors/home_actions.json)
 _fade = {'t': None, 'do': None}  # sleep and rest: fade to black, act, fade back (QA H4)
+_flash = {'on': None}   # flashlight lamp state last set (QA H9)
+FLASH_W = 60.0          # watts of the spot lamp when the flashlight is on
 _show_log = [False]     # J: the last lines of the message log
 _start_pose = []        # player pose at the start: new game and load from the death screen
 _grass_wait = [0]       # ticks until grass.reset() after a grass block came or went (stream)
@@ -115,6 +117,12 @@ def frame(cont):
     pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
     _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
     _plugins.call('tick', sc, pv, _inside, paused, only='sound')
+    if bge.logic.keyboard.inputs[bge.events.LKEY].activated and not ui_open:
+        before = _view['log'][-1] if _view['log'] else None
+        _view = _rules.act('action', 'flashlight')  # L: flashlight on or off (QA H9)
+        log = _view['log']
+        _say([e['text'] for e in (log[log.index(before) + 1:] if before in log else log[-1:])])
+    _flash_frame(sc)
     if bge.logic.keyboard.inputs[bge.events.JKEY].activated and not ui_open:
         _show_log[0] = not _show_log[0]  # J: message log (QA step 2)
     msg = _msg if time.perf_counter() < _msg_until else None
@@ -126,6 +134,18 @@ def frame(cont):
     if AUTOPLAY:
         import autoplay  # QA run (game/autoplay.py), only with LL_AUTOPLAY set
         autoplay.step(sys.modules[__name__], sc)
+
+
+def _flash_frame(sc):
+    """The flashlight lamp on the eye (make_blend.py) shines when view()['light']['on']."""
+    on = bool((_view.get('light') or {}).get('on'))
+    if on == _flash['on']:
+        return
+    fl = sc.objects.get('LL_flashlight')
+    if fl is None:
+        return  # an older .blend: no lamp
+    fl.blenderObject.data.energy = FLASH_W if on else 0.0
+    _flash['on'] = on
 
 
 def _menu_action(act):

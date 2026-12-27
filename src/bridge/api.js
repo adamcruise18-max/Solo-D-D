@@ -1,7 +1,7 @@
 // Rules API for the UPBGE game (game/README.md). No browser or Node code: the bundle
 // (game/rules.js) runs in QuickJS inside UPBGE's Python. Every call takes and returns JSON
 // text, so the Python side passes strings only.
-import { newGame as makeGame, formatClock, formatDate, log } from '../engine/state.js';
+import { newGame as makeGame, formatClock, formatDate, log, hasLight } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
 import { enterStreet } from '../engine/streetwalk.js';
@@ -60,6 +60,7 @@ function view() {
     risks: risks(state),
     location: { ...state.location, label: locationLabel(state) },
     weather: state.weather || null,
+    light: { has: (state.carried.flashlight || 0) > 0, on: hasLight(state), hours: p.lightHours }, // flashlight (QA H9)
     fire: state.home.fireHours || 0, // hours the fire at home still burns (sound, light)
     pack: { ...grid(gridBag(state), cols, rows, gridPos.pack), ...packUse(state) },
     here: grid(here, GRID_COLS, hereRows, gridPos.here),

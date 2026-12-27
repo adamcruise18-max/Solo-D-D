@@ -37,7 +37,7 @@ def clear_part(density, metres):
 LAMP_M, LAMP_FLOORS = 25.0, 7.0  # the lamps of a house: this near to the eye, sideways and up or down
 
 
-LAMP_DAY, LAMP_NIGHT = 2.2, 0.35
+LAMP_DAY, LAMP_NIGHT = 2.2, 0.04  # no power: at night only a little moonlight gets in (QA H9)
 LAMP_W_M2, LAMP_W = 3.6, (14.0, 130.0)  # watts for each square metre of floor; least and most
 
 

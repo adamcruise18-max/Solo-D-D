@@ -156,6 +156,6 @@ test('rules bundle: view().light tells if the flashlight is on (QA H9)', () => {
   v = JSON.parse(LL.view());
   assert.equal(v.light.has, true);
   const was = v.light.on;
-  v = JSON.parse(LL.act('flashlight', null, null, null));
+  v = JSON.parse(LL.act('action', 'flashlight', null, null));
   assert.equal(v.light.on, !was, 'L toggles it');
 });
