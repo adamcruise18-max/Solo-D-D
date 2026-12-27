@@ -1,9 +1,9 @@
 {
-  "_doc": "Home actions by room (QA step 2): game/homeacts.py shows the rules actions with these ids when the player stands in the room. Keys 1-4 do them.",
-  "bedroom": ["sleep", "rest"],
+  "_doc": "Home actions by room (QA step 2): game/homeacts.py shows the enabled rules actions with these ids when the player stands in the room. Keys 1-9 do them.",
+  "bedroom": ["sleep", "rest", "store_all"],
   "second bedroom": ["sleep", "rest"],
-  "kitchen": ["cook", "collect_tap", "fill_jug"],
-  "living room": ["add_wood", "break_furniture", "heater", "rest"],
+  "kitchen": ["drink_safe", "boil", "filter_water", "purify", "cook", "collect_tap", "fill_jug", "drink_raw"],
+  "living room": ["add_wood", "break_furniture", "heater", "dry_clothes", "rest", "feed_stray", "play_dog", "treat_dog", "dog_follow"],
   "bathroom": ["collect_toilet"],
-  "garage": ["drink_tank", "fill_jug"]
+  "garage": ["drink_tank", "fill_jug", "run_generator"]
 }

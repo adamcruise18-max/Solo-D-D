@@ -96,6 +96,8 @@ def _plan(m, sc):
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
     if os.environ.get('LL_AUTOPLAY') == 'home':  # home actions by room and the log (QA step 2)
         P = [('wait', 60), ('door', m._home_id), ('enter', m._home_id), ('wait', 10)]
+        P += [('home_room', 'garage'), ('drain_tank', None), ('home_room', 'kitchen'), ('home_do', 'collect_tap'), ('wait', 10),
+              ('shot', 'home_kitchen_water')]  # empty tank, collect tap water: the boil choice shows
         for room in ('kitchen', 'living room', 'garage', 'bedroom'):
             P += [('home_room', room), ('wait', 10), ('shot', 'home_' + room.replace(' ', '_')),
                   ('home_do', 1), ('wait', 10), ('shot', 'home_' + room.replace(' ', '_') + '_done')]
@@ -205,10 +207,16 @@ def step(m, sc):
             hit = H.room_at(p['b']['layout'], p['o'], x, y, z - capsule_centre(0.0))
             ch = homeacts.choices(m._view['actions'], hit[1].get('label') if hit else None, homeacts.load())
             rep['home'][-1].update(room_at=hit[1].get('label') if hit else None, choices=[c['id'] for c in ch])
-            if len(ch) >= arg:
-                m.home_do(ch[arg - 1])
-                rep['home'][-1]['did'] = ch[arg - 1]['id']
+            c = next((c for c in ch if c['id'] == arg), None) if isinstance(arg, str) else (ch[arg - 1] if len(ch) >= arg else None)
+            if c:
+                m.home_do(c)
+                rep['home'][-1]['did'] = c['id']
                 rep['home'][-1]['msg'] = list(m._msg)
+                rep['home'][-1]['after'] = [a['id'] for a in m._view['actions'] if not a.get('disabled')]
+        elif act == 'drain_tank':  # QA only: an empty water heater tank
+            g = json.loads(m._rules.save())
+            g['game']['home']['tankGal'] = 0
+            m._view = m._rules.load(json.dumps(g))
         elif act == 'log':
             m._show_log[0] = True
         elif act == 'key':  # a key press in the menus (game/ui/menumodel.py)

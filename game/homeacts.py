@@ -7,7 +7,7 @@ import json
 import os
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'interiors', 'home_actions.json')
-MAX = 4                 # keys 1-4
+MAX = 9                 # keys 1-9
 ARGS = {'sleep': 8}     # hours for sleep (the web game asks; here a full night)
 
 
