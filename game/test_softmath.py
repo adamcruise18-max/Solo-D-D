@@ -76,11 +76,46 @@ def lift(i):
 
 
 run(w, 1.5, lift)
-assert fast[0] < 2.0, fast
+assert fast[0] < sm.HAND_SPEED * 1.25, fast      # the cloth follows the hand, it does not whip
 assert g.at[2] - b.x[:, 2].mean() > .4, 'it hangs from the hand'
 run(w, 3, lift)
 assert b.speed < .25 and np.ptp(b.x[:, 0]) < 1.0 and np.ptp(b.x[:, 2]) > .8, (b.speed, np.ptp(b.x, axis=0))
 assert np.ptp(b.x[list(g.off)], axis=0).max() < .09, 'the hand closes on the cloth'
+
+# two blankets on a box do not clip: no edge of one passes through a face of the other or its own
+def clips(a, b):
+    """How many edges of sheet a pass through faces of sheet b."""
+    g = np.arange(len(a.x)).reshape(a.dims[:2])
+    E = np.concatenate([np.stack([g[:-1].ravel(), g[1:].ravel()], 1), np.stack([g[:, :-1].ravel(), g[:, 1:].ravel()], 1)])
+    T = np.concatenate([b.quads[:, [0, 1, 2]], b.quads[:, [0, 2, 3]]])
+    P = a.x[E[:, 0]].astype(float); D = a.x[E[:, 1]] - P
+    A = b.x[T[:, 0]].astype(float); U = b.x[T[:, 1]] - A; V = b.x[T[:, 2]] - A
+    h = np.cross(D[:, None], V[None]); det = (h * U).sum(-1)
+    f = 1 / np.where(np.abs(det) > 1e-12, det, np.inf)
+    s = P[:, None] - A[None]; u = f * (s * h).sum(-1)
+    q = np.cross(s, U[None]); v = f * (D[:, None] * q).sum(-1); t = f * (V * q).sum(-1)
+    hit = (f != 0) & (u > 0) & (v > 0) & (u + v < 1) & (t > 0) & (t < 1)
+    if a is b:
+        hit &= ~(E[:, None, :, None] == T[None, :, None, :]).any((2, 3))
+    return int(hit.sum())
+
+
+if sm.lib:
+    w = sm.World([FLOOR(), sm.Box((-.25, -.25, 0), (.25, .25, .5))])
+    a = w.add(sm.sheet(1.35, 1.35, .075, 1.1), (0, 0, .6))
+    run(w, 2)
+    b = w.add(sm.sheet(1.35, 1.35, .075, 1.1), (.2, .15, .8), [[.8, -.6, 0], [.6, .8, 0], [0, 0, 1]])
+    run(w, 3)
+    all_ = lambda: sum(clips(p, q) for p in (a, b) for q in (a, b))
+    log = [all_()]
+    top = b.x[b.x[:, 2].argmax()].copy(); eye = np.array([.2, -1.2, 1.65])
+    g = sm.Grip(b, np.nonzero(np.linalg.norm(b.x - top, axis=1) < .11)[0], eye)
+    run(w, 3, lambda i: g.move(eye, (.2 + .4 * np.sin(i / 20), -.3, 1.45), sm.STEP))
+    log.append(all_())
+    b.hold = {}; b.v[:] = (0, 2, 1)     # thrown on the other one
+    run(w, 4)
+    log.append(all_())
+    assert max(log) <= 12, log          # it was more than 900 with points alone
 
 # a pillow falls, squashes and gets its shape back
 w = sm.World([FLOOR()])

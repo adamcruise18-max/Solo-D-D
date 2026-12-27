@@ -11,14 +11,16 @@ import bge
 import bpy
 import numpy as np
 
+import hands
 import softmath as sm
 
 REACH = 2.4             # m, how far the player can take a thing
-HOLD = 0.95             # m in front of the eye
-HAND_LOW = 0.1          # m, cloth hangs from a hand a bit lower than the look line
 LIFT = 25.0             # kg
 THROW = 6.0             # m/s for light things
-MAX_STEPS = 2           # solver steps in one tick at a low frame rate (then cloth goes slower)
+HOP = .15               # m/s up that a stiff thing may keep after it hits a solid (it can still tip over)
+DRAG = 1.5              # 1/s, loss of sliding speed while it touches a solid, on top of friction
+SPIN_DRAG = 5.0         # 1/s, the same for spin
+MAX_STEPS = 3           # solver steps in one tick at a low frame rate (then cloth goes slower)
 
 
 class Soft:
@@ -56,8 +58,45 @@ class Stiff:
         self.ob, self.row, self.c = ob, row, grid
         self.start = (ob.worldPosition.copy(), ob.worldOrientation.copy())
         self.frozen = False
+        self.hard = False       # touched a solid (not cloth) since the last tick
+        self.vel = np.zeros(3)  # speed at the last tick
+        self.at = np.array(ob.worldPosition)    # place at the last tick
+        self.pose = hands.pose(grid.hi - grid.lo, row['kg'], row.get('hold'))
+        ob.collisionCallbacks.append(self._hit)
         ob.visible = False
         grid.place(ob.worldPosition, ob.worldOrientation)
+
+    def _hit(self, *a):
+        self.hard = True
+
+    def settle(self, dt, held):
+        """A thing that hits a floor or a wall does not jump back like rubber, and it comes to rest.
+        Bullet pushes a thing out of the floor with speed and turns spin into hops: take that away."""
+        v = np.array(self.ob.worldLinearVelocity)
+        self._net(v)
+        # a quick hit can start and end between two ticks: then only the jump in speed shows it
+        if (self.hard or v[2] > self.vel[2] + .3) and not held:
+            most = max(HOP, self.vel[2], -self.vel[2] * self.row['bounce'])
+            k = math.exp(-DRAG * dt)
+            v = np.array([v[0] * k, v[1] * k, min(v[2], most)])
+            self.ob.worldLinearVelocity = v.tolist()
+            self.ob.worldAngularVelocity = self.ob.worldAngularVelocity * math.exp(-SPIN_DRAG * dt)
+        self.hard = False
+
+    def _net(self, v):
+        """The last guard: a thing that passed through a fixed solid in one tick goes back to it."""
+        p = np.array(self.ob.worldPosition)
+        way = p - self.at
+        l = float(np.linalg.norm(way))
+        if .03 < l < 2:
+            hit, at, n = self.ob.rayCast(p.tolist(), self.at.tolist(), 0, '', 1, 0, 0)
+            if hit and hit.mass == 0 and hit.name != 'Player' and float(np.dot(n, way)) < 0:
+                n = np.array(n)
+                p = np.array(at) + n * .5 * float((self.c.hi - self.c.lo).min())
+                self.ob.worldPosition = p.tolist()
+                v -= n * min(float(v @ n), 0)
+                self.ob.worldLinearVelocity = v.tolist()
+        self.at = p
 
     def freeze(self, on):
         """Cloth that sleeps does not push. So a still thing that lies on it must sleep too."""
@@ -103,6 +142,9 @@ class Physics:
     # -- each tick --
 
     def frame(self, scene, eye, dt):
+        for s in self.stiff:
+            if not s.frozen:
+                s.settle(dt, self.held and self.held[0] is s)
         self._hands(eye, dt)
         self.acc = min(self.acc + dt, sm.STEP * MAX_STEPS)
         while self.acc >= sm.STEP:
@@ -112,6 +154,8 @@ class Physics:
             self.ms = (time.perf_counter() - t) * 1e3
         for s in self.soft:
             s.draw(self.acc / sm.STEP)
+        for s in self.stiff:
+            s.vel = np.array(s.ob.worldLinearVelocity)
 
     def _step(self, scene):
         pl = scene.objects.get('Player')
@@ -195,36 +239,43 @@ class Physics:
             return False
         s, p = got
         if isinstance(s, Soft):
-            b = s.body
-            r = .11 if s.row['kind'] == 'sheet' else max(.35 * max(s.row['size']), .05)
-            d = np.linalg.norm(b.x - p, axis=1)
-            pts = [int(i) for i in np.nonzero((d < max(r, float(d.min()) + 1e-4)) & (b.w > 0))[0]]
-            if not pts:
-                return False
-            self.held = (s, sm.Grip(b, pts, np.array(eye.worldPosition)))
-            b.wake()
-        else:
-            s.freeze(False)
-            self.held = (s, None)
+            return self.hold_soft(s, p, eye)
+        s.freeze(False)
+        self.held = (s, None)
+        return True
+
+    def hold_soft(self, s, p, eye):
+        """Take a soft thing by the points near p."""
+        b = s.body
+        r = .11 if s.row['kind'] == 'sheet' else max(.35 * max(s.row['size']), .05)
+        d = np.linalg.norm(b.x - p, axis=1)
+        pts = [int(i) for i in np.nonzero((d < max(r, float(d.min()) + 1e-4)) & (b.w > 0))[0]]
+        if not pts:
+            return False
+        self.held = (s, sm.Grip(b, pts, np.array(eye.worldPosition)))
+        b.wake()
         return True
 
     def _hands(self, eye, dt):
         if not self.held:
             return
         s, grip = self.held
-        goal = np.array(eye.worldPosition) - np.array(eye.worldOrientation.col[2]) * HOLD
-        goal[2] = max(goal[2], .1)
+        at = np.array(eye.worldPosition); turn = np.array(eye.worldOrientation)
         if grip is not None:
-            if s.row['kind'] == 'sheet':
-                goal = goal - np.array(eye.worldOrientation.col[1]) * HAND_LOW
+            goal = at + turn @ (hands.SHEET if s.row['kind'] == 'sheet' else hands.SOFT)
+            goal[2] = max(goal[2], .1)
             grip.move(eye.worldPosition, goal, dt)
             if s.row['kind'] == 'hung' and np.linalg.norm(s.body.x[next(iter(grip.off))] - goal) > .5:
                 self.drop()
-        else:
-            v = (goal - np.array(s.ob.worldPosition)) * 12
-            l = np.linalg.norm(v)
-            s.ob.worldLinearVelocity = (v * min(1, 5 / max(l, 1e-6))).tolist()
-            s.ob.worldAngularVelocity = s.ob.worldAngularVelocity * .8
+            return
+        goal, face = hands.place(s.pose, at, turn)
+        low = float(np.abs(face[2] * (s.c.hi - s.c.lo) / 2).sum())
+        goal[2] = max(goal[2], low + .02)       # not into the floor when the player looks down
+        rate = min(hands.RATE, .5 / max(dt, 1e-3))
+        v = (goal - np.array(s.ob.worldPosition)) * rate
+        l = np.linalg.norm(v)
+        s.ob.worldLinearVelocity = (v * min(1, hands.SPEED / max(l, 1e-6))).tolist()
+        s.ob.worldAngularVelocity = (hands.spin(np.array(s.ob.worldOrientation), face) * rate * .7).tolist()
 
     def drop(self):
         if self.held and self.held[1] is not None:
@@ -238,7 +289,7 @@ class Physics:
         self.drop()
         v = -np.array(eye.worldOrientation.col[2]) * THROW / math.sqrt(1 + s.row['kg'] / 3) + (0, 0, 1.0)
         if grip is None:
-            s.ob.worldLinearVelocity = v.tolist()
+            s.ob.worldLinearVelocity = v.tolist(); s.vel = v
         elif s.row['kind'] != 'hung':
             s.body.v[:] = v
 
@@ -249,6 +300,7 @@ class Physics:
             s.ob.worldPosition, s.ob.worldOrientation = s.start
             s.ob.worldLinearVelocity = (0, 0, 0); s.ob.worldAngularVelocity = (0, 0, 0)
             s.c.place(s.ob.worldPosition, s.ob.worldOrientation)
+            s.at = np.array(s.ob.worldPosition); s.vel = np.zeros(3)
         for s in self.soft:
             s.body.place(s.row['pos']); s.old = None; s.shown = False
 

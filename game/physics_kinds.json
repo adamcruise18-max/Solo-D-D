@@ -1,5 +1,5 @@
 {
- "materials": {"metal": {"friction": 0.45, "bounce": 0.12}, "wood": {"friction": 0.6, "bounce": 0.15}, "glass": {"friction": 0.4, "bounce": 0.05}, "plastic": {"friction": 0.5, "bounce": 0.2}, "stone": {"friction": 0.75, "bounce": 0.05}, "paper": {"friction": 0.65, "bounce": 0.03}, "rubber": {"friction": 0.9, "bounce": 0.3}},
+ "materials": {"metal": {"friction": 0.55, "bounce": 0.06}, "wood": {"friction": 0.65, "bounce": 0.05}, "glass": {"friction": 0.5, "bounce": 0.03}, "plastic": {"friction": 0.55, "bounce": 0.08}, "stone": {"friction": 0.75, "bounce": 0.03}, "paper": {"friction": 0.7, "bounce": 0}, "rubber": {"friction": 0.9, "bounce": 0.2}},
  "shape": {"soft": 0.3, "limp": 0.04, "hung": 0.02},
  "assets": {
   "items/antibiotics": {"kind": "stiff", "kg": 0.05, "mat": "paper"},
@@ -35,10 +35,10 @@
   "items/first_aid": {"kind": "stiff", "kg": 0.45, "mat": "plastic"},
   "items/fishing_line": {"kind": "stiff", "kg": 0.09, "mat": "plastic"},
   "items/fishing_rod": {"kind": "stiff", "kg": 0.68, "mat": "plastic"},
-  "items/flashlight": {"kind": "stiff", "kg": 0.23, "mat": "plastic"},
+  "items/flashlight": {"kind": "stiff", "kg": 0.23, "mat": "plastic", "hold": "x"},
   "items/flea_spray": {"kind": "stiff", "kg": 0.45, "mat": "plastic"},
   "items/formula": {"kind": "stiff", "kg": 0.45, "mat": "paper"},
-  "items/garden_hose": {"kind": "limp", "kg": 2.27, "shape": 0.1},
+  "items/garden_hose": {"kind": "limp", "kg": 2.27, "shape": 0.6},
   "items/gas_can": {"kind": "stiff", "kg": 3.18, "mat": "plastic"},
   "items/generator": {"kind": "stiff", "kg": 14.52, "mat": "metal"},
   "items/gloves": {"kind": "limp", "kg": 0.14},
@@ -66,7 +66,7 @@
   "items/radio": {"kind": "stiff", "kg": 0.54, "mat": "plastic"},
   "items/rain_barrel": {"kind": "stiff", "kg": 6.8, "mat": "plastic"},
   "items/rain_jacket": {"kind": "limp", "kg": 0.45},
-  "items/rifle": {"kind": "stiff", "kg": 3.63, "mat": "metal"},
+  "items/rifle": {"kind": "stiff", "kg": 3.63, "mat": "metal", "hold": "x y"},
   "items/rifle_rounds": {"kind": "stiff", "kg": 0.45, "mat": "metal"},
   "items/rope": {"kind": "limp", "kg": 0.91},
   "items/saline": {"kind": "soft", "kg": 1.0},

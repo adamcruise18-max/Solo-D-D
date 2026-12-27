@@ -43,6 +43,12 @@ def phys(o, kind):
     """UPBGE physics type; plain bpy (cloud preview) has no game settings."""
     if hasattr(o, 'game'):
         o.game.physics_type = kind
+        if kind == 'STATIC':
+            from softbake import flatten
+            flatten(o)                   # Bullet puts a BOX round the origin: it must be in the middle
+            o.game.friction = 1.0        # Bullet multiplies the two: 1 keeps the value of the loose thing
+            o.game.use_collision_bounds = True      # a solid box, not a skin of triangles that a thin thing can pass
+            o.game.collision_bounds_type = 'BOX'
         o.game.collision_margin = 0.002  # the default (0.04) makes small things hop at the start
     return o
 
@@ -244,7 +250,7 @@ def make(logic):
 
     # 3. room: floor, four walls, light
     x0, y0, x1, y1 = p['room']
-    phys(box('Floor', (x0, y0, -0.2), (x1, y1, 0), floor_m, coll), 'STATIC')
+    phys(box('Floor', (x0, y0, -1), (x1, y1, 0), floor_m, coll), 'STATIC')
     bake.box((x0, y0, -1), (x1, y1, 0), flat=True)
     for nm, lo_, hi_ in (('WallS', (x0 - 0.2, y0 - 0.2, 0), (x1 + 0.2, y0, 4)),
                          ('WallN', (x0 - 0.2, y1, 0), (x1 + 0.2, y1 + 0.2, 4)),
