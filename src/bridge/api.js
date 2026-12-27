@@ -104,11 +104,14 @@ function roomBoxes(plan) {
   return { size: plan.size, boxes: out };
 }
 
+const CLOCK_MODES = new Set(['rest', 'walk', 'work', 'heavy']);
+
 const LL = {
   setPlaces(src) { const win = {}; new Function('window', src)(win); setPlaces(win.LL_PLACES || []); return out((win.LL_PLACES || []).length); },
   newGame(seed) { state = makeGame(Number(seed)); gridPos = { pack: {}, here: {} }; return out(view()); },
   act(kind, a, b, c) { need(); perform(state, kind, a ?? undefined, b ?? undefined, c ?? undefined); return out(view()); },
-  advance(minutes) { need(); if (!state.dead) advanceTime(state, Number(minutes)); return out(view()); },
+  // mode: what the player did in that time (game/movemath.py activity): rest, walk, work or heavy (run).
+  advance(minutes, mode) { need(); if (!state.dead) advanceTime(state, Number(minutes), CLOCK_MODES.has(mode) ? mode : 'rest'); return out(view()); },
   view() { return out(view()); },
   // A street door: d = {id, kind, street, place, home}. Houses use the web game's rules.
   door(json) {

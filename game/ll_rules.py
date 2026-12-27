@@ -26,7 +26,7 @@ class Rules:
 
     def new_game(self, seed): return self._call('newGame', int(seed))
     def act(self, kind, a=None, b=None, c=None): return self._call('act', kind, a, b, c)
-    def advance(self, minutes): return self._call('advance', float(minutes))
+    def advance(self, minutes, mode='rest'): return self._call('advance', float(minutes), mode)
     def view(self): return self._call('view')
     def move(self, which, key, x, y, rot=False): return self._call('move', which, key, int(x), int(y), bool(rot))
     def transfer(self, frm, key, x=None, y=None, rot=False):

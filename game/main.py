@@ -1,7 +1,7 @@
 # UPBGE entry (game/README.md). In the .blend: one object with an Always sensor (True level
 # triggering) and a Python controller in Module mode: main.frame. Add the game/ folder to
 # the Python path (the .blend sits in game/).
-import json, os, sys, time
+import json, math, os, sys, time
 import bge
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,12 +14,14 @@ import homeblock as H
 import interiors as I
 from homeblock import Plugins
 from doors import door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
-from movemath import capsule_centre
+from movemath import capsule_centre, activity
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
 _rules = None
 _last = None
 _carry = 0.0
+_moved = {'m': 0.0, 's': 0.0, 'at': None}  # metres walked since the last clock step (QA B4)
+STEP_MAX_M = 5.0  # more in one frame is a door or a load, not a walk
 _view = None
 _doors, _home_id, _spawn_z = [], None, 0.0
 _inside = None          # {'door': street door, 'inner': inside door, 'z': capsule z outside}
@@ -72,15 +74,23 @@ def frame(cont):
     dt = min(now - _last, 0.25); _last = now
     # real-time clock: game minutes from real seconds, given to the rules in whole minutes
     _carry += dt * TIME_SCALE / 60.0
+    _moved['s'] += dt
     if _carry >= 1.0:
         whole = int(_carry); _carry -= whole
-        _view = _rules.advance(whole)
+        _view = _rules.advance(whole, activity(_moved['m'], _moved['s'], inside=bool(_inside)))
+        _moved['m'] = _moved['s'] = 0.0
     was_open = inventory.is_open()
     ui_open = inventory.frame(_rules)
     if was_open and not ui_open:
         _view = _rules.view()  # items used in the inventory change the needs
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
+    p = sc.objects['Player'].worldPosition
+    if _moved['at'] is not None:
+        step = math.hypot(p.x - _moved['at'][0], p.y - _moved['at'][1])
+        if step < STEP_MAX_M:
+            _moved['m'] += step
+    _moved['at'] = (p.x, p.y)
     if _stream is not None:
         p = sc.objects['Player'].worldPosition
         x, y = (_inside['door']['x'], _inside['door']['y']) if _inside else (p.x, p.y)  # inside: from its door

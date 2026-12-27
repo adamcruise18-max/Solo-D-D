@@ -5896,6 +5896,7 @@
     }
     return { size: plan.size, boxes: out2 };
   }
+  var CLOCK_MODES = /* @__PURE__ */ new Set(["rest", "walk", "work", "heavy"]);
   var LL = {
     setPlaces(src) {
       const win = {};
@@ -5913,9 +5914,10 @@
       perform(state, kind, a ?? void 0, b ?? void 0, c ?? void 0);
       return out(view());
     },
-    advance(minutes) {
+    // mode: what the player did in that time (game/movemath.py activity): rest, walk, work or heavy (run).
+    advance(minutes, mode) {
       need();
-      if (!state.dead) advanceTime(state, Number(minutes));
+      if (!state.dead) advanceTime(state, Number(minutes), CLOCK_MODES.has(mode) ? mode : "rest");
       return out(view());
     },
     view() {

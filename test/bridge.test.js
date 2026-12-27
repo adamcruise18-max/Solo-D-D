@@ -79,3 +79,18 @@ test('rules bundle: outside() and leave() put the player on the street, not at h
   v = JSON.parse(LL.load(LL.save()));
   assert.equal(v.location.kind, 'street');
 });
+
+test('rules bundle: advance() takes the clock mode, run costs more energy than rest (QA B4)', () => {
+  const run = (mode) => {
+    const ctx = vm.createContext({});
+    vm.runInContext(bundle(), ctx);
+    ctx.LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+    ctx.LL.newGame(42);
+    ctx.LL.outside();
+    return JSON.parse(ctx.LL.advance(60, mode)).needs.energy;
+  };
+  const rest = run('rest');
+  assert.equal(run(undefined), rest, 'no mode: rest');
+  assert.equal(run('fly'), rest, 'an unknown mode: rest');
+  assert.ok(run('walk') < rest && run('heavy') < run('walk'), 'walk and run use more energy');
+});
