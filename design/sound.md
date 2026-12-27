@@ -23,6 +23,13 @@ wind and a room tone. The city is empty, so the mood is quiet: weather and your 
   Inside you hear rain on the roof and low wind.
 - **Room tone:** a very quiet low tone inside, and now and then a small creak of the house.
 
+- **Home actions** (step 2): a sound for each action of `game/interiors/home_actions.json`. A match and wood for
+  a new fire, only wood for a fire that burns. A pan and a sizzle for a meal. Water for the tank, the tap and the
+  jug. Blankets for sleep and rest: for a night, all loops go down and come back in 4 s, so that you hear that
+  time passes.
+- **Fire:** a loop while the fire at home burns (`view().fire`, hours left). Loud in the living room, soft in the
+  other rooms.
+
 ## Rules
 - Sound reads the view. It changes no rule and no save. Its random numbers are not game rolls.
 - Pause menu and death screen: no steps, and the loops go down to 35 %.

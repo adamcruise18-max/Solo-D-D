@@ -129,3 +129,17 @@ test('rules bundle: advance() adds the metres walked to stats.miles (QA review)'
   LL.advance(1, 'walk', -5); LL.advance(1, 'walk', 'x'); LL.advance(1, 'walk', 1e9);
   assert.ok(Math.abs(miles() - m0 - 1) < 1e-9, 'bad or huge numbers are not counted');
 });
+
+test('rules bundle: the view tells how long the fire at home still burns', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  assert.equal(JSON.parse(LL.newGame(42)).fire, 0);
+  const g = JSON.parse(LL.save());
+  g.game.home.storage.firewood = 2;
+  LL.load(JSON.stringify(g));
+  const v = JSON.parse(LL.act('action', 'add_wood', null, null));
+  assert.ok(v.fire > 0);
+  assert.ok(JSON.parse(LL.advance(30, 'rest')).fire < v.fire, 'the fire burns down');
+});
