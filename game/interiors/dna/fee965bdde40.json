@@ -920,7 +920,7 @@
  "texture": {
   "id": "fee965bdde40",
   "year": 1966,
-  "condition": 0.78,
+  "condition": 0.22,
   "walls": {
    "primary": "siding_t111",
    "accent": "siding_shingle"
@@ -955,6 +955,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.78
+  "upkeep": 0.22
  }
 }

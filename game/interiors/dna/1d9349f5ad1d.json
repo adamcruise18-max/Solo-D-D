@@ -1161,7 +1161,7 @@
  "texture": {
   "id": "1d9349f5ad1d",
   "year": 1992,
-  "condition": 0.41,
+  "condition": 0.59,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": null
@@ -1197,6 +1197,6 @@
   "garage": "left",
   "garage_w": 3.6,
   "door_x": 0,
-  "upkeep": 0.41
+  "upkeep": 0.59
  }
 }

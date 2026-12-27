@@ -1060,7 +1060,7 @@
  "texture": {
   "id": "d3d216a3413c",
   "year": 1954,
-  "condition": 0.78,
+  "condition": 0.22,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": null
@@ -1101,6 +1101,6 @@
   "garage": "left",
   "garage_w": 4.1,
   "door_x": 0,
-  "upkeep": 0.78
+  "upkeep": 0.22
  }
 }

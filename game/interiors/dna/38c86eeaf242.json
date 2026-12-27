@@ -1170,7 +1170,7 @@
  "texture": {
   "id": "38c86eeaf242",
   "year": 2017,
-  "condition": 0.69,
+  "condition": 0.31,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": "siding_batten"
@@ -1199,6 +1199,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.69
+  "upkeep": 0.31
  }
 }

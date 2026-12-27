@@ -103,13 +103,13 @@ corner goes back to the real street-cell polygon corner within 2 cm (test/housed
     "dormers": [ { "wall": 0, "at": 4.1, "w": 1.6 } ]
   },
   // wall: index of the footprint edge (corner wall -> corner wall + 1); at: metres from that corner
-  "texture": { "id": "...", "year": 1994, "condition": 0.37,          // for game/texture_dna.py
+  "texture": { "id": "...", "year": 1994, "condition": 0.4,           // 1 - maintenance: 0 kept up .. 1 run down; for game/texture_dna.py
                "walls": { "primary": "siding_lap_wood", "accent": "siding_shingle" },
                "roof": { "material": "roof_comp", "colour": "#4a4a48" },
                "renovations": [ { "year": 2023, "what": "reroof", "material": "roof_comp" } ],
                "north_faces": [1, 3, 9], "avoid_colors": ["#8a8d8f", "#8c7b63"] },
   "yard": { "id": "...", "w": 20.57, "d": 7.9, "x1": -15.31, "x2": 5.25, "z_front": 6.85, "year": 1994,
-            "garage": "left", "garage_w": 7.15, "door_x": 0, "upkeep": 0.37 },   // for game/landscape.py
+            "garage": "left", "garage_w": 7.15, "door_x": 0, "upkeep": 0.4 },   // for game/landscape.py
   "search_rooms": ["kitchen", "living room", "bedroom", "bathroom", "bedroom 2", "garage"],
   "scores": { "max_similarity": 0.62, "nearest": [ { "id": "...", "score": 0.62 } ],
               "by_part": { "silhouette": 0.7, "roof": 0.5, "openings": 0.6, "details": 0.4,

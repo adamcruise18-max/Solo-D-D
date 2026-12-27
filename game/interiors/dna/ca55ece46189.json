@@ -1005,7 +1005,7 @@
  "texture": {
   "id": "ca55ece46189",
   "year": 1958,
-  "condition": 0.8,
+  "condition": 0.2,
   "walls": {
    "primary": "stucco",
    "accent": "brick_veneer"
@@ -1042,6 +1042,6 @@
   "garage": "left",
   "garage_w": 3.5,
   "door_x": 0,
-  "upkeep": 0.8
+  "upkeep": 0.2
  }
 }
