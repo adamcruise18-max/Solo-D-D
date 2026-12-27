@@ -22,7 +22,6 @@ def assets_dir():
     if not os.path.isdir(os.path.join(d, 'items')):
         raise SystemExit('dev room: no items/ folder in %r. Set LL_ASSETS or game/devroom-assets.txt' % d)
     return d
-HITBOX_BAR = 0.006  # wireframe bar thickness, metres
 
 
 def build():
@@ -78,28 +77,11 @@ def box(name, lo, hi, material, coll):
     return o
 
 
-def wire_box(name, lo, hi, material, coll):
-    """Hitbox wireframe: one thin bar on each of the 12 box edges, in one mesh."""
-    import bmesh
-    from devlayout import box_edges
-    me = bpy.data.meshes.new(name); bm = bmesh.new(); t = HITBOX_BAR / 2
-    for a, b in box_edges(lo, hi):
-        bl = [min(a[i], b[i]) - t for i in range(3)]
-        bh = [max(a[i], b[i]) + t for i in range(3)]
-        r = bmesh.ops.create_cube(bm, size=1.0)
-        for v in r['verts']:
-            v.co = [bl[i] + (v.co[i] + 0.5) * (bh[i] - bl[i]) for i in range(3)]
-    bm.to_mesh(me); bm.free()
-    me.materials.append(material)
-    o = bpy.data.objects.new(name, me); coll.objects.link(o)
-    phys(o, 'NO_COLLISION')
-    return o
-
-
 def text(name, body, x, y, z, width, material, coll, size=0.09):
     """Name plate text on the pedestal front (faces -y), shrunk to fit the pedestal width."""
     cu = bpy.data.curves.new(name, 'FONT'); cu.body = body
     cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = size
+    cu.resolution_u = 2     # the default (12) made more faces than all the assets together
     o = bpy.data.objects.new(name, cu); coll.objects.link(o)
     o.rotation_euler = (1.5708, 0, 0); o.location = (x, y, z)
     bpy.context.view_layer.update()
@@ -114,6 +96,33 @@ def text(name, body, x, y, z, width, material, coll, size=0.09):
     bpy.data.objects.remove(o); bpy.data.curves.remove(cu)
     phys(mo, 'NO_COLLISION')
     return mo
+
+
+def join(name, objs, coll):
+    """One object from many still ones with one material. Each object costs time in every frame, so
+    text and pedestals are joined row by row."""
+    import numpy as np
+    V, L, S, at, corner = [], [], [], 0, 0
+    bpy.context.view_layer.update()
+    for o in objs:
+        me = o.data
+        v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v)
+        m = np.array(o.matrix_world)
+        l = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', l)
+        c = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('loop_start', c)
+        V.append(v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]); L.append(l + at); S.append(c + corner)
+        at += len(me.vertices); corner += len(me.loops)
+    V, L, S = np.concatenate(V), np.concatenate(L), np.concatenate(S)
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel())
+    me.loops.add(len(L)); me.loops.foreach_set('vertex_index', L)
+    me.polygons.add(len(S)); me.polygons.foreach_set('loop_start', S)
+    me.update(calc_edges=True); me.validate(); me.shade_flat()
+    me.materials.append(objs[0].data.materials[0])
+    out = bpy.data.objects.new(name, me); coll.objects.link(out)
+    for o in objs:
+        bpy.data.objects.remove(o)
+    return phys(out, 'NO_COLLISION')
 
 
 def material_parts(objs):
@@ -189,7 +198,6 @@ def make(logic):
     stone = mat('Pedestal', (0.82, 0.81, 0.78))
     ink = mat('NameText', (0.03, 0.03, 0.04))
     warn = mat('MapsWarn', (0.75, 0.25, 0.05))
-    wire = mat('Hitbox', (0.1, 1.0, 0.3), emit=2.0)
     floor_m = mat('Floor', (0.32, 0.33, 0.35))
     wall_m = mat('Wall', (0.62, 0.63, 0.66))
 
@@ -214,6 +222,7 @@ def make(logic):
     import json
     from devmaterials import plate
     report = {}
+    rows = {}           # (kind, row, material) -> objects to join
     for g, n, root, lo, hi, rep in got:
         report['%s/%s' % (g, n)] = rep
         q = by[(g, n)]
@@ -221,28 +230,33 @@ def make(logic):
         ped = box('pedestal:%s/%s' % (g, n), (x - w / 2, y - d / 2, 0), (x + w / 2, y + d / 2, h), stone, coll)
         phys(ped, 'STATIC')
         bake.box((x - w / 2, y - d / 2, 0), (x + w / 2, y + d / 2, h))
-        text('name:%s/%s' % (g, n), q['label'], x, y - d / 2 - 0.002, h * 0.62, w * 0.92, ink, coll)
+        look = box('look', (x - w / 2, y - d / 2, 0), (x + w / 2, y + d / 2, h), stone, coll)
+        ped.hide_render = True      # the joined look is drawn, this box is only for Bullet
+        rows.setdefault(('pedestals', q['row'], 'stone'), []).append(look)
+        nt = text('name:%s/%s' % (g, n), q['label'], x, y - d / 2 - 0.002, h * 0.62, w * 0.92, ink, coll)
         # back plate: the PBR maps (C colour, R rough, M metal, N normal, AO, E emit, A alpha)
         bk = text('maps:%s/%s' % (g, n), plate(rep), x, y + d / 2 + 0.002, h * 0.55, w * 0.92,
                   warn if rep['flags'] else ink, coll, size=0.06)
         bk.rotation_euler = (1.5708, 0, 3.14159)
+        rows.setdefault(('names', q['row'], 'ink'), []).append(nt)
+        rows.setdefault(('maps', q['row'], bk.data.materials[0].name), []).append(bk)
         # move the asset so its box sits centred on the pedestal top
         dx = x - (lo[0] + hi[0]) / 2; dy = y - (lo[1] + hi[1]) / 2; dz = h - lo[2]
         root.location = (dx, dy, dz)
         root['asset'] = '%s/%s' % (g, n)
-        hb = wire_box('hitbox:%s/%s' % (g, n), (lo[0] + dx, lo[1] + dy, h), (hi[0] + dx, hi[1] + dy, hi[2] + dz), wire, coll)
-        # physics: soft, stiff or fixed (game/physics_kinds.json). The hitbox moves with a stiff thing
+        bake.hitbox('%s/%s' % (g, n), (lo[0] + dx, lo[1] + dy, h), (hi[0] + dx, hi[1] + dy, hi[2] + dz))
+        # physics: soft, stiff or fixed (game/physics_kinds.json)
         bpy.context.view_layer.update()
         name = '%s/%s' % (g, n)
         if len(models[name]) == 1:
-            body = bake.asset(name, name, models[name][0], coll)
+            bake.asset(name, name, models[name][0], coll)
             models[name] = models[name][0]
-            if body.name.startswith('body:'):
-                bpy.context.view_layer.update()
-                hb.parent = body; hb.matrix_parent_inverse = body.matrix_world.inverted()
         else:
             print('dev room: no physics, more than one mesh:', name, flush=True)
 
+    for (kind, row, m), objs in rows.items():
+        o = join('%s:%d:%s' % (kind, row, m), objs, coll)
+        o.visible_shadow = kind == 'pedestals'
     with open(os.path.join(HERE, 'devroom-report.json'), 'w', encoding='utf8') as f:
         json.dump(report, f, indent=1, sort_keys=True)
     bad = sum(1 for r in report.values() if r['flags'])
@@ -262,6 +276,8 @@ def make(logic):
             wall.visible_shadow = False  # a low sun must not put the whole room in shade
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
     sun = bpy.context.object; sun.name = sun.data.name = 'Sun'; sun.data.energy = 4; sun.rotation_euler = sun_rotation('sun')
+    # the default (1 mm for each shadow pixel) is far more than the eye sees, and it was the largest cost
+    sun.data.shadow_maximum_resolution = 0.006
     # ceiling lights for the "interior" light preset (key 5), off at start
     yy = y0 + 4
     while yy < y1:
@@ -289,6 +305,7 @@ def make(logic):
     if logic:
         # at a low frame rate Bullet must still take small steps, or things fall through the floor
         sc.game_settings.physics_step_max = 8
+        sc.game_settings.vsync = 'ADAPTIVE'      # a frame that is a bit late must not wait for the next one
         sc.game_settings.physics_step_sub = 3
         add_logic(sc, 'devroom.frame')
         player_view_and_save(os.path.join(HERE, 'devroom.blend'))
