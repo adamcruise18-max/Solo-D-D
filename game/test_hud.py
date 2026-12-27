@@ -69,3 +69,6 @@ for W, H in ((640, 360), (1280, 720), (1920, 1080)):
     assert not cut(panels[0], centre) or W < 1000, ('clock panel', W, H)
     assert centre[1] >= 0, 'panel on screen'
 print('prompt clear of the needs ok')
+L = layout(v, 320, 240, message=['A long message line that wraps more than once on a tiny window.'] * 3)
+assert L['centre'], 'a tiny window keeps at least one message line'
+print('tiny window ok')
