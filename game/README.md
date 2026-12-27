@@ -235,3 +235,10 @@ Pictures from fixed cameras: `tools/look/README.md`.
 - QA run: `LL_AUTOPLAY=home` (kitchen, living room, garage, bedroom, then the log), pictures in
   `production/qa/evidence/home/`.
 
+## Play
+
+Double-click `game/play.bat`. It finds `blenderplayer.exe` in a folder named `UPBGE` (or
+`upbge-*`) next to the game folder or up to 4 folders above it, or you give the UPBGE folder:
+`play.bat "C:\path\to\upbge-0.50-windows-x64"`. Keys: W A S D walk, Shift run, mouse look,
+E doors and search, 1-9 home actions, Tab inventory, J log, F5 save, Esc pause menu.
+
