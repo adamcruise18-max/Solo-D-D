@@ -3535,6 +3535,154 @@
     return `d20${edge}${shown}${more} vs DC ${o.dc} \xB7 ${o.pct}%`;
   }
 
+  // src/data/roomloot.js
+  var ANY_CHANCE = 0.08;
+  var ROOM_LOOT = [
+    {
+      type: "kitchen",
+      match: /kitchen|dining|pantry/i,
+      items: [
+        "canned_food",
+        "dry_food",
+        "snacks",
+        "peanut_butter",
+        "water_bottle",
+        "canned_fruit",
+        "instant_noodles",
+        "oatmeal",
+        "chips",
+        "soda",
+        "can_opener",
+        "cooking_pot",
+        "knife",
+        "matches",
+        "lighter",
+        "candles",
+        "book_cooking",
+        "old_toaster",
+        "dog_food"
+      ]
+    },
+    {
+      type: "bathroom",
+      match: /bath/i,
+      items: ["pain_pills", "first_aid", "antibiotics", "bandages", "ibuprofen", "toilet_paper", "soap", "toothpaste"]
+    },
+    {
+      type: "closet",
+      match: /closet/i,
+      items: [
+        "winter_hat",
+        "gloves",
+        "rain_jacket",
+        "blanket",
+        "wool_socks",
+        "backpack",
+        "fleece_jacket",
+        "windbreaker",
+        "wool_sweater",
+        "toilet_paper"
+      ]
+    },
+    {
+      type: "bedroom",
+      match: /bedroom/i,
+      items: [
+        "winter_hat",
+        "gloves",
+        "wool_socks",
+        "blanket",
+        "thermal_underwear",
+        "wool_sweater",
+        "cotton_hoodie",
+        "fleece_jacket",
+        "windbreaker",
+        "rain_jacket",
+        "phone",
+        "comfort",
+        "book_survival",
+        "backpack",
+        "batteries",
+        "pain_pills",
+        "snacks"
+      ]
+    },
+    {
+      type: "garage",
+      match: /garage|utility|storage|laundry|mud|hobby|craft|shed/i,
+      items: [
+        "toolkit",
+        "scrap_wood",
+        "hardware_parts",
+        "wiring",
+        "pipe_fittings",
+        "duct_tape",
+        "extension_cord",
+        "garden_hose",
+        "broken_bike",
+        "gas_can",
+        "generator",
+        "battery_module",
+        "metal_bin",
+        "rain_barrel",
+        "firewood",
+        "fishing_rod",
+        "fishing_line",
+        "rifle",
+        "rifle_rounds",
+        "bow",
+        "arrows",
+        "batteries",
+        "soap",
+        "dog_food"
+      ]
+    },
+    {
+      type: "office",
+      match: /office|study|library/i,
+      items: [
+        "book_first_aid",
+        "book_repair",
+        "book_cooking",
+        "book_survival",
+        "desk_lamp",
+        "batteries",
+        "phone",
+        "radio",
+        "broken_radio",
+        "extension_cord",
+        "comfort"
+      ]
+    },
+    {
+      type: "living",
+      match: /living|family|den|sitting|bonus|game/i,
+      items: [
+        "comfort",
+        "candles",
+        "matches",
+        "book_survival",
+        "book_repair",
+        "radio",
+        "broken_radio",
+        "desk_lamp",
+        "batteries",
+        "blanket",
+        "phone",
+        "wooden_chair",
+        "snacks",
+        "chips",
+        "soda",
+        "firewood",
+        "lighter"
+      ]
+    }
+  ];
+  function roomLootOf(name) {
+    if (!name) return null;
+    return ROOM_LOOT.find((r) => r.match.test(name)) || null;
+  }
+
   // src/engine/loot.js
   function placeState(state2, place2) {
     let ps = state2.places[place2.id];
@@ -3557,16 +3705,18 @@
     return ps;
   }
   var SOAKS = /* @__PURE__ */ new Set(["book_first_aid", "book_repair", "book_cooking", "book_survival", "matches", "toilet_paper", "comfort", "paper_map"]);
-  function rollZone(state2, key, catId, stock, zone, extraRolls = 0) {
+  function rollZone(state2, key, catId, stock, zone, extraRolls = 0, room = void 0) {
     const r = mulberry32(hashString(`${state2.seed}:${key}:zone${zone}`));
     const cat = CATEGORIES[catId];
     const n = 2 + Math.floor(r() * 4) + extraRolls;
     const fridgesGone = cat.loot.some((e) => e.fridge) && decayActive(state2, "store_fridges", key);
     const leaking = decayActive(state2, "roof_leaks", key);
     const found = {};
+    const type = roomLootOf(room);
+    const roomLoot = type ? cat.loot.filter((e) => type.items.includes(e.id)) : null;
     for (let i = 0; i < n; i++) {
       if (r() >= stock) continue;
-      const e = weightedPick(r, cat.loot);
+      const e = weightedPick(r, roomLoot && roomLoot.length && r() >= ANY_CHANCE ? roomLoot : cat.loot);
       if (e.fridge && fridgesGone) continue;
       if (leaking && SOAKS.has(e.id)) continue;
       found[e.id] = (found[e.id] || 0) + 1;
@@ -4963,7 +5113,7 @@
     if (!h2.zoneItems) h2.zoneItems = {};
     if (!h2.taken) h2.taken = [];
     if (!h2.zoneItems[zone]) {
-      const found = rollZone(state2, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state2));
+      const found = rollZone(state2, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state2), ctx.house ? ctx.rooms?.[zone] : void 0);
       if (zone === ctx.counterIdx) found.antibiotics = (found.antibiotics || 0) + (ctx.stock > 0.2 ? 1 : 0);
       const list = [];
       for (const [item, q] of Object.entries(found)) for (let i = 0; i < q; i++) list.push({ pid: `z${zone}i${list.length}`, item });
@@ -5150,7 +5300,8 @@
       log(state2, "You go back into the house.");
       return;
     }
-    if (chance(state2, 0.7)) {
+    if (opts.unlocked) {
+    } else if (chance(state2, 0.7)) {
       if (has2(state2, "pry_bar")) {
         log(state2, "The door is locked. You open it with the pry bar.");
         advanceTime(state2, 5, "work");
@@ -5211,6 +5362,40 @@
     reportFound(state2, found, rooms[room]);
     state2.lastFound = found;
     return true;
+  }
+  function houseLock(state2, id) {
+    if (state2.houses[id]) return null;
+    const r = mulberry32(hashString(`${state2.seed}:${id}:lock`));
+    const locked = r() < 0.7;
+    const key = locked && r() < 0.1;
+    if (!locked) return { locked: false, how: "open" };
+    if (key) return { locked: false, how: "key" };
+    if (has2(state2, "pry_bar")) return { locked: false, how: "pry" };
+    return { locked: true, kick: odds(state2, 12, forceBonus(state2), forceOpts(state2)).pct };
+  }
+  var LOCK_TEXT = {
+    open: "The door is not locked.",
+    key: "The door is locked, but you find a spare key under a flower pot.",
+    pry: "The door is locked. You open it with the pry bar."
+  };
+  function forceHouseDoor(state2, how) {
+    if (how === "window") {
+      log(state2, "You break a window and climb in.");
+      if (chance(state2, 0.25)) addInjury(state2, "small_cut");
+      advanceTime(state2, 10, "heavy");
+      return true;
+    }
+    state2.player.energy = clamp3(state2.player.energy - 5, 0, 100);
+    advanceTime(state2, 5, "heavy");
+    if (check(state2, "Kick open the locked door", 12, forceBonus(state2), forceOpts(state2)).success) {
+      log(state2, "The door breaks open.");
+      practice(state2, "tinkering", 4);
+      return true;
+    }
+    log(state2, "The door holds.");
+    practice(state2, "tinkering", 2);
+    if (chance(state2, 0.15)) addInjury(state2, "sprain", { part: "ankle" });
+    return false;
   }
   function leaveHouse(state2) {
     const parent = state2.location.parent;
@@ -5860,6 +6045,8 @@
       risks: risks(state),
       location: { ...state.location, label: locationLabel(state) },
       weather: state.weather || null,
+      light: { has: (state.carried.flashlight || 0) > 0, on: hasLight(state), hours: p.lightHours },
+      // flashlight (QA H9)
       fire: state.home.fireHours || 0,
       // hours the fire at home still burns (sound, light)
       pack: { ...grid(gridBag(state), cols, rows, gridPos.pack), ...packUse(state) },
@@ -5948,7 +6135,14 @@
       } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name) {
         const id = `b:${d.id}`;
         visited = !!state.houses[id];
-        enterHouse(state, id, d.street ? `House on ${d.street}` : "House", null, { walkMinutes: 1, rooms: d.rooms });
+        const lock = houseLock(state, id);
+        if (lock && lock.locked) {
+          if (!d.how) return out({ inside: false, visited: false, locked: true, kick: lock.kick, text: ["The door is locked."] });
+          if (!forceHouseDoor(state, d.how)) return out({ inside: false, visited: false, locked: true, kick: houseLock(state, id).kick, text: newLines(n0) });
+        } else if (lock) {
+          log(state, LOCK_TEXT[lock.how]);
+        }
+        enterHouse(state, id, d.street ? `House on ${d.street}` : "House", null, { walkMinutes: 1, rooms: d.rooms, unlocked: !!lock });
       } else {
         return out({ inside: false, visited: false, text: ["The door is locked."] });
       }
