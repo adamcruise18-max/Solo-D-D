@@ -79,3 +79,23 @@ test('rules bundle: outside() and leave() put the player on the street, not at h
   v = JSON.parse(LL.load(LL.save()));
   assert.equal(v.location.kind, 'street');
 });
+
+test('rules bundle: no drop on the street, the item stays in the pack (QA review of PR 113)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  let v = JSON.parse(LL.newGame(42));
+  const t = v.here.tiles[0];
+  v = JSON.parse(LL.transfer('here', t.key, null, null, false));
+  assert.ok(v.ok, 'take one thing at home');
+  v = JSON.parse(LL.outside());
+  const n = v.pack.tiles.length;
+  const key = v.pack.tiles[0].key;
+  v = JSON.parse(LL.transfer('pack', key, null, null, false));
+  assert.equal(v.ok, false, 'drop refused');
+  assert.equal(v.pack.tiles.length, n, 'nothing lost');
+  v = JSON.parse(LL.act('drop', v.pack.tiles[0].id, 1, null));
+  assert.equal(v.pack.tiles.length, n, 'act drop refused too');
+  assert.ok(v.log.some((e) => /nowhere|street/i.test(e.text)), 'a message says why');
+});
