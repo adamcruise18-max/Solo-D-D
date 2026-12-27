@@ -13,6 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 KINDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'physics_kinds.json'), encoding='utf8'))
 HULL_POINTS = 32        # most corners of a stiff object's hull
+ROLL = .01              # rolling friction: a can or a rod stops after a short roll
 MARGIN = .002           # m, Bullet's gap round each shape (UPBGE default 0.04 lifts and tilts small things)
 
 
@@ -106,6 +107,7 @@ class Bake:
         if hasattr(o, 'game'):
             o.game.physics_type = 'STATIC'
             o.game.collision_margin = MARGIN
+            o.game.friction = 1.0       # Bullet multiplies the two: 1 keeps the value of the loose thing
         self.rows.append({'name': name, 'kind': 'fixed', 'pos': list(o.location), 'grid': self.grid(name, o.data)})
 
     def stiff(self, name, o, row, coll):
@@ -121,9 +123,13 @@ class Bake:
             g = b.game
             g.physics_type = 'RIGID_BODY'
             g.use_collision_bounds = True; g.collision_bounds_type = 'CONVEX_HULL'; g.collision_margin = MARGIN
-            g.mass = row['kg']; g.friction = mat['friction']; g.elasticity = mat['bounce']
+            g.mass = row['kg']; g.friction = mat['friction']; g.elasticity = 0
+            g.rolling_friction = ROLL
             g.damping = .05; g.rotation_damping = .2
-        self.rows.append({'name': name, 'kind': 'stiff', 'kg': row['kg'], 'friction': mat['friction'],
+            size = float(min(b.dimensions))     # a fast thin thing must not pass a floor between two steps
+            g.use_ccd_rigid_body = True
+            g.ccd_motion_threshold = size * .4; g.ccd_swept_sphere_radius = size * .3
+        self.rows.append({'name': name, 'kind': 'stiff', 'kg': row['kg'], 'friction': mat['friction'], 'bounce': mat['bounce'],
                           'pos': list(b.location), 'grid': self.grid(name, o.data)})
         return b
 

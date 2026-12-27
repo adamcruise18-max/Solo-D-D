@@ -14,7 +14,7 @@ from devlayout import TEST_DEPTH, WALL
 
 OUT = os.environ.get('LL_QA_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qa-out')
 CY = -WALL - TEST_DEPTH / 2     # middle of the test area
-TIC = 1 / 60
+TIC = float(os.environ.get('LL_QA_TIC') or 1 / 60)     # 0.05 = the same at 20 frames a second
 _s = {'n': 0, 'gen': None, 'wait': 0, 'rep': {'pictures': [], 'step_ms': [], 'errors': []}}
 
 
@@ -104,13 +104,56 @@ def script(scene, phys):
     r['reset_ok'] = all((s.ob.worldPosition - s.start[0]).length < 1.5 for s in p.stiff)
 
 
+def throws(scene, phys):
+    """LL_QA_PART=throws: throw each stiff thing over the empty floor and measure what it does.
+    The report has, for each thing: [bounce (m up again after the first touch), slide (m from the
+    first touch to the end), seconds until it is still, lowest height of its middle]."""
+    look(scene, (0, 3.9), (0, -4, 1.65))
+    yield 2
+    p, eye = phys['p'], scene.objects['Eye']
+    for s in p.stiff:
+        if s.row['name'].startswith('test/'):
+            s.ob.worldPosition.z += 40; s.ob.suspendDynamics()
+    for o in scene.objects:
+        if o.name.startswith('test/') and not o.parent:
+            o.worldPosition = (0, 0, -40)
+    todo = [s for s in p.stiff if not s.row['name'].startswith('test/') and s.row['kg'] <= 25]
+    out = _s['rep']['throws'] = {}
+    for at in range(0, len(todo), 9):
+        batch = todo[at:at + 9]
+        log = {}
+        for k, s in enumerate(batch):
+            s.freeze(False)
+            s.ob.worldPosition = (-8 + 2 * k, CY + 3.2, 1.6)
+            p.held = (s, None)
+            p.throw(eye)
+            log[s] = {'t': None, 'min': 9, 'up': 0, 'at': None, 'still': 0}
+        for i in range(int(5 / TIC)):
+            yield 0
+            for s, l in log.items():
+                q, v = s.ob.worldPosition, s.ob.worldLinearVelocity
+                if l['at'] is None and i > 2 and v.z > l['v'] + .3:
+                    l['at'] = q.copy()
+                l['v'] = v.z
+                l['min'] = min(l['min'], q.z)
+                if l['at'] is not None:
+                    l['up'] = max(l['up'], q.z - l['min'])
+                if v.length > .05 or s.ob.worldAngularVelocity.length > .2:
+                    l['still'] = (i + 1) * TIC
+        for s, l in log.items():
+            q = s.ob.worldPosition
+            out[s.row['name']] = [round(l['up'], 2), round((q - l['at']).xy.length, 2) if l['at'] else None, round(l['still'], 1), round(l['min'], 3)]
+            s.ob.worldPosition, s.ob.worldOrientation = s.start
+            s.ob.worldLinearVelocity = (0, 0, 0); s.ob.worldAngularVelocity = (0, 0, 0)
+
+
 def step(scene, phys):
     if phys['failed']:
         _s['rep']['errors'].append('physics failed, see the log')
         return finish()
     if _s['gen'] is None:
         os.makedirs(OUT, exist_ok=True)
-        _s['gen'] = script(scene, phys)
+        _s['gen'] = (throws if os.environ.get('LL_QA_PART') == 'throws' else script)(scene, phys)
         _s['only'] = [x for x in os.environ.get('LL_QA_ONLY', '').split(',') if x]
         _s['t'] = time.time()
         bge.logic.setUseExternalClock(True)     # one tick is 1/60 s here, also when a tick is slow
