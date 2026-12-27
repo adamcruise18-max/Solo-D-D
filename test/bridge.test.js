@@ -54,3 +54,28 @@ test('rules bundle: move a tile in the pack and drag between grids', () => {
   v = JSON.parse(LL.transfer('pack', p.key, null, null, false));
   assert.ok(v.ok);
 });
+
+test('rules bundle: outside() and leave() put the player on the street, not at home (QA B2/B3)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  let v = JSON.parse(LL.newGame(42));
+  assert.equal(v.location.kind, 'home');
+  v = JSON.parse(LL.outside());
+  assert.equal(v.location.kind, 'street', 'start of the game on the street');
+  assert.equal(v.here.tiles.length, 0, 'home storage does not open on the street');
+  // home door, then out again
+  JSON.parse(LL.door(JSON.stringify({ id: 'h', kind: 0, home: true })));
+  assert.equal(JSON.parse(LL.view()).location.kind, 'home');
+  JSON.parse(LL.leave());
+  assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave home: street');
+  // a house entered from the street, then out
+  const r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St' })));
+  assert.equal(r.inside, true);
+  JSON.parse(LL.leave());
+  assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave house: street');
+  // a save on the street loads on the street
+  v = JSON.parse(LL.load(LL.save()));
+  assert.equal(v.location.kind, 'street');
+});
