@@ -5896,6 +5896,12 @@
     }
     return { size: plan.size, boxes: out2 };
   }
+  var KEEPS = /* @__PURE__ */ new Set(["home", "house", "place"]);
+  function noDrop() {
+    if (KEEPS.has(state.location.kind)) return false;
+    log(state, "There is nowhere safe to put things down on the street. Keep it in your pack.");
+    return true;
+  }
   var LL = {
     setPlaces(src) {
       const win = {};
@@ -5910,6 +5916,7 @@
     },
     act(kind, a, b, c) {
       need();
+      if (kind === "drop" && noDrop()) return out(view());
       perform(state, kind, a ?? void 0, b ?? void 0, c ?? void 0);
       return out(view());
     },
@@ -5990,6 +5997,7 @@
       need();
       const t = layoutOf(from).tiles.find((e) => e.key === key);
       if (!t) return out({ ok: false, ...view() });
+      if (from === "pack" && noDrop()) return out({ ok: false, ...view() });
       const to = other(from);
       const before = new Set(layoutOf(to).tiles.filter((e) => e.id === t.id).map((e) => e.key));
       perform(state, from === "pack" ? "drop" : "take", t.id, t.q);

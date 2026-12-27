@@ -1,7 +1,7 @@
 // Rules API for the UPBGE game (game/README.md). No browser or Node code: the bundle
 // (game/rules.js) runs in QuickJS inside UPBGE's Python. Every call takes and returns JSON
 // text, so the Python side passes strings only.
-import { newGame as makeGame, formatClock, formatDate } from '../engine/state.js';
+import { newGame as makeGame, formatClock, formatDate, log } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
 import { enterStreet } from '../engine/streetwalk.js';
@@ -104,10 +104,18 @@ function roomBoxes(plan) {
   return { size: plan.size, boxes: out };
 }
 
+// Only home, houses and places keep what you put down. Elsewhere (the street) a drop would lose it.
+const KEEPS = new Set(['home', 'house', 'place']);
+function noDrop() {
+  if (KEEPS.has(state.location.kind)) return false;
+  log(state, 'There is nowhere safe to put things down on the street. Keep it in your pack.');
+  return true;
+}
+
 const LL = {
   setPlaces(src) { const win = {}; new Function('window', src)(win); setPlaces(win.LL_PLACES || []); return out((win.LL_PLACES || []).length); },
   newGame(seed) { state = makeGame(Number(seed)); gridPos = { pack: {}, here: {} }; return out(view()); },
-  act(kind, a, b, c) { need(); perform(state, kind, a ?? undefined, b ?? undefined, c ?? undefined); return out(view()); },
+  act(kind, a, b, c) { need(); if (kind === 'drop' && noDrop()) return out(view()); perform(state, kind, a ?? undefined, b ?? undefined, c ?? undefined); return out(view()); },
   advance(minutes) { need(); if (!state.dead) advanceTime(state, Number(minutes)); return out(view()); },
   view() { return out(view()); },
   // A street door: d = {id, kind, street, place, home}. Houses use the web game's rules.
@@ -159,6 +167,7 @@ const LL = {
     need();
     const t = layoutOf(from).tiles.find((e) => e.key === key);
     if (!t) return out({ ok: false, ...view() });
+    if (from === 'pack' && noDrop()) return out({ ok: false, ...view() });
     const to = other(from);
     const before = new Set(layoutOf(to).tiles.filter((e) => e.id === t.id).map((e) => e.key));
     perform(state, from === 'pack' ? 'drop' : 'take', t.id, t.q);
