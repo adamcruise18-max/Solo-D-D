@@ -76,9 +76,18 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
               for t in ([line] if est_width(line, size) <= room else _wrap(line, size, room))]
     lines += [(t, PROMPT_COL) for t in plines]
     if lines:
-        y = int(height * 0.72) - len(lines) * int(size * 1.4)
-        top = y
         widest = max(est_width(t, size) for t, _ in lines)
+        x0, x1 = (width - widest) // 2 - pad, (width + widest) // 2 + pad
+        bottom = int(height * 0.72)
+        if x0 < panel_l[0] + panel_l[2]:  # it would cover the needs panel
+            bottom = min(bottom, panel_l[1] - half)
+        limit = panel_r[1] + panel_r[3] + half if x1 > panel_r[0] else half  # and the clock panel
+        step = int(size * 1.4)
+        while len(lines) > max(1, len(plines)) and bottom - len(lines) * step < limit:
+            lines.pop(0)  # small window: drop the oldest message lines, keep the choices
+        widest = max(est_width(t, size) for t, _ in lines)
+        y = max(half, bottom - len(lines) * step)
+        top = y
         for t, col in lines:
             centre.append((y, t, size, col))
             y += int(size * 1.4)

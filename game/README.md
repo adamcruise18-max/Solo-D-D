@@ -191,6 +191,18 @@ and `game/look.py` (render look thread). `game/homeblock.py` `Plugins` loads the
 - A missing module or function is skipped. If one raises, the error is printed once and that
   module is off for the rest of the run, so the game goes on.
 
+## Sound (2026-12-27, `design/sound.md`)
+`game/sound.py` is a plug-in that plays the files of `game/sounds/` with `aud` (part of UPBGE): steps on
+concrete, grass, wood, carpet and snow, doors, rain, wind, and a room tone. Keep the folder `game/sounds/`
+next to the `.py` files when you copy the game.
+- `main.py` calls `tick(scene, view, _inside, paused)` each tick. `_plugins.call('event', name)` plays a
+  sound for something the player does: add the name to `EVENTS` in `soundmath.py`. The home actions have
+  sounds, but not the generator and the dog (`SILENT`). The fire sounds while `view()['fire']` (hours left) is more than 0.
+- Loudness: `GAIN` (steps, doors) and `levels()` (rain, wind, room) in `game/soundmath.py`.
+- `LL_VOLUME=0.5` sets the loudness. `LL_PLUGINS=sky,look` turns the sound off.
+- Files: `tools/sound/make_sounds.py` makes them. Only CC0 sounds or our own (`game/sounds/LICENSE.md`).
+- Tests: `python game/test_sound.py`. `tools/sound/qa_sound.sh` plays the real game and records the sound.
+
 ## Home block (Adam 2026-12-22, design/home-block-plan.md)
 `make_blend.py` calls `build_homeblock.build()`: ground textures, old houses and lot props cut
 (`build_ground.py`), the 44 DNA house shells with materials and yards (`tools/outdoor/yard_build.py`
@@ -217,7 +229,7 @@ Pictures from fixed cameras: `tools/look/README.md`.
 ## Home actions and the message log (QA step 2)
 
 - At home, the prompt lists the rules actions of the room you stand in (`view()['actions']`,
-  only the enabled ones). Keys 1 to 4 do them. The rooms and their actions are data:
+  only the enabled ones). Keys 1 to 9 do them. The rooms and their actions are data:
   `game/interiors/home_actions.json`; the code is `game/homeacts.py` (pure, `game/test_homeacts.py`).
   Sleep is a full night (8 h). Each action also calls `Plugins.call('event', id)` for sounds.
 - J shows the last 6 lines of the message log; J again closes it.

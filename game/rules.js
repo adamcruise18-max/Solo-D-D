@@ -6197,6 +6197,8 @@
       risks: risks(state),
       location: { ...state.location, label: locationLabel(state) },
       weather: state.weather || null,
+      fire: state.home.fireHours || 0,
+      // hours the fire at home still burns (sound, light)
       pack: { ...grid(gridBag(state), cols, rows, gridPos.pack), ...packUse(state) },
       here: grid(here, GRID_COLS, hereRows, gridPos.here),
       uses: Object.fromEntries([...ids].map((id) => [id, itemUses(state, id)])),

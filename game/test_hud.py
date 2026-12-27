@@ -56,3 +56,19 @@ L = layout(v, 1280, 720, prompt='E  ' + long)
 assert len(L['centre']) > 1 and all(est_width(t, s) <= 1280 - 40 for _, t, s, _ in L['centre']), L['centre']
 assert all(col == PROMPT_COL for _, _, _, col in L['centre']), 'a wrapped prompt keeps its colour'
 print('wrap ok')
+
+# QA review of PR 118: the prompt panel must not cover the needs panel (home actions list)
+long = '\n'.join('%d  Collect tap water (2 gal, unsafe) and more text' % i for i in range(1, 7))
+for W, H in ((640, 360), (1280, 720), (1920, 1080)):
+    L = layout(v, W, H, prompt=long, message=['You cook a hot meal.'])
+    panels = [r for r in L['rects'] if r[4] == PANEL]
+    left, centre = panels[1], panels[-1]
+    def cut(a, b):
+        return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+    assert not cut(left, centre), (W, H, left, centre)
+    assert not cut(panels[0], centre) or W < 1000, ('clock panel', W, H)
+    assert centre[1] >= 0, 'panel on screen'
+print('prompt clear of the needs ok')
+L = layout(v, 320, 240, message=['A long message line that wraps more than once on a tiny window.'] * 3)
+assert L['centre'], 'a tiny window keeps at least one message line'
+print('tiny window ok')
