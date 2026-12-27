@@ -1,0 +1,25 @@
+{
+ "errors": [],
+ "houses": [],
+ "fps": [],
+ "look": "auto",
+ "plugins": [
+  "look",
+  "sky",
+  "sound"
+ ],
+ "size": [
+  960,
+  540
+ ],
+ "locked_done": {
+  "door": "d575823cf9ed",
+  "kick": 35,
+  "inside": true
+ },
+ "light": {
+  "has": true,
+  "on": true,
+  "hours": 10
+ }
+}

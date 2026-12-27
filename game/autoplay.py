@@ -291,6 +291,7 @@ def step(m, sc):
             if arg not in m._locked:
                 return
             rep['locked_done'] = {'door': arg, 'kick': m._locked[arg]}
+            s['z'] = _at_door(m, sc, _door(m, arg), 1.5)  # near enough for the door prompt
             g = s['plan']
             i = s['i']
             g[i:i] = [('wait', 5), ('shot', 'locked_door'), ('force', arg), ('wait', 5), ('shot', 'climbed_in'),
