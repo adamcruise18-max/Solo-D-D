@@ -45,9 +45,9 @@ jobs:
       - name: Bundle is fresh (pull requests)
         if: github.event_name == 'pull_request'
         run: |
-          git diff --stat -- docs/game.js docs/inside3d.js docs/devtools.js docs/world.js
-          if ! git diff --quiet -- docs/game.js docs/inside3d.js docs/devtools.js docs/world.js; then
-            echo "::error::docs/game.js, docs/inside3d.js, docs/devtools.js or docs/world.js differ from a fresh build. Run npm run build and commit the result."
+          git diff --stat -- docs/game.js docs/inside3d.js docs/devtools.js docs/world.js game/rules.js game/places.js
+          if ! git diff --quiet -- docs/game.js docs/inside3d.js docs/devtools.js docs/world.js game/rules.js game/places.js; then
+            echo "::error::docs/game.js, docs/inside3d.js, docs/devtools.js, docs/world.js, game/rules.js or game/places.js differ from a fresh build. Run npm run build and commit the result."
             exit 1
           fi
 
@@ -67,3 +67,28 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
           retention-days: 14
+
+  # The Blender game's Python tests (game/test_*.py). They need no Blender: only numpy
+  # and QuickJS, which runs game/rules.js. 3.11 is the Python inside UPBGE 0.50.
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install
+        run: pip install numpy quickjs
+
+      - name: Python tests
+        run: |
+          failed=0
+          for t in game/test_*.py; do
+            echo "::group::$t"
+            python "$t" || { echo "::error file=$t::$t failed"; failed=1; }
+            echo "::endgroup::"
+          done
+          exit $failed
