@@ -97,7 +97,7 @@ def _plan(m, sc):
     if os.environ.get('LL_AUTOPLAY') == 'menu':
         return [('wait', 60), ('shot', 'menu_street'), ('key', 'esc'), ('wait', 5), ('shot', 'menu_pause'),
                 ('key', 'q'), ('wait', 5), ('shot', 'menu_quit'), ('key', 'n'), ('key', 'esc'), ('wait', 5),
-                ('die', None), ('wait', 5), ('shot', 'menu_dead'), ('key', 'n'), ('wait', 20),
+                ('die', None), ('wait', 5), ('dead_save', None), ('shot', 'menu_dead'), ('key', 'n'), ('wait', 20),
                 ('shot', 'menu_new_game'), ('check_menu', None), ('end', None)]
     P = [('wait', 90), ('fps', 'start'), ('shot', 'outside_home')]
     if os.environ.get('LL_AUTOPLAY') == 'resume':
@@ -192,6 +192,8 @@ def step(m, sc):
             g = json.loads(m._rules.save())
             g['game']['dead'] = {'cause': 'hypothermia', 'time': g['game']['time'], 'days': 3}
             m._view = m._rules.load(json.dumps(g))
+        elif act == 'dead_save':  # a dead player must not be saved (QA review)
+            rep['dead_saved'] = m.save()
         elif act == 'check_menu':
             from ui import menu
             v = m._rules.view()

@@ -9,7 +9,7 @@ TITLE, TEXT, KEY = 'title', 'text', 'key'
 
 class Menu:
     def __init__(self):
-        self.state = None   # None, 'pause', 'quit' or 'dead'
+        self.state = None   # None, 'pause', 'quit', 'new' or 'dead'
         self.dead = None
 
     def is_open(self):
@@ -37,6 +37,15 @@ class Menu:
                 return 'save'
             if k == 'q':
                 self.state = 'quit'
+            if k == 'n':
+                self.state = 'new'
+            return None
+        if s == 'new':
+            if k == 'y':
+                self.state = None
+                return 'new'
+            if k in ('n', 'esc'):
+                self.state = 'pause'
             return None
         if s == 'quit':
             if k == 'y':
@@ -52,7 +61,10 @@ class Menu:
         """[(text, kind)] from the top, kind TITLE, TEXT or KEY."""
         if self.state == 'pause':
             return [('Paused', TITLE), ('Time stops while this is open.', TEXT),
-                    ('Esc  Back to the game', KEY), ('S  Save now', KEY), ('Q  Quit', KEY)]
+                    ('Esc  Back to the game', KEY), ('S  Save now', KEY), ('N  New game', KEY), ('Q  Quit', KEY)]
+        if self.state == 'new':
+            return [('Start a new game?', TITLE), ('This game ends. Your saves stay on disk.', TEXT),
+                    ('Y  New game', KEY), ('N  Back', KEY)]
         if self.state == 'quit':
             return [('Quit the game?', TITLE), ('The game saves before it closes.', TEXT),
                     ('Y  Save and quit', KEY), ('N  Back', KEY)]

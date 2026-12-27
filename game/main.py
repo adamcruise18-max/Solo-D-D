@@ -53,7 +53,7 @@ def frame(cont):
     if _rules is None:
         _plugins = Plugins()
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
-        if savefile.read(SAVE, _rules.load) is None:  # no save, or all damaged (QA B8)
+        if savefile.read(SAVE, _load_alive) is None:  # no save, or all damaged (QA B8)
             _rules.new_game(int(time.time()) % (2 ** 31))
         _last = time.perf_counter()
         v = _view = _rules.view()
@@ -73,7 +73,7 @@ def frame(cont):
         _resume_inside(v)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
-    _menu_action(menu.frame(_view.get('dead')))
+    _menu_action(menu.frame(_view.get('dead'), inventory.is_open()))
     paused = menu.is_open()
     if paused:
         dt = 0.0  # time stops in the menus and on the death screen
@@ -82,7 +82,7 @@ def frame(cont):
     _moved['s'] += dt
     if _carry >= 1.0:
         whole = int(_carry); _carry -= whole
-        _view = _rules.advance(whole, activity(_moved['m'], _moved['s'], inside=bool(_inside)))
+        _view = _rules.advance(whole, activity(_moved['m'], _moved['s'], inside=bool(_inside)), _moved['m'])
         _moved['m'] = _moved['s'] = 0.0
     was_open = inventory.is_open()
     ui_open = paused or inventory.frame(_rules)
@@ -141,7 +141,7 @@ def _restart(new):
     """Death screen: a new game, or the last save, from the start spot (or that save's house)."""
     global _view, _carry
     sc = bge.logic.getCurrentScene()
-    if not new and savefile.read(SAVE, _rules.load) is None:
+    if not new and savefile.read(SAVE, _load_alive) is None:
         _say(['There is no save to load.'])
         return
     if _inside:
@@ -155,8 +155,19 @@ def _restart(new):
     _view = _rules.view()
 
 
+def _load_alive(text):
+    """Load a save; a save with a dead player counts as damaged, so an older one loads."""
+    v = _rules.load(text)
+    if v.get('dead'):
+        raise ValueError('the player is dead in this save')
+    return v
+
+
 def save(path=None):
-    """Save the game (game/savefile.py: new file, then swap; the last 3 are kept)."""
+    """Save the game (game/savefile.py: new file, then swap; the last 3 are kept).
+    A dead player is not saved: "Load the last save" must give a living one."""
+    if _rules.view().get('dead'):
+        return False
     try:
         savefile.write(path or SAVE, _rules.save())
         return True

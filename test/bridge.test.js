@@ -114,3 +114,18 @@ test('rules bundle: no drop on the street, the item stays in the pack (QA review
   assert.equal(v.pack.tiles.length, n, 'act drop refused too');
   assert.ok(v.log.some((e) => /nowhere|street/i.test(e.text)), 'a message says why');
 });
+
+test('rules bundle: advance() adds the metres walked to stats.miles (QA review)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  LL.newGame(42);
+  LL.outside();
+  const miles = () => JSON.parse(LL.save()).game.stats.miles;
+  const m0 = miles();
+  LL.advance(3, 'walk', 1609.344);
+  assert.ok(Math.abs(miles() - m0 - 1) < 1e-9, 'one mile');
+  LL.advance(1, 'walk', -5); LL.advance(1, 'walk', 'x'); LL.advance(1, 'walk', 1e9);
+  assert.ok(Math.abs(miles() - m0 - 1) < 1e-9, 'bad or huge numbers are not counted');
+});

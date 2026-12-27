@@ -33,13 +33,15 @@ def _draw():
     gpu.state.blend_set('NONE')
 
 
-def frame(dead):
+def frame(dead, inventory_open=False):
     """Once per logic tick. Returns the action for main.py (menumodel.Menu.key) or None."""
     menu.update(dead)
     kb = bge.logic.keyboard.inputs
     act = None
     for name, ev in _KEYS.items():
         if kb[getattr(bge.events, ev)].activated:
+            if name == 'esc' and inventory_open and not menu.is_open():
+                break  # Esc closes the inventory first (game/ui/inventory.py)
             act = menu.key(name) or act
             break
     sc = bge.logic.getCurrentScene()

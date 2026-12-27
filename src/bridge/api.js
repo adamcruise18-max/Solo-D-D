@@ -118,8 +118,16 @@ const LL = {
   setPlaces(src) { const win = {}; new Function('window', src)(win); setPlaces(win.LL_PLACES || []); return out((win.LL_PLACES || []).length); },
   newGame(seed) { state = makeGame(Number(seed)); gridPos = { pack: {}, here: {} }; return out(view()); },
   act(kind, a, b, c) { need(); if (kind === 'drop' && noDrop()) return out(view()); perform(state, kind, a ?? undefined, b ?? undefined, c ?? undefined); return out(view()); },
-  // mode: what the player did in that time (game/movemath.py activity): rest, walk, work or heavy (run).
-  advance(minutes, mode) { need(); if (!state.dead) advanceTime(state, Number(minutes), CLOCK_MODES.has(mode) ? mode : 'rest'); return out(view()); },
+  // mode: what the player did in that time (game/movemath.py activity): rest, walk, work or heavy (run);
+  // metres: walked in that time; counts in stats.miles (no more than a fast run: 10 m/s).
+  advance(minutes, mode, metres) {
+    need();
+    if (state.dead) return out(view());
+    const n = Number(minutes), m = Number(metres);
+    if (Number.isFinite(m) && m > 0 && m <= n * 600) state.stats.miles += m / 1609.344;
+    advanceTime(state, n, CLOCK_MODES.has(mode) ? mode : 'rest');
+    return out(view());
+  },
   view() { return out(view()); },
   // A street door: d = {id, kind, street, place, home}. Houses use the web game's rules.
   door(json) {

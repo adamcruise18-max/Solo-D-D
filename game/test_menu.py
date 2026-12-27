@@ -35,3 +35,12 @@ assert m.state is None, 'alive again: screen closes'
 m = Menu(); m.key('esc'); m.update({'cause': 'starvation', 'days': 9})
 assert m.state == 'dead'
 print('menu ok')
+
+# review: a living player can start a new game from the pause menu (asks first)
+m = Menu(); m.key('esc')
+assert m.key('n') is None and m.state == 'new'
+assert any('new game' in t.lower() for t, _ in m.lines())
+assert m.key('n') is None and m.state == 'pause', 'N: back'
+m.key('n')
+assert m.key('y') == 'new' and m.state is None
+print('menu new game ok')
