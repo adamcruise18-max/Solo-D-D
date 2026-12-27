@@ -12,21 +12,29 @@ The links of one group never share a point, so numpy can solve each group in one
 import itertools
 import numpy as np
 
+from softcore import lib
+
 STEP = 1 / 30           # seconds for each solver step
-SUBSTEPS = 5
+SUBSTEPS = 5            # with numpy
+SUBSTEPS_C = 12         # with the C part: small steps make cloth firm and keep its layers apart
+NONE = np.zeros((1, 4), np.int32)
+NO_GRID = np.zeros((1, 4), np.float32)
 EPS = np.float32(1e-9)
 NEAR = 1.6              # look for close points this much farther than they may touch
 GRAVITY = 9.81
 DRAG = 0.8              # speed lost per second (air and cloth friction inside)
 AIR = 0.9               # air drag on the flat side of a sheet, 1/m (a blanket falls at about 3 m/s)
-CALM = 0.35             # part of a sheet point's speed that comes from its neighbours (no crumpling)
-HAND_SPEED = 1.2        # m/s, how fast the hand lifts cloth
+CALM = 0.15             # part of a sheet point's speed that comes from its neighbours (no crumpling)
+HAND_SPEED = 1.8        # m/s, how fast the hand lifts cloth
 ARM_LAG = 0.8           # m, a hand that is farther behind than this goes faster
 PINCH = 0.3             # the hand closes the held cloth to this part of its width
 MAX_SPEED = 8.0         # m/s, for each point
 SLEEP_SPEED = 0.045     # m/s, mean speed of a still body
 SLEEP_TIME = 0.6        # seconds still before sleep
 SKIN = 0.012            # cloth stays this far from a solid surface
+LAYER = 0.02            # m between the middles of two layers of cloth
+LAYER_RUB = 0.3         # friction of cloth on cloth
+LAYER_OPEN = 0.002      # m for each substep: how fast an old overlap opens
 PUSH_KEEP = 0.002       # a push out of a solid deeper than this (m) adds no speed
 PUSH_KEEP_SHEET = 0.006 # the same for a sheet (a small value stretches it at sharp edges)
 HEFT = 6.0              # cloth points push a solid as if they were this much heavier (firmness)
@@ -122,6 +130,9 @@ class Box(Collider):
         d = np.where(far, l, a.max(1))
         return d, n * np.where(p < 0, -1.0, 1.0)
 
+    def raw(self):
+        return 0, np.array([*self.c, *self.h], np.float32), NONE[0], NO_GRID
+
 
 class Ball(Collider):
     def __init__(self, r, mass=None):
@@ -131,6 +142,9 @@ class Ball(Collider):
     def sample(self, q):
         l = np.sqrt((q * q).sum(1)) + 1e-9
         return l - self.r, q / l[:, None]
+
+    def raw(self):
+        return 1, np.array([self.r, 0, 0], np.float32), NONE[0], NO_GRID
 
 
 class Capsule(Collider):
@@ -144,6 +158,9 @@ class Capsule(Collider):
         p[:, 2] -= np.clip(q[:, 2], self.a, self.b)
         l = np.sqrt((p * p).sum(1)) + 1e-9
         return l - self.r, p / l[:, None]
+
+    def raw(self):
+        return 1, np.array([self.r, self.a, self.b], np.float32), NONE[0], NO_GRID
 
 
 class Grid(Collider):
@@ -174,6 +191,9 @@ class Grid(Collider):
             d[ok] = v[:, 0]; nrm[ok] = v[:, 1:] / l[:, None]
         return d, nrm
 
+    def raw(self):
+        return 2, np.array([*self.origin, self.cell], np.float32), np.array(self.n, np.int32), self.data
+
 
 def box_grid(half, cell, mass=None):
     """Distance grid of a box (tests)."""
@@ -187,6 +207,12 @@ def box_grid(half, cell, mass=None):
 
 # ---------- bodies ----------
 
+def finer(k):
+    """A stiffness k (0 to 1) for SUBSTEPS, changed for SUBSTEPS_C: the cloth feels the same."""
+    r = (SUBSTEPS / SUBSTEPS_C) ** 2
+    return r * k / (1 - (1 - r) * k)
+
+
 class Body:
     """Points in rows of dims[0] x dims[1] x dims[2]; rest is the shape at rest, centre at 0."""
     def __init__(self, rest, dims, spacing, mass, links, shape, radius, gap, self_hit, pinned):
@@ -194,6 +220,7 @@ class Body:
         self.rest, self.dims, self.spacing = rest, dims, spacing
         self.links = links              # list of groups: (i, j, length, k stretch, k squeeze)
         self.shape = shape * shape * 0.5
+        self.pull = finer(self.shape)
         self.firm = shape * FIRM
         self.radius = radius            # distance to solids
         self.gap = gap                  # half distance to points of cloth
@@ -345,10 +372,12 @@ class World:
         near = lambda b, l, h: bool((lo[b] < h).all() and (hi[b] > l).all())
         busy = [b for b in self.bodies if not b.asleep and b.speed > .06]
         solid = [c for c in self.colliders if c.moved > .001]
-        for b in self.bodies:
-            if b.asleep and (b.hold or any(near(b, c.wlo, c.whi) for c in solid)
-                             or any(near(b, lo[a], hi[a]) for a in busy)):
-                b.wake()
+        todo = busy + [b for b in self.bodies if b.asleep and (b.hold or any(near(b, c.wlo, c.whi) for c in solid))]
+        while todo:     # a thing that wakes also wakes what lies on it or under it, in the same step
+            a = todo.pop()
+            if a.asleep:
+                a.wake()
+            todo += [b for b in self.bodies if b.asleep and b not in todo and near(b, lo[a], hi[a])]
         return lo, hi, near
 
     def _gather(self, awake):
@@ -379,9 +408,36 @@ class World:
         self.rest = np.concatenate([b.rest for b in awake])
         self.radius = cat(lambda b: b.radius).astype(np.float32)
         self.keep = cat(lambda b: PUSH_KEEP_SHEET if b.self_hit else PUSH_KEEP).astype(np.float32)
-        self.M = np.where(self.W0 > 0, 1 / np.maximum(self.W0, 1e-9), 0)
+        self.M = np.where(self.W0 > 0, 1 / np.maximum(self.W0, 1e-9), 0).astype(np.float32)
+        self._flat(awake)
         self.groups = [tuple(np.concatenate(c) for c in zip(*[g for g in row if g is not None]))
                        for row in itertools.zip_longest(*parts)]
+
+    def _flat(self, awake):
+        """The same links in one row, and the points, faces and edges of all sheets, for the C part."""
+        self.sheet = None
+        if not lib:
+            return
+        rows = [(i + b.at, j + b.at, L, finer(s), finer(q)) for b in awake for i, j, L, s, q in b.links]
+        self.row = [np.ascontiguousarray(np.concatenate(c), t) for c, t in zip(zip(*rows), (np.int32, np.int32, np.float32, np.float32, np.float32))]
+        P, T, E = [], [], []
+        for b in awake:
+            if b.self_hit:
+                g = np.arange(len(b.x)).reshape(b.dims[:2]) + b.at
+                q = b.quads + b.at
+                P.append(g.ravel()); T += [q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
+                E += [np.stack([g[:-1].ravel(), g[1:].ravel()], 1), np.stack([g[:, :-1].ravel(), g[:, 1:].ravel()], 1)]
+        if P:
+            self.sheet = [np.ascontiguousarray(np.concatenate(a), np.int32) for a in (P, T, E)]
+            self.room = 60 * len(self.sheet[0])
+            self.near_p, self.near_e = np.empty((self.room, 4), np.int32), np.empty((self.room, 4), np.int32)
+
+    def _layers(self):
+        """Pairs of cloth parts that can touch in this step: (point, face) and (edge, edge)."""
+        P, T, E = self.sheet
+        n = np.zeros(2, np.int32)
+        lib.ll_near(self.X, self.V, P, len(P), T, len(T), E, len(E), LAYER, STEP, self.near_p, self.near_e, self.room, n)
+        return int(n[0]), int(n[1])
 
     def _pairs(self, awake):
         """Points of cloth that are close to other cloth: (i, j, least distance, share). One
@@ -406,6 +462,8 @@ class World:
         i, j = np.concatenate(I), np.concatenate(J)
         same = own[i] == own[j]
         m = ~same | self.self_hit[i]
+        if lib:
+            m &= ~(self.self_hit[i] & self.self_hit[j])     # sheets: _layers
         i, j, same = i[m], j[m], same[m]
         d = X[i] - X[j]
         least = np.where(same, self.self_gap[i], gap[i] + gap[j])
@@ -451,7 +509,8 @@ class World:
         self.solved += 1
         self._gather(awake)
         X, V = self.X, self.V
-        h = STEP / SUBSTEPS
+        self.sub = SUBSTEPS_C if lib else SUBSTEPS
+        h = STEP / self.sub
         W = self.W0
         held = [(b.at + i, p) for b in awake for i, p in b.hold.items()]
         if held:
@@ -484,42 +543,49 @@ class World:
                 quads = np.concatenate([b.quads + b.at for b in bs])
                 hit = np.zeros(len(X), bool); hit[pts] = True
                 quads = quads[hit[quads].any(1)]
-            solids.append((c, bs, pts, quads))
+            solids.append((c, bs, pts.astype(np.int32), None if quads is None else np.ascontiguousarray(quads, np.int32)))
         if self._near is None or self.solved % 2 == 0:      # new neighbours at 15 Hz
             self._near = (self._pairs(awake),)
         pairs = self._near[0]
         solids.sort(key=lambda s: s[0].flat)        # the floor comes last: nothing pushes cloth through it
         cores = [(b, np.concatenate([np.arange(a.at, a.at + len(a.x)) for a in o]))
                  for b in awake if b.core for o in [[a for a in awake if a is not b and near(a, lo[b], hi[b])]] if o]
+        touch = self._layers() if self.sheet else (0, 0)
+        W = W.astype(np.float32)
         begin = X.copy()
         free = (W > 0)[:, None]
         drag = max(0.0, 1 - DRAG * h)
-        for s in range(SUBSTEPS):
+        for s in range(self.sub):
             V *= drag
             V[:, 2] -= GRAVITY * h
             V *= free
             old = X.copy()
             X += V * h
             if held:
-                X[hx] = start + (goal - start) * ((s + 1) / SUBSTEPS)
+                X[hx] = start + (goal - start) * ((s + 1) / self.sub)
             for b in awake:
                 if b.shape:
                     self._match(b)
-            for i, j, L, ks, kc, wi, wj, ww in links:
-                a, b = X.take(i, 0), X.take(j, 0)
-                d = b - a
-                l = np.sqrt(np.einsum('ij,ij->i', d, d)) + EPS
-                e = l - L
-                d *= (e * np.where(e > 0, ks, kc) / (l * ww))[:, None]
-                X[i] = a + d * wi
-                X[j] = b - d * wj
+            if lib:
+                lib.ll_links(X, W, len(self.row[0]), *self.row)
+            else:
+                for i, j, L, ks, kc, wi, wj, ww in links:
+                    a, b = X.take(i, 0), X.take(j, 0)
+                    d = b - a
+                    l = np.sqrt(np.einsum('ij,ij->i', d, d)) + EPS
+                    e = l - L
+                    d *= (e * np.where(e > 0, ks, kc) / (l * ww))[:, None]
+                    X[i] = a + d * wi
+                    X[j] = b - d * wj
             if pairs:
                 self._push_pairs(pairs, W, old)
             for b, pts in cores:
                 self._push_core(b, pts, W, old)
-            t = (s + 1) / SUBSTEPS
+            t = (s + 1) / self.sub
             for c, bs, pts, quads in solids:
-                self._collide(c, bs, pts, quads if s % 2 == 0 else None, W, old, h, t)
+                self._collide(c, bs, pts, quads if s % 2 == 0 or lib else None, W, old, h, t)
+            if touch != (0, 0):
+                lib.ll_layers(X, old, W, self.near_p, touch[0], self.near_e, touch[1], LAYER, LAYER_RUB, LAYER_OPEN)
             V[:] = (X - old) / h
             sp = np.sqrt((V * V).sum(1))
             fast = sp > MAX_SPEED
@@ -570,6 +636,11 @@ class World:
 
     def _match(self, b):
         """Pull a body to its rest shape, turned and moved to fit (shape matching)."""
+        if lib:
+            F = np.ascontiguousarray(b.frame, np.float32)
+            lib.ll_match(b.x, b.rest, b.w, len(b.x), b.pull, F)
+            b.frame = F.astype(float)
+            return
         c = b.x.mean(0)
         A = (b.x - c).T @ b.rest
         U, _, Vt = np.linalg.svd(A)
@@ -619,10 +690,29 @@ class World:
         old[i] += push * share * .8         # most of this push adds no speed, or the two would hop
         old[b.at:b.at + len(b.x)] -= back * .8
 
+    def _solid(self, c, bs, pts, quads, W, old, h, t):
+        """_collide in C."""
+        f = lambda a: np.ascontiguousarray(a, np.float32)
+        at = c.old + (c.pos - c.old) * t
+        kind, s, n, data = c.raw()
+        imp = np.zeros(3, np.float32); hit = np.zeros(len(self.X), np.uint8)
+        lib.ll_solid(kind, s, n, data, f(at), f(c.rot), f((c.pos - c.old) / self.sub), f(c.wlo - c.pos + at - .03),
+                     f(c.whi - c.pos + at + .03), c.friction, c.flat, c.mass is not None, self.X, old, W, self.M, self.radius,
+                     self.keep, pts, len(pts), quads if quads is not None else NONE, 0 if quads is None else len(quads), MAX_PUSH, imp, hit)
+        if c.mass is not None and hit.any():
+            c.impulse += imp * (HEFT / h)
+            c.touch = True
+            for b in bs:
+                if c not in b.touching and hit[b.at:b.at + len(b.x)].any():
+                    b.touching.add(c)
+                    c.soft += b.mass if b.shape > 1e-3 else 0
+
     def _collide(self, c, bs, pts, quads, W, old, h, t):
+        if lib:
+            return self._solid(c, bs, pts, quads, W, old, h, t)
         X, R = self.X, self.radius
         at = c.old + (c.pos - c.old) * t
-        go = ((c.pos - c.old) / SUBSTEPS).astype(np.float32)
+        go = ((c.pos - c.old) / self.sub).astype(np.float32)
         lo, hi = c.wlo - c.pos + at - .03, c.whi - c.pos + at + .03
         for four in (False, True):      # the points, then the middle of each face
             if four:

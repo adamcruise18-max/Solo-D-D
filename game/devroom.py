@@ -69,7 +69,8 @@ def physics(scene):
         p.frame(scene, eye, dt)
         _phys['line'] = 'E drop   Left click throw' if p.held else 'E take   R put all back   Test area: behind the start point'
         if _phys['speed']:
-            _phys['line'] = '%.0f fps   cloth step %.1f ms   %d soft things move   ' % (1 / max(_phys['dt'], 1e-3), p.ms if p.awake() else 0, p.awake()) + _phys['line']
+            from softcore import lib
+            _phys['line'] = '%.0f fps   cloth step %.1f ms (%s solver)   %d soft things move   ' % (1 / max(_phys['dt'], 1e-3), p.ms if p.awake() else 0, 'fast' if lib else 'slow', p.awake()) + _phys['line']
     except Exception:
         import traceback
         traceback.print_exc()

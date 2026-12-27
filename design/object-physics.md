@@ -36,6 +36,20 @@ follows them. An open sheet has its own mesh.
 - `softmath.py` has no `bge` and no `bpy`. The same input gives the same result.
 - This is a picture and feel system. It does not change saves or game rules.
 
+## Changes after Adam's test (2026-12-26)
+
+- Stiff things do not bounce like rubber. `Stiff.settle` limits the speed up after a hit (`HOP`, and
+  `bounce` of the material) and slows a thing that slides or spins on a solid.
+- Bullet multiplies the friction of the two things. Fixed things have friction 1, so the value in
+  `physics_kinds.json` is the real one.
+- Thin things do not pass the floor: solid boxes, swept collision, and a last check (`Stiff._net`).
+- The hands (`game/hands.py`): a small thing is in the right hand, a long thing points forward, and a
+  big thing is in both hands, low and upright. `hold` in `physics_kinds.json` gives the forward axis
+  and the up axis (`"x y"`) when the size does not show them.
+- Layers of cloth do not clip. The solver keeps each point off each face and each edge off each edge,
+  on the side where it was. This part is C (`game/native/softcore.c`, built by
+  `tools/build_softcore.sh` for Windows and Linux). With no C part, the numpy code runs, and cloth can clip.
+
 ## Dev room
 
 - Every loose asset on a pedestal is physical. Fixtures stay fixed.
@@ -53,6 +67,9 @@ Measure on Adam's PC before the main map gets this.
 - `game/test_softmath.py`: a sheet drapes over a box and does not go through it, a sheet folds, a pillow
   gets its shape back, a pillow holds a rock, bodies go to sleep, the same input gives the same result.
 - `game/test_physkinds.py`: every asset has one kind and valid numbers.
+- `game/test_hands.py`: the place and turn of things in the hands.
+- `LL_AUTOPLAY=physics` with `LL_QA_PART=throws` throws each stiff thing and measures the bounce, the
+  slide and the time to rest. `LL_QA_TIC=0.05` does it at 20 frames a second. `holds` and `stack` take pictures.
 - Pictures from the real UPBGE game in `production/qa/evidence/physics/`.
 
 ## Next (not in this step)

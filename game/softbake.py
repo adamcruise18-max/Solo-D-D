@@ -129,7 +129,7 @@ class Bake:
             size = float(min(b.dimensions))     # a fast thin thing must not pass a floor between two steps
             g.use_ccd_rigid_body = True
             g.ccd_motion_threshold = size * .4; g.ccd_swept_sphere_radius = size * .3
-        self.rows.append({'name': name, 'kind': 'stiff', 'kg': row['kg'], 'friction': mat['friction'], 'bounce': mat['bounce'],
+        self.rows.append({'name': name, 'kind': 'stiff', 'kg': row['kg'], 'friction': mat['friction'], 'bounce': mat['bounce'], 'hold': row.get('hold'),
                           'pos': list(b.location), 'grid': self.grid(name, o.data)})
         return b
 

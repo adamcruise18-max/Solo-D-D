@@ -147,13 +147,58 @@ def throws(scene, phys):
             s.ob.worldLinearVelocity = (0, 0, 0); s.ob.worldAngularVelocity = (0, 0, 0)
 
 
+def holds(scene, phys):
+    """LL_QA_PART=holds: a picture of each thing of LL_QA_ONLY (or all) in the player's hands."""
+    look(scene, (0, 3.9), (0, 0, 1.45))
+    yield 2
+    p = phys['p']
+    names, _s['only'] = _s['only'], []
+    for o in scene.objects:
+        if o.name.startswith('hitbox:'):
+            o.visible = False
+    todo = [s for s in p.stiff + p.soft if s.row['kg'] <= 25 and s.row['name'].split('/')[1] in names or not names and not s.row['name'].startswith('test')]
+    for s in todo:
+        if hasattr(s, 'freeze'):
+            s.freeze(False)
+            s.ob.worldPosition = (0, CY + 2.6, 1.3); s.at = np.array(s.ob.worldPosition)
+            p.held = (s, None)
+        else:
+            s.body.place((0, CY + 2.8, 1.3)); s.old = None
+            p.hold_soft(s, s.body.x[s.body.x[:, 2].argmax()], scene.objects['Eye'])
+        yield 60
+        yield s.row['name'].replace('/', '-')
+        p.drop()
+        if hasattr(s, 'freeze'):
+            s.ob.worldPosition, s.ob.worldOrientation = s.start; s.at = np.array(s.ob.worldPosition)
+            s.ob.worldLinearVelocity = (0, 0, 0); s.ob.worldAngularVelocity = (0, 0, 0)
+        else:
+            s.body.place(s.row['pos']); s.old = None; s.shown = False
+
+
+def stack(scene, phys):
+    """LL_QA_PART=stack: a blanket falls on the one that lies over the chair, then the player lifts it."""
+    look(scene, (-1.2, 1.5), (-2.6, 0, .55))
+    yield 150
+    p, eye = phys['p'], scene.objects['Eye']
+    s = next(s for s in p.soft if s.row['name'] == 'test/blanket3')
+    s.body.place((-2.45, CY + .1, 1.35), [[.8, -.6, 0], [.6, .8, 0], [0, 0, 1]]); s.old = None
+    yield 150
+    yield 'stack'
+    top = s.body.x[s.body.x[:, 2].argmax()]
+    look(scene, (-2.2, 1.7), top - (0, CY, 0))
+    p.hold_soft(s, top, eye)
+    look(scene, (-2.2, 1.7), (-2.6, 0, 1.0))
+    yield 150
+    yield 'stack_up'
+
+
 def step(scene, phys):
     if phys['failed']:
         _s['rep']['errors'].append('physics failed, see the log')
         return finish()
     if _s['gen'] is None:
         os.makedirs(OUT, exist_ok=True)
-        _s['gen'] = (throws if os.environ.get('LL_QA_PART') == 'throws' else script)(scene, phys)
+        _s['gen'] = {'throws': throws, 'holds': holds, 'stack': stack}.get(os.environ.get('LL_QA_PART'), script)(scene, phys)
         _s['only'] = [x for x in os.environ.get('LL_QA_ONLY', '').split(',') if x]
         _s['t'] = time.time()
         bge.logic.setUseExternalClock(True)     # one tick is 1/60 s here, also when a tick is slow
