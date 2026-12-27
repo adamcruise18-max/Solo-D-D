@@ -36,7 +36,7 @@ def admit(groups, live, px, py, cap=CAP, first=False):
     out = []
     for g in sorted(groups, key=lambda g: math.hypot(g['x'] - px, g['y'] - py)):
         d = math.hypot(g['x'] - px, g['y'] - py)
-        if g['id'] in have or d > SPAWN[1] or (not g.get('pet') and d < near):
+        if g['id'] in have or d > SPAWN[1] or (not g.get('pet') and d < (SPAWN[0] if g.get('hunter') else near)):
             continue
         if n + g['n'] > cap or (g.get('hunter') and hunters):
             continue
