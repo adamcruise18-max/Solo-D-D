@@ -369,3 +369,79 @@ def _():
     for i in range(8):
         cyl(0.033, 0.12, C(("#c8524a", "#4f86c6", "#e9e4da")[i % 3], 0.4, 0.4), loc=(R.uniform(-0.8, 0.8), R.uniform(-0.75, 0.75), 0.033),
             rot=(90, 0, R.uniform(0, 180)), verts=16, base=False)
+
+
+# ---------- pair of sneakers (2026-12-26, Adam: "shoes don't look good") ----------
+def _sneaker(x0, yaw, upper_m, sole_m, accent_m, lace_m):
+    """Low canvas sneaker: thin flat rubber sole, white toe cap, laced vamp, padded collar."""
+    from mathutils import Matrix
+    from specs_real import _foot_ring
+    R_ = lambda *r: _foot_ring(*r, n=24, p=2.4, heel_narrow=0.84)
+    # (z, centre y, toe length, heel length, half width): toe toward -Y
+    sole = [(0.0, 0.0, 0.142, 0.122, 0.045), (0.004, 0.0, 0.146, 0.126, 0.047), (0.02, 0.0, 0.146, 0.126, 0.047),
+            (0.024, 0.0, 0.143, 0.123, 0.045)]
+    upper = [(0.022, 0.0, 0.141, 0.121, 0.0445), (0.036, 0.0, 0.137, 0.12, 0.044), (0.047, 0.004, 0.12, 0.118, 0.042),
+             (0.055, 0.012, 0.096, 0.113, 0.04), (0.062, 0.03, 0.07, 0.1, 0.038), (0.07, 0.05, 0.05, 0.082, 0.036)]
+    parts = [_loft([R_(*r) for r in sole], sole_m, "sole", subsurf=0),
+             _loft([R_(*r) for r in upper], upper_m, "upper", subsurf=1, cap_top=False)]
+    # rubber toe cap over the front of the upper
+    cap = [(0.021, 0.0, 0.1435, -0.085, 0.046), (0.034, 0.0, 0.1395, -0.085, 0.0455), (0.04, 0.0, 0.132, -0.09, 0.044)]
+    parts.append(_loft([R_(*r) for r in cap], accent_m, "toecap", subsurf=0))
+    # padded collar round the opening and a dark lining inside
+    parts.append(torus(0.036, 0.007, upper_m, loc=(0, 0.062, 0.07), major=18, minor=6))
+    parts[-1].scale = (1.0, 1.75, 1.0)
+    parts.append(_loft([R_(0.035, 0.05, 0.048, 0.08, 0.034), R_(0.069, 0.05, 0.049, 0.081, 0.0345)],
+                       C("#3a3d42", 0.9), "lining", subsurf=0))
+    # tongue and laces
+    parts.append(box(0.036, 0.075, 0.006, upper_m, loc=(0, -0.025, 0.06), rot=(-14, 0, 0), bevel=0.003))
+    for k in range(5):
+        y = -0.07 + k * 0.016
+        z = 0.052 + k * 0.0045
+        parts.append(tube([(-0.02, y, z), (0.0, y - 0.002, z + 0.004), (0.02, y, z)], 0.0022, lace_m, verts=5))
+    M_ = Matrix.Translation((x0, 0, 0.0)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    for o in parts:
+        o.matrix_world = M_ @ o.matrix_world
+    return parts
+
+
+@spec("shoes")
+def _():
+    up, sole, acc, lace = C("#2c3e63", 0.85), C("#ece8e0", 0.7), C("#f1eee8", 0.6), C("#f3f1ec", 0.9)
+    _sneaker(-0.06, 6, up, sole, acc, lace)
+    _sneaker(0.065, -10, up, sole, acc, lace)
+
+
+def _tri(m, y, z, r, f):
+    """Flat warning triangle (point up) in the XZ plane at depth y, facing outward f."""
+    import bpy, bmesh
+    bm = bmesh.new()
+    vs = [bm.verts.new((r * math.sin(a), y, z + r * math.cos(a))) for a in (0, 2.094, 4.189)]
+    bm.faces.new(vs if f < 0 else list(reversed(vs)))
+    me = bpy.data.meshes.new("tri"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("tri", me); bpy.context.collection.objects.link(o)
+    me.materials.append(m)
+    return o
+
+
+# ---------- wet floor sign (2026-12-26): print sits on the panels, not in the air ----------
+@spec("wet_floor_sign")
+def _():
+    from mathutils import Matrix
+    yel, blk = C("#f2c230", 0.45), C("#1f2124", 0.5)
+    tilt = 10
+    for s in (-1, 1):
+        objs = [box(0.3, 0.018, 0.66, yel, loc=(0, 0, 0), bevel=0.008)]   # panel, front face at y = -0.009
+        f = -s  # outward side of this panel
+        yy = f * 0.0098
+        objs.append(box(0.27, 0.0012, 0.05, blk, loc=(0, yy, 0.56), bevel=0))              # black band
+        objs.append(text("CAUTION", 0.032, yel, loc=(0, yy + f * 0.0007, 0.585), rot=(90, 0, 0 if f < 0 else 180), depth=0.0004))
+        objs.append(_tri(blk, yy + f * 0.0003, 0.39, 0.085, f))
+        objs.append(text("!", 0.07, yel, loc=(0, yy + f * 0.0009, 0.375), rot=(90, 0, 0 if f < 0 else 180), depth=0.0004))
+        objs.append(text("WET FLOOR", 0.034, blk, loc=(0, yy, 0.2), rot=(90, 0, 0 if f < 0 else 180), depth=0.0006))
+        # lean the panel and its print together about the panel foot
+        M_ = Matrix.Translation((0, f * 0.12, 0)) @ Matrix.Rotation(math.radians(f * tilt), 4, "X")
+        import bpy
+        bpy.context.view_layer.update()
+        for o in objs:
+            o.matrix_world = M_ @ o.matrix_world
+    box(0.14, 0.05, 0.035, yel, loc=(0, 0, 0.64), bevel=0.01)   # handle where the panels meet

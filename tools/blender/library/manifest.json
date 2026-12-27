@@ -7323,9 +7323,9 @@
   "group": "props",
   "file": "props/pair-of-shoes.glb",
   "size_m": [
-   0.225,
+   0.223,
    0.274,
-   0.098
+   0.074
   ],
   "old_size_m": [
    0.214,
@@ -7334,11 +7334,13 @@
   ],
   "real_size_m": null,
   "real_note": "",
-  "tris": 432,
+  "tris": 3824,
   "mats": 1,
   "surfaces": {
-   "c#e9e4da": "rubber",
-   "c#4f86c6": "fabric"
+   "c#ece8e0": "fabric",
+   "c#2c3e63": "fabric",
+   "c#f1eee8": "fabric",
+   "c#3a3d42": "fabric"
   },
   "texture_dna": {
    "seed": 3447,
@@ -7358,11 +7360,14 @@
    ],
    "uv_rotation": 180,
    "materials": {
-    "c#e9e4da": "rubber",
-    "c#4f86c6": "fabric"
+    "c#ece8e0": "fabric",
+    "c#2c3e63": "fabric",
+    "c#f1eee8": "fabric",
+    "c#3a3d42": "fabric",
+    "c#f3f1ec": "plain"
    },
    "resolution": 256,
-   "texel_mm": 2.48
+   "texel_mm": 2.73
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"
@@ -9074,8 +9079,8 @@
   "group": "props",
   "file": "props/wet-floor-sign.glb",
   "size_m": [
-   0.278,
-   0.251,
+   0.305,
+   0.26,
    0.686
   ],
   "old_size_m": [
@@ -9085,11 +9090,11 @@
   ],
   "real_size_m": null,
   "real_note": "A-frame sign",
-  "tris": 552,
+  "tris": 6350,
   "mats": 1,
   "surfaces": {
-   "c#e8c255": "plastic",
-   "c#2f3238": "plastic"
+   "c#f2c230": "plastic",
+   "c#1f2124": "plastic"
   },
   "texture_dna": {
    "seed": 3016,
@@ -9109,11 +9114,11 @@
    ],
    "uv_rotation": 0,
    "materials": {
-    "c#e8c255": "plastic",
-    "c#2f3238": "plastic"
+    "c#f2c230": "plastic",
+    "c#1f2124": "plastic"
    },
    "resolution": 512,
-   "texel_mm": 2.28
+   "texel_mm": 2.42
   },
   "source": "built in Blender (Kenney style)",
   "licence": "project-owned (built in Blender, Kenney style)"

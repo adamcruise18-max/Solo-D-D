@@ -7,3 +7,4 @@
 - Bake paused 06:55 to 07:45 UTC for the home block speed test.
 - Review 2026-12-22: the weakest assets were the Kenney furniture kit in its toy palette (pale pink-beige wood, pink fabric). Wood is now oak (#9c6a41); sofa and fallen-chair cushion grey-brown, bed blue-grey with off-white sheets, rug rust red, office chair black, Kenney cardboard boxes kraft brown. 20 assets rebaked.
 - Trash bag and trash pile: rebuilt as smooth, lumpy, tied bags (street close-ups).
+- 2026-12-26 (Adam's dev room test): shoes rebuilt as low canvas sneakers (thin rubber sole, white toe cap, collar, laces). Wet floor sign rebuilt so the print (CAUTION band, warning triangle, WET FLOOR) is flat on both leaning panels.
