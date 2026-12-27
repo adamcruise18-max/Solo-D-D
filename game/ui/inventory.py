@@ -97,7 +97,7 @@ def frame(rules):
         sc = lg.getCurrentScene()
         if _draw not in sc.post_draw:
             sc.post_draw.append(_draw)
-    if kb[ev.TABKEY].activated or kb[ev.IKEY].activated:
+    if kb[ev.TABKEY].activated or kb[ev.IKEY].activated or (_open and kb[ev.ESCKEY].activated):
         _open = not _open
         bge.render.showMouse(_open)
         if _open:

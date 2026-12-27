@@ -1,25 +1,28 @@
 # UPBGE entry (game/README.md). In the .blend: one object with an Always sensor (True level
 # triggering) and a Python controller in Module mode: main.frame. Add the game/ folder to
 # the Python path (the .blend sits in game/).
-import json, os, sys, time
+import json, math, os, sys, time
 import bge
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from ll_rules import Rules
-from ui import inventory, hud
+import savefile
+from ui import inventory, hud, menu
 import player
 import rooms
 import homeblock as H
 import interiors as I
 from homeblock import Plugins
 from doors import looks_at, door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
-from movemath import capsule_centre
+from movemath import capsule_centre, activity
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
 _rules = None
 _last = None
 _carry = 0.0
+_moved = {'m': 0.0, 's': 0.0, 'at': None}  # metres walked since the last clock step (QA B4)
+STEP_MAX_M = 5.0  # more in one frame is a door or a load, not a walk
 _view = None
 _doors, _home_id, _spawn_z = [], None, 0.0
 _inside = None          # {'door': street door, 'inner': inside door, 'z': capsule z outside}
@@ -27,6 +30,7 @@ _msg, _msg_until = [], 0.0
 _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
+_start_pose = []        # player pose at the start: new game and load from the death screen
 _grass_wait = [0]       # ticks until grass.reset() after a grass block came or went (stream)
 _rooms = None           # rules rooms() of the house you are in (cache)
 _bld = {}               # door id -> (building, inside origin), for insides that load later
@@ -49,10 +53,7 @@ def frame(cont):
     if _rules is None:
         _plugins = Plugins()
         _rules = Rules(os.path.join(HERE, 'rules.js'), os.path.join(HERE, 'places.js'))
-        if os.path.exists(SAVE):
-            with open(SAVE, encoding='utf8') as f:
-                _rules.load(f.read())
-        else:
+        if savefile.read(SAVE, _load_alive) is None:  # no save, or all damaged (QA B8)
             _rules.new_game(int(time.time()) % (2 ** 31))
         _last = time.perf_counter()
         v = _view = _rules.view()
@@ -67,26 +68,38 @@ def frame(cont):
             _cut(bge.logic.getCurrentScene(), os.environ['LL_CUT'])
         _prebuilt(bge.logic.getCurrentScene())
         _start_stream(bge.logic.getCurrentScene())
+        bge.logic.setExitKey(bge.events.PAUSEKEY)  # Esc opens the pause menu (QA B7)
+        _start_pose[:] = player.pose(bge.logic.getCurrentScene())
         _resume_inside(v)
     now = time.perf_counter()
     dt = min(now - _last, 0.25); _last = now
+    _menu_action(menu.frame(_view.get('dead'), inventory.is_open()))
+    paused = menu.is_open()
+    if paused:
+        dt = 0.0  # time stops in the menus and on the death screen
     # real-time clock: game minutes from real seconds, given to the rules in whole minutes
     _carry += dt * TIME_SCALE / 60.0
+    _moved['s'] += dt
     if _carry >= 1.0:
         whole = int(_carry); _carry -= whole
-        _view = _rules.advance(whole)
+        _view = _rules.advance(whole, activity(_moved['m'], _moved['s'], inside=bool(_inside)), _moved['m'])
+        _moved['m'] = _moved['s'] = 0.0
     was_open = inventory.is_open()
-    ui_open = inventory.frame(_rules)
+    ui_open = paused or inventory.frame(_rules)
     if was_open and not ui_open:
         _view = _rules.view()  # items used in the inventory change the needs
     sc = bge.logic.getCurrentScene()
     player.frame(sc, ui_open)
+    p = sc.objects['Player'].worldPosition
+    if _moved['at'] is not None:
+        step = math.hypot(p.x - _moved['at'][0], p.y - _moved['at'][1])
+        if step < STEP_MAX_M:
+            _moved['m'] += step
+    _moved['at'] = (p.x, p.y)
     if _stream is not None:
         p = sc.objects['Player'].worldPosition
         x, y = (_inside['door']['x'], _inside['door']['y']) if _inside else (p.x, p.y)  # inside: from its door
         _stream.tick(x, y, _inside['door']['id'] if _inside else None)
-        if bge.logic.keyboard.inputs[bge.events.ESCKEY].activated and not ui_open:
-            stream.quit_game()  # the engine's own exit crashes after streaming (game/stream.py)
     if _grass_wait[0]:
         _grass_wait[0] -= 1
         if not _grass_wait[0] and grass is not None:
@@ -97,17 +110,71 @@ def frame(cont):
     text = None if ui_open else _doors_frame(sc)
     pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
     _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
-    hud.frame(_view, hidden=ui_open, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
-    if bge.logic.keyboard.inputs[bge.events.F5KEY].activated:
+    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=_msg if time.perf_counter() < _msg_until else None)
+    if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
     if AUTOPLAY:
         import autoplay  # QA run (game/autoplay.py), only with LL_AUTOPLAY set
         autoplay.step(sys.modules[__name__], sc)
 
 
+def _menu_action(act):
+    """Do what the pause menu or the death screen asks (game/ui/menumodel.py)."""
+    if act == 'save' and save():
+        _say(['Game saved.'])
+    elif act == 'save_quit':
+        save()
+        _quit()
+    elif act == 'quit':
+        _quit()
+    elif act in ('new', 'load'):
+        _restart(act == 'new')
+
+
+def _quit():
+    if _stream is not None:
+        stream.quit_game()  # the engine's own exit crashes after streaming (game/stream.py)
+    bge.logic.endGame()
+
+
+def _restart(new):
+    """Death screen: a new game, or the last save, from the start spot (or that save's house)."""
+    global _view, _carry
+    sc = bge.logic.getCurrentScene()
+    if not new and savefile.read(SAVE, _load_alive) is None:
+        _say(['There is no save to load.'])
+        return
+    if _inside:
+        leave(sc, autosave=False)
+    if new:
+        _rules.new_game(int(time.time()) % (2 ** 31))
+        _rules.outside()
+    player.set_pose(sc, *_start_pose)
+    _carry = 0.0
+    _resume_inside(_rules.view())
+    _view = _rules.view()
+
+
+def _load_alive(text):
+    """Load a save; a save with a dead player counts as damaged, so an older one loads."""
+    v = _rules.load(text)
+    if v.get('dead'):
+        raise ValueError('the player is dead in this save')
+    return v
+
+
 def save(path=None):
-    with open(path or SAVE, 'w', encoding='utf8') as f:
-        f.write(_rules.save())
+    """Save the game (game/savefile.py: new file, then swap; the last 3 are kept).
+    A dead player is not saved: "Load the last save" must give a living one."""
+    if _rules.view().get('dead'):
+        return False
+    try:
+        savefile.write(path or SAVE, _rules.save())
+        return True
+    except OSError as e:
+        print('Last Light: save failed:', e, flush=True)
+        _say(['The game could not be saved.'])
+        return False
 
 
 def _say(lines):
@@ -259,6 +326,7 @@ def _resume_inside(v):
     """A save made inside a house: go back into that room."""
     loc = v['location']
     if loc.get('kind') != 'house':
+        _rules.outside()  # the game starts on the street in front of home (QA B2)
         return
     d = next((e for e in _doors if 'b:' + e['id'] == loc.get('id')), None)
     sc = bge.logic.getCurrentScene()
@@ -318,11 +386,12 @@ def enter(sc, d, z):
     _say(res.get('text', []))
     if res.get('inside'):
         _go_in(sc, d, z)
+        save()  # autosave at each door (QA B7)
     _view = _rules.view()
     return bool(res.get('inside'))
 
 
-def leave(sc):
+def leave(sc, autosave=True):
     """E at the inside door: back out on the street in front of the door."""
     global _inside, _view
     p = _inside.get('pre')
@@ -343,3 +412,5 @@ def leave(sc):
     _inside = None
     _say(res.get('text', []))
     _view = _rules.view()
+    if autosave:
+        save()  # autosave at each door (QA B7)

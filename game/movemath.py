@@ -47,3 +47,19 @@ def mouse_delta(px, py, width, height):
     if abs(px - 0.5) > FAR or abs(py - 0.5) > FAR:
         return None
     return round(px * width - width // 2), round(py * height - height // 2)
+
+
+REST_BELOW = 0.3   # m/s: slower than this on average is standing (rest)
+
+
+def activity(metres, seconds, inside=False):
+    """Clock mode for the rules (src/engine/tick.js) from the metres walked in `seconds`:
+    'rest', 'walk' ('work' inside: the same effort, but no street weather) or 'heavy' (run)."""
+    if seconds <= 0:
+        return 'rest'
+    v = metres / seconds
+    if v < REST_BELOW:
+        return 'rest'
+    if v > (WALK + RUN) / 2:
+        return 'heavy'
+    return 'work' if inside else 'walk'

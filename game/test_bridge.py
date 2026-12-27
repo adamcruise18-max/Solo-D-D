@@ -48,15 +48,19 @@ floor = next(b for b in room['boxes'] if b['kind'] == 'floor')
 assert floor['z'] < -1 and floor['z'] + floor['d'] / 2 < 0.5, 'room goes toward -z from the door'
 assert r.room() == room, 'the same house gives the same room'
 res = r.leave()
-assert r.view()['location']['kind'] == 'home' and not res['inside'], r.view()['location']
+assert r.view()['location']['kind'] == 'street' and not res['inside'], r.view()['location']  # QA B2
 res = r.door({'id': 'abc123', 'kind': 0, 'street': 'Southwest 191st Court', 'home': False})
 assert res['inside'] and res['visited'], 'second visit goes back in'
 assert r.visited('abc123') is True and r.visited('nope') is False
 r.leave()
 res = r.door({'id': 'shop1', 'kind': 2, 'place': 'p1', 'home': False})
-assert not res['inside'] and r.view()['location']['kind'] == 'home', 'shops are locked for now'
+assert not res['inside'] and r.view()['location']['kind'] == 'street', 'shops are locked for now'
 res = r.door({'id': 'h', 'kind': 0, 'home': True})
 assert res['inside'] and r.view()['location']['kind'] == 'home'
+r.leave()
+assert r.view()['location']['kind'] == 'street', 'out of the home door: street'
+r.new_game(9)
+assert r.outside()['location']['kind'] == 'street', 'start of the game: street'
 # a house with its own rooms (house DNA search_rooms)
 r.new_game(8)
 res = r.door({'id': 'dna1', 'kind': 0, 'street': 'Elm', 'home': False, 'rooms': ['kitchen', 'living room', 'office']})
