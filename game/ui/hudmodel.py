@@ -12,7 +12,24 @@ WEATHER = {'clear': 'Clear', 'cloudy': 'Cloudy', 'rain': 'Rain', 'heavy_rain': '
            'snow': 'Snow', 'fog': 'Fog', 'storm': 'Storm', 'drizzle': 'Drizzle'}
 
 
-def layout(view, width, height, fps=None, prompt=None, message=None, dot=False):
+FADE_S = (0.6, 0.8, 1.0)  # seconds: to black, black, back (sleep and rest, QA H4)
+
+
+def fade_alpha(t):
+    """Black over the screen t seconds after a fade starts (None: no fade): 0 to 1 to 0."""
+    if t is None or t < 0:
+        return 0.0
+    down, hold, up = FADE_S
+    if t < down:
+        return t / down
+    if t < down + hold:
+        return 1.0
+    if t < down + hold + up:
+        return 1.0 - (t - down - hold) / up
+    return 0.0
+
+
+def layout(view, width, height, fps=None, prompt=None, message=None):
     """Everything to draw: {'texts': [(x, y, text, size, colour)], 'rects': [(x, y, w, h, colour)]}.
     Rects draw in list order: the dark panels come first. fps: frame rate to show (F3), or None.
     prompt: door text (E ...); message: lines to show. Both go in 'centre': [(y, text, size, colour)],

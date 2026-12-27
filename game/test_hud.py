@@ -72,7 +72,12 @@ print('prompt clear of the needs ok')
 L = layout(v, 320, 240, message=['A long message line that wraps more than once on a tiny window.'] * 3)
 assert L['centre'], 'a tiny window keeps at least one message line'
 print('tiny window ok')
-for W, H in ((640, 360), (1920, 1080)):
-    extra = layout(v, W, H, dot=True)['rects'][len(layout(v, W, H)['rects']):]
-    assert len(extra) == 2 and all(abs(x + w / 2 - W / 2) <= 1 and abs(y + h / 2 - H / 2) <= 1 for x, y, w, h, _ in extra)
-print('aim dot ok')
+
+# QA H4: sleep and rest fade to black and back
+from ui.hudmodel import fade_alpha, FADE_S
+assert fade_alpha(None) == 0.0 and fade_alpha(-1) == 0.0
+assert fade_alpha(FADE_S[0] / 2) == 0.5, 'half way down'
+assert fade_alpha(FADE_S[0] + FADE_S[1] / 2) == 1.0, 'black while the hours pass'
+assert 0.0 < fade_alpha(FADE_S[0] + FADE_S[1] + FADE_S[2] / 2) < 1.0
+assert fade_alpha(sum(FADE_S) + 0.01) == 0.0, 'done'
+print('fade ok')

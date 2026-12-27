@@ -5722,57 +5722,172 @@
     return true;
   }
 
-  // src/engine/animals.js
-  var CELL = 256;
-  var STEP = 32;
-  var ROW = CELL / STEP;
-  var BODY_DAYS = 3;
-  var KEEP_DAYS = 8;
-  function initAnimals(state3) {
-    state3.animals = { gone: {}, met: {}, bodies: [], pets: {}, free: [], nextAttack: ATTACK.firstDays * 1440 };
+  // src/data/roomloot.js
+  var ANY_CHANCE = 0.08;
+  var ROOM_LOOT = [
+    {
+      type: "kitchen",
+      match: /kitchen|dining|pantry/i,
+      items: [
+        "canned_food",
+        "dry_food",
+        "snacks",
+        "peanut_butter",
+        "water_bottle",
+        "canned_fruit",
+        "instant_noodles",
+        "oatmeal",
+        "chips",
+        "soda",
+        "can_opener",
+        "cooking_pot",
+        "knife",
+        "matches",
+        "lighter",
+        "candles",
+        "book_cooking",
+        "old_toaster",
+        "dog_food"
+      ]
+    },
+    {
+      type: "bathroom",
+      match: /bath/i,
+      items: ["pain_pills", "first_aid", "antibiotics", "bandages", "ibuprofen", "toilet_paper", "soap", "toothpaste"]
+    },
+    {
+      type: "closet",
+      match: /closet/i,
+      items: [
+        "winter_hat",
+        "gloves",
+        "rain_jacket",
+        "blanket",
+        "wool_socks",
+        "backpack",
+        "fleece_jacket",
+        "windbreaker",
+        "wool_sweater",
+        "toilet_paper"
+      ]
+    },
+    {
+      type: "bedroom",
+      match: /bedroom/i,
+      items: [
+        "winter_hat",
+        "gloves",
+        "wool_socks",
+        "blanket",
+        "thermal_underwear",
+        "wool_sweater",
+        "cotton_hoodie",
+        "fleece_jacket",
+        "windbreaker",
+        "rain_jacket",
+        "phone",
+        "comfort",
+        "book_survival",
+        "backpack",
+        "batteries",
+        "pain_pills",
+        "snacks"
+      ]
+    },
+    {
+      type: "garage",
+      match: /garage|utility|storage|laundry|mud|hobby|craft|shed/i,
+      items: [
+        "toolkit",
+        "scrap_wood",
+        "hardware_parts",
+        "wiring",
+        "pipe_fittings",
+        "duct_tape",
+        "extension_cord",
+        "garden_hose",
+        "broken_bike",
+        "gas_can",
+        "generator",
+        "battery_module",
+        "metal_bin",
+        "rain_barrel",
+        "firewood",
+        "fishing_rod",
+        "fishing_line",
+        "rifle",
+        "rifle_rounds",
+        "bow",
+        "arrows",
+        "batteries",
+        "soap",
+        "dog_food"
+      ]
+    },
+    {
+      type: "office",
+      match: /office|study|library/i,
+      items: [
+        "book_first_aid",
+        "book_repair",
+        "book_cooking",
+        "book_survival",
+        "desk_lamp",
+        "batteries",
+        "phone",
+        "radio",
+        "broken_radio",
+        "extension_cord",
+        "comfort"
+      ]
+    },
+    {
+      type: "living",
+      match: /living|family|den|sitting|bonus|game/i,
+      items: [
+        "comfort",
+        "candles",
+        "matches",
+        "book_survival",
+        "book_repair",
+        "radio",
+        "broken_radio",
+        "desk_lamp",
+        "batteries",
+        "blanket",
+        "phone",
+        "wooden_chair",
+        "snacks",
+        "chips",
+        "soda",
+        "firewood",
+        "lighter"
+      ]
+    }
+  ];
+  function roomLootOf(name) {
+    if (!name) return null;
+    return ROOM_LOOT.find((r) => r.match.test(name)) || null;
   }
-  function own(state3) {
-    if (!state3.animals) initAnimals(state3);
-    return state3.animals;
-  }
-  function animalsDaily(state3) {
-    const a = own(state3);
-    const old = (days) => state3.time - days * 1440;
-    for (const f of ["gone", "met"]) for (const [id, e] of Object.entries(a[f])) if (e.t < old(KEEP_DAYS)) delete a[f][id];
-    a.bodies = a.bodies.filter((b2) => b2.t >= old(BODY_DAYS));
-  }
-  var animalsSystem = {
-    id: "animals",
-    label: "Animals",
-    order: 1012,
-    // after the dog
-    version: 1,
-    owns: ["animals"],
-    catchUp: "exact",
-    // only old records go, by their time
-    init: (state3) => initAnimals(state3),
-    daily: (state3) => animalsDaily(state3)
-  };
 
-  // src/engine/systems.js
-  var weatherSystem = {
-    id: "weather",
-    label: "Weather",
-    order: 10,
-    version: 1,
-    legacy: true,
-    // state.weather was in saves before the engine
-    owns: ["weather"],
-    // One roll per game day from the shared game rng; nothing changes inside a day.
-    // Then rare weather (ice storm, heat wave, smoke) from its own stream
-    // (src/engine/rareweather.js). Skipping days must still roll each day in order,
-    // so the result is exact.
-    catchUp: "exact",
-    init: (state3) => initWeather(state3),
-    daily: (state3, day) => {
-      const old = state3.weather;
-      rollWeather(state3, day);
-      rollSpell(state3, day, old);
+  // src/engine/loot.js
+  function placeState(state3, place) {
+    let ps = state3.places[place.id];
+    if (!ps) {
+      const r = mulberry32(hashString(`${state3.seed}:${place.id}:init`));
+      const cat = CATEGORIES[place.cat];
+      const big = BIG_BRANDS.some((b2) => (place.name || "").includes(b2));
+      const empty = r() < 0.2;
+      ps = state3.places[place.id] = {
+        zonesDone: 0,
+        zones: cat.zones + (big ? 2 : 0),
+        stock: Math.min(0.95, cat.stock * (big ? 1.25 : 1) * (empty ? 0.15 : 1)),
+        emptyHint: empty,
+        unlocked: !cat.locked,
+        counterOpen: !cat.lockedZone,
+        leftovers: {},
+        visited: false
+      };
     }
   };
   var legacySystem = {
@@ -5795,16 +5910,24 @@
   function gameClock() {
     return (cached || (cached = createGameSystems({ dev: devChecks }))).clock;
   }
-  function createGameSystems({ dev = false, events = null } = {}) {
-    const systems = createSystems(GAME_SYSTEMS, { dev });
-    const clock = createClock({ systems, events });
-    return { systems, clock };
-  }
-  function systemVersions() {
-    return Object.fromEntries(gameSystems().list().map((s) => [s.id, s.version]));
-  }
-  function initNewSystems(state3) {
-    for (const sys of gameSystems().list()) if (!sys.legacy && sys.init) sys.init(state3, {});
+  var SOAKS = /* @__PURE__ */ new Set(["book_first_aid", "book_repair", "book_cooking", "book_survival", "matches", "toilet_paper", "comfort", "paper_map"]);
+  function rollZone(state3, key, catId, stock, zone, extraRolls = 0, room = void 0) {
+    const r = mulberry32(hashString(`${state3.seed}:${key}:zone${zone}`));
+    const cat = CATEGORIES[catId];
+    const n = 2 + Math.floor(r() * 4) + extraRolls;
+    const fridgesGone = cat.loot.some((e) => e.fridge) && decayActive(state3, "store_fridges", key);
+    const leaking = decayActive(state3, "roof_leaks", key);
+    const found = {};
+    const type = roomLootOf(room);
+    const roomLoot = type ? cat.loot.filter((e) => type.items.includes(e.id)) : null;
+    for (let i = 0; i < n; i++) {
+      if (r() >= stock) continue;
+      const e = weightedPick(r, roomLoot && roomLoot.length && r() >= ANY_CHANCE ? roomLoot : cat.loot);
+      if (e.fridge && fridgesGone) continue;
+      if (leaking && SOAKS.has(e.id)) continue;
+      found[e.id] = (found[e.id] || 0) + 1;
+    }
+    return found;
   }
 
   // src/engine/tick.js
@@ -7559,7 +7682,7 @@
     if (!h3.zoneItems) h3.zoneItems = {};
     if (!h3.taken) h3.taken = [];
     if (!h3.zoneItems[zone]) {
-      const found = rollZone(state3, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state3));
+      const found = rollZone(state3, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state3), ctx.house ? ctx.rooms?.[zone] : void 0);
       if (zone === ctx.counterIdx) found.antibiotics = (found.antibiotics || 0) + (ctx.stock > 0.2 ? 1 : 0);
       const list = [];
       for (const [item, q2] of Object.entries(found)) for (let i = 0; i < q2; i++) list.push({ pid: `z${zone}i${list.length}`, item });
@@ -7790,7 +7913,8 @@
       log(state3, "You go back into the house.");
       return;
     }
-    if (chance(state3, 0.7)) {
+    if (opts.unlocked) {
+    } else if (chance(state3, 0.7)) {
       if (has2(state3, "pry_bar")) {
         log(state3, "The door is locked. You open it with the pry bar.");
         advanceTime(state3, 5, "work");

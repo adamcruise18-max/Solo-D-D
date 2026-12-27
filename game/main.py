@@ -33,6 +33,10 @@ _visited = {}
 _plugins = None         # game/sky.py, game/look.py: frame(scene, view, inside)
 _pre = {}               # door id -> prebuilt inside {'b', 'o', 'objs'} (home block, game/homeblock.py)
 _home_table = None      # home actions by room (game/interiors/home_actions.json)
+_fade = {'t': None, 'do': None}  # sleep and rest: fade to black, act, fade back (QA H4)
+_flash = {'on': None}   # flashlight lamp state last set (QA H9)
+FLASH_W = 60.0          # watts of the spot lamp when the flashlight is on
+_locked = {}            # door id: kick odds in %, for locked doors that ask first (QA H10)
 _show_log = [False]     # J: the last lines of the message log
 _start_pose = []        # player pose at the start: new game and load from the death screen
 _grass_wait = [0]       # ticks until grass.reset() after a grass block came or went (stream)
@@ -125,17 +129,35 @@ def frame(cont):
     pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
     _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
     _plugins.call('tick', sc, pv, _inside, paused, only='sound')
+    if bge.logic.keyboard.inputs[bge.events.LKEY].activated and not ui_open:
+        before = _view['log'][-1] if _view['log'] else None
+        _view = _rules.act('action', 'flashlight')  # L: flashlight on or off (QA H9)
+        log = _view['log']
+        _say([e['text'] for e in (log[log.index(before) + 1:] if before in log else log[-1:])])
+    _flash_frame(sc)
     if bge.logic.keyboard.inputs[bge.events.JKEY].activated and not ui_open:
         _show_log[0] = not _show_log[0]  # J: message log (QA step 2)
     msg = _msg if time.perf_counter() < _msg_until else None
     if _show_log[0]:
         msg = ['Log (J to close):'] + [e['text'] for e in _view['log'][-6:]]
-    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, dot=bool(an and an['aim']))
+    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, fade=_fade_frame())
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
     if AUTOPLAY:
         import autoplay  # QA run (game/autoplay.py), only with LL_AUTOPLAY set
         autoplay.step(sys.modules[__name__], sc)
+
+
+def _flash_frame(sc):
+    """The flashlight lamp on the eye (make_blend.py) shines when view()['light']['on']."""
+    on = bool((_view.get('light') or {}).get('on'))
+    if on == _flash['on']:
+        return
+    fl = sc.objects.get('LL_flashlight')
+    if fl is None:
+        return  # an older .blend: no lamp
+    fl.blenderObject.data.energy = FLASH_W if on else 0.0
+    _flash['on'] = on
 
 
 def _menu_action(act):
@@ -361,8 +383,33 @@ def _home_frame(p, pos):
     return homeacts.prompt(ch)
 
 
+FADE_IDS = ('sleep', 'rest')
+
+
 def home_do(c):
-    """Do home choice c (homeacts.choices) and show what the rules wrote in the log."""
+    """Do home choice c (homeacts.choices) and show what the rules wrote in the log.
+    Sleep and rest first fade to black (hud fade); the rules act when the screen is black."""
+    if c['id'] in FADE_IDS and _fade['t'] is None:
+        _fade['t'], _fade['do'] = time.perf_counter(), c
+        return
+    _home_act(c)
+
+
+def _fade_frame():
+    """Black over the screen (0..1) for hud.frame; does the waiting action at full black."""
+    from ui.hudmodel import fade_alpha, FADE_S
+    if _fade['t'] is None:
+        return 0.0
+    t = time.perf_counter() - _fade['t']
+    if _fade['do'] is not None and t >= FADE_S[0]:
+        c, _fade['do'] = _fade['do'], None
+        _home_act(c)
+    if t > sum(FADE_S):
+        _fade['t'] = None
+    return fade_alpha(t)
+
+
+def _home_act(c):
     global _view
     before = _view['log'][-1] if _view['log'] else None
     _view = _rules.act('action', c['id'], homeacts.arg(c['id']))
@@ -409,6 +456,15 @@ def _doors_frame(sc):
         return None
     home = d['id'] == _home_id
     d = _as_house(d)
+    if d['id'] in _locked:  # QA H10: the choices at a locked door
+        kb = bge.logic.keyboard.inputs
+        if kb[bge.events.ONEKEY].activated:
+            enter(sc, d, z, how='kick')
+        elif kb[bge.events.TWOKEY].activated:
+            enter(sc, d, z, how='window')
+        if d['id'] in _locked:
+            return locked_prompt(_locked[d['id']])
+        return None
     text = door_prompt(d, home, _visited_door(d) if opens(d) else False)
     if e:
         enter(sc, d, z)
@@ -423,8 +479,15 @@ def _as_house(d):
     return d
 
 
-def enter(sc, d, z):
-    """E at street door d (the player's capsule centre at z). Returns True when you are inside."""
+def locked_prompt(kick):
+    """The choices at a locked house door (QA H10). kick: the odds in %."""
+    return ('The door is locked.\n1  Kick the door (%s%% to open it)\n2  Break a window and climb in '
+            '(10 min, you can cut yourself)\nWalk away to leave it' % kick)
+
+
+def enter(sc, d, z, how=None):
+    """E at street door d (the player's capsule centre at z); how: 'kick' or 'window' at a locked
+    door (QA H10). Returns True when you are inside."""
     global _view
     home = d['id'] == _home_id
     d = _as_house(d)
@@ -434,8 +497,12 @@ def enter(sc, d, z):
         return False
     res = _rules.door({'id': d['id'], 'kind': d['kind'], 'street': d.get('street'),
                        'place': d.get('place'), 'name': d.get('name'), 'home': home,
-                       'rooms': None if home else dna_rooms(DNA, d['id'])})
-    _visited[d['id']] = True
+                       'rooms': None if home else dna_rooms(DNA, d['id']), 'how': how})
+    if res.get('locked'):
+        _locked[d['id']] = res.get('kick')
+    else:
+        _locked.pop(d['id'], None)
+        _visited[d['id']] = True
     _say(res.get('text', []))
     if res.get('inside'):
         _go_in(sc, d, z)
