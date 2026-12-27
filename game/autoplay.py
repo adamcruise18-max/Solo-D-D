@@ -5,6 +5,7 @@ screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in
     LL_AUTOPLAY=block  : 3 houses with pictures, then in and out of every house, then save inside
     LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
     LL_AUTOPLAY=menu   : pause menu, quit question, death screen, new game (pictures, QA B5-B7)
+    LL_AUTOPLAY=sound  : walk, run, doors and weather, to record the sound (tools/sound/qa_sound.sh)
     LL_AUTOPLAY=speed  : frame times at home, on the street at 5 houses and inside 3 (PC speed test)
 """
 import json
@@ -89,11 +90,26 @@ def _speed_plan(ring1):
     return P + [('end', None)]
 
 
+def _sound_plan(m, sc):
+    """About 55 s: steps outside and inside, doors, a locked door, the weathers, the pause menu."""
+    sc.active_camera.far = 0.3  # draw nothing: steps and fades need a normal frame rate, also with no graphics card
+    home = m._home_id
+    locked = next(d['id'] for d in m._doors if d['id'] != home and not m.opens(d) and not m._has_inside(d['id']))
+    W = lambda speed, s: [('walk', speed), ('wait_s', s), ('walk', 0)]  # noqa: E731
+    return ([('weather', ('clear', 3)), ('wait_s', 5), ('door', home), ('turn', math.pi)] + W(1.4, 5) + W(3.5, 3) +
+            [('door', locked), ('enter', locked), ('wait_s', 2), ('weather', ('heavy_rain', 15)), ('wait_s', 9),
+             ('door', home), ('enter', home), ('wait_s', 3)] + W(1.4, 3) + [('turn', math.pi)] + W(1.4, 2) +
+            [('leave', None), ('wait_s', 2), ('weather', ('windstorm', 50)), ('wait_s', 9),
+             ('key', 'esc'), ('wait_s', 3), ('key', 'esc'), ('weather', ('snow', 5)), ('wait_s', 6)] + W(1.4, 3) + [('end', None)])
+
+
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
     if os.environ.get('LL_AUTOPLAY') == 'speed':
         # LL_SPEED_DOORS=id,id,...: the doors to stand at and go into (default: the first ring 1 doors)
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
+    if os.environ.get('LL_AUTOPLAY') == 'sound':
+        return _sound_plan(m, sc)
     if os.environ.get('LL_AUTOPLAY') == 'menu':
         return [('wait', 60), ('shot', 'menu_street'), ('key', 'esc'), ('wait', 5), ('shot', 'menu_pause'),
                 ('key', 'q'), ('wait', 5), ('shot', 'menu_quit'), ('key', 'n'), ('key', 'esc'), ('wait', 5),
@@ -125,6 +141,10 @@ def step(m, sc):
         s['rep']['look'] = os.environ.get('LL_LOOK', 'auto')
         s['rep']['plugins'] = sorted(m._plugins.mods)
         s['rep']['size'] = [bge.render.getWindowWidth(), bge.render.getWindowHeight()]
+    if s.get('walk'):  # after player.frame, which stops the player when no key is down
+        yaw = player.pose(sc)[3]
+        v = s['walk'] / (bge.logic.getLogicTicRate() or 60)
+        bge.constraints.getCharacter(sc.objects['Player']).walkDirection = (-math.sin(yaw) * v, math.cos(yaw) * v, 0)
     if s['wait'] > 0:
         s['wait'] -= 1
         return
@@ -133,6 +153,8 @@ def step(m, sc):
     if s['i'] >= len(s['plan']):
         return
     act, arg = s['plan'][s['i']]
+    if os.environ.get('LL_AUTOPLAY') == 'sound':
+        print('qa', '%.2f' % now, act, arg, flush=True)
     s['i'] += 1
     rep = s['rep']
     try:
@@ -184,6 +206,15 @@ def step(m, sc):
                 m.leave(sc)
                 rep['houses'][-1]['leave_ms'] = round(1000 * (time.perf_counter() - t), 1)
                 rep['houses'][-1]['out_z'] = round(sc.objects['Player'].worldPosition.z, 2)
+        elif act == 'walk':  # metres per second, straight on; 0 stops
+            s['walk'] = arg
+        elif act == 'turn':
+            x, y, z, yaw = player.pose(sc)
+            player.set_pose(sc, x, y, z, yaw + arg)
+        elif act == 'weather':  # QA only: load the game with another weather in it
+            g = json.loads(m._rules.save())
+            g['game']['weather'].update(type=arg[0], wind=arg[1])
+            m._view = m._rules.load(json.dumps(g))
         elif act == 'key':  # a key press in the menus (game/ui/menumodel.py)
             from ui import menu
             m._menu_action(menu.menu.key(arg))

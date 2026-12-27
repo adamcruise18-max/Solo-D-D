@@ -191,6 +191,17 @@ and `game/look.py` (render look thread). `game/homeblock.py` `Plugins` loads the
 - A missing module or function is skipped. If one raises, the error is printed once and that
   module is off for the rest of the run, so the game goes on.
 
+## Sound (2026-12-27, `design/sound.md`)
+`game/sound.py` is a plug-in that plays the files of `game/sounds/` with `aud` (part of UPBGE): steps on
+concrete, grass, wood, carpet and snow, doors, rain, wind, and a room tone. Keep the folder `game/sounds/`
+next to the `.py` files when you copy the game.
+- `main.py` calls `tick(scene, view, _inside, paused)` each tick. `_plugins.call('event', name)` plays a
+  sound for something the player does: add the name to `EVENTS` in `sound.py`.
+- Loudness: `GAIN` (steps, doors) and `levels()` (rain, wind, room) in `game/soundmath.py`.
+- `LL_VOLUME=0.5` sets the loudness. `LL_PLUGINS=sky,look` turns the sound off.
+- Files: `tools/sound/make_sounds.py` makes them. Only CC0 sounds or our own (`game/sounds/LICENSE.md`).
+- Tests: `python game/test_sound.py`. `tools/sound/qa_sound.sh` plays the real game and records the sound.
+
 ## Home block (Adam 2026-12-22, design/home-block-plan.md)
 `make_blend.py` calls `build_homeblock.build()`: ground textures, old houses and lot props cut
 (`build_ground.py`), the 44 DNA house shells with materials and yards (`tools/outdoor/yard_build.py`

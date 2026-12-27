@@ -11,7 +11,6 @@ import random
 import time
 
 import aud
-import bge
 
 import look_model
 import soundmath as S
@@ -21,6 +20,7 @@ FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sounds')
 EVENTS = {'locked': 'door_locked'}   # event name -> kind in soundmath.SHOTS; add home actions here
 PAUSED = 0.35                        # loops in the pause menu and on the death screen
 CLOSE_S = 0.45                       # the door closes this long after it opens
+FAST_S = 1.0                         # quick fade after a door; a slow frame (a house loads) counts as 0.1 s
 CREAK_S = (30.0, 90.0)               # seconds between two creaks of a house
 FOOT_SIDE = 0.25                     # left and right foot
 LOG = os.environ.get('LL_SOUND_LOG')   # QA: print each sound
@@ -114,7 +114,7 @@ def tick(scene, view, place, paused):
         if not (first or paused or _s['paused']):
             _shot('door_open')
             _s['queue'].append((now + CLOSE_S, 'door_close'))
-        _s['place'], _s['fast'], _s['steps'], was = key, now + 1.0, S.Steps(), None
+        _s['place'], _s['fast'], _s['steps'], was = key, FAST_S, S.Steps(), None
         _s['creak'] = now + random.uniform(*CREAK_S)
     _s['paused'] = paused
 
@@ -123,6 +123,7 @@ def tick(scene, view, place, paused):
         _shot(q[1])
     if not paused and was is not None:
         moved = ((at[0] - was[0]) ** 2 + (at[1] - was[1]) ** 2) ** .5
+        import bge  # only in the game player: make_blend.py also loads this module
         how = _s['steps'].move(moved, dt, bge.constraints.getCharacter(player).onGround)
         if how:
             _step(player, how, place)
@@ -131,7 +132,9 @@ def tick(scene, view, place, paused):
         _shot('creak', random.uniform(.5, 1.0), random.choice((-1.0, 1.0)))
 
     k = PAUSED if paused else 1.0
+    fast = paused or _s['fast'] > 0
+    _s['fast'] = max(0.0, _s['fast'] - min(dt, 0.1))
     for n, goal in S.levels(view, key is not None).items():
-        new = goal * k if first else S.fade(_s['level'][n], goal * k, dt, now < _s['fast'] or paused)
+        new = goal * k if first else S.fade(_s['level'][n], goal * k, dt, fast)
         if new != _s['level'][n]:
             _s['level'][n] = _s['loops'][n].volume = new
