@@ -7903,7 +7903,8 @@
       log(state3, "You go back into the house.");
       return;
     }
-    if (chance(state3, 0.7)) {
+    if (opts.unlocked) {
+    } else if (chance(state3, 0.7)) {
       if (has2(state3, "pry_bar")) {
         log(state3, "The door is locked. You open it with the pry bar.");
         advanceTime(state3, 5, "work");
