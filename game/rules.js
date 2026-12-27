@@ -3535,6 +3535,154 @@
     return `d20${edge}${shown}${more} vs DC ${o.dc} \xB7 ${o.pct}%`;
   }
 
+  // src/data/roomloot.js
+  var ANY_CHANCE = 0.08;
+  var ROOM_LOOT = [
+    {
+      type: "kitchen",
+      match: /kitchen|dining|pantry/i,
+      items: [
+        "canned_food",
+        "dry_food",
+        "snacks",
+        "peanut_butter",
+        "water_bottle",
+        "canned_fruit",
+        "instant_noodles",
+        "oatmeal",
+        "chips",
+        "soda",
+        "can_opener",
+        "cooking_pot",
+        "knife",
+        "matches",
+        "lighter",
+        "candles",
+        "book_cooking",
+        "old_toaster",
+        "dog_food"
+      ]
+    },
+    {
+      type: "bathroom",
+      match: /bath/i,
+      items: ["pain_pills", "first_aid", "antibiotics", "bandages", "ibuprofen", "toilet_paper", "soap", "toothpaste"]
+    },
+    {
+      type: "closet",
+      match: /closet/i,
+      items: [
+        "winter_hat",
+        "gloves",
+        "rain_jacket",
+        "blanket",
+        "wool_socks",
+        "backpack",
+        "fleece_jacket",
+        "windbreaker",
+        "wool_sweater",
+        "toilet_paper"
+      ]
+    },
+    {
+      type: "bedroom",
+      match: /bedroom/i,
+      items: [
+        "winter_hat",
+        "gloves",
+        "wool_socks",
+        "blanket",
+        "thermal_underwear",
+        "wool_sweater",
+        "cotton_hoodie",
+        "fleece_jacket",
+        "windbreaker",
+        "rain_jacket",
+        "phone",
+        "comfort",
+        "book_survival",
+        "backpack",
+        "batteries",
+        "pain_pills",
+        "snacks"
+      ]
+    },
+    {
+      type: "garage",
+      match: /garage|utility|storage|laundry|mud|hobby|craft|shed/i,
+      items: [
+        "toolkit",
+        "scrap_wood",
+        "hardware_parts",
+        "wiring",
+        "pipe_fittings",
+        "duct_tape",
+        "extension_cord",
+        "garden_hose",
+        "broken_bike",
+        "gas_can",
+        "generator",
+        "battery_module",
+        "metal_bin",
+        "rain_barrel",
+        "firewood",
+        "fishing_rod",
+        "fishing_line",
+        "rifle",
+        "rifle_rounds",
+        "bow",
+        "arrows",
+        "batteries",
+        "soap",
+        "dog_food"
+      ]
+    },
+    {
+      type: "office",
+      match: /office|study|library/i,
+      items: [
+        "book_first_aid",
+        "book_repair",
+        "book_cooking",
+        "book_survival",
+        "desk_lamp",
+        "batteries",
+        "phone",
+        "radio",
+        "broken_radio",
+        "extension_cord",
+        "comfort"
+      ]
+    },
+    {
+      type: "living",
+      match: /living|family|den|sitting|bonus|game/i,
+      items: [
+        "comfort",
+        "candles",
+        "matches",
+        "book_survival",
+        "book_repair",
+        "radio",
+        "broken_radio",
+        "desk_lamp",
+        "batteries",
+        "blanket",
+        "phone",
+        "wooden_chair",
+        "snacks",
+        "chips",
+        "soda",
+        "firewood",
+        "lighter"
+      ]
+    }
+  ];
+  function roomLootOf(name) {
+    if (!name) return null;
+    return ROOM_LOOT.find((r) => r.match.test(name)) || null;
+  }
+
   // src/engine/loot.js
   function placeState(state2, place2) {
     let ps = state2.places[place2.id];
@@ -3557,16 +3705,18 @@
     return ps;
   }
   var SOAKS = /* @__PURE__ */ new Set(["book_first_aid", "book_repair", "book_cooking", "book_survival", "matches", "toilet_paper", "comfort", "paper_map"]);
-  function rollZone(state2, key, catId, stock, zone, extraRolls = 0) {
+  function rollZone(state2, key, catId, stock, zone, extraRolls = 0, room = void 0) {
     const r = mulberry32(hashString(`${state2.seed}:${key}:zone${zone}`));
     const cat = CATEGORIES[catId];
     const n = 2 + Math.floor(r() * 4) + extraRolls;
     const fridgesGone = cat.loot.some((e) => e.fridge) && decayActive(state2, "store_fridges", key);
     const leaking = decayActive(state2, "roof_leaks", key);
     const found = {};
+    const type = roomLootOf(room);
+    const roomLoot = type ? cat.loot.filter((e) => type.items.includes(e.id)) : null;
     for (let i = 0; i < n; i++) {
       if (r() >= stock) continue;
-      const e = weightedPick(r, cat.loot);
+      const e = weightedPick(r, roomLoot && roomLoot.length && r() >= ANY_CHANCE ? roomLoot : cat.loot);
       if (e.fridge && fridgesGone) continue;
       if (leaking && SOAKS.has(e.id)) continue;
       found[e.id] = (found[e.id] || 0) + 1;
@@ -4963,7 +5113,7 @@
     if (!h2.zoneItems) h2.zoneItems = {};
     if (!h2.taken) h2.taken = [];
     if (!h2.zoneItems[zone]) {
-      const found = rollZone(state2, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state2));
+      const found = rollZone(state2, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state2), ctx.house ? ctx.rooms?.[zone] : void 0);
       if (zone === ctx.counterIdx) found.antibiotics = (found.antibiotics || 0) + (ctx.stock > 0.2 ? 1 : 0);
       const list = [];
       for (const [item, q] of Object.entries(found)) for (let i = 0; i < q; i++) list.push({ pid: `z${zone}i${list.length}`, item });

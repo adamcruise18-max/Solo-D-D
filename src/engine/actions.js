@@ -793,7 +793,7 @@ function zoneItemList(state, ctx, zone) {
   if (!h.zoneItems) h.zoneItems = {};
   if (!h.taken) h.taken = [];
   if (!h.zoneItems[zone]) {
-    const found = rollZone(state, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state));
+    const found = rollZone(state, ctx.key, ctx.catId, ctx.stock, zone, dogExtra(state), ctx.house ? ctx.rooms?.[zone] : undefined);
     if (zone === ctx.counterIdx) found.antibiotics = (found.antibiotics || 0) + (ctx.stock > 0.2 ? 1 : 0);
     const list = [];
     for (const [item, q] of Object.entries(found)) for (let i = 0; i < q; i++) list.push({ pid: `z${zone}i${list.length}`, item });

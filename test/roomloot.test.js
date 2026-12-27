@@ -1,10 +1,10 @@
 // QA H6: loot fits the room (src/data/roomloot.js, src/engine/loot.js rollZone with a room name).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rollZone } from '../src/engine/loot.js';
 import { roomLootOf, ROOM_LOOT } from '../src/data/roomloot.js';
 import { CATEGORIES } from '../src/data/places.js';
 import { newGame } from '../src/engine/state.js';
+import { rollZone } from '../src/engine/loot.js';
 
 const roll = (room, n = 300) => {
   const out = {};
@@ -43,5 +43,5 @@ test('a kitchen gives mostly food and kitchen things, a bathroom mostly medicine
 test('same seed, same room: same loot; no room name: the old roll', () => {
   const s = newGame(7);
   assert.deepEqual(rollZone(s, 'b:x', 'house', 0.9, 2, 0, 'kitchen'), rollZone(s, 'b:x', 'house', 0.9, 2, 0, 'kitchen'));
-  assert.deepEqual(rollZone(s, 'p1', 'grocery', 0.9, 1), rollZone(s, 'p1', 'grocery', 0.9, 1, 0, undefined));
+  assert.deepEqual(rollZone(s, 'p1', 'house', 0.9, 1), rollZone(s, 'p1', 'house', 0.9, 1, 0, 'throne room'));
 });
