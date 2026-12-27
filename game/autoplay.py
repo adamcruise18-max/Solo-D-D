@@ -94,6 +94,12 @@ def _plan(m, sc):
     if os.environ.get('LL_AUTOPLAY') == 'speed':
         # LL_SPEED_DOORS=id,id,...: the doors to stand at and go into (default: the first ring 1 doors)
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
+    if os.environ.get('LL_AUTOPLAY') == 'home':  # home actions by room and the log (QA step 2)
+        P = [('wait', 60), ('door', m._home_id), ('enter', m._home_id), ('wait', 10)]
+        for room in ('kitchen', 'living room', 'garage', 'bedroom'):
+            P += [('home_room', room), ('wait', 10), ('shot', 'home_' + room.replace(' ', '_')),
+                  ('home_do', 1), ('wait', 10), ('shot', 'home_' + room.replace(' ', '_') + '_done')]
+        return P + [('log', None), ('wait', 5), ('shot', 'home_log'), ('end', None)]
     if os.environ.get('LL_AUTOPLAY') == 'menu':
         return [('wait', 60), ('shot', 'menu_street'), ('key', 'esc'), ('wait', 5), ('shot', 'menu_pause'),
                 ('key', 'q'), ('wait', 5), ('shot', 'menu_quit'), ('key', 'n'), ('key', 'esc'), ('wait', 5),
@@ -184,6 +190,27 @@ def step(m, sc):
                 m.leave(sc)
                 rep['houses'][-1]['leave_ms'] = round(1000 * (time.perf_counter() - t), 1)
                 rep['houses'][-1]['out_z'] = round(sc.objects['Player'].worldPosition.z, 2)
+        elif act == 'home_room':  # stand in the middle of that home room
+            p = m._inside['pre']
+            r = next(r for r in p['b']['layout']['rooms'] if r.get('label') == arg)
+            a = r['area']
+            o = p['o']
+            x, y = o[0] + (a['x1'] + a['x2']) / 2, o[1] - (a['z1'] + a['z2']) / 2
+            player.set_pose(sc, x, y, capsule_centre(o[2] + r.get('y', 0.0)), 0.0)
+            rep.setdefault('home', []).append({'room': arg})
+        elif act == 'home_do':
+            import homeacts
+            x, y, z, _ = player.pose(sc)
+            p = m._inside['pre']
+            hit = H.room_at(p['b']['layout'], p['o'], x, y, z - capsule_centre(0.0))
+            ch = homeacts.choices(m._view['actions'], hit[1].get('label') if hit else None, homeacts.load())
+            rep['home'][-1].update(room_at=hit[1].get('label') if hit else None, choices=[c['id'] for c in ch])
+            if len(ch) >= arg:
+                m.home_do(ch[arg - 1])
+                rep['home'][-1]['did'] = ch[arg - 1]['id']
+                rep['home'][-1]['msg'] = list(m._msg)
+        elif act == 'log':
+            m._show_log[0] = True
         elif act == 'key':  # a key press in the menus (game/ui/menumodel.py)
             from ui import menu
             m._menu_action(menu.menu.key(arg))
