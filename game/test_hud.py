@@ -72,3 +72,7 @@ print('prompt clear of the needs ok')
 L = layout(v, 320, 240, message=['A long message line that wraps more than once on a tiny window.'] * 3)
 assert L['centre'], 'a tiny window keeps at least one message line'
 print('tiny window ok')
+for W, H in ((640, 360), (1920, 1080)):
+    extra = layout(v, W, H, dot=True)['rects'][len(layout(v, W, H)['rects']):]
+    assert len(extra) == 2 and all(abs(x + w / 2 - W / 2) <= 1 and abs(y + h / 2 - H / 2) <= 1 for x, y, w, h, _ in extra)
+print('aim dot ok')

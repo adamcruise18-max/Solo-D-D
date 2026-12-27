@@ -21,6 +21,7 @@ Wild dogs, coyotes and wolves put pressure on the player: stay near a door, and 
 | Exists | rules, `src/engine/animals.js` | Groups of animals for each 256 m cell, from the seed, the land and the date. No save data. |
 | Remembers | save, `state.animals` | Only changes: killed, scared off, pets you met, pets you let go, time of the next attack |
 | Moves | `game/animalbrain.py` | Pure Python: graze, look up, run away, follow you, attack, wait at the door |
+| Finds its way | `AnimalPaths` in the .blend | A path map made by Recast (part of UPBGE) at build time, `game/build_animals.py`. No roofs, no closed yards. The engine finds a path in less than 0.1 ms |
 | Shows | `game/animals.py` | One game object for each animal. The mesh changes with the step (a flip book) |
 
 - Land: `game/world/habitat.json` (made by `tools/wildlife/habitat.py` from the OpenStreetMap land
@@ -35,7 +36,7 @@ Wild dogs, coyotes and wolves put pressure on the player: stay near a door, and 
 
 | Kind | Where | Group | Notes |
 |---|---|---|---|
-| Doe, with a fawn in summer and autumn | wood, park, homes | 1 to 3 | Most at dawn and dusk. Meat |
+| Doe, often with a fawn | wood, park, homes | 1 to 3 | Most at dawn and dusk. Meat |
 | Cow | field | 2 to 4 | Calm. Meat |
 | Rabbit, raccoon | homes, wood | 1 to 2 | Raccoon at night |
 | Crow, goose | all / field, park, water | 3 to 9 | They fly up when you come near |
@@ -80,7 +81,8 @@ A dead deer, cow or rabbit: `E` cleans it, with the meat and time rules of hunti
   now), with the name on its tag. Or you can open the door and let it go.
 - A pet that you let go lives near that house. You can see it on the street later, give it food there,
   and ask it to come with you then.
-- Your dog walks with you on the street. The stray from the first days also shows on your street.
+- Your dog walks with you on the street and is in the house with you. The stray from the first days also
+  shows on your street. A pet that you did not meet yet waits in its house.
 
 ## Bridge (`src/bridge/api.js`)
 
@@ -96,7 +98,8 @@ A dead deer, cow or rabbit: `E` cleans it, with the meat and time rules of hunti
 ## Edge cases
 
 - Death during an attack: the usual death screen, "an animal attack".
-- Save and load during an attack: the next attack time is saved, so a load does not start a new one at once.
+- Save and load during an attack: the group that hunts you is saved as bold, so it can come again after the
+  load. It comes from its own place in the cell, not from your back.
 - A long sleep changes the cell rolls. Animals in view stay until you are more than 90 m away.
 - No land file, or an unknown cell: no wild animals there. The game does not stop.
 

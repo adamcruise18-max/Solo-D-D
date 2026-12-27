@@ -236,3 +236,12 @@ Pictures from fixed cameras: `tools/look/README.md`.
 - QA run: `LL_AUTOPLAY=home` (kitchen, living room, garage, bedroom, then the log), pictures in
   `production/qa/evidence/home/`.
 
+## Animals (Adam 2026-12-27, `design/animals.md`)
+- The rules decide which animals exist (`src/engine/animals.js`). `animalbrain.py` moves them (no bge),
+  `animals.py` shows them, `animalshape.py` has the shapes, coats and steps.
+- `build_animals.py` (make_blend calls it) makes the meshes, 24 empty places `Animal_<i>`, and `AnimalPaths`,
+  the Recast path map. Recast gets one joined mesh: 760 objects take minutes, one mesh takes seconds. Needle
+  triangles go out, because UPBGE refuses the full map for one of them ("can't find vertex in polygon").
+- Keys: left mouse button = shoot, strike or shout. `E` = clean a dead animal, or the pet actions.
+- `LL_ANIMALS=off` starts the game with no animals.
+- QA run: `LL_AUTOPLAY=animals` (`animals_qa.py`), with `LL_QA_SEED` and `LL_QA_DOOR` (a house with a pet).

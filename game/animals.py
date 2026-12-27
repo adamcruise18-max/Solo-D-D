@@ -72,6 +72,7 @@ class Animals:
         self.next, self.cool, self.first = 0.0, 0.0, True
         self.t, self.last, self.speed = 0.0, None, 0.0
         self.bodies, self.indoor = [], []
+        self.dog, self.aim = None, False
         self.inside, self.pet = None, None
         self.stage, self.dog = {}, None
 
@@ -137,6 +138,7 @@ class Animals:
         self.first = False
         self.brain.follow(res['dog'], {'x': x, 'y': y})
         self.dog = res['dog']
+        self.aim = res['aim']
 
     # ---------- in a house ----------
     def _enter(self, inside, p):
@@ -214,8 +216,9 @@ class Animals:
                     continue
                 off = math.acos(max(-1.0, min(1.0, (v[0] * f.x + v[1] * f.y + v[2] * f.z) / d)))
                 if off < max(math.radians(1.2), math.atan2(h * 1.3, d)) and (best is None or d < best[1]):
-                    hit = eye.rayCastTo((a.x, a.y, a.z + a.up + h), d - 0.3) if d > 1 else None
-                    if hit is None or hit.name == 'Player':
+                    # from the Player object, because a ray does not hit its own object
+                    end = [o[i] + v[i] * (1 - .3 / d) for i in range(3)] if d > 1 else None
+                    if end is None or self.sc.objects['Player'].rayCast(end, o)[0] is None:
                         best = (a, d, True)
                 if g.hunter and (near is None or d < near[1]):
                     near = (a, d, False)
@@ -248,9 +251,9 @@ class Animals:
 
     # ---------- one tick ----------
     def frame(self, dt, inside, ui_open, e_free):
-        """{'prompt', 'say': lines, 'dirty': read the view again, 'events': sounds}. e_free: E is not
-        used by a door now."""
-        out = {'prompt': None, 'say': [], 'dirty': False, 'events': []}
+        """{'prompt', 'say': lines, 'dirty': read the view again, 'events': sounds, 'aim': show the
+        aim dot}. e_free: E is not used by a door now."""
+        out = {'prompt': None, 'say': [], 'dirty': False, 'events': [], 'aim': False}
         p = self.sc.objects['Player'].worldPosition
         self.t += dt
         if dt > 0:
@@ -278,6 +281,7 @@ class Animals:
         if not ui_open:
             self._hands(p, inside, door, e_free, out)
         self._draw()
+        out['aim'] = self.aim and not inside
         return out
 
     def _event(self, ev, out):
@@ -330,7 +334,7 @@ class Animals:
             self.strike(self.sc.objects['Eye'], out)
 
     def danger(self):
-        """True while a group hunts you (for the aim dot and the sound thread)."""
+        """True while a group hunts you (for the sound thread)."""
         return any(g.mood == 'bold' and g.stage in ('watch', 'stalk', 'attack') for g in self.brain.groups.values())
 
 

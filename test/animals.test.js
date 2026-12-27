@@ -265,3 +265,11 @@ test('animals: old saves get the new field; old records are dropped each day', (
   animalsDaily(b, dayIndex(b.time));
   assert.deepEqual([b.animals.met, b.animals.gone, b.animals.bodies], [{}, {}, []]);
 });
+
+test('animals: the aim dot shows only with a loaded rifle or bow', () => {
+  const s = newGame(1);
+  s.carried = { knife: 1, rifle: 1 };
+  assert.equal(animalsNear(s, {}).aim, false);
+  addItem(s.carried, 'rifle_rounds', 1);
+  assert.equal(animalsNear(s, {}).aim, true);
+});

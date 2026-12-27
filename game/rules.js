@@ -3317,7 +3317,9 @@
       groups,
       bodies: a.bodies.filter(inCells),
       dog: dogAlong(state2) ? { name: d.name, coat: a.dogCoat || 0, weak: d.health <= 50 } : null,
-      stray: d.stage === "visiting"
+      stray: d.stage === "visiting",
+      aim: !!weaponFor(state2, 10)
+      // a loaded rifle or bow: the game shows the aim dot
     };
   }
   function boldness(state2, kind, n) {
