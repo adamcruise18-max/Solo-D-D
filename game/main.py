@@ -13,7 +13,7 @@ import rooms
 import homeblock as H
 import interiors as I
 from homeblock import Plugins
-from doors import door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
+from doors import looks_at, door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
 from movemath import capsule_centre
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
@@ -276,7 +276,8 @@ def _doors_frame(sc):
         p = _inside.get('pre')
         if p:
             feet = z - capsule_centre(0.0)
-            if not I.near((x, y, feet), _inside['exit']):
+            ex = _inside['exit']
+            if not (I.near((x, y, feet), ex) and looks_at(x, y, yaw, ex[0], ex[1])):
                 return _search_frame(p, (x, y, feet), e)
         elif not door_ahead([_inside['inner']], x, y, yaw):
             return None
