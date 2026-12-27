@@ -810,6 +810,14 @@
    "res": "1024",
    "note": "made, awning canvas, plain weave with rain streaks; near white for tint; same files in photo/ and toon/",
    "lum_linear": 0.6736
+  },
+  {
+   "key": "wear_marks",
+   "assetId": "WearMarks_LL",
+   "source": "tools/textures/mm_wear.py (Material Maker 1.8)",
+   "res": "1024",
+   "note": "made, data map, not a surface: R = where rust and dirt come first, G = grain, B = runs (design/wear-rules.md); only in photo/",
+   "lum_linear": 0.25
   }
  ],
  "default_look": "photo"
