@@ -330,7 +330,7 @@ def _search_frame(p, pos, e):
     return text
 
 
-_NUM_KEYS = ('ONEKEY', 'TWOKEY', 'THREEKEY', 'FOURKEY')
+_NUM_KEYS = ('ONEKEY', 'TWOKEY', 'THREEKEY', 'FOURKEY', 'FIVEKEY', 'SIXKEY', 'SEVENKEY', 'EIGHTKEY', 'NINEKEY')
 
 
 def _home_frame(p, pos):
