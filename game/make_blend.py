@@ -76,6 +76,12 @@ def make():
     cam.parent = player; cam.location = (0, 0, 0.75)  # 0.9 + 0.75 = 1.65 m eye height
     cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.clip_end = 3000; cam.data.lens = 24
     sc.camera = cam
+    # flashlight (QA H9): a spot lamp on the eye; game/main.py sets its energy from view()['light']
+    fl = bpy.data.objects.new('LL_flashlight', bpy.data.lights.new('LL_flashlight', 'SPOT'))
+    sc.collection.objects.link(fl)
+    fl.parent = cam; fl.location = (0.12, -0.12, 0)  # a hand's way right and down; looks where the eye looks
+    fl.data.energy = 0.0; fl.data.spot_size = math.radians(48); fl.data.spot_blend = 0.45
+    fl.data.color = (1.0, 0.92, 0.78); fl.data.use_shadow = True
 
     # room scenes (game/rooms.py): grey materials and a lamp, kept for the runtime room mesh
     for name, col in (('RoomFloor', (0.42, 0.36, 0.30)), ('RoomWall', (0.72, 0.70, 0.66)),

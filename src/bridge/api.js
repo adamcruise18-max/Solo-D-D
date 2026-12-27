@@ -1,11 +1,11 @@
 // Rules API for the UPBGE game (game/README.md). No browser or Node code: the bundle
 // (game/rules.js) runs in QuickJS inside UPBGE's Python. Every call takes and returns JSON
 // text, so the Python side passes strings only.
-import { newGame as makeGame, formatClock, formatDate, log } from '../engine/state.js';
+import { newGame as makeGame, formatClock, formatDate, log, hasLight } from '../engine/state.js';
 import { perform } from '../engine/game.js';
 import { advanceTime } from '../engine/tick.js';
 import { enterStreet } from '../engine/streetwalk.js';
-import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms, houseSearch } from '../engine/actions.js';
+import { listActions, hereBag, itemUses, locationLabel, enterHouse, leaveHouse, houseRooms, houseSearch, houseLock, forceHouseDoor, LOCK_TEXT } from '../engine/actions.js';
 import { buildInterior, buildHome } from '../engine/interior.js';
 import { built } from '../engine/base.js';
 import { tilesFor, layoutGrid, gridBag, packSize, packUse, fitsAt } from '../engine/packgrid.js';
@@ -60,6 +60,7 @@ function view() {
     risks: risks(state),
     location: { ...state.location, label: locationLabel(state) },
     weather: state.weather || null,
+    light: { has: (state.carried.flashlight || 0) > 0, on: hasLight(state), hours: p.lightHours }, // flashlight (QA H9)
     fire: state.home.fireHours || 0, // hours the fire at home still burns (sound, light)
     pack: { ...grid(gridBag(state), cols, rows, gridPos.pack), ...packUse(state) },
     here: grid(here, GRID_COLS, hereRows, gridPos.here),
@@ -142,7 +143,15 @@ const LL = {
     } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name) {
       const id = `b:${d.id}`;
       visited = !!state.houses[id];
-      enterHouse(state, id, d.street ? `House on ${d.street}` : 'House', null, { walkMinutes: 1, rooms: d.rooms });
+      // QA H10: a locked door asks first (d.how: 'kick' or 'window'); no game dice for the lock itself
+      const lock = houseLock(state, id);
+      if (lock && lock.locked) {
+        if (!d.how) return out({ inside: false, visited: false, locked: true, kick: lock.kick, text: ['The door is locked.'] });
+        if (!forceHouseDoor(state, d.how)) return out({ inside: false, visited: false, locked: true, kick: houseLock(state, id).kick, text: newLines(n0) });
+      } else if (lock) {
+        log(state, LOCK_TEXT[lock.how]);
+      }
+      enterHouse(state, id, d.street ? `House on ${d.street}` : 'House', null, { walkMinutes: 1, rooms: d.rooms, unlocked: !!lock });
     } else {
       return out({ inside: false, visited: false, text: ['The door is locked.'] });
     }

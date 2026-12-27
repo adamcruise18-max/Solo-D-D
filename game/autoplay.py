@@ -131,6 +131,11 @@ def _plan(m, sc):
             P += [('home_room', room), ('wait', 10), ('shot', 'home_' + room.replace(' ', '_')),
                   ('home_do', 1), ('wait', 10), ('shot', 'home_' + room.replace(' ', '_') + '_done')]
         return P + [('log', None), ('wait', 5), ('shot', 'home_log'), ('end', None)]
+    if os.environ.get('LL_AUTOPLAY') == 'step3':  # QA step 3: locked door choices, dark room, flashlight
+        P = [('wait', 60)]
+        for did in ring1[:12]:
+            P += [('door', did), ('wait', 3), ('try_lock', did)]
+        return P + [('end', None)]
     if os.environ.get('LL_AUTOPLAY') == 'menu':
         return [('wait', 60), ('shot', 'menu_street'), ('key', 'esc'), ('wait', 5), ('shot', 'menu_pause'),
                 ('key', 'q'), ('wait', 5), ('shot', 'menu_quit'), ('key', 'n'), ('key', 'esc'), ('wait', 5),
@@ -213,6 +218,8 @@ def step(m, sc):
                 m._view = m._rules.new_game(7)
             t = time.perf_counter()
             ok = m.enter(sc, _door(m, arg), s.get('z', 0.0))
+            if not ok and arg in m._locked:  # a locked door asks first (QA H10): climb in
+                ok = m.enter(sc, _door(m, arg), s.get('z', 0.0), how='window')
             loc = m._rules.view()['location']
             pz = sc.objects['Player'].worldPosition.z
             rep['houses'].append({'id': arg, 'inside': ok, 'prebuilt': bool(m._inside and m._inside.get('pre')),
@@ -274,6 +281,34 @@ def step(m, sc):
             m._view = m._rules.load(json.dumps(g))
         elif act == 'log':
             m._show_log[0] = True
+        elif act == 'try_lock':  # the first locked door: picture of the choices, then climb in, night, flashlight
+            if rep.get('locked_done') or m._inside:
+                return
+            ok = m.enter(sc, _door(m, arg), s.get('z', 0.0))
+            if ok:
+                m.leave(sc)
+                return
+            if arg not in m._locked:
+                return
+            rep['locked_done'] = {'door': arg, 'kick': m._locked[arg]}
+            s['z'] = _at_door(m, sc, _door(m, arg), 1.5)  # near enough for the door prompt
+            g = s['plan']
+            i = s['i']
+            g[i:i] = [('wait', 5), ('shot', 'locked_door'), ('force', arg), ('wait', 5), ('shot', 'climbed_in'),
+                      ('night', None), ('wait', 10), ('shot', 'night_room_dark'), ('flash', None), ('wait', 10),
+                      ('shot', 'night_room_flashlight'), ('end', None)]
+        elif act == 'force':
+            rep['locked_done']['inside'] = m.enter(sc, _door(m, arg), s.get('z', 0.0), how='window')
+        elif act == 'night':  # QA only: the same game at 10 PM, with a flashlight in the pack
+            g = json.loads(m._rules.save())
+            t = g['game']['time']
+            g['game']['time'] = t - t % 1440 + 22 * 60
+            g['game']['carried']['flashlight'] = 1
+            g['game']['player']['lightOff'] = True
+            m._view = m._rules.load(json.dumps(g))
+        elif act == 'flash':
+            m._view = m._rules.act('action', 'flashlight')
+            rep['light'] = m._view.get('light')
         elif act == 'key':  # a key press in the menus (game/ui/menumodel.py)
             from ui import menu
             m._menu_action(menu.menu.key(arg))

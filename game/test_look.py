@@ -38,9 +38,10 @@ class Rooms(unittest.TestCase):
     def test_no_room_lamp_is_on_outside(self):
         self.assertEqual(m.near_lamps(self.LAMPS, (1, 1, 2)), set())
 
-    def test_rooms_are_darker_at_night_but_not_black(self):
+    def test_rooms_are_dark_at_night_but_not_black(self):
+        # QA H9: no power, so a room at night is dark; the flashlight is the light. A little moonlight stays.
         day, night = m.room_light({'night': 0})[0], m.room_light({'night': 1})[0]
-        self.assertTrue(0.1 * day < night < 0.5 * day)
+        self.assertTrue(0.005 * day < night < 0.05 * day)
 
     def test_night_light_is_cooler(self):
         day, night = m.room_light(None)[1], m.room_light({'night': 1})[1]

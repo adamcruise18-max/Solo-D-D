@@ -13,9 +13,16 @@ _hidden = False
 _show_fps = False  # F3
 _prompt = None
 _message = []
+_fade = 0.0
 
 
 def _draw():
+    if _fade > 0:
+        W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
+        gpu.state.blend_set('ALPHA')
+        b = batch_for_shader(_shader, 'TRIS', {'pos': [(0, 0), (W, 0), (W, H), (0, H)]}, indices=[(0, 1, 2), (0, 2, 3)])
+        _shader.uniform_float('color', (0, 0, 0, _fade)); b.draw(_shader)
+        gpu.state.blend_set('NONE')
     if _hidden or not _view:
         return
     W, H = bge.render.getWindowWidth(), bge.render.getWindowHeight()
@@ -41,10 +48,11 @@ def _draw():
     gpu.state.blend_set('NONE')
 
 
-def frame(view, hidden=False, prompt=None, message=None):
+def frame(view, hidden=False, prompt=None, message=None, fade=0.0):
     """Once per logic tick: keep the latest view. hidden=True while a full screen is open.
     prompt: the door text, or None. message: lines to show now (main.py times them)."""
-    global _view, _hidden, _show_fps, _prompt, _message
+    global _view, _hidden, _show_fps, _prompt, _message, _fade
+    _fade = fade  # 0..1 black over the screen (hudmodel.fade_alpha)
     _prompt, _message = prompt, list(message or [])
     if bge.logic.keyboard.inputs[bge.events.F3KEY].activated:
         _show_fps = not _show_fps

@@ -3,6 +3,7 @@
 import { hashString, mulberry32, weightedPick } from '../rng.js';
 import { CATEGORIES, BIG_BRANDS } from '../data/places.js';
 import { decayActive } from './decay.js';
+import { roomLootOf, ANY_CHANCE } from '../data/roomloot.js';
 
 export function placeState(state, place) {
   let ps = state.places[place.id];
@@ -28,7 +29,8 @@ export function placeState(state, place) {
 // Roll the items in one search zone. Deterministic for (seed, place, zone).
 export const SOAKS = new Set(['book_first_aid', 'book_repair', 'book_cooking', 'book_survival', 'matches', 'toilet_paper', 'comfort', 'paper_map']);
 
-export function rollZone(state, key, catId, stock, zone, extraRolls = 0) {
+// room: house room name (QA H6): its loot type, if it has one (src/data/roomloot.js).
+export function rollZone(state, key, catId, stock, zone, extraRolls = 0, room = undefined) {
   const r = mulberry32(hashString(`${state.seed}:${key}:zone${zone}`));
   const cat = CATEGORIES[catId];
   const n = 2 + Math.floor(r() * 4) + extraRolls; // 2 to 5 rolls
@@ -37,9 +39,11 @@ export function rollZone(state, key, catId, stock, zone, extraRolls = 0) {
   // A leaking roof soaks paper and cardboard: books, matches, toilet paper (decay row roof_leaks).
   const leaking = decayActive(state, 'roof_leaks', key);
   const found = {};
+  const type = roomLootOf(room);
+  const roomLoot = type ? cat.loot.filter((e) => type.items.includes(e.id)) : null;
   for (let i = 0; i < n; i++) {
     if (r() >= stock) continue;
-    const e = weightedPick(r, cat.loot);
+    const e = weightedPick(r, roomLoot && roomLoot.length && r() >= ANY_CHANCE ? roomLoot : cat.loot);
     if (e.fridge && fridgesGone) continue;
     if (leaking && SOAKS.has(e.id)) continue;
     found[e.id] = (found[e.id] || 0) + 1;

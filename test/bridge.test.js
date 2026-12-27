@@ -71,7 +71,8 @@ test('rules bundle: outside() and leave() put the player on the street, not at h
   JSON.parse(LL.leave());
   assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave home: street');
   // a house entered from the street, then out
-  const r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St' })));
+  let r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St' })));
+  if (r.locked) r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St', how: 'window' })));
   assert.equal(r.inside, true);
   JSON.parse(LL.leave());
   assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave house: street');
@@ -142,4 +143,47 @@ test('rules bundle: the view tells how long the fire at home still burns', () =>
   const v = JSON.parse(LL.act('action', 'add_wood', null, null));
   assert.ok(v.fire > 0);
   assert.ok(JSON.parse(LL.advance(30, 'rest')).fire < v.fire, 'the fire burns down');
+});
+
+test('rules bundle: view().light tells if the flashlight is on (QA H9)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  let v = JSON.parse(LL.newGame(42));
+  assert.deepEqual(v.light, { has: false, on: false, hours: v.light.hours });
+  const t = v.here.tiles.find((e) => e.id === 'flashlight');
+  JSON.parse(LL.transfer('here', t.key, null, null, false));
+  v = JSON.parse(LL.view());
+  assert.equal(v.light.has, true);
+  const was = v.light.on;
+  v = JSON.parse(LL.act('action', 'flashlight', null, null));
+  assert.equal(v.light.on, !was, 'L toggles it');
+});
+
+test('rules bundle: a locked house door gives choices first: kick with odds, window, leave (QA H10)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  LL.newGame(42);
+  LL.outside();
+  const door = (id, how) => JSON.parse(LL.door(JSON.stringify({ id, kind: 0, street: 'Elm', ...(how ? { how } : {}) })));
+  let locked = null, open = null;
+  for (let i = 0; i < 60 && !(locked && open); i++) {
+    const id = `h${i}`;
+    const st = JSON.parse(LL.save());
+    const r = door(id);
+    if (r.locked && !locked) locked = { id, r };
+    if (!r.locked && r.inside && !open) open = id;
+    LL.load(JSON.stringify(st));
+  }
+  assert.ok(locked && open, 'some doors are locked, some are not');
+  assert.equal(locked.r.inside, false, 'a locked door does not open by itself');
+  assert.ok(locked.r.kick > 0 && locked.r.kick < 100, 'kick odds in %');
+  assert.equal(door(locked.id).locked, true, 'asking again: still locked, same answer');
+  const w = door(locked.id, 'window');
+  assert.equal(w.inside, true, 'the window always gets you in');
+  LL.leave();
+  assert.equal(door(locked.id).inside, true, 'a second visit goes back in');
 });

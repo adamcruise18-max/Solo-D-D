@@ -72,3 +72,12 @@ print('prompt clear of the needs ok')
 L = layout(v, 320, 240, message=['A long message line that wraps more than once on a tiny window.'] * 3)
 assert L['centre'], 'a tiny window keeps at least one message line'
 print('tiny window ok')
+
+# QA H4: sleep and rest fade to black and back
+from ui.hudmodel import fade_alpha, FADE_S
+assert fade_alpha(None) == 0.0 and fade_alpha(-1) == 0.0
+assert fade_alpha(FADE_S[0] / 2) == 0.5, 'half way down'
+assert fade_alpha(FADE_S[0] + FADE_S[1] / 2) == 1.0, 'black while the hours pass'
+assert 0.0 < fade_alpha(FADE_S[0] + FADE_S[1] + FADE_S[2] / 2) < 1.0
+assert fade_alpha(sum(FADE_S) + 0.01) == 0.0, 'done'
+print('fade ok')
