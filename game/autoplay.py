@@ -5,6 +5,8 @@ screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in
     LL_AUTOPLAY=block  : 3 houses with pictures, then in and out of every house, then save inside
     LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
     LL_AUTOPLAY=menu   : pause menu, quit question, death screen, new game (pictures, QA B5-B7)
+    LL_AUTOPLAY=sound  : walk, run, doors and weather, to record the sound (tools/sound/qa_sound.sh)
+    LL_AUTOPLAY=sound_home : home actions and the fire, to record the sound
     LL_AUTOPLAY=speed  : frame times at home, on the street at 5 houses and inside 3 (PC speed test)
 """
 import json
@@ -89,11 +91,38 @@ def _speed_plan(ring1):
     return P + [('end', None)]
 
 
+def _sound_plan(m, sc):
+    """About 55 s: steps outside and inside, doors, a locked door, the weathers, the pause menu."""
+    sc.active_camera.far = 0.3  # draw nothing: steps and fades need a normal frame rate, also with no graphics card
+    home = m._home_id
+    locked = next(d['id'] for d in m._doors if d['id'] != home and not m.opens(d) and not m._has_inside(d['id']))
+    W = lambda speed, s: [('walk', speed), ('wait_s', s), ('walk', 0)]  # noqa: E731
+    return ([('weather', ('clear', 3)), ('wait_s', 5), ('door', home), ('turn', math.pi)] + W(1.4, 5) + W(3.5, 3) +
+            [('door', locked), ('enter', locked), ('wait_s', 2), ('weather', ('heavy_rain', 15)), ('wait_s', 9),
+             ('door', home), ('enter', home), ('wait_s', 3)] + W(1.4, 3) + [('turn', math.pi)] + W(1.4, 2) +
+            [('leave', None), ('wait_s', 2), ('weather', ('windstorm', 50)), ('wait_s', 9),
+             ('key', 'esc'), ('wait_s', 3), ('key', 'esc'), ('weather', ('snow', 5)), ('wait_s', 6)] + W(1.4, 3) + [('end', None)])
+
+
+def _sound_home_plan(m, sc):
+    """About 45 s at home: a new fire, near and far, water, a meal, a night."""
+    sc.active_camera.far = 0.3
+    P = [('weather', ('clear', 3)), ('home_stock', {'firewood': 3, 'dry_food': 3}), ('door', m._home_id), ('enter', m._home_id), ('wait_s', 3)]
+    for room, act, s in (('living room', 'add_wood', 7), ('living room', 'add_wood', 3), ('kitchen', 'fill_jug', 5), ('kitchen', 'cook', 6),
+                         ('living room', 'break_furniture', 4), ('bedroom', 'sleep', 8)):
+        P += [('home_room', room), ('wait_s', 1.5), ('home_act', act), ('wait_s', s)]
+    return P + [('end', None)]
+
+
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
     if os.environ.get('LL_AUTOPLAY') == 'speed':
         # LL_SPEED_DOORS=id,id,...: the doors to stand at and go into (default: the first ring 1 doors)
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
+    if os.environ.get('LL_AUTOPLAY') == 'sound':
+        return _sound_plan(m, sc)
+    if os.environ.get('LL_AUTOPLAY') == 'sound_home':
+        return _sound_home_plan(m, sc)
     if os.environ.get('LL_AUTOPLAY') == 'home':  # home actions by room and the log (QA step 2)
         P = [('wait', 60), ('door', m._home_id), ('enter', m._home_id), ('wait', 10)]
         P += [('home_room', 'garage'), ('drain_tank', None), ('home_room', 'kitchen'), ('home_do', 'collect_tap'), ('wait', 10),
@@ -133,6 +162,10 @@ def step(m, sc):
         s['rep']['look'] = os.environ.get('LL_LOOK', 'auto')
         s['rep']['plugins'] = sorted(m._plugins.mods)
         s['rep']['size'] = [bge.render.getWindowWidth(), bge.render.getWindowHeight()]
+    if s.get('walk'):  # after player.frame, which stops the player when no key is down
+        yaw = player.pose(sc)[3]
+        v = s['walk'] / (bge.logic.getLogicTicRate() or 60)
+        bge.constraints.getCharacter(sc.objects['Player']).walkDirection = (-math.sin(yaw) * v, math.cos(yaw) * v, 0)
     if s['wait'] > 0:
         s['wait'] -= 1
         return
@@ -141,6 +174,8 @@ def step(m, sc):
     if s['i'] >= len(s['plan']):
         return
     act, arg = s['plan'][s['i']]
+    if (os.environ.get('LL_AUTOPLAY') or '').startswith('sound'):
+        print('qa', '%.2f' % now, act, arg, flush=True)
     s['i'] += 1
     rep = s['rep']
     try:
@@ -192,6 +227,15 @@ def step(m, sc):
                 m.leave(sc)
                 rep['houses'][-1]['leave_ms'] = round(1000 * (time.perf_counter() - t), 1)
                 rep['houses'][-1]['out_z'] = round(sc.objects['Player'].worldPosition.z, 2)
+        elif act == 'walk':  # metres per second, straight on; 0 stops
+            s['walk'] = arg
+        elif act == 'turn':
+            x, y, z, yaw = player.pose(sc)
+            player.set_pose(sc, x, y, z, yaw + arg)
+        elif act == 'weather':  # QA only: load the game with another weather in it
+            g = json.loads(m._rules.save())
+            g['game']['weather'].update(type=arg[0], wind=arg[1])
+            m._view = m._rules.load(json.dumps(g))
         elif act == 'home_room':  # stand in the middle of that home room
             p = m._inside['pre']
             r = next(r for r in p['b']['layout']['rooms'] if r.get('label') == arg)
@@ -200,6 +244,17 @@ def step(m, sc):
             x, y = o[0] + (a['x1'] + a['x2']) / 2, o[1] - (a['z1'] + a['z2']) / 2
             player.set_pose(sc, x, y, capsule_centre(o[2] + r.get('y', 0.0)), 0.0)
             rep.setdefault('home', []).append({'room': arg})
+        elif act == 'home_stock':  # QA only: load the game with these things in the home storage
+            g = json.loads(m._rules.save())
+            g['game']['home']['storage'].update(arg)
+            m._view = m._rules.load(json.dumps(g))
+        elif act == 'home_act':  # the action with this id, as its key does; an error when the room does not offer it
+            import homeacts
+            p = m._inside['pre']
+            x, y, z, _ = player.pose(sc)
+            room = H.room_at(p['b']['layout'], p['o'], x, y, z - capsule_centre(0.0))[1].get('label')
+            m.home_do(next(c for c in homeacts.choices(m._view['actions'], room, homeacts.load()) if c['id'] == arg))
+            print('qa fire', m._view.get('fire'), m._msg, flush=True)
         elif act == 'home_do':
             import homeacts
             x, y, z, _ = player.pose(sc)

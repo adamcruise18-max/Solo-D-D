@@ -75,3 +75,19 @@ Measure on Adam's PC before the main map gets this.
 ## Next (not in this step)
 
 Speed test on the PC, then home inside (beds, sofas, loose items), then ring 1.
+
+## Speed of the dev room (2026-12-26)
+
+Adam: "Physics are good, but the frame rate is pretty low." Drawing took most of the frame, not the
+physics (3 ms still and 8 ms with a held blanket, in the cloud).
+
+- Text and pedestals are joined row by row, and the green hitbox lines are drawn, not objects:
+  965 visible objects became 371.
+- The sun shadow has 6 mm for each pixel, not 1 mm. Vsync is adaptive.
+- A stiff thing that lies still is checked in each eighth tick only.
+- F4 (`game/devspeed.py`) turns parts of the picture off, one after the other, and measures each. The
+  result is on the screen and in `game/devroom-speed.json`.
+
+Ideas for the solver, if it is the slow part on the PC (from the Jolt Physics docs): a longest
+distance from each cloth point to the nearest held point, so that fewer substeps are enough; and rods
+that keep their direction for the hose and rope.
