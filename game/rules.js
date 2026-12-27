@@ -5300,7 +5300,8 @@
       log(state2, "You go back into the house.");
       return;
     }
-    if (chance(state2, 0.7)) {
+    if (opts.unlocked) {
+    } else if (chance(state2, 0.7)) {
       if (has2(state2, "pry_bar")) {
         log(state2, "The door is locked. You open it with the pry bar.");
         advanceTime(state2, 5, "work");
@@ -5361,6 +5362,40 @@
     reportFound(state2, found, rooms[room]);
     state2.lastFound = found;
     return true;
+  }
+  function houseLock(state2, id) {
+    if (state2.houses[id]) return null;
+    const r = mulberry32(hashString(`${state2.seed}:${id}:lock`));
+    const locked = r() < 0.7;
+    const key = locked && r() < 0.1;
+    if (!locked) return { locked: false, how: "open" };
+    if (key) return { locked: false, how: "key" };
+    if (has2(state2, "pry_bar")) return { locked: false, how: "pry" };
+    return { locked: true, kick: odds(state2, 12, forceBonus(state2), forceOpts(state2)).pct };
+  }
+  var LOCK_TEXT = {
+    open: "The door is not locked.",
+    key: "The door is locked, but you find a spare key under a flower pot.",
+    pry: "The door is locked. You open it with the pry bar."
+  };
+  function forceHouseDoor(state2, how) {
+    if (how === "window") {
+      log(state2, "You break a window and climb in.");
+      if (chance(state2, 0.25)) addInjury(state2, "small_cut");
+      advanceTime(state2, 10, "heavy");
+      return true;
+    }
+    state2.player.energy = clamp3(state2.player.energy - 5, 0, 100);
+    advanceTime(state2, 5, "heavy");
+    if (check(state2, "Kick open the locked door", 12, forceBonus(state2), forceOpts(state2)).success) {
+      log(state2, "The door breaks open.");
+      practice(state2, "tinkering", 4);
+      return true;
+    }
+    log(state2, "The door holds.");
+    practice(state2, "tinkering", 2);
+    if (chance(state2, 0.15)) addInjury(state2, "sprain", { part: "ankle" });
+    return false;
   }
   function leaveHouse(state2) {
     const parent = state2.location.parent;
@@ -6100,7 +6135,14 @@
       } else if (HOUSE_KINDS.includes(d.kind) && !d.place && !d.name) {
         const id = `b:${d.id}`;
         visited = !!state.houses[id];
-        enterHouse(state, id, d.street ? `House on ${d.street}` : "House", null, { walkMinutes: 1, rooms: d.rooms });
+        const lock = houseLock(state, id);
+        if (lock && lock.locked) {
+          if (!d.how) return out({ inside: false, visited: false, locked: true, kick: lock.kick, text: ["The door is locked."] });
+          if (!forceHouseDoor(state, d.how)) return out({ inside: false, visited: false, locked: true, kick: houseLock(state, id).kick, text: newLines(n0) });
+        } else if (lock) {
+          log(state, LOCK_TEXT[lock.how]);
+        }
+        enterHouse(state, id, d.street ? `House on ${d.street}` : "House", null, { walkMinutes: 1, rooms: d.rooms, unlocked: !!lock });
       } else {
         return out({ inside: false, visited: false, text: ["The door is locked."] });
       }

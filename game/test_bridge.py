@@ -21,6 +21,8 @@ print('golden replay in QuickJS: %d seeds x 30 days, %.1f s, %s' % (len(gold), d
 
 # The game API through the Python bridge.
 r = Rules(os.path.join(ROOT, 'game/rules.js'), os.path.join(ROOT, 'docs/data/places.js'))
+_door = r.door
+r.door = lambda d: (lambda res: _door(dict(d, how='window')) if res.get('locked') else res)(_door(d))  # locked doors ask first (QA H10): climb in
 v = r.new_game(42)
 assert v['pack']['cols'] > 0 and v['clock'], v
 v = r.advance(60)

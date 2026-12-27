@@ -1,7 +1,7 @@
 // All player actions. Each action costs game time.
 import { ITEMS, itemName } from '../data/items.js';
 import { CATEGORIES, HOUSE_ROOMS } from '../data/places.js';
-import { chance, randInt } from '../rng.js';
+import { chance, randInt, mulberry32, hashString } from '../rng.js';
 import {
   log, addItem, dayIndex, hasLight, HOME, homeOf, formatDuration,
 } from './state.js';
@@ -1059,8 +1059,10 @@ export function enterHouse(state, id, label, pos, opts = {}) {
     log(state, 'You go back into the house.');
     return;
   }
-  // Entry: 70% of doors are locked.
-  if (chance(state, 0.7)) {
+  // Entry: 70% of doors are locked. The 3D game asks first (houseLock, forceHouseDoor): opts.unlocked.
+  if (opts.unlocked) {
+    // the door question was handled before (QA H10)
+  } else if (chance(state, 0.7)) {
     if (has(state, 'pry_bar')) {
       log(state, 'The door is locked. You open it with the pry bar.');
       advanceTime(state, 5, 'work');
@@ -1123,6 +1125,48 @@ export function searchRoom(state, index) {
   reportFound(state, found, rooms[room]);
   state.lastFound = found;
   return true;
+}
+
+// ---------- locked house doors in the 3D game (QA H10) ----------
+// The lock comes from the seed and the house id (no game dice), so asking twice gives the same answer.
+// Returns null for a house you were in, else { locked: false, how: 'open'|'key'|'pry' } or { locked: true, kick: % }.
+export function houseLock(state, id) {
+  if (state.houses[id]) return null;
+  const r = mulberry32(hashString(`${state.seed}:${id}:lock`));
+  const locked = r() < 0.7;
+  const key = locked && r() < 0.1;
+  if (!locked) return { locked: false, how: 'open' };
+  if (key) return { locked: false, how: 'key' };
+  if (has(state, 'pry_bar')) return { locked: false, how: 'pry' };
+  return { locked: true, kick: odds(state, 12, forceBonus(state), forceOpts(state)).pct };
+}
+
+export const LOCK_TEXT = {
+  open: 'The door is not locked.',
+  key: 'The door is locked, but you find a spare key under a flower pot.',
+  pry: 'The door is locked. You open it with the pry bar.',
+};
+
+// Kick the door (a check; you can fail and hurt an ankle) or break a window (always works, slower,
+// you can cut yourself). Returns true when you can go in.
+export function forceHouseDoor(state, how) {
+  if (how === 'window') {
+    log(state, 'You break a window and climb in.');
+    if (chance(state, 0.25)) addInjury(state, 'small_cut');
+    advanceTime(state, 10, 'heavy');
+    return true;
+  }
+  state.player.energy = clamp(state.player.energy - 5, 0, 100);
+  advanceTime(state, 5, 'heavy');
+  if (check(state, 'Kick open the locked door', 12, forceBonus(state), forceOpts(state)).success) {
+    log(state, 'The door breaks open.');
+    practice(state, 'tinkering', 4);
+    return true;
+  }
+  log(state, 'The door holds.');
+  practice(state, 'tinkering', 2);
+  if (chance(state, 0.15)) addInjury(state, 'sprain', { part: 'ankle' });
+  return false;
 }
 
 export function leaveHouse(state) {

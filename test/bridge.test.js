@@ -71,7 +71,8 @@ test('rules bundle: outside() and leave() put the player on the street, not at h
   JSON.parse(LL.leave());
   assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave home: street');
   // a house entered from the street, then out
-  const r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St' })));
+  let r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St' })));
+  if (r.locked) r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St', how: 'window' })));
   assert.equal(r.inside, true);
   JSON.parse(LL.leave());
   assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave house: street');
