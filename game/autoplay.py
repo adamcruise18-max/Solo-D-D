@@ -4,6 +4,7 @@ screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in
 
     LL_AUTOPLAY=block  : 3 houses with pictures, then in and out of every house, then save inside
     LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
+    LL_AUTOPLAY=menu   : pause menu, quit question, death screen, new game (pictures, QA B5-B7)
     LL_AUTOPLAY=speed  : frame times at home, on the street at 5 houses and inside 3 (PC speed test)
 """
 import json
@@ -93,6 +94,11 @@ def _plan(m, sc):
     if os.environ.get('LL_AUTOPLAY') == 'speed':
         # LL_SPEED_DOORS=id,id,...: the doors to stand at and go into (default: the first ring 1 doors)
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)
+    if os.environ.get('LL_AUTOPLAY') == 'menu':
+        return [('wait', 60), ('shot', 'menu_street'), ('key', 'esc'), ('wait', 5), ('shot', 'menu_pause'),
+                ('key', 'q'), ('wait', 5), ('shot', 'menu_quit'), ('key', 'n'), ('key', 'esc'), ('wait', 5),
+                ('die', None), ('wait', 5), ('dead_save', None), ('shot', 'menu_dead'), ('key', 'n'), ('wait', 20),
+                ('shot', 'menu_new_game'), ('check_menu', None), ('end', None)]
     P = [('wait', 90), ('fps', 'start'), ('shot', 'outside_home')]
     if os.environ.get('LL_AUTOPLAY') == 'resume':
         return [('wait', 60), ('check_resume', None), ('shot', 'resume_inside'), ('end', None)]
@@ -178,6 +184,20 @@ def step(m, sc):
                 m.leave(sc)
                 rep['houses'][-1]['leave_ms'] = round(1000 * (time.perf_counter() - t), 1)
                 rep['houses'][-1]['out_z'] = round(sc.objects['Player'].worldPosition.z, 2)
+        elif act == 'key':  # a key press in the menus (game/ui/menumodel.py)
+            from ui import menu
+            m._menu_action(menu.menu.key(arg))
+            rep.setdefault('menu', []).append([arg, menu.menu.state])
+        elif act == 'die':  # QA only: load the game with a death in it
+            g = json.loads(m._rules.save())
+            g['game']['dead'] = {'cause': 'hypothermia', 'time': g['game']['time'], 'days': 3}
+            m._view = m._rules.load(json.dumps(g))
+        elif act == 'dead_save':  # a dead player must not be saved (QA review)
+            rep['dead_saved'] = m.save()
+        elif act == 'check_menu':
+            from ui import menu
+            v = m._rules.view()
+            rep['after_new'] = {'dead': v.get('dead'), 'loc': v['location'].get('kind'), 'menu': menu.menu.state}
         elif act == 'save':
             m.save(arg)
             rep['saved'] = arg

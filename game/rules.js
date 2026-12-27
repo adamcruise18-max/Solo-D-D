@@ -1582,6 +1582,50 @@
   // src/core/profiler.js
   var FRAME_BUDGET_MS = 1e3 / 30;
 
+  // src/core/cells.js
+  var M_PER_DEG_LAT = 111320;
+  var DEFAULT_CELL_METERS = 256;
+  function createGrid({ origin, cellMeters = DEFAULT_CELL_METERS, radiusMiles = 15 } = {}) {
+    if (!origin || !Number.isFinite(origin.lat) || !Number.isFinite(origin.lon)) throw new Error("The grid needs an origin { lat, lon }");
+    if (!(cellMeters > 0)) throw new Error("cellMeters must be above 0");
+    const mPerDegLon = M_PER_DEG_LAT * Math.cos(origin.lat * Math.PI / 180);
+    const radiusM = radiusMiles * 1609.344;
+    const maxCell = Math.ceil(radiusM / cellMeters);
+    const toMeters = ({ lat, lon }) => ({ x: (lon - origin.lon) * mPerDegLon, z: (origin.lat - lat) * M_PER_DEG_LAT });
+    const toLatLon = ({ x, z }) => ({ lat: origin.lat - z / M_PER_DEG_LAT, lon: origin.lon + x / mPerDegLon });
+    const keyOf = (cx, cz) => `${cx},${cz}`;
+    const parse = (key) => {
+      const [cx, cz] = key.split(",").map(Number);
+      return { cx, cz };
+    };
+    function cellAt(pos) {
+      const m = toMeters(pos);
+      const cx = Math.floor(m.x / cellMeters);
+      const cz = Math.floor(m.z / cellMeters);
+      return { cx, cz, key: keyOf(cx, cz) };
+    }
+    function center(key) {
+      const { cx, cz } = parse(key);
+      return toLatLon({ x: (cx + 0.5) * cellMeters, z: (cz + 0.5) * cellMeters });
+    }
+    function inArea(key) {
+      const { cx, cz } = parse(key);
+      const x = (cx + 0.5) * cellMeters;
+      const z = (cz + 0.5) * cellMeters;
+      return Math.hypot(x, z) <= radiusM + cellMeters;
+    }
+    function bucket(list) {
+      const out2 = /* @__PURE__ */ new Map();
+      for (const it of list) {
+        const k = cellAt(it).key;
+        if (!out2.has(k)) out2.set(k, []);
+        out2.get(k).push(it);
+      }
+      return out2;
+    }
+    return { origin, cellMeters, radiusM, maxCell, toMeters, toLatLon, keyOf, parse, cellAt, center, inArea, bucket };
+  }
+
   // src/core/changes.js
   var CHANGE_KINDS = ["taken", "opened", "closed", "emptied", "moved", "damaged", "discovered", "set"];
   function log2(state2) {
@@ -5478,6 +5522,24 @@
     }
   }
 
+  // src/engine/worldgrid.js
+  var WORLD_CELL_METERS = DEFAULT_CELL_METERS;
+  var WORLD_GRID = createGrid({ origin: HOME, cellMeters: WORLD_CELL_METERS, radiusMiles: MAP_RADIUS_MILES });
+  var cellKeyAt = (pos) => WORLD_GRID.cellAt(pos).key;
+
+  // src/engine/streetwalk.js
+  function walkState(state2) {
+    if (!state2.streetWalk || typeof state2.streetWalk !== "object") state2.streetWalk = { m: 0, eventMiles: 0 };
+    return state2.streetWalk;
+  }
+  function enterStreet(state2) {
+    if (state2.dead) return null;
+    const cell = cellKeyAt(state2.pos);
+    state2.location = { kind: "street", cell };
+    walkState(state2);
+    return cell;
+  }
+
   // src/engine/interior.js
   var T = 0.2;
   var HALL = {
@@ -5834,6 +5896,13 @@
     }
     return { size: plan.size, boxes: out2 };
   }
+  var CLOCK_MODES = /* @__PURE__ */ new Set(["rest", "walk", "work", "heavy"]);
+  var KEEPS = /* @__PURE__ */ new Set(["home", "house", "place"]);
+  function noDrop() {
+    if (KEEPS.has(state.location.kind)) return false;
+    log(state, "There is nowhere safe to put things down on the street. Keep it in your pack.");
+    return true;
+  }
   var LL = {
     setPlaces(src) {
       const win = {};
@@ -5848,12 +5917,18 @@
     },
     act(kind, a, b, c) {
       need();
+      if (kind === "drop" && noDrop()) return out(view());
       perform(state, kind, a ?? void 0, b ?? void 0, c ?? void 0);
       return out(view());
     },
-    advance(minutes) {
+    // mode: what the player did in that time (game/movemath.py activity): rest, walk, work or heavy (run);
+    // metres: walked in that time; counts in stats.miles (no more than a fast run: 10 m/s).
+    advance(minutes, mode, metres) {
       need();
-      if (!state.dead) advanceTime(state, Number(minutes));
+      if (state.dead) return out(view());
+      const n = Number(minutes), m = Number(metres);
+      if (Number.isFinite(m) && m > 0 && m <= n * 600) state.stats.miles += m / 1609.344;
+      advanceTime(state, n, CLOCK_MODES.has(mode) ? mode : "rest");
       return out(view());
     },
     view() {
@@ -5897,6 +5972,15 @@
       delete state.lastFound;
       return out({ ok: state.log.length > n0, text: newLines(n0), found });
     },
+    // The player is on the street (start of the game, or a save made outside the 3D insides).
+    outside() {
+      need();
+      if (state.location.kind !== "house") {
+        enterStreet(state);
+        gridPos.here = {};
+      }
+      return out(view());
+    },
     visited(id) {
       need();
       return out(!!state.houses[`b:${id}`]);
@@ -5905,6 +5989,7 @@
       need();
       const n0 = state.log.length;
       if (state.location.kind === "house") leaveHouse(state);
+      enterStreet(state);
       gridPos.here = {};
       return out({ inside: false, text: newLines(n0) });
     },
@@ -5918,6 +6003,7 @@
       need();
       const t = layoutOf(from).tiles.find((e) => e.key === key);
       if (!t) return out({ ok: false, ...view() });
+      if (from === "pack" && noDrop()) return out({ ok: false, ...view() });
       const to = other(from);
       const before = new Set(layoutOf(to).tiles.filter((e) => e.id === t.id).map((e) => e.key));
       perform(state, from === "pack" ? "drop" : "take", t.id, t.q);

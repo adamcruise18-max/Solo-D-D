@@ -54,3 +54,78 @@ test('rules bundle: move a tile in the pack and drag between grids', () => {
   v = JSON.parse(LL.transfer('pack', p.key, null, null, false));
   assert.ok(v.ok);
 });
+
+test('rules bundle: outside() and leave() put the player on the street, not at home (QA B2/B3)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  let v = JSON.parse(LL.newGame(42));
+  assert.equal(v.location.kind, 'home');
+  v = JSON.parse(LL.outside());
+  assert.equal(v.location.kind, 'street', 'start of the game on the street');
+  assert.equal(v.here.tiles.length, 0, 'home storage does not open on the street');
+  // home door, then out again
+  JSON.parse(LL.door(JSON.stringify({ id: 'h', kind: 0, home: true })));
+  assert.equal(JSON.parse(LL.view()).location.kind, 'home');
+  JSON.parse(LL.leave());
+  assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave home: street');
+  // a house entered from the street, then out
+  const r = JSON.parse(LL.door(JSON.stringify({ id: 'abc123', kind: 0, street: 'SW Test St' })));
+  assert.equal(r.inside, true);
+  JSON.parse(LL.leave());
+  assert.equal(JSON.parse(LL.view()).location.kind, 'street', 'leave house: street');
+  // a save on the street loads on the street
+  v = JSON.parse(LL.load(LL.save()));
+  assert.equal(v.location.kind, 'street');
+});
+
+test('rules bundle: advance() takes the clock mode, run costs more energy than rest (QA B4)', () => {
+  const run = (mode) => {
+    const ctx = vm.createContext({});
+    vm.runInContext(bundle(), ctx);
+    ctx.LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+    ctx.LL.newGame(42);
+    ctx.LL.outside();
+    return JSON.parse(ctx.LL.advance(60, mode)).needs.energy;
+  };
+  const rest = run('rest');
+  assert.equal(run(undefined), rest, 'no mode: rest');
+  assert.equal(run('fly'), rest, 'an unknown mode: rest');
+  assert.ok(run('walk') < rest && run('heavy') < run('walk'), 'walk and run use more energy');
+});
+
+test('rules bundle: no drop on the street, the item stays in the pack (QA review of PR 113)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  let v = JSON.parse(LL.newGame(42));
+  const t = v.here.tiles[0];
+  v = JSON.parse(LL.transfer('here', t.key, null, null, false));
+  assert.ok(v.ok, 'take one thing at home');
+  v = JSON.parse(LL.outside());
+  const n = v.pack.tiles.length;
+  const key = v.pack.tiles[0].key;
+  v = JSON.parse(LL.transfer('pack', key, null, null, false));
+  assert.equal(v.ok, false, 'drop refused');
+  assert.equal(v.pack.tiles.length, n, 'nothing lost');
+  v = JSON.parse(LL.act('drop', v.pack.tiles[0].id, 1, null));
+  assert.equal(v.pack.tiles.length, n, 'act drop refused too');
+  assert.ok(v.log.some((e) => /nowhere|street/i.test(e.text)), 'a message says why');
+});
+
+test('rules bundle: advance() adds the metres walked to stats.miles (QA review)', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(bundle(), ctx);
+  const LL = ctx.LL;
+  LL.setPlaces(readFileSync('docs/data/places.js', 'utf8'));
+  LL.newGame(42);
+  LL.outside();
+  const miles = () => JSON.parse(LL.save()).game.stats.miles;
+  const m0 = miles();
+  LL.advance(3, 'walk', 1609.344);
+  assert.ok(Math.abs(miles() - m0 - 1) < 1e-9, 'one mile');
+  LL.advance(1, 'walk', -5); LL.advance(1, 'walk', 'x'); LL.advance(1, 'walk', 1e9);
+  assert.ok(Math.abs(miles() - m0 - 1) < 1e-9, 'bad or huge numbers are not counted');
+});

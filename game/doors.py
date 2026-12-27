@@ -11,6 +11,15 @@ OUT = 1.5                       # stand this far outside after leaving
 HOUSE_KINDS = (0, 3)
 
 
+def looks_at(px, py, yaw, tx, ty):
+    """True when point (tx, ty) is within FACING of the view direction (yaw 0 looks +Y)."""
+    dx, dy = tx - px, ty - py
+    dist = math.hypot(dx, dy)
+    if dist <= 0.05:
+        return True
+    return (dx * -math.sin(yaw) + dy * math.cos(yaw)) / dist >= math.cos(FACING)
+
+
 def door_ahead(doors, px, py, yaw, reach=REACH):
     """Nearest door within reach that the player stands outside of and looks at, or None.
     yaw 0 looks +Y; forward = (-sin yaw, cos yaw)."""

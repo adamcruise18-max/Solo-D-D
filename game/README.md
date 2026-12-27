@@ -44,7 +44,7 @@ Same rules as the web grid inventory: the pack grid (6 x 4, 6 x 10 with a backpa
   a click runs `act('use', id, verb)`.
 - **Tooltip:** item name and amount under the mouse.
 
-Scene: `game/make_blend.py` makes `game/last-light.blend` (run it with UPBGE `blender.exe --factory-startup --python game/make_blend.py`, not `-b`: `logic.sensor_add` crashes in background mode). Play: `blenderplayer.exe game/last-light.blend`. Entry: `game/main.py` (real-time clock 12x, F5 saves to `game/save.json`). Code: `game/ui/invmodel.py` (layout in screen pixels, hit test, drag and drop; pure Python, no
+Scene: `game/make_blend.py` makes `game/last-light.blend` (run it with UPBGE `blender.exe --factory-startup --python game/make_blend.py`, not `-b`: `logic.sensor_add` crashes in background mode). Play: `blenderplayer.exe game/last-light.blend`. Entry: `game/main.py` (real-time clock 12x, F5 saves to `game/save.json` through `game/savefile.py`: a new file, then a swap; the last 3 saves are kept as `save.1.json` and `save.2.json`, and a damaged save falls back to an older one). Code: `game/ui/invmodel.py` (layout in screen pixels, hit test, drag and drop; pure Python, no
 UPBGE) and `game/ui/inventory.py` (draws with UPBGE `gpu` + `blf`, reads `bge.logic` mouse
 and keys). Tests: `test/bridge.test.js` (move, transfer) and `game/test_invmodel.py`.
 
@@ -132,7 +132,9 @@ for Aloha. There is no city glow.
   `{x, z, y0, w, h, d, kind}` in game axes (door at x = 0, z = 0, room toward -z). `game/rooms.py`
   builds one mesh from them with bpy at runtime (`convertBlenderObject`), 1000 m below the home
   ground, with a lamp. The player starts 1 m inside, looking in.
-- **Leave:** E at the inside door calls `LL.leave()` (house: `leave_house`). The room is hidden
+- **Leave:** E at the inside door calls `LL.leave()` (house: `leave_house`). After it the rules
+  location is `street`, so the street weather counts and home storage does not open there.
+  At the start of the game, if the player is not in a house, `game/main.py` calls `LL.outside()`. The room is hidden
   and its physics suspended (UPBGE 0.50 crashes if bpy data is removed while the game runs; the
   same room shows again on the next visit), and the player stands 1.5 m outside the street door, looking away from it.
 - **Tests:** `game/test_doors.py` (door ahead, maths only) and `game/test_bridge.py` (door, room,
