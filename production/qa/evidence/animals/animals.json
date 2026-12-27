@@ -1,0 +1,90 @@
+{
+ "errors": [],
+ "timeline": [
+  [
+   0.5,
+   "-> watch"
+  ],
+  [
+   4.0,
+   "-> stalk"
+  ],
+  [
+   15.8,
+   "-> attack"
+  ],
+  [
+   17.7,
+   "The wild dog snaps at you, but you push it off."
+  ],
+  [
+   47.7,
+   "It is quiet outside. It gave up."
+  ]
+ ],
+ "path_map": true,
+ "paths": {
+  "found": 47,
+  "asked": 64,
+  "ms": 0.04
+ },
+ "objects": 3,
+ "spot": [
+  43.21449504036117,
+  10.954419835682874
+ ],
+ "health": [
+  100,
+  100,
+  100
+ ],
+ "in_house_stage": "wait",
+ "after_wait": [
+  false,
+  [
+   "It is quiet outside. It gave up."
+  ]
+ ],
+ "shots": [
+  [
+   "rifle",
+   true,
+   true
+  ]
+ ],
+ "bodies": 1,
+ "meat": {
+  "ok": true,
+  "meat": 40,
+  "text": [
+   "You clean the black-tailed deer (120 min) and take 40 lb of meat. It is a heavy load."
+  ]
+ },
+ "pet": {
+  "id": "pet@b:fd70adaf2e25",
+  "kind": "dog",
+  "coat": 3,
+  "name": "Otis",
+  "fed": false,
+  "free": false,
+  "text": "Something moves in the next room. A thin dog looks at you from behind the furniture.",
+  "options": [
+   {
+    "what": "feed",
+    "label": "Give it food (canned food)",
+    "disabled": false
+   },
+   {
+    "what": "free",
+    "label": "Open the door and let it go",
+    "disabled": false
+   }
+  ]
+ },
+ "dog": {
+  "name": "Otis",
+  "coat": 3,
+  "weak": false
+ },
+ "failed": false
+}
