@@ -83,7 +83,7 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
             bottom = min(bottom, panel_l[1] - half)
         limit = panel_r[1] + panel_r[3] + half if x1 > panel_r[0] else half  # and the clock panel
         step = int(size * 1.4)
-        while len(lines) > len(plines) and bottom - len(lines) * step < limit:
+        while len(lines) > max(1, len(plines)) and bottom - len(lines) * step < limit:
             lines.pop(0)  # small window: drop the oldest message lines, keep the choices
         widest = max(est_width(t, size) for t, _ in lines)
         y = max(half, bottom - len(lines) * step)
