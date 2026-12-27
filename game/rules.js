@@ -600,6 +600,7 @@
       return r.value;
     };
   }
+  var streamInt = (rng, min, max) => min + Math.floor(rng() * (max - min + 1));
 
   // src/engine/vitals.js
   var CAL_PER_FOOD_POINT = 70;
@@ -2303,57 +2304,389 @@
     daily: (state2, day) => gardenDaily(state2, day)
   };
 
-  // src/engine/systems.js
-  var weatherSystem = {
-    id: "weather",
-    label: "Weather",
-    order: 10,
-    version: 1,
-    legacy: true,
-    // state.weather was in saves before the engine
-    owns: ["weather"],
-    // One roll per game day from the shared game rng; nothing changes inside a day.
-    // Then rare weather (ice storm, heat wave, smoke) from its own stream
-    // (src/engine/rareweather.js). Skipping days must still roll each day in order,
-    // so the result is exact.
-    catchUp: "exact",
-    init: (state2) => initWeather(state2),
-    daily: (state2, day) => {
-      const old = state2.weather;
-      rollWeather(state2, day);
-      rollSpell(state2, day, old);
+  // src/data/animals.js
+  var KINDS = {
+    deer: { name: "black-tailed deer", land: "wgfh", often: 0.22, group: [1, 2], young: { kind: "fawn", p: 0.6 }, stay: 2, day: 0.6, night: 0.8, near: 22, speed: [0.9, 9], dc: 13, hp: 1, meat: 40, clean: 120 },
+    fawn: { name: "fawn", land: "", often: 0, group: [1, 1], stay: 2, near: 22, speed: [1, 8], dc: 14, hp: 1, meat: 15, clean: 60 },
+    cow: { name: "cow", land: "fg", often: 0.12, group: [2, 4], stay: 6, day: 1, night: 1, near: 4, speed: [0.6, 4], dc: 8, hp: 2, meat: 60, clean: 180 },
+    rabbit: { name: "rabbit", land: "gwf", often: 0.4, group: [1, 2], stay: 3, day: 0.6, night: 0.6, near: 9, speed: [0.6, 8], dc: 13, hp: 1, meat: 2, clean: 20, coats: 2 },
+    raccoon: { name: "raccoon", land: "hwt", often: 0.22, group: [1, 2], stay: 3, day: 0.05, night: 0.9, near: 8, speed: [0.7, 4], dc: 12, hp: 1 },
+    crow: { name: "crow", land: "hgrf", often: 0.4, group: [3, 7], stay: 1, day: 1, night: 0, near: 9, speed: [0.4, 9], air: true, dc: 17, hp: 1 },
+    goose: { name: "Canada goose", land: "gfta", often: 0.3, group: [4, 9], stay: 2, months: [8, 9, 10, 11, 0, 1, 2, 3], day: 1, night: 0.4, near: 7, speed: [0.5, 11], air: true, dc: 14, hp: 1, meat: 4, clean: 30 },
+    coyote: { name: "coyote", land: "wgfht", often: 0.14, group: [1, 3], stay: 3, day: 0.35, night: 0.9, near: 25, speed: [1.2, 5.2], hunter: true, sight: 45, bold: 0.12, nerve: 2, biteDc: 11, shoutDc: 9, dc: 13, hp: 1 },
+    wild_dog: { name: "wild dog", land: "hrg", often: 0.13, group: [2, 4], stay: 3, day: 0.8, night: 0.8, near: 18, speed: [1.2, 5], hunter: true, sight: 40, bold: 0.35, nerve: 3, biteDc: 12, shoutDc: 11, dc: 12, hp: 1, coats: 4 },
+    cougar: { name: "cougar", land: "w", often: 0.05, group: [1, 1], stay: 5, day: 0.3, night: 1, near: 20, speed: [1.1, 6.5], hunter: true, sight: 50, bold: 0.3, nerve: 2, biteDc: 14, shoutDc: 12, dc: 14, hp: 2 },
+    bear: { name: "black bear", land: "w", often: 0.05, group: [1, 1], stay: 4, months: [2, 3, 4, 5, 6, 7, 8, 9, 10], from: 90, day: 0.8, night: 0.8, near: 25, speed: [1, 6], hunter: true, sight: 30, bold: 0.12, nerve: 3, biteDc: 15, shoutDc: 11, dc: 11, hp: 3, meat: 60, clean: 180 },
+    wolf: { name: "wolf", land: "wfgt", often: 0.06, group: [3, 5], stay: 4, from: 120, day: 0.4, night: 1, near: 30, speed: [1.3, 5.6], hunter: true, sight: 60, bold: 0.4, nerve: 4, biteDc: 14, shoutDc: 13, dc: 14, hp: 1, coats: 2 },
+    // Not in a region list: pets, and the dog that walks with you.
+    dog: { name: "dog", land: "", often: 0, group: [1, 1], stay: 1, near: 2, speed: [1.6, 5], dc: 99, hp: 1, coats: 4 },
+    cat: { name: "cat", land: "", often: 0, group: [1, 1], stay: 1, near: 3, speed: [0.8, 6], dc: 99, hp: 1, coats: 3 }
+  };
+  var REGIONS = {
+    pnw: {
+      name: "Pacific Northwest",
+      kinds: ["deer", "cow", "rabbit", "raccoon", "crow", "goose", "coyote", "wild_dog", "cougar", "bear", "wolf"],
+      fish: ["cutthroat trout", "rainbow trout", "largemouth bass", "catfish", "salmon"]
     }
   };
-  var legacySystem = {
-    id: "legacy",
-    label: "Rules not yet moved into systems",
-    order: 1e3,
-    version: 1,
-    legacy: true,
-    // Death checks, wounds and illness thresholds happen inside a day.
-    catchUp: "event",
-    step: (state2, dtHours, ctx) => tickStep(state2, dtHours, ctx.mode),
-    daily: (state2, day) => dailyRollover(state2, day)
+  var DEFAULT_REGION = "pnw";
+  var ATTACK = { firstDays: 2, restHours: [18, 48], rerollHours: 12 };
+  var WEAPONS = [
+    { id: "rifle", need: ["rifle"], ammo: "rounds", reach: 120, perStep: 30, mod: 3, harm: 2, nerve: 3, loud: true },
+    { id: "bow", need: ["bow"], ammo: "arrows", reach: 30, perStep: 8, mod: 0, harm: 1, nerve: 2 },
+    { id: "pry bar", need: ["pry_bar"], reach: 2.5, perStep: 9, mod: 3, harm: 1, nerve: 2 },
+    { id: "knife", need: ["knife"], reach: 2.5, perStep: 9, mod: 1, harm: 1, nerve: 2 }
+  ];
+  var SHOUT = { reach: 20, nerve: 1 };
+  var PETS = {
+    dog: { oneIn: 100, names: ["Biscuit", "Maple", "Otis", "Pepper", "Rosie", "Scout", "Juniper", "Bear", "Hazel", "Moose", "Olive", "Ziggy"], food: ["dog_food", "jerky", "canned_food", "raw_meat", "snacks", "peanut_butter"] },
+    cat: { oneIn: 70, names: ["Smokey", "Pickle", "Luna", "Beans", "Mochi", "Socks"], food: ["canned_food", "jerky", "raw_meat", "dog_food", "snacks"] }
   };
-  var GAME_SYSTEMS = [weatherSystem, decaySystem, legacySystem, homeSystem, gardenSystem, dogSystem, pacerSystem];
-  var devChecks = false;
-  var cached = null;
-  function gameSystems() {
-    return (cached || (cached = createGameSystems({ dev: devChecks }))).systems;
+  var PET_TEXT = {
+    dog: "Something moves in the next room. A thin dog looks at you from behind the furniture.",
+    cat: "Two eyes look at you from under the furniture. A cat still lives here."
+  };
+
+  // src/engine/checks.js
+  function standardMods(state2, { outside = false } = {}) {
+    const p = state2.player;
+    const mods = [];
+    if (p.energy < 50 && p.energy >= 25) mods.push(["tired", -2]);
+    if (p.water < 25) mods.push(["very thirsty", -2]);
+    if (p.warmth < 25) mods.push(["hypothermia", -3]);
+    if (p.health < 25) mods.push(["badly hurt", -3]);
+    if (p.morale < 25) mods.push(["despair", -2]);
+    return mods;
   }
-  function gameClock() {
-    return (cached || (cached = createGameSystems({ dev: devChecks }))).clock;
+  var RAIN2 = ["rain", "heavy_rain", "windstorm", "ice_storm"];
+  function edges(state2, opts = {}) {
+    const p = state2.player;
+    const adv = [...opts.adv || []];
+    const dis = [...opts.dis || []];
+    if (opts.outside && !isNight(state2.time)) adv.push("daylight");
+    const d = state2.dog;
+    if (opts.outside && d && d.stage === "joined" && d.withPlayer && d.bond >= 50) adv.push(`${d.name || "dog"} helps`);
+    const limb = p.injuries.some((i) => i.type === "sprain" || i.type === "deep_cut");
+    if (limb && p.painH <= 0) dis.push("injured");
+    if (opts.outside && state2.weather && RAIN2.includes(state2.weather.type)) dis.push("rain");
+    if (opts.outside && isNight(state2.time)) dis.push("night");
+    if (p.energy < 25) dis.push("very tired");
+    const mode = adv.length && !dis.length ? "adv" : dis.length && !adv.length ? "dis" : "normal";
+    return { mode, adv, dis };
   }
-  function createGameSystems({ dev = false, events = null } = {}) {
-    const systems = createSystems(GAME_SYSTEMS, { dev });
-    const clock = createClock({ systems, events });
-    return { systems, clock };
+  function check(state2, label, dc, extraMods = [], opts = {}) {
+    const mods = [...standardMods(state2, opts), ...extraMods];
+    const e = edges(state2, opts);
+    const a = randInt(state2, 1, 20);
+    const b = e.mode === "normal" ? a : randInt(state2, 1, 20);
+    const roll = e.mode === "adv" ? Math.max(a, b) : e.mode === "dis" ? Math.min(a, b) : a;
+    const total = roll + mods.reduce((s, m) => s + m[1], 0);
+    const success = roll === 20 ? true : roll === 1 ? false : total >= dc;
+    const modText = mods.map(([n, v]) => ` ${v >= 0 ? "+" : "\u2212"} ${Math.abs(v)} (${n})`).join("");
+    const edgeText = e.mode === "adv" ? ` [adv.: ${e.adv.join(", ")}; ${a} and ${b}]` : e.mode === "dis" ? ` [disadv.: ${e.dis.join(", ")}; ${a} and ${b}]` : "";
+    const note = roll === 20 ? " natural 20!" : roll === 1 ? " natural 1!" : "";
+    log(state2, `\u{1F3B2} ${label}: d20 ${roll}${edgeText}${modText} = ${total} vs DC ${dc} \u2192 ${success ? "SUCCESS" : "FAIL"}${note}`, success ? "roll-ok" : "roll-fail");
+    return { roll, total, dc, success, mode: e.mode };
   }
-  function systemVersions() {
-    return Object.fromEntries(gameSystems().list().map((s) => [s.id, s.version]));
+  function odds(state2, dc, extraMods = [], opts = {}) {
+    const mods = [...standardMods(state2, opts), ...extraMods];
+    const e = edges(state2, opts);
+    const sum = mods.reduce((s, m) => s + m[1], 0);
+    let ok = 0;
+    for (let roll = 1; roll <= 20; roll++) if (roll === 20 || roll !== 1 && roll + sum >= dc) ok += 1;
+    const p1 = ok / 20;
+    const p = e.mode === "adv" ? 1 - (1 - p1) ** 2 : e.mode === "dis" ? p1 * p1 : p1;
+    return { dc, mods, sum, pct: Math.round(p * 100), mode: e.mode, adv: e.adv, dis: e.dis };
   }
-  function initNewSystems(state2) {
-    for (const sys of gameSystems().list()) if (!sys.legacy && sys.init) sys.init(state2, {});
+  function oddsText(o) {
+    const top = [...o.mods].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const shown = top.slice(0, 3).map(([n, v]) => ` ${v >= 0 ? "+" : "\u2212"}${Math.abs(v)} ${n}`).join("");
+    const more = top.length > 3 ? ` (+${top.length - 3} more)` : "";
+    const edge = o.mode === "adv" ? ` adv. (${o.adv.join(", ")})` : o.mode === "dis" ? ` disadv. (${o.dis.join(", ")})` : "";
+    return `d20${edge}${shown}${more} vs DC ${o.dc} \xB7 ${o.pct}%`;
+  }
+
+  // src/data/wild.js
+  var SPOTS = {
+    tualatin_rood: { name: "Tualatin River at Rood Bridge Park", lat: 45.4905, lon: -122.9505, kind: "fish", fish: ["largemouth bass", "catfish", "cutthroat trout"], quality: 1 },
+    tualatin_cook: { name: "Tualatin River at Cook Park", lat: 45.3975, lon: -122.77, kind: "fish", fish: ["largemouth bass", "crappie", "catfish"], quality: 1 },
+    fanno_creek: { name: "Fanno Creek", lat: 45.43, lon: -122.774, kind: "fish", fish: ["cutthroat trout"], quality: 0.6 },
+    commonwealth_lake: { name: "Commonwealth Lake", lat: 45.5076, lon: -122.799, kind: "fish", fish: ["rainbow trout", "bluegill", "largemouth bass"], quality: 0.8 },
+    willamette_park: { name: "Willamette River at Willamette Park", lat: 45.477, lon: -122.67, kind: "fish", fish: ["smallmouth bass", "walleye"], runs: [{ months: [2, 3, 4, 8, 9], fish: "salmon", n: 4 }, { months: [11, 0, 1, 2], fish: "winter steelhead", n: 3 }], quality: 1.1 },
+    nature_park: { name: "Tualatin Hills Nature Park", lat: 45.502, lon: -122.837, kind: "hunt", game: ["rabbit", "deer", "duck"] },
+    cooper_mountain: { name: "Cooper Mountain Nature Park", lat: 45.451, lon: -122.874, kind: "hunt", game: ["rabbit", "deer"] },
+    jackson_bottom: { name: "Jackson Bottom Wetlands", lat: 45.501, lon: -122.989, kind: "hunt", game: ["duck", "goose", "deer", "rabbit"] },
+    fernhill: { name: "Fernhill Wetlands", lat: 45.5075, lon: -123.09, kind: "hunt", game: ["duck", "goose"] },
+    tualatin_refuge: { name: "Tualatin River Wildlife Refuge", lat: 45.388, lon: -122.829, kind: "hunt", game: ["duck", "goose", "deer", "rabbit"] },
+    forest_park: { name: "Forest Park", lat: 45.56, lon: -122.76, kind: "hunt", game: ["deer", "rabbit"] }
+  };
+  var GAME = {
+    rabbit: { name: "rabbit", dc: 13, meat: 2, clean: 20, w: 4, snare: true },
+    duck: { name: "duck", dc: 14, meat: 1.5, clean: 20, w: 3, months: [9, 10, 11, 0, 1, 2] },
+    goose: { name: "Canada goose", dc: 14, meat: 4, clean: 30, w: 2, months: [9, 10, 11, 0, 1, 2] },
+    deer: { name: "black-tailed deer", dc: 16, meat: 40, clean: 120, w: 1.5, dawnDusk: true }
+  };
+  var GEAR = {
+    fish: [["fishing_rod"], ["fishing_line"]],
+    bow: ["bow", "arrows"],
+    rifle: ["rifle", "rifle_rounds"],
+    snare: ["snare_wire"],
+    clean: ["knife", "multitool"]
+  };
+
+  // src/data/gridsize.js
+  var SIZE = {
+    // small, stack many
+    energy_bar: [1, 1, 6],
+    jerky: [1, 1, 5],
+    instant_noodles: [1, 1, 4],
+    garlic: [1, 1, 6],
+    ors: [1, 1, 6],
+    antibiotics: [1, 1, 3],
+    pain_pills: [1, 1, 2],
+    ibuprofen: [1, 1, 2],
+    batteries: [1, 1, 4],
+    n95: [1, 1, 10],
+    seeds: [1, 1, 10],
+    lighter: [1, 1, 4],
+    matches: [1, 1, 4],
+    water_tablets: [1, 1, 10],
+    hand_warmers: [1, 1, 6],
+    wool_socks: [1, 1, 3],
+    soap: [1, 1, 3],
+    toothpaste: [1, 1, 2],
+    vitamins: [1, 1, 2],
+    rifle_rounds: [1, 1, 3],
+    snare_wire: [1, 1, 3],
+    fishing_line: [1, 1, 3],
+    salad_greens: [1, 1, 2],
+    // small, one or two per tile
+    canned_food: [1, 1, 2],
+    canned_fruit: [1, 1, 2],
+    peanut_butter: [1, 1, 1],
+    snacks: [1, 1, 3],
+    toilet_paper: [1, 1, 1],
+    bandages: [1, 1, 2],
+    flashlight: [1, 1, 1],
+    knife: [1, 1, 1],
+    multitool: [1, 1, 1],
+    can_opener: [1, 1, 1],
+    phone: [1, 1, 1],
+    water_filter: [1, 1, 1],
+    gloves: [1, 1, 1],
+    winter_hat: [1, 1, 1],
+    paper_map: [1, 1, 2],
+    duct_tape: [1, 1, 1],
+    hardware_parts: [1, 1, 1],
+    kale: [1, 1, 2],
+    // tall or long
+    soda: [1, 2, 1],
+    sports_drink: [1, 2, 1],
+    propane_1lb: [1, 2, 1],
+    flea_spray: [1, 2, 1],
+    chips: [1, 2, 1],
+    candles: [1, 2, 1],
+    trash_bags: [1, 2, 1],
+    toothbrush: [1, 2, 1],
+    book_first_aid: [1, 2, 1],
+    book_repair: [1, 2, 1],
+    book_cooking: [1, 2, 1],
+    book_survival: [1, 2, 1],
+    pry_bar: [1, 4, 1],
+    fishing_rod: [1, 5, 1],
+    bow: [1, 5, 1],
+    arrows: [1, 4, 1],
+    rifle: [1, 5, 1],
+    radio: [2, 1, 1],
+    thermal_underwear: [2, 1, 1],
+    windbreaker: [2, 1, 1],
+    fresh_fish: [2, 1, 1],
+    raw_meat: [2, 1, 1],
+    potatoes: [2, 1, 2],
+    green_beans: [2, 1, 2],
+    fava_beans: [2, 1, 2],
+    saline: [2, 1, 1],
+    extension_cord: [2, 1, 1],
+    wiring: [2, 1, 1],
+    pipe_fittings: [2, 1, 1],
+    // medium
+    water_bottle: [2, 2, 1],
+    first_aid: [2, 2, 1],
+    dry_food: [2, 2, 1],
+    oatmeal: [1, 2, 1],
+    cooking_pot: [2, 2, 1],
+    rope: [2, 2, 1],
+    boots: [2, 2, 1],
+    rain_jacket: [2, 2, 1],
+    fleece_jacket: [2, 2, 1],
+    wool_sweater: [2, 2, 1],
+    cotton_hoodie: [2, 2, 1],
+    blanket: [2, 2, 1],
+    tarp: [2, 2, 1],
+    bleach: [2, 2, 1],
+    formula: [2, 2, 1],
+    waxed_cheese: [1, 1, 1],
+    squash: [2, 2, 1],
+    comfort: [2, 2, 1],
+    broken_radio: [2, 1, 1],
+    desk_lamp: [2, 2, 1],
+    plastic_sheet: [2, 2, 1],
+    insulation: [2, 2, 1],
+    // big
+    winter_coat: [2, 3, 1],
+    sleeping_bag: [2, 3, 1],
+    toolkit: [3, 2, 1],
+    backpack: [3, 3, 1],
+    gas_can: [3, 3, 1],
+    firewood: [3, 2, 1],
+    dog_food: [3, 3, 1],
+    old_toaster: [2, 2, 1],
+    scrap_wood: [1, 4, 1],
+    garden_hose: [3, 3, 1],
+    metal_bin: [3, 3, 1],
+    car_battery: [3, 2, 1],
+    wooden_chair: [3, 4, 1],
+    rain_barrel: [4, 4, 1],
+    generator: [4, 4, 1],
+    broken_bike: [5, 4, 1],
+    stove_kit: [4, 4, 1],
+    battery_module: [4, 3, 1]
+  };
+  function sizeOf(id) {
+    const s = SIZE[id];
+    if (s) return { w: s[0], h: s[1], stack: s[2] || 1 };
+    const wt = ITEMS[id]?.weight ?? 1;
+    if (wt <= 0.35) return { w: 1, h: 1, stack: 3 };
+    if (wt <= 1.2) return { w: 1, h: 2, stack: 1 };
+    if (wt <= 4) return { w: 2, h: 2, stack: 1 };
+    if (wt <= 10) return { w: 2, h: 3, stack: 1 };
+    return { w: 3, h: 4, stack: 1 };
+  }
+  var GRID_COLS = 6;
+  function packRows(hasBackpack) {
+    return hasBackpack ? 10 : 4;
+  }
+
+  // src/engine/packgrid.js
+  function tilesFor(bag, order = Object.keys(bag)) {
+    const out2 = [];
+    for (const id of order) {
+      let q = bag[id] || 0;
+      if (q <= 1e-9) continue;
+      const s = sizeOf(id);
+      let n = 0;
+      while (q > 1e-9) {
+        const take = Math.min(s.stack, q);
+        out2.push({ key: `${id}#${n}`, id, q: Math.round(take * 1e3) / 1e3, w: s.w, h: s.h });
+        q -= take;
+        n++;
+        if (n > 60) break;
+      }
+    }
+    return out2;
+  }
+  function layoutGrid(tiles, cols, rows, saved = {}) {
+    const occ = [];
+    const free = (x, y, w, h2) => {
+      if (x < 0 || y < 0 || x + w > cols) return false;
+      for (let j = y; j < y + h2; j++) for (let i = x; i < x + w; i++) if (occ[j]?.[i]) return false;
+      return true;
+    };
+    const mark = (x, y, w, h2, key) => {
+      for (let j = y; j < y + h2; j++) {
+        occ[j] || (occ[j] = []);
+        for (let i = x; i < x + w; i++) occ[j][i] = key;
+      }
+    };
+    const placed = [];
+    const rest2 = [];
+    for (const t of tiles) {
+      const s = saved[t.key];
+      if (s) {
+        const rot = !!s[2];
+        const w = rot ? t.h : t.w;
+        const h2 = rot ? t.w : t.h;
+        if (w <= cols && s[1] + h2 <= rows && free(s[0], s[1], w, h2)) {
+          mark(s[0], s[1], w, h2, t.key);
+          placed.push({ ...t, x: s[0], y: s[1], w, h: h2, rot });
+          continue;
+        }
+      }
+      rest2.push(t);
+    }
+    const order = rest2.map((t, i) => [t, i]).sort((a, b) => b[0].w * b[0].h - a[0].w * a[0].h || a[1] - b[1]).map((e) => e[0]);
+    for (const t of order) {
+      let spot = null;
+      for (let y = 0; !spot && y < rows + 400; y++) {
+        for (let x = 0; x < cols && !spot; x++) {
+          if (t.w <= cols && free(x, y, t.w, t.h) && (y + t.h <= rows || y >= rows)) spot = { x, y, w: t.w, h: t.h, rot: false };
+          else if (t.h <= cols && t.w !== t.h && free(x, y, t.h, t.w) && (y + t.w <= rows || y >= rows)) spot = { x, y, w: t.h, h: t.w, rot: true };
+        }
+        if (!spot && t.w > cols && t.h > cols && y >= rows) spot = { x: 0, y, w: Math.min(cols, t.w), h: t.h, rot: false };
+      }
+      if (!spot) continue;
+      mark(spot.x, spot.y, spot.w, spot.h, t.key);
+      placed.push({ ...t, ...spot });
+    }
+    const used = placed.reduce((m, p) => Math.max(m, p.y + p.h), 0);
+    const overflow = placed.filter((p) => p.y + p.h > rows).length;
+    return { tiles: placed, cols, rows, height: Math.max(rows, used), overflow };
+  }
+  function fitsAt(layout, key, x, y, w, h2) {
+    if (x < 0 || y < 0 || x + w > layout.cols || y + h2 > layout.rows) return false;
+    return !layout.tiles.some((t) => t.key !== key && x < t.x + t.w && t.x < x + w && y < t.y + t.h && t.y < y + h2);
+  }
+  var legacyPack = (state2) => state2.player?.worn?.back === void 0 && (state2.carried.backpack || 0) > 0;
+  function wearsPack(state2) {
+    return state2.player?.worn?.back === "backpack" || legacyPack(state2);
+  }
+  function gridBag(state2, bag = state2.carried) {
+    if (!legacyPack(state2)) return bag;
+    const b = { ...bag };
+    b.backpack = (b.backpack || 0) - 1;
+    if (b.backpack <= 0) delete b.backpack;
+    return b;
+  }
+  function packSize(state2, pack = wearsPack(state2)) {
+    return { cols: GRID_COLS, rows: packRows(pack) };
+  }
+  function bagFits(state2, bag, pack) {
+    const { cols, rows } = packSize(state2, pack);
+    return layoutGrid(tilesFor(gridBag(state2, bag)), cols, rows).overflow === 0;
+  }
+  function roomFor(state2, id, want) {
+    if (!(want > 0)) return 0;
+    const bag = { ...state2.carried };
+    const test = (n) => {
+      bag[id] = (state2.carried[id] || 0) + n;
+      return bagFits(state2, bag);
+    };
+    if (test(want)) return want;
+    let lo = 0;
+    let hi = Math.floor(want);
+    if (hi >= 1 && !test(1)) return 0;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (test(mid)) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  }
+  function packLayout(state2) {
+    const { cols, rows } = packSize(state2);
+    return layoutGrid(tilesFor(gridBag(state2)), cols, rows);
+  }
+  function packUse(state2) {
+    const L = packLayout(state2);
+    const used = L.tiles.reduce((a, t) => a + t.w * t.h, 0);
+    return { used, total: L.cols * L.rows, over: L.overflow > 0 };
+  }
+  function canTakeOffPack(state2) {
+    const bag = { ...gridBag(state2), backpack: (gridBag(state2).backpack || 0) + 1 };
+    return layoutGrid(tilesFor(bag), GRID_COLS, packRows(false)).overflow === 0;
+  }
+  function pocketsFit(state2) {
+    return layoutGrid(tilesFor(gridBag(state2)), GRID_COLS, packRows(false)).overflow === 0;
   }
 
   // src/engine/clothes.js
@@ -2413,6 +2746,855 @@
     const old = w[slot] || null;
     w[slot] = false;
     return old;
+  }
+
+  // src/engine/loot.js
+  function placeState(state2, place2) {
+    let ps = state2.places[place2.id];
+    if (!ps) {
+      const r = mulberry32(hashString(`${state2.seed}:${place2.id}:init`));
+      const cat = CATEGORIES[place2.cat];
+      const big = BIG_BRANDS.some((b) => (place2.name || "").includes(b));
+      const empty = r() < 0.2;
+      ps = state2.places[place2.id] = {
+        zonesDone: 0,
+        zones: cat.zones + (big ? 2 : 0),
+        stock: Math.min(0.95, cat.stock * (big ? 1.25 : 1) * (empty ? 0.15 : 1)),
+        emptyHint: empty,
+        unlocked: !cat.locked,
+        counterOpen: !cat.lockedZone,
+        leftovers: {},
+        visited: false
+      };
+    }
+    return ps;
+  }
+  var SOAKS = /* @__PURE__ */ new Set(["book_first_aid", "book_repair", "book_cooking", "book_survival", "matches", "toilet_paper", "comfort", "paper_map"]);
+  function rollZone(state2, key, catId, stock, zone, extraRolls = 0) {
+    const r = mulberry32(hashString(`${state2.seed}:${key}:zone${zone}`));
+    const cat = CATEGORIES[catId];
+    const n = 2 + Math.floor(r() * 4) + extraRolls;
+    const fridgesGone = cat.loot.some((e) => e.fridge) && decayActive(state2, "store_fridges", key);
+    const leaking = decayActive(state2, "roof_leaks", key);
+    const found = {};
+    for (let i = 0; i < n; i++) {
+      if (r() >= stock) continue;
+      const e = weightedPick(r, cat.loot);
+      if (e.fridge && fridgesGone) continue;
+      if (leaking && SOAKS.has(e.id)) continue;
+      found[e.id] = (found[e.id] || 0) + 1;
+    }
+    return found;
+  }
+
+  // src/engine/travel.js
+  var ROUTE_FACTOR = 1.25;
+  function straightMiles(a, b) {
+    const R = 3958.8;
+    const toR = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * toR;
+    const dLon = (b.lon - a.lon) * toR;
+    const h2 = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h2));
+  }
+  var routeMiles = (a, b) => straightMiles(a, b) * ROUTE_FACTOR;
+  function walkSpeed(state2, t = state2.time) {
+    const p = state2.player;
+    let mph = 3;
+    const why = [];
+    const apply = (f, w) => {
+      mph *= f;
+      why.push(w);
+    };
+    if (p.weak) apply(0.7, "weak");
+    if (isNight(t) && !hasLight(state2)) apply(0.6, "dark, no light");
+    const wx = WEATHER_TYPES[state2.weather.type];
+    if (wx?.speed) apply(wx.speed, wx.label.toLowerCase());
+    if (packUse(state2).over) apply(0.7, "pack over full");
+    const legF = injuryFactor(state2, "leg");
+    if (legF < 1) apply(legF, "sprained ankle");
+    if (p.warmth < 25) apply(0.8, "hypothermia");
+    if (p.energy < 25) apply(0.7, "exhausted");
+    if (p.health < 25) apply(0.7, "badly hurt");
+    if (walkSpeedFactor(state2) < 1) apply(walkSpeedFactor(state2), "bad knees");
+    const og = overgrowthWalk(t);
+    if (og < 0.99) apply(og, "overgrown streets");
+    for (const h2 of activeHazards(state2, t)) {
+      if (!h2.walk) continue;
+      if (h2.id === "feral_dogs" && dogWarns(state2)) apply(0.96, "loose dogs, your dog warns you early");
+      else apply(h2.walk, h2.label);
+    }
+    return { mph, why };
+  }
+  var TREE_DETOUR = 1.3;
+  var TREE_DETOUR_PHONE = 1.1;
+  function roadBlocked(state2, dest) {
+    return !!(dest && dest.id && decayActive(state2, "trees_on_roads", `road:${dest.id}`));
+  }
+  function tripMiles(state2, dest) {
+    const m = routeMiles(state2.pos, dest);
+    return roadBlocked(state2, dest) ? m * (phoneSignal(state2) ? TREE_DETOUR_PHONE : TREE_DETOUR) : m;
+  }
+  function phoneSignal(state2, pos = state2.pos) {
+    if (!has(state2, "phone")) return false;
+    const cell = `tower:${Math.round(pos.lat * 20)}:${Math.round(pos.lon * 20)}`;
+    return !decayActive(state2, "cell_towers", cell);
+  }
+  function lerp(a, b, f) {
+    return { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f };
+  }
+  function travel(state2, dest, destLabel) {
+    const start = { ...state2.pos };
+    const total = tripMiles(state2, dest);
+    log(state2, `You walk toward ${destLabel} (${total.toFixed(1)} mi).`, "travel");
+    if (roadBlocked(state2, dest)) {
+      const key = `road:${dest.id}`;
+      const seen = hasChange(state2, key, "tree", "set");
+      if (!seen) recordChange(state2, key, { o: "tree", k: "set", v: { blocked: true } });
+      log(state2, phoneSignal(state2) ? "Your phone map shows the road ahead blocked by a fallen tree. You take the way around." : `${seen ? "The fallen tree still blocks the road." : "A big fallen tree lies across the road, with power lines tangled in it."} You go around by the side streets.`, "travel");
+    }
+    let done = 0;
+    while (done < total - 1e-6 && !state2.dead) {
+      const seg = Math.min(1, total - done);
+      const { mph } = walkSpeed(state2);
+      advanceTime(state2, seg / mph * 60, "walk");
+      done += seg;
+      state2.stats.miles += seg;
+      state2.pos = lerp(start, dest, done / total);
+      if (seg >= 0.5 && !state2.dead) roadEvent(state2);
+      if (!state2.dead && state2.player.energy <= 0) {
+        log(state2, "You are too tired to walk on. You sit down by a wall and sleep.", "warn");
+        advanceTime(state2, 180, "sleep");
+      }
+    }
+    if (state2.dead) return false;
+    state2.pos = { ...dest };
+    const fromHome = straightMiles(HOME, dest);
+    if (fromHome > MAP_RADIUS_MILES) log(state2, "You are past the edge of the known area. There is nothing to search here.", "warn");
+    return true;
+  }
+  function dogWithPlayer(state2) {
+    return state2.dog.stage === "joined" && state2.dog.withPlayer;
+  }
+  function loseRandomItem(state2, filter = () => true) {
+    const ids = Object.keys(state2.carried).filter((id2) => id2 !== "backpack" && filter(id2));
+    if (!ids.length) return;
+    const id = ids[randInt(state2, 0, ids.length - 1)];
+    addItem(state2.carried, id, -1);
+    log(state2, `You lose: ${itemName(id)}.`, "warn");
+  }
+  function roadEvent(state2) {
+    let roll = randInt(state2, 1, 100);
+    if (isNight(state2.time)) roll += 10;
+    if (isBadWeather(state2)) roll += 10;
+    roll = Math.min(roll, 100);
+    if (roll <= 80) return;
+    const dog = dogWithPlayer(state2);
+    const warn = dog && state2.dog.bond >= 40;
+    const animalMods = [];
+    if (warn) animalMods.push(["dog warned you", 4]);
+    const out2 = { outside: true };
+    if (roll <= 85) {
+      log(state2, "Broken glass and debris cover the road.");
+      if (!check(state2, "Step past the debris", 8, [], out2).success) addInjury(state2, "small_cut");
+    } else if (roll <= 88) {
+      log(state2, "Water floods the street ahead.");
+      const r = check(state2, "Cross the flooded street", 12, [], out2);
+      if (!r.success) {
+        state2.player.wet = true;
+        log(state2, "You slip and fall in the cold water. You are wet.", "warn");
+        loseRandomItem(state2);
+      }
+    } else if (roll <= 91) {
+      log(state2, "A fallen tree and a downed line block the road.");
+      if (!check(state2, "Climb over the tree", 10, [], out2).success) addInjury(state2, "sprain", { part: "ankle" });
+    } else if (roll <= 95) {
+      log(state2, "A pack of loose dogs runs at you, barking.", "danger");
+      const mods = [...animalMods];
+      if (hasLight(state2) && isNight(state2.time)) mods.push(["light", 3]);
+      if (dog) mods.push([`${state2.dog.name} stands with you`, 3]);
+      if (!check(state2, "Scare off the dog pack", 13, mods, out2).success) {
+        addInjury(state2, "bite");
+        if (dog) {
+          state2.dog.health -= 15;
+          log(state2, `${state2.dog.name} fights them off but is bitten (dog Health \u221215).`, "warn");
+        }
+      } else log(state2, "The pack runs away.");
+    } else if (roll <= 99) {
+      log(state2, "Coyotes follow you along the road.", "danger");
+      if (!check(state2, "Make the coyotes go away", 11, animalMods, out2).success) {
+        if (chance(state2, 0.5)) addInjury(state2, "bite");
+        else {
+          log(state2, "A coyote runs off with some of your food.", "warn");
+          loseRandomItem(state2, (id) => ["canned_food", "snacks", "peanut_butter", "dry_food", "dog_food"].includes(id));
+        }
+      } else log(state2, "The coyotes go away.");
+    } else {
+      const found = rollZone(state2, `road${state2.time}`, "house", 0.9, 0, 1);
+      const names = [];
+      for (const [id, q] of Object.entries(found)) {
+        addItem(state2.carried, id, q);
+        names.push(`${itemName(id)}${q > 1 ? " \xD7" + q : ""}`);
+      }
+      log(state2, `You find an abandoned backpack by the road. Inside: ${names.join(", ") || "nothing useful"}.`, "good");
+      if (!wearsPack(state2)) {
+        putOn(state2.player, "backpack");
+        log(state2, "You put the backpack on. Your pack grid is much bigger now.", "good");
+      }
+    }
+  }
+
+  // src/engine/wild.js
+  var FISH_MINUTES = 120;
+  var HUNT_MINUTES = 180;
+  var SNARE_SET_MINUTES = 30;
+  var SNARE_CHECK_MINUTES = 20;
+  var SCARED_HOURS = 24;
+  var FISH_DC = 12;
+  var PRESSURE_PER_TRIP = 1;
+  var PRESSURE_RECOVER_PER_DAY = 0.25;
+  var PRESSURE_CATCH = 0.15;
+  var WINTER_CATCH = 0.5;
+  var FISH_CLEAN = 5;
+  function wildOf(state2) {
+    if (!state2.wild || typeof state2.wild !== "object") state2.wild = {};
+    const w = state2.wild;
+    w.scared || (w.scared = {});
+    w.snares || (w.snares = {});
+    w.pressure || (w.pressure = {});
+    return w;
+  }
+  var bags = (state2) => [state2.carried, state2.home.storage];
+  var hasAll = (state2, ids) => ids.every((id) => has(state2, id));
+  var hasKnife = (state2) => GEAR.clean.some((id) => has(state2, id));
+  function useOne(state2, id) {
+    const bag = (state2.carried[id] || 0) > 0 ? state2.carried : state2.home.storage;
+    addItem(bag, id, -1);
+  }
+  function dawnOrDusk(t) {
+    const m = (t % 1440 + 1440) % 1440;
+    const s = sunFor(t);
+    return Math.abs(m - s.rise) <= 90 || Math.abs(m - s.set) <= 90;
+  }
+  function spotHere(state2) {
+    const loc = state2.location;
+    return loc && loc.kind === "wild" ? { id: loc.id, ...SPOTS[loc.id] } : null;
+  }
+  function waterText(state2) {
+    const w = state2.weather || {};
+    const month = new Date(Date.UTC(2026, 10, 24) + Math.floor(state2.time / 1440) * 864e5).getUTCMonth();
+    if (w.type === "rain" || w.type === "heavy_rain" || w.type === "windstorm") return "The water is high and brown with rain.";
+    if (w.type === "snow" || w.low <= 28) return "Thin ice at the edges; the water is slow and dark.";
+    if (month >= 6 && month <= 8) return "The water is low and clear. Fish hold in the shade.";
+    if (month >= 3 && month <= 5) return "The water runs fast and green with spring melt.";
+    return "The water runs cold and grey-green.";
+  }
+  function goToSpot(state2, id) {
+    const s = SPOTS[id];
+    if (!s) {
+      log(state2, "No such place.");
+      return false;
+    }
+    if (!travel(state2, s, s.name)) return false;
+    state2.location = { kind: "wild", id };
+    log(state2, `You reach ${s.name}. ${s.kind === "fish" ? waterText(state2) : "Brush, tall grass and the edge of the trees."}`, "travel");
+    return true;
+  }
+  function spotPressure(state2, id, t = state2.time) {
+    const e = state2.wild?.pressure?.[id];
+    if (!e) return 0;
+    return Math.max(0, e.p - (t - e.t) / 1440 * PRESSURE_RECOVER_PER_DAY);
+  }
+  function catchFactor(state2, id) {
+    const month = calendar(state2.time).month;
+    const season = [11, 0, 1].includes(month) ? WINTER_CATCH : 1;
+    return Math.max(0.2, 1 - PRESSURE_CATCH * spotPressure(state2, id)) * season;
+  }
+  function canFish(state2) {
+    const s = spotHere(state2);
+    if (!s || s.kind !== "fish") return "Go to a river, creek or lake first";
+    if (!GEAR.fish.some((ids) => hasAll(state2, ids))) return "You need a fishing rod, or line and hooks";
+    return null;
+  }
+  function fishSetup(state2) {
+    const s = spotHere(state2) || {};
+    const month = calendar(state2.time).month;
+    const mods = [];
+    const adv = [];
+    const dis = [];
+    const lvl = skillLevel(state2, "fishing");
+    if (lvl) mods.push(["fishing skill", lvl]);
+    if (dawnOrDusk(state2.time)) mods.push(["dawn or dusk", 2]);
+    const run2 = (s.runs || []).find((x) => x.months.includes(month)) || null;
+    if (run2) mods.push([`${run2.fish} run`, 3]);
+    if ([11, 0, 1].includes(month)) mods.push(["cold water", -2]);
+    if ((s.quality ?? 1) < 0.7) mods.push(["small creek", -2]);
+    if (!has(state2, "fishing_rod")) mods.push(["hand line", -1]);
+    const pr = Math.round(spotPressure(state2, s.id));
+    if (pr >= 2) mods.push(["fished out", -Math.min(4, pr - 1)]);
+    if ((state2.weather?.low ?? 40) <= 30) mods.push(["frozen ground, no worms", -2]);
+    return { mods, adv, dis, run: run2, spot: s };
+  }
+  function fishOdds(state2) {
+    const f = fishSetup(state2);
+    return odds(state2, FISH_DC, f.mods, { outside: true, adv: f.adv, dis: f.dis });
+  }
+  function fish(state2) {
+    const why = canFish(state2);
+    if (why) {
+      log(state2, why + ".");
+      return { ok: false, fish: 0 };
+    }
+    const f = fishSetup(state2);
+    log(state2, `You fish from the bank at ${f.spot.name} for two hours.`);
+    if (advanceTime(state2, FISH_MINUTES, "rest", { stopAtDanger: true }) || state2.dead) return { ok: false, fish: 0, stopped: !state2.dead };
+    const r = check(state2, "Fishing", FISH_DC, f.mods, { outside: true, adv: f.adv, dis: f.dis });
+    let n = 0;
+    let what = "";
+    if (r.success) {
+      const k = catchFactor(state2, f.spot.id);
+      if (f.run && chance(state2, 0.5)) {
+        n = f.run.n;
+        what = f.run.fish;
+      } else {
+        const base2 = Math.min(3, 1 + Math.max(0, Math.floor((r.total - FISH_DC) / 6)));
+        n = Math.max(1, Math.floor(base2 * k + randInt(state2, 0, 99) / 100));
+        what = f.spot.fish[randInt(state2, 0, f.spot.fish.length - 1)];
+      }
+      const clean = (hasKnife(state2) ? FISH_CLEAN : 15) * n;
+      advanceTime(state2, clean, "rest");
+      addFresh(state2, bags(state2), "fresh_fish", n, 0);
+      addItem(state2.carried, "fresh_fish", n);
+      log(state2, what === f.run?.fish ? `A ${what}! It fights for a long time. You land it and clean it on the bank (${clean} min).` : `You catch ${n} ${what}. You clean ${n > 1 ? "them" : "it"} on the bank (${clean} min${hasKnife(state2) ? "" : ", slow with no knife"}).`, "good");
+    } else log(state2, "Nothing bites. You wind in the line.");
+    const w = wildOf(state2);
+    w.pressure[f.spot.id] = { p: spotPressure(state2, f.spot.id) + PRESSURE_PER_TRIP, t: state2.time };
+    practice(state2, "fishing", r.success ? 4 : 2);
+    return { ok: r.success, fish: n, what };
+  }
+  var count = (state2, id) => (state2.carried[id] || 0) + (state2.home.storage[id] || 0);
+  function arrowsLeft(state2) {
+    return (state2.wild?.arrows || 0) + 6 * count(state2, "arrows");
+  }
+  function roundsLeft(state2) {
+    return (state2.wild?.rounds || 0) + 20 * count(state2, "rifle_rounds");
+  }
+  var canBow = (state2) => has(state2, "bow") && arrowsLeft(state2) > 0;
+  var canRifle = (state2) => has(state2, "rifle") && roundsLeft(state2) > 0;
+  function huntMethods(state2) {
+    const m = [];
+    if (canBow(state2)) m.push("bow");
+    if (canRifle(state2)) m.push("rifle");
+    return m;
+  }
+  function canHunt(state2, method) {
+    const s = spotHere(state2);
+    if (!s || s.kind !== "hunt") return "Go to a park, wetland or the edge of the woods first";
+    if (method === "bow" && !canBow(state2)) return "You need a bow and arrows";
+    if (method === "rifle" && !canRifle(state2)) return "You need a rifle and rounds";
+    if (method !== "bow" && method !== "rifle") return "Hunt with a bow or a rifle";
+    return null;
+  }
+  function gameHere(state2) {
+    const s = spotHere(state2);
+    if (!s || !s.game) return [];
+    const month = calendar(state2.time).month;
+    return s.game.filter((id) => !GAME[id].months || GAME[id].months.includes(month)).map((id) => ({ id, ...GAME[id], w: GAME[id].w * (GAME[id].dawnDusk && dawnOrDusk(state2.time) ? 2 : 1) }));
+  }
+  function isScared(state2, spotId = state2.location?.id) {
+    const until = state2.wild?.scared?.[spotId];
+    return until != null && state2.time < until;
+  }
+  function findChance(state2) {
+    let p = 0.5 + animalCover(state2.time) * 0.3;
+    if (dawnOrDusk(state2.time)) p += 0.15;
+    if (isNight(state2.time)) p *= 0.3;
+    if (isScared(state2)) p *= 0.4;
+    if (!gameHere(state2).length) p = 0;
+    return Math.min(0.95, p);
+  }
+  function shotSetup(state2, method, g) {
+    const mods = [];
+    const adv = [];
+    const dis = [];
+    const lvl = skillLevel(state2, "hunting");
+    if (lvl) mods.push(["hunting skill", lvl]);
+    if (method === "rifle") mods.push(["rifle", 3]);
+    if (animalCover(state2.time) > 0.6) mods.push(["thick brush", -1]);
+    if (g?.dawnDusk && dawnOrDusk(state2.time)) mods.push(["deer move at dawn", 1]);
+    if (isScared(state2)) dis.push("game is wary");
+    return { mods, adv, dis };
+  }
+  function huntOdds(state2, method) {
+    const list = gameHere(state2);
+    const g = list.length ? list.reduce((a, b) => b.w > a.w ? b : a) : GAME.rabbit;
+    const s = shotSetup(state2, method, g);
+    return { find: Math.round(findChance(state2) * 100), animal: g.name, shot: odds(state2, g.dc, s.mods, { outside: true, adv: s.adv, dis: s.dis }) };
+  }
+  function useRound(state2) {
+    const w = wildOf(state2);
+    if (!(w.rounds > 0)) {
+      useOne(state2, "rifle_rounds");
+      w.rounds = 20;
+    }
+    w.rounds--;
+  }
+  function spendShot(state2, method) {
+    if (method !== "rifle") return;
+    useRound(state2);
+    wildOf(state2).scared[state2.location.id] = state2.time + SCARED_HOURS * 60;
+  }
+  function useArrow(state2) {
+    const w = wildOf(state2);
+    if (!(w.arrows > 0)) {
+      useOne(state2, "arrows");
+      w.arrows = 6;
+    }
+    w.arrows--;
+  }
+  function takeMeat(state2, g, spoil = 0) {
+    const knife = hasKnife(state2);
+    const lb = knife ? g.meat : Math.max(1, Math.round(g.meat * 0.4));
+    const min = g.clean * (knife ? 1 : 2);
+    advanceTime(state2, min, "work");
+    addFresh(state2, bags(state2), "raw_meat", lb, spoil);
+    addItem(state2.carried, "raw_meat", lb);
+    log(state2, `You clean the ${g.name} (${min} min${knife ? "" : ", hard work with no knife"}) and take ${lb} lb of meat.${lb >= 20 ? " It is a heavy load." : ""}`, "good");
+    return lb;
+  }
+  function hunt(state2, method) {
+    const why = canHunt(state2, method);
+    if (why) {
+      log(state2, why + ".");
+      return { ok: false };
+    }
+    const s = spotHere(state2);
+    log(state2, `You move slowly through ${s.name} with the ${method}, and wait.`);
+    const findP = findChance(state2);
+    if (advanceTime(state2, HUNT_MINUTES, "work", { stopAtDanger: true }) || state2.dead) return { ok: false, stopped: !state2.dead };
+    const list = gameHere(state2);
+    if (!list.length || !chance(state2, findP)) {
+      log(state2, isScared(state2) ? "Nothing moves. The game here is still wary after the shot." : "You see tracks and droppings, but no animal comes in range.");
+      practice(state2, "hunting", 1);
+      return { ok: false, seen: null };
+    }
+    const total = list.reduce((a, b) => a + b.w, 0);
+    let x = randInt(state2, 0, 999) / 1e3 * total;
+    const g = list.find((e) => (x -= e.w) < 0) || list[0];
+    const sh = shotSetup(state2, method, g);
+    spendShot(state2, method);
+    const r = check(state2, `Shoot the ${g.name} (${method})`, g.dc, sh.mods, { outside: true, adv: sh.adv, dis: sh.dis });
+    if (method === "rifle") log(state2, "The shot cracks across the open ground. Every animal near here will be wary for a day.", "warn");
+    practice(state2, "hunting", r.success ? 5 : 3);
+    if (!r.success) {
+      if (method === "bow" && chance(state2, 0.4)) {
+        useArrow(state2);
+        log(state2, `You miss. The ${g.name} is gone, and so is the arrow.`);
+      } else log(state2, `You miss. The ${g.name} is gone.`);
+      return { ok: false, seen: g.id };
+    }
+    const lb = takeMeat(state2, g);
+    return { ok: true, seen: g.id, meat: lb };
+  }
+  function canSetSnare(state2) {
+    const s = spotHere(state2);
+    if (!s || s.kind !== "hunt" || !s.game.includes("rabbit")) return "Snares need a place with rabbits";
+    if (!has(state2, "snare_wire")) return "You need snare wire";
+    if (wildOf(state2).snares[s.id] != null) return "Your snares are already set here";
+    return null;
+  }
+  function setSnare(state2) {
+    const why = canSetSnare(state2);
+    if (why) {
+      log(state2, why + ".");
+      return false;
+    }
+    advanceTime(state2, SNARE_SET_MINUTES, "work");
+    wildOf(state2).snares[state2.location.id] = state2.time;
+    log(state2, "You set a line of wire snares on the rabbit runs at the edge of the brush. Come back tomorrow.");
+    practice(state2, "hunting", 1);
+    return true;
+  }
+  function checkSnare(state2) {
+    const s = spotHere(state2);
+    const w = wildOf(state2);
+    const set = s ? w.snares[s.id] : null;
+    if (set == null) {
+      log(state2, "You have no snares here.");
+      return { ok: false };
+    }
+    const hours = (state2.time - set) / 60;
+    if (hours < 12) {
+      log(state2, "Too soon. Give the snares a night.");
+      return { ok: false };
+    }
+    advanceTime(state2, SNARE_CHECK_MINUTES, "work");
+    const days = Math.min(3, Math.max(1, Math.floor(hours / 24)));
+    const p = Math.min(0.8, 0.3 + 0.08 * skillLevel(state2, "hunting") + animalCover(state2.time) * 0.2);
+    let caught = 0;
+    for (let i = 0; i < days; i++) if (chance(state2, p)) caught++;
+    w.snares[s.id] = state2.time;
+    practice(state2, "hunting", caught ? 3 : 1);
+    if (!caught) {
+      log(state2, "The snares are empty. One is pulled loose; you set it again.");
+      return { ok: false, rabbits: 0 };
+    }
+    log(state2, `${caught} rabbit${caught > 1 ? "s" : ""} in the snares.`, "good");
+    let lb = 0;
+    for (let i = 0; i < caught; i++) lb += takeMeat(state2, GAME.rabbit, Math.min(0.6, hours / 24 * 0.15));
+    return { ok: true, rabbits: caught, meat: lb };
+  }
+  function takeUpSnare(state2) {
+    const s = spotHere(state2);
+    const w = wildOf(state2);
+    if (!s || w.snares[s.id] == null) return false;
+    delete w.snares[s.id];
+    log(state2, "You take up your snares.");
+    return true;
+  }
+
+  // src/engine/animals.js
+  var CELL = 256;
+  var STEP = 32;
+  var ROW = CELL / STEP;
+  var FULL_FIT = 0.25;
+  var BODY_DAYS = 3;
+  var KEEP_DAYS = 8;
+  var MAX_FREE = 12;
+  var OUTSIDE = /* @__PURE__ */ new Set(["street", "wild"]);
+  function initAnimals(state2) {
+    state2.animals = { gone: {}, met: {}, bodies: [], pets: {}, free: [], nextAttack: ATTACK.firstDays * 1440 };
+  }
+  function own(state2) {
+    if (!state2.animals) initAnimals(state2);
+    return state2.animals;
+  }
+  var isOutside = (state2) => OUTSIDE.has(state2.location?.kind);
+  var kindOf = (groupId) => String(groupId).split("@")[0];
+  var region = (state2) => REGIONS[state2.region] || REGIONS[DEFAULT_REGION];
+  var dogAlong = (state2) => state2.dog.stage === "joined" && state2.dog.withPlayer && state2.dog.health > 0;
+  var article = (name) => (/^[aeiou]/i.test(name) ? "an " : "a ") + name;
+  function rollGroup(state2, kind, key, land) {
+    const k = KINDS[kind];
+    const day = dayIndex(state2.time);
+    if (k.from != null && day < k.from) return null;
+    if (k.months && !k.months.includes(calendar(state2.time).month)) return null;
+    const spots = [];
+    for (let i = 0; i < land.length; i++) if (k.land.includes(land[i])) spots.push(i);
+    if (!spots.length) return null;
+    const h2 = hashString(`${state2.seed}:animals:${kind}:${key}`);
+    const period = Math.floor((day + h2 % k.stay) / k.stay);
+    const r = mulberry32(hashString(`${h2}:${period}`));
+    let p = k.often * Math.min(1, spots.length / land.length / FULL_FIT);
+    if (kind === "wild_dog" && hazardOn(state2, "feral_dogs")) p *= 4;
+    if (r() >= p) return null;
+    if (r() >= (isNight(state2.time) ? k.night : k.day)) return null;
+    const id = `${kind}@${key}@${period}`;
+    let n = k.group[0] + Math.floor(r() * (k.group[1] - k.group[0] + 1));
+    const young = k.young && r() < k.young.p ? 1 : 0;
+    const at = spots[Math.floor(r() * spots.length)];
+    const [ci, cj] = key.split("_").map(Number);
+    const x = ci * CELL + (at % ROW + 0.2 + 0.6 * r()) * STEP;
+    const z = cj * CELL + (Math.floor(at / ROW) + 0.2 + 0.6 * r()) * STEP;
+    const coat = Math.floor(r() * (k.coats || 1));
+    const g = state2.animals?.gone[id];
+    if (g?.ran) return null;
+    if (young) n = Math.min(n, k.group[1]);
+    n -= g?.dead || 0;
+    if (n + young <= 0) return null;
+    return { id, kind, n: n + young, young: young ? k.young.kind : null, x: Math.round(x * 10) / 10, y: Math.round(-z * 10) / 10, coat };
+  }
+  function groupsIn(state2, key, land) {
+    return region(state2).kinds.map((kind) => rollGroup(state2, kind, key, land)).filter(Boolean);
+  }
+  function animalsNear(state2, cells) {
+    const a = own(state2);
+    const inCells = (e) => `${Math.floor(e.x / CELL)}_${Math.floor(-e.y / CELL)}` in cells;
+    const groups = Object.entries(cells).flatMap(([key, land]) => groupsIn(state2, key, land));
+    for (const f of a.free) if (inCells(f)) groups.push({ id: f.id, kind: f.kind, n: 1, young: null, x: f.x, y: f.y, coat: f.coat, pet: true, name: f.name });
+    const d = state2.dog;
+    return {
+      groups,
+      bodies: a.bodies.filter(inCells),
+      dog: dogAlong(state2) ? { name: d.name, coat: a.dogCoat || 0, weak: d.health <= 50 } : null,
+      stray: d.stage === "visiting"
+    };
+  }
+  function boldness(state2, kind, n) {
+    let p = KINDS[kind].bold + 0.06 * (n - 1);
+    if (isNight(state2.time)) p += 0.2;
+    if ([11, 0, 1].includes(calendar(state2.time).month)) p += 0.1;
+    if (state2.player.health < 40) p += 0.15;
+    if (dogAlong(state2)) p -= 0.2;
+    if (hasLight(state2) && isNight(state2.time)) p -= 0.1;
+    return Math.max(0.02, Math.min(0.9, p));
+  }
+  var WATCH = {
+    coyote: "A coyote stops and looks at you. It does not run.",
+    wild_dog: "Wild dogs. They put their heads down and growl.",
+    cougar: "You feel eyes on you. A cougar is low in the grass.",
+    bear: "A black bear stands up and blows air through its nose.",
+    wolf: "Wolves. They spread out and watch you."
+  };
+  function meet(state2, id, n = 1) {
+    const a = own(state2);
+    const kind = kindOf(id);
+    const k = KINDS[kind];
+    if (!k?.hunter) return { mood: "shy", nerve: 0, text: [] };
+    const old = a.met[id];
+    if (old && state2.time - old.t < ATTACK.rerollHours * 60) return { mood: old.mood, nerve: old.nerve, text: [] };
+    const r = stream(state2, "animals");
+    const may = isOutside(state2) && state2.time >= a.nextAttack;
+    const bold = may && r() < boldness(state2, kind, n);
+    a.met[id] = { mood: bold ? "bold" : "shy", nerve: k.nerve, hurt: old?.hurt || 0, t: state2.time };
+    if (!bold) return { mood: "shy", nerve: k.nerve, text: [] };
+    a.nextAttack = state2.time + 60 * streamInt(r, ATTACK.restHours[0], ATTACK.restHours[1]);
+    log(state2, `${WATCH[kind]} Go to a door, or stand and fight.`, "danger");
+    return { mood: "bold", nerve: k.nerve, text: [WATCH[kind], "Go to a door, or stand and fight."] };
+  }
+  function loseNerve(state2, id, points) {
+    const a = own(state2);
+    const m = a.met[id];
+    if (!m) return 0;
+    m.nerve = Math.max(0, m.nerve - points);
+    if (!m.nerve) a.gone[id] = { ...a.gone[id] || { dead: 0 }, ran: true, t: state2.time };
+    return m.nerve;
+  }
+  function bite(state2, id) {
+    const m = own(state2).met[id];
+    const kind = kindOf(id);
+    const k = KINDS[kind];
+    if (state2.dead || !isOutside(state2) || !m || m.mood !== "bold" || !m.nerve) return { refused: true, hurt: false, nerve: m?.nerve || 0, text: [] };
+    const n0 = state2.log.length;
+    const mods = [];
+    const dog = dogAlong(state2);
+    if (dog) mods.push([`${state2.dog.name} fights with you`, 3]);
+    if (state2.carried.pry_bar > 0) mods.push(["pry bar", 2]);
+    const pass = check(state2, `Push the ${k.name} off`, k.biteDc, mods, { outside: true }).success;
+    if (pass) log(state2, `The ${k.name} snaps at you, but you push it off.`);
+    else addInjury(state2, "bite", { always: true });
+    if (dog && stream(state2, "animals")() < 0.25) {
+      state2.dog.health = Math.max(1, state2.dog.health - 10);
+      log(state2, `${state2.dog.name} is bitten in the fight.`, "warn");
+    }
+    const nerve = loseNerve(state2, id, 1);
+    if (!nerve && !state2.dead) log(state2, `The ${k.name} turns and runs.`, "good");
+    return { refused: false, hurt: !pass, nerve, text: lines(state2, n0) };
+  }
+  var lines = (state2, n0) => state2.log.slice(n0).filter((e) => !/^roll/.test(e.kind)).map((e) => e.text);
+  var roundsIn = (state2) => (state2.wild?.rounds || 0) + 20 * (state2.carried.rifle_rounds || 0);
+  var arrowsIn = (state2) => (state2.wild?.arrows || 0) + 6 * (state2.carried.arrows || 0);
+  function weaponFor(state2, metres) {
+    return WEAPONS.find((w) => metres <= w.reach && w.need.every((i) => state2.carried[i] > 0) && (w.ammo !== "rounds" || roundsIn(state2) > 0) && (w.ammo !== "arrows" || arrowsIn(state2) > 0)) || null;
+  }
+  function strike(state2, { id, metres, aimed, x = 0, y = 0 }) {
+    var _a, _b;
+    const a = own(state2);
+    const kind = kindOf(id);
+    const k = KINDS[kind];
+    const none = { weapon: null, hit: false, kill: false, loud: false, nerve: a.met[id]?.nerve ?? 0, text: [] };
+    if (!k || state2.dead || !isOutside(state2) || kind === "dog" || kind === "cat" || a.gone[id]?.ran) return none;
+    const n0 = state2.log.length;
+    const w = aimed ? weaponFor(state2, metres) : null;
+    if (!w) {
+      if (!k.hunter || metres > SHOUT.reach) return none;
+      const mods2 = [];
+      if (hasLight(state2) && isNight(state2.time)) mods2.push(["light", 2]);
+      if (dogAlong(state2)) mods2.push([`${state2.dog.name} barks`, 2]);
+      const ok = check(state2, `Shout at the ${k.name}`, k.shoutDc, mods2, { outside: true }).success;
+      log(state2, ok ? `You shout and wave your arms. The ${k.name} steps back.` : `You shout. The ${k.name} does not care.`);
+      const nerve2 = a.met[id] && ok ? loseNerve(state2, id, SHOUT.nerve) : none.nerve;
+      return { ...none, weapon: "shout", hit: ok, nerve: nerve2, text: lines(state2, n0) };
+    }
+    const mods = [];
+    const lvl = skillLevel(state2, "hunting");
+    if (lvl) mods.push(["hunting skill", lvl]);
+    if (w.mod) mods.push([w.id, w.mod]);
+    const far = Math.floor(metres / w.perStep);
+    if (far) mods.push(["distance", -far]);
+    if (w.ammo === "rounds") useRound(state2);
+    const hit = check(state2, `Hit the ${k.name} (${w.id})`, k.dc, mods, { outside: true }).success;
+    if (w.ammo === "arrows" && !hit && stream(state2, "animals")() < 0.4) useArrow(state2);
+    if (w.ammo) practice(state2, "hunting", hit ? 5 : 3);
+    const m = (_a = a.met)[id] || (_a[id] = { mood: "shy", nerve: k.nerve || 1, hurt: 0, t: state2.time });
+    let kill = false;
+    if (hit) {
+      m.hurt += w.harm;
+      if (m.hurt >= k.hp) {
+        kill = true;
+        m.hurt = 0;
+        const g = (_b = a.gone)[id] || (_b[id] = { dead: 0, t: state2.time });
+        g.dead += 1;
+        g.t = state2.time;
+        const n = (a.bodies.length ? Number(a.bodies[a.bodies.length - 1].id.slice(4)) : 0) + 1;
+        a.bodies.push({ id: `body${n}`, kind, x, y, t: state2.time });
+      }
+    }
+    log(state2, kill ? `The ${k.name} falls.` : hit ? `You hit the ${k.name}.` : `You miss the ${k.name}.`, kill ? "good" : "info");
+    if (w.loud) log(state2, "The shot is loud in the empty streets.", "warn");
+    const nerve = hit || w.loud ? loseNerve(state2, id, hit ? w.nerve : 1) : m.nerve;
+    return { weapon: w.id, hit, kill, loud: !!w.loud, nerve, text: lines(state2, n0) };
+  }
+  function cleanBody(state2, bodyId) {
+    const a = own(state2);
+    const i = a.bodies.findIndex((b2) => b2.id === bodyId);
+    if (i < 0) return { ok: false, meat: 0, text: [] };
+    const n0 = state2.log.length;
+    const b = a.bodies[i];
+    const k = KINDS[b.kind];
+    if (!k.meat) {
+      log(state2, `You do not eat ${article(k.name)}.`);
+      return { ok: false, meat: 0, text: lines(state2, n0) };
+    }
+    a.bodies.splice(i, 1);
+    const meat = takeMeat(state2, k, Math.min(0.6, (state2.time - b.t) / 1440 * 0.3));
+    return { ok: true, meat, text: lines(state2, n0) };
+  }
+  function petOf(state2, houseId) {
+    const r = mulberry32(hashString(`${state2.seed}:pet:${houseId}`));
+    const x = r();
+    let from = 0;
+    for (const [kind, p] of Object.entries(PETS)) {
+      if (x < from + 1 / p.oneIn) {
+        return { id: `pet@${houseId}`, kind, name: p.names[Math.floor(r() * p.names.length)], coat: Math.floor(r() * KINDS[kind].coats) };
+      }
+      from += 1 / p.oneIn;
+    }
+    return null;
+  }
+  function findPet(state2, id) {
+    const a = own(state2);
+    const f = a.free.find((e) => e.id === id);
+    if (f) return { ...f, free: true };
+    const loc = state2.location;
+    if (loc?.kind !== "house" || id != null && id !== `pet@${loc.id}`) return null;
+    const p = petOf(state2, loc.id);
+    if (!p || a.pets[loc.id] === "left") return null;
+    return { ...p, fed: a.pets[loc.id] === "fed", free: false };
+  }
+  var foodFor = (state2, kind) => PETS[kind].food.find((id) => (state2.carried[id] || 0) > 0);
+  function petOptions(state2, p) {
+    const food = foodFor(state2, p.kind);
+    const out2 = [];
+    if (!p.fed) out2.push({ what: "feed", label: food ? `Give it food (${itemName(food).toLowerCase()})` : "Give it food", disabled: food ? false : "You have no food in your pack" });
+    else if (p.kind === "dog") out2.push({ what: "come", label: `Ask ${p.name} to come with you`, disabled: state2.dog.stage === "joined" ? "You have a dog" : false });
+    if (!p.free) out2.push({ what: "free", label: "Open the door and let it go", disabled: false });
+    return out2;
+  }
+  function petHere(state2, id = null) {
+    const p = findPet(state2, id);
+    if (!p) return null;
+    return { id: p.id, kind: p.kind, coat: p.coat, name: p.name, fed: !!p.fed, free: p.free, text: PET_TEXT[p.kind], options: petOptions(state2, p) };
+  }
+  function petDo(state2, what, { id = null, x = 0, y = 0 } = {}) {
+    const a = own(state2);
+    const n0 = state2.log.length;
+    const done = (ok) => ({ ok, text: lines(state2, n0) });
+    const p = findPet(state2, id);
+    const o = p && !state2.dead && petOptions(state2, p).find((e) => e.what === what);
+    if (!o) return done(false);
+    if (o.disabled) {
+      log(state2, `${o.disabled}.`);
+      return done(false);
+    }
+    const freeOne = a.free.find((e) => e.id === p.id);
+    const house = state2.location.id;
+    const drop = () => {
+      if (freeOne) a.free = a.free.filter((e) => e !== freeOne);
+      else a.pets[house] = "left";
+    };
+    if (what === "feed") {
+      const food = foodFor(state2, p.kind);
+      addItem(state2.carried, food, -Math.min(state2.carried[food], ITEMS[food].portion));
+      if (freeOne) freeOne.fed = true;
+      else a.pets[house] = "fed";
+      state2.player.morale = Math.min(100, state2.player.morale + 2);
+      log(state2, `It eats fast and looks at you. The tag on its neck says ${p.name}.`, "good");
+    } else if (what === "come") {
+      const d = state2.dog;
+      Object.assign(d, { stage: "joined", name: p.name, food: 45, water: 80, health: 65, bond: 30 + dogBondBonus(state2), withPlayer: true, warned: 0, sick: null });
+      a.dogCoat = p.coat;
+      drop();
+      state2.player.morale = Math.min(100, state2.player.morale + 5);
+      log(state2, `${p.name} walks to your side and stays there.`, "good");
+    } else {
+      drop();
+      a.free.push({ id: `free@${house}`, kind: p.kind, name: p.name, coat: p.coat, x, y, day: dayIndex(state2.time), fed: !!p.fed });
+      if (a.free.length > MAX_FREE) a.free.shift();
+      log(state2, `You open the door. The ${p.kind} runs out into the street. It stops once and looks back.`, "story");
+    }
+    return done(true);
+  }
+  function animalsDaily(state2) {
+    const a = own(state2);
+    const old = (days) => state2.time - days * 1440;
+    for (const f of ["gone", "met"]) for (const [id, e] of Object.entries(a[f])) if (e.t < old(KEEP_DAYS)) delete a[f][id];
+    a.bodies = a.bodies.filter((b) => b.t >= old(BODY_DAYS));
+  }
+  var animalsSystem = {
+    id: "animals",
+    label: "Animals",
+    order: 1012,
+    // after the dog
+    version: 1,
+    owns: ["animals"],
+    catchUp: "exact",
+    // only old records go, by their time
+    init: (state2) => initAnimals(state2),
+    daily: (state2) => animalsDaily(state2)
+  };
+
+  // src/engine/systems.js
+  var weatherSystem = {
+    id: "weather",
+    label: "Weather",
+    order: 10,
+    version: 1,
+    legacy: true,
+    // state.weather was in saves before the engine
+    owns: ["weather"],
+    // One roll per game day from the shared game rng; nothing changes inside a day.
+    // Then rare weather (ice storm, heat wave, smoke) from its own stream
+    // (src/engine/rareweather.js). Skipping days must still roll each day in order,
+    // so the result is exact.
+    catchUp: "exact",
+    init: (state2) => initWeather(state2),
+    daily: (state2, day) => {
+      const old = state2.weather;
+      rollWeather(state2, day);
+      rollSpell(state2, day, old);
+    }
+  };
+  var legacySystem = {
+    id: "legacy",
+    label: "Rules not yet moved into systems",
+    order: 1e3,
+    version: 1,
+    legacy: true,
+    // Death checks, wounds and illness thresholds happen inside a day.
+    catchUp: "event",
+    step: (state2, dtHours, ctx) => tickStep(state2, dtHours, ctx.mode),
+    daily: (state2, day) => dailyRollover(state2, day)
+  };
+  var GAME_SYSTEMS = [weatherSystem, decaySystem, legacySystem, homeSystem, gardenSystem, dogSystem, animalsSystem, pacerSystem];
+  var devChecks = false;
+  var cached = null;
+  function gameSystems() {
+    return (cached || (cached = createGameSystems({ dev: devChecks }))).systems;
+  }
+  function gameClock() {
+    return (cached || (cached = createGameSystems({ dev: devChecks }))).clock;
+  }
+  function createGameSystems({ dev = false, events = null } = {}) {
+    const systems = createSystems(GAME_SYSTEMS, { dev });
+    const clock = createClock({ systems, events });
+    return { systems, clock };
+  }
+  function systemVersions() {
+    return Object.fromEntries(gameSystems().list().map((s) => [s.id, s.version]));
+  }
+  function initNewSystems(state2) {
+    for (const sys of gameSystems().list()) if (!sys.legacy && sys.init) sys.init(state2, {});
   }
 
   // src/engine/tick.js
@@ -2514,9 +3696,9 @@
     if (!from || state2.dead) return;
     const p = state2.player;
     const asleep = from.mode === "sleep";
-    const lines = asleep ? WAKE_AT : STOP_AT;
-    for (const k of Object.keys(lines)) {
-      if (from[k] >= lines[k] && p[k] < lines[k]) {
+    const lines2 = asleep ? WAKE_AT : STOP_AT;
+    for (const k of Object.keys(lines2)) {
+      if (from[k] >= lines2[k] && p[k] < lines2[k]) {
         log(state2, (asleep ? WAKE_TEXT : STOP_TEXT)[k], "danger");
         state2._stop = true;
         delete state2._sleepFrom;
@@ -3221,516 +4403,6 @@
     if ((kind === "danger" || kind === "good" || kind === "warn") && d.events.length < 8 && !d.events.includes(text)) d.events.push(text);
   }
 
-  // src/data/gridsize.js
-  var SIZE = {
-    // small, stack many
-    energy_bar: [1, 1, 6],
-    jerky: [1, 1, 5],
-    instant_noodles: [1, 1, 4],
-    garlic: [1, 1, 6],
-    ors: [1, 1, 6],
-    antibiotics: [1, 1, 3],
-    pain_pills: [1, 1, 2],
-    ibuprofen: [1, 1, 2],
-    batteries: [1, 1, 4],
-    n95: [1, 1, 10],
-    seeds: [1, 1, 10],
-    lighter: [1, 1, 4],
-    matches: [1, 1, 4],
-    water_tablets: [1, 1, 10],
-    hand_warmers: [1, 1, 6],
-    wool_socks: [1, 1, 3],
-    soap: [1, 1, 3],
-    toothpaste: [1, 1, 2],
-    vitamins: [1, 1, 2],
-    rifle_rounds: [1, 1, 3],
-    snare_wire: [1, 1, 3],
-    fishing_line: [1, 1, 3],
-    salad_greens: [1, 1, 2],
-    // small, one or two per tile
-    canned_food: [1, 1, 2],
-    canned_fruit: [1, 1, 2],
-    peanut_butter: [1, 1, 1],
-    snacks: [1, 1, 3],
-    toilet_paper: [1, 1, 1],
-    bandages: [1, 1, 2],
-    flashlight: [1, 1, 1],
-    knife: [1, 1, 1],
-    multitool: [1, 1, 1],
-    can_opener: [1, 1, 1],
-    phone: [1, 1, 1],
-    water_filter: [1, 1, 1],
-    gloves: [1, 1, 1],
-    winter_hat: [1, 1, 1],
-    paper_map: [1, 1, 2],
-    duct_tape: [1, 1, 1],
-    hardware_parts: [1, 1, 1],
-    kale: [1, 1, 2],
-    // tall or long
-    soda: [1, 2, 1],
-    sports_drink: [1, 2, 1],
-    propane_1lb: [1, 2, 1],
-    flea_spray: [1, 2, 1],
-    chips: [1, 2, 1],
-    candles: [1, 2, 1],
-    trash_bags: [1, 2, 1],
-    toothbrush: [1, 2, 1],
-    book_first_aid: [1, 2, 1],
-    book_repair: [1, 2, 1],
-    book_cooking: [1, 2, 1],
-    book_survival: [1, 2, 1],
-    pry_bar: [1, 4, 1],
-    fishing_rod: [1, 5, 1],
-    bow: [1, 5, 1],
-    arrows: [1, 4, 1],
-    rifle: [1, 5, 1],
-    radio: [2, 1, 1],
-    thermal_underwear: [2, 1, 1],
-    windbreaker: [2, 1, 1],
-    fresh_fish: [2, 1, 1],
-    raw_meat: [2, 1, 1],
-    potatoes: [2, 1, 2],
-    green_beans: [2, 1, 2],
-    fava_beans: [2, 1, 2],
-    saline: [2, 1, 1],
-    extension_cord: [2, 1, 1],
-    wiring: [2, 1, 1],
-    pipe_fittings: [2, 1, 1],
-    // medium
-    water_bottle: [2, 2, 1],
-    first_aid: [2, 2, 1],
-    dry_food: [2, 2, 1],
-    oatmeal: [1, 2, 1],
-    cooking_pot: [2, 2, 1],
-    rope: [2, 2, 1],
-    boots: [2, 2, 1],
-    rain_jacket: [2, 2, 1],
-    fleece_jacket: [2, 2, 1],
-    wool_sweater: [2, 2, 1],
-    cotton_hoodie: [2, 2, 1],
-    blanket: [2, 2, 1],
-    tarp: [2, 2, 1],
-    bleach: [2, 2, 1],
-    formula: [2, 2, 1],
-    waxed_cheese: [1, 1, 1],
-    squash: [2, 2, 1],
-    comfort: [2, 2, 1],
-    broken_radio: [2, 1, 1],
-    desk_lamp: [2, 2, 1],
-    plastic_sheet: [2, 2, 1],
-    insulation: [2, 2, 1],
-    // big
-    winter_coat: [2, 3, 1],
-    sleeping_bag: [2, 3, 1],
-    toolkit: [3, 2, 1],
-    backpack: [3, 3, 1],
-    gas_can: [3, 3, 1],
-    firewood: [3, 2, 1],
-    dog_food: [3, 3, 1],
-    old_toaster: [2, 2, 1],
-    scrap_wood: [1, 4, 1],
-    garden_hose: [3, 3, 1],
-    metal_bin: [3, 3, 1],
-    car_battery: [3, 2, 1],
-    wooden_chair: [3, 4, 1],
-    rain_barrel: [4, 4, 1],
-    generator: [4, 4, 1],
-    broken_bike: [5, 4, 1],
-    stove_kit: [4, 4, 1],
-    battery_module: [4, 3, 1]
-  };
-  function sizeOf(id) {
-    const s = SIZE[id];
-    if (s) return { w: s[0], h: s[1], stack: s[2] || 1 };
-    const wt = ITEMS[id]?.weight ?? 1;
-    if (wt <= 0.35) return { w: 1, h: 1, stack: 3 };
-    if (wt <= 1.2) return { w: 1, h: 2, stack: 1 };
-    if (wt <= 4) return { w: 2, h: 2, stack: 1 };
-    if (wt <= 10) return { w: 2, h: 3, stack: 1 };
-    return { w: 3, h: 4, stack: 1 };
-  }
-  var GRID_COLS = 6;
-  function packRows(hasBackpack) {
-    return hasBackpack ? 10 : 4;
-  }
-
-  // src/engine/packgrid.js
-  function tilesFor(bag, order = Object.keys(bag)) {
-    const out2 = [];
-    for (const id of order) {
-      let q = bag[id] || 0;
-      if (q <= 1e-9) continue;
-      const s = sizeOf(id);
-      let n = 0;
-      while (q > 1e-9) {
-        const take = Math.min(s.stack, q);
-        out2.push({ key: `${id}#${n}`, id, q: Math.round(take * 1e3) / 1e3, w: s.w, h: s.h });
-        q -= take;
-        n++;
-        if (n > 60) break;
-      }
-    }
-    return out2;
-  }
-  function layoutGrid(tiles, cols, rows, saved = {}) {
-    const occ = [];
-    const free = (x, y, w, h2) => {
-      if (x < 0 || y < 0 || x + w > cols) return false;
-      for (let j = y; j < y + h2; j++) for (let i = x; i < x + w; i++) if (occ[j]?.[i]) return false;
-      return true;
-    };
-    const mark = (x, y, w, h2, key) => {
-      for (let j = y; j < y + h2; j++) {
-        occ[j] || (occ[j] = []);
-        for (let i = x; i < x + w; i++) occ[j][i] = key;
-      }
-    };
-    const placed = [];
-    const rest2 = [];
-    for (const t of tiles) {
-      const s = saved[t.key];
-      if (s) {
-        const rot = !!s[2];
-        const w = rot ? t.h : t.w;
-        const h2 = rot ? t.w : t.h;
-        if (w <= cols && s[1] + h2 <= rows && free(s[0], s[1], w, h2)) {
-          mark(s[0], s[1], w, h2, t.key);
-          placed.push({ ...t, x: s[0], y: s[1], w, h: h2, rot });
-          continue;
-        }
-      }
-      rest2.push(t);
-    }
-    const order = rest2.map((t, i) => [t, i]).sort((a, b) => b[0].w * b[0].h - a[0].w * a[0].h || a[1] - b[1]).map((e) => e[0]);
-    for (const t of order) {
-      let spot = null;
-      for (let y = 0; !spot && y < rows + 400; y++) {
-        for (let x = 0; x < cols && !spot; x++) {
-          if (t.w <= cols && free(x, y, t.w, t.h) && (y + t.h <= rows || y >= rows)) spot = { x, y, w: t.w, h: t.h, rot: false };
-          else if (t.h <= cols && t.w !== t.h && free(x, y, t.h, t.w) && (y + t.w <= rows || y >= rows)) spot = { x, y, w: t.h, h: t.w, rot: true };
-        }
-        if (!spot && t.w > cols && t.h > cols && y >= rows) spot = { x: 0, y, w: Math.min(cols, t.w), h: t.h, rot: false };
-      }
-      if (!spot) continue;
-      mark(spot.x, spot.y, spot.w, spot.h, t.key);
-      placed.push({ ...t, ...spot });
-    }
-    const used = placed.reduce((m, p) => Math.max(m, p.y + p.h), 0);
-    const overflow = placed.filter((p) => p.y + p.h > rows).length;
-    return { tiles: placed, cols, rows, height: Math.max(rows, used), overflow };
-  }
-  function fitsAt(layout, key, x, y, w, h2) {
-    if (x < 0 || y < 0 || x + w > layout.cols || y + h2 > layout.rows) return false;
-    return !layout.tiles.some((t) => t.key !== key && x < t.x + t.w && t.x < x + w && y < t.y + t.h && t.y < y + h2);
-  }
-  var legacyPack = (state2) => state2.player?.worn?.back === void 0 && (state2.carried.backpack || 0) > 0;
-  function wearsPack(state2) {
-    return state2.player?.worn?.back === "backpack" || legacyPack(state2);
-  }
-  function gridBag(state2, bag = state2.carried) {
-    if (!legacyPack(state2)) return bag;
-    const b = { ...bag };
-    b.backpack = (b.backpack || 0) - 1;
-    if (b.backpack <= 0) delete b.backpack;
-    return b;
-  }
-  function packSize(state2, pack = wearsPack(state2)) {
-    return { cols: GRID_COLS, rows: packRows(pack) };
-  }
-  function bagFits(state2, bag, pack) {
-    const { cols, rows } = packSize(state2, pack);
-    return layoutGrid(tilesFor(gridBag(state2, bag)), cols, rows).overflow === 0;
-  }
-  function roomFor(state2, id, want) {
-    if (!(want > 0)) return 0;
-    const bag = { ...state2.carried };
-    const test = (n) => {
-      bag[id] = (state2.carried[id] || 0) + n;
-      return bagFits(state2, bag);
-    };
-    if (test(want)) return want;
-    let lo = 0;
-    let hi = Math.floor(want);
-    if (hi >= 1 && !test(1)) return 0;
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2);
-      if (test(mid)) lo = mid;
-      else hi = mid - 1;
-    }
-    return lo;
-  }
-  function packLayout(state2) {
-    const { cols, rows } = packSize(state2);
-    return layoutGrid(tilesFor(gridBag(state2)), cols, rows);
-  }
-  function packUse(state2) {
-    const L = packLayout(state2);
-    const used = L.tiles.reduce((a, t) => a + t.w * t.h, 0);
-    return { used, total: L.cols * L.rows, over: L.overflow > 0 };
-  }
-  function canTakeOffPack(state2) {
-    const bag = { ...gridBag(state2), backpack: (gridBag(state2).backpack || 0) + 1 };
-    return layoutGrid(tilesFor(bag), GRID_COLS, packRows(false)).overflow === 0;
-  }
-  function pocketsFit(state2) {
-    return layoutGrid(tilesFor(gridBag(state2)), GRID_COLS, packRows(false)).overflow === 0;
-  }
-
-  // src/engine/checks.js
-  function standardMods(state2, { outside = false } = {}) {
-    const p = state2.player;
-    const mods = [];
-    if (p.energy < 50 && p.energy >= 25) mods.push(["tired", -2]);
-    if (p.water < 25) mods.push(["very thirsty", -2]);
-    if (p.warmth < 25) mods.push(["hypothermia", -3]);
-    if (p.health < 25) mods.push(["badly hurt", -3]);
-    if (p.morale < 25) mods.push(["despair", -2]);
-    return mods;
-  }
-  var RAIN2 = ["rain", "heavy_rain", "windstorm", "ice_storm"];
-  function edges(state2, opts = {}) {
-    const p = state2.player;
-    const adv = [...opts.adv || []];
-    const dis = [...opts.dis || []];
-    if (opts.outside && !isNight(state2.time)) adv.push("daylight");
-    const d = state2.dog;
-    if (opts.outside && d && d.stage === "joined" && d.withPlayer && d.bond >= 50) adv.push(`${d.name || "dog"} helps`);
-    const limb = p.injuries.some((i) => i.type === "sprain" || i.type === "deep_cut");
-    if (limb && p.painH <= 0) dis.push("injured");
-    if (opts.outside && state2.weather && RAIN2.includes(state2.weather.type)) dis.push("rain");
-    if (opts.outside && isNight(state2.time)) dis.push("night");
-    if (p.energy < 25) dis.push("very tired");
-    const mode = adv.length && !dis.length ? "adv" : dis.length && !adv.length ? "dis" : "normal";
-    return { mode, adv, dis };
-  }
-  function check(state2, label, dc, extraMods = [], opts = {}) {
-    const mods = [...standardMods(state2, opts), ...extraMods];
-    const e = edges(state2, opts);
-    const a = randInt(state2, 1, 20);
-    const b = e.mode === "normal" ? a : randInt(state2, 1, 20);
-    const roll = e.mode === "adv" ? Math.max(a, b) : e.mode === "dis" ? Math.min(a, b) : a;
-    const total = roll + mods.reduce((s, m) => s + m[1], 0);
-    const success = roll === 20 ? true : roll === 1 ? false : total >= dc;
-    const modText = mods.map(([n, v]) => ` ${v >= 0 ? "+" : "\u2212"} ${Math.abs(v)} (${n})`).join("");
-    const edgeText = e.mode === "adv" ? ` [adv.: ${e.adv.join(", ")}; ${a} and ${b}]` : e.mode === "dis" ? ` [disadv.: ${e.dis.join(", ")}; ${a} and ${b}]` : "";
-    const note = roll === 20 ? " natural 20!" : roll === 1 ? " natural 1!" : "";
-    log(state2, `\u{1F3B2} ${label}: d20 ${roll}${edgeText}${modText} = ${total} vs DC ${dc} \u2192 ${success ? "SUCCESS" : "FAIL"}${note}`, success ? "roll-ok" : "roll-fail");
-    return { roll, total, dc, success, mode: e.mode };
-  }
-  function odds(state2, dc, extraMods = [], opts = {}) {
-    const mods = [...standardMods(state2, opts), ...extraMods];
-    const e = edges(state2, opts);
-    const sum = mods.reduce((s, m) => s + m[1], 0);
-    let ok = 0;
-    for (let roll = 1; roll <= 20; roll++) if (roll === 20 || roll !== 1 && roll + sum >= dc) ok += 1;
-    const p1 = ok / 20;
-    const p = e.mode === "adv" ? 1 - (1 - p1) ** 2 : e.mode === "dis" ? p1 * p1 : p1;
-    return { dc, mods, sum, pct: Math.round(p * 100), mode: e.mode, adv: e.adv, dis: e.dis };
-  }
-  function oddsText(o) {
-    const top = [...o.mods].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    const shown = top.slice(0, 3).map(([n, v]) => ` ${v >= 0 ? "+" : "\u2212"}${Math.abs(v)} ${n}`).join("");
-    const more = top.length > 3 ? ` (+${top.length - 3} more)` : "";
-    const edge = o.mode === "adv" ? ` adv. (${o.adv.join(", ")})` : o.mode === "dis" ? ` disadv. (${o.dis.join(", ")})` : "";
-    return `d20${edge}${shown}${more} vs DC ${o.dc} \xB7 ${o.pct}%`;
-  }
-
-  // src/engine/loot.js
-  function placeState(state2, place2) {
-    let ps = state2.places[place2.id];
-    if (!ps) {
-      const r = mulberry32(hashString(`${state2.seed}:${place2.id}:init`));
-      const cat = CATEGORIES[place2.cat];
-      const big = BIG_BRANDS.some((b) => (place2.name || "").includes(b));
-      const empty = r() < 0.2;
-      ps = state2.places[place2.id] = {
-        zonesDone: 0,
-        zones: cat.zones + (big ? 2 : 0),
-        stock: Math.min(0.95, cat.stock * (big ? 1.25 : 1) * (empty ? 0.15 : 1)),
-        emptyHint: empty,
-        unlocked: !cat.locked,
-        counterOpen: !cat.lockedZone,
-        leftovers: {},
-        visited: false
-      };
-    }
-    return ps;
-  }
-  var SOAKS = /* @__PURE__ */ new Set(["book_first_aid", "book_repair", "book_cooking", "book_survival", "matches", "toilet_paper", "comfort", "paper_map"]);
-  function rollZone(state2, key, catId, stock, zone, extraRolls = 0) {
-    const r = mulberry32(hashString(`${state2.seed}:${key}:zone${zone}`));
-    const cat = CATEGORIES[catId];
-    const n = 2 + Math.floor(r() * 4) + extraRolls;
-    const fridgesGone = cat.loot.some((e) => e.fridge) && decayActive(state2, "store_fridges", key);
-    const leaking = decayActive(state2, "roof_leaks", key);
-    const found = {};
-    for (let i = 0; i < n; i++) {
-      if (r() >= stock) continue;
-      const e = weightedPick(r, cat.loot);
-      if (e.fridge && fridgesGone) continue;
-      if (leaking && SOAKS.has(e.id)) continue;
-      found[e.id] = (found[e.id] || 0) + 1;
-    }
-    return found;
-  }
-
-  // src/engine/travel.js
-  var ROUTE_FACTOR = 1.25;
-  function straightMiles(a, b) {
-    const R = 3958.8;
-    const toR = Math.PI / 180;
-    const dLat = (b.lat - a.lat) * toR;
-    const dLon = (b.lon - a.lon) * toR;
-    const h2 = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h2));
-  }
-  var routeMiles = (a, b) => straightMiles(a, b) * ROUTE_FACTOR;
-  function walkSpeed(state2, t = state2.time) {
-    const p = state2.player;
-    let mph = 3;
-    const why = [];
-    const apply = (f, w) => {
-      mph *= f;
-      why.push(w);
-    };
-    if (p.weak) apply(0.7, "weak");
-    if (isNight(t) && !hasLight(state2)) apply(0.6, "dark, no light");
-    const wx = WEATHER_TYPES[state2.weather.type];
-    if (wx?.speed) apply(wx.speed, wx.label.toLowerCase());
-    if (packUse(state2).over) apply(0.7, "pack over full");
-    const legF = injuryFactor(state2, "leg");
-    if (legF < 1) apply(legF, "sprained ankle");
-    if (p.warmth < 25) apply(0.8, "hypothermia");
-    if (p.energy < 25) apply(0.7, "exhausted");
-    if (p.health < 25) apply(0.7, "badly hurt");
-    if (walkSpeedFactor(state2) < 1) apply(walkSpeedFactor(state2), "bad knees");
-    const og = overgrowthWalk(t);
-    if (og < 0.99) apply(og, "overgrown streets");
-    for (const h2 of activeHazards(state2, t)) {
-      if (!h2.walk) continue;
-      if (h2.id === "feral_dogs" && dogWarns(state2)) apply(0.96, "loose dogs, your dog warns you early");
-      else apply(h2.walk, h2.label);
-    }
-    return { mph, why };
-  }
-  var TREE_DETOUR = 1.3;
-  var TREE_DETOUR_PHONE = 1.1;
-  function roadBlocked(state2, dest) {
-    return !!(dest && dest.id && decayActive(state2, "trees_on_roads", `road:${dest.id}`));
-  }
-  function tripMiles(state2, dest) {
-    const m = routeMiles(state2.pos, dest);
-    return roadBlocked(state2, dest) ? m * (phoneSignal(state2) ? TREE_DETOUR_PHONE : TREE_DETOUR) : m;
-  }
-  function phoneSignal(state2, pos = state2.pos) {
-    if (!has(state2, "phone")) return false;
-    const cell = `tower:${Math.round(pos.lat * 20)}:${Math.round(pos.lon * 20)}`;
-    return !decayActive(state2, "cell_towers", cell);
-  }
-  function lerp(a, b, f) {
-    return { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f };
-  }
-  function travel(state2, dest, destLabel) {
-    const start = { ...state2.pos };
-    const total = tripMiles(state2, dest);
-    log(state2, `You walk toward ${destLabel} (${total.toFixed(1)} mi).`, "travel");
-    if (roadBlocked(state2, dest)) {
-      const key = `road:${dest.id}`;
-      const seen = hasChange(state2, key, "tree", "set");
-      if (!seen) recordChange(state2, key, { o: "tree", k: "set", v: { blocked: true } });
-      log(state2, phoneSignal(state2) ? "Your phone map shows the road ahead blocked by a fallen tree. You take the way around." : `${seen ? "The fallen tree still blocks the road." : "A big fallen tree lies across the road, with power lines tangled in it."} You go around by the side streets.`, "travel");
-    }
-    let done = 0;
-    while (done < total - 1e-6 && !state2.dead) {
-      const seg = Math.min(1, total - done);
-      const { mph } = walkSpeed(state2);
-      advanceTime(state2, seg / mph * 60, "walk");
-      done += seg;
-      state2.stats.miles += seg;
-      state2.pos = lerp(start, dest, done / total);
-      if (seg >= 0.5 && !state2.dead) roadEvent(state2);
-      if (!state2.dead && state2.player.energy <= 0) {
-        log(state2, "You are too tired to walk on. You sit down by a wall and sleep.", "warn");
-        advanceTime(state2, 180, "sleep");
-      }
-    }
-    if (state2.dead) return false;
-    state2.pos = { ...dest };
-    const fromHome = straightMiles(HOME, dest);
-    if (fromHome > MAP_RADIUS_MILES) log(state2, "You are past the edge of the known area. There is nothing to search here.", "warn");
-    return true;
-  }
-  function dogWithPlayer(state2) {
-    return state2.dog.stage === "joined" && state2.dog.withPlayer;
-  }
-  function loseRandomItem(state2, filter = () => true) {
-    const ids = Object.keys(state2.carried).filter((id2) => id2 !== "backpack" && filter(id2));
-    if (!ids.length) return;
-    const id = ids[randInt(state2, 0, ids.length - 1)];
-    addItem(state2.carried, id, -1);
-    log(state2, `You lose: ${itemName(id)}.`, "warn");
-  }
-  function roadEvent(state2) {
-    let roll = randInt(state2, 1, 100);
-    if (isNight(state2.time)) roll += 10;
-    if (isBadWeather(state2)) roll += 10;
-    roll = Math.min(roll, 100);
-    if (roll <= 80) return;
-    const dog = dogWithPlayer(state2);
-    const warn = dog && state2.dog.bond >= 40;
-    const animalMods = [];
-    if (warn) animalMods.push(["dog warned you", 4]);
-    const out2 = { outside: true };
-    if (roll <= 85) {
-      log(state2, "Broken glass and debris cover the road.");
-      if (!check(state2, "Step past the debris", 8, [], out2).success) addInjury(state2, "small_cut");
-    } else if (roll <= 88) {
-      log(state2, "Water floods the street ahead.");
-      const r = check(state2, "Cross the flooded street", 12, [], out2);
-      if (!r.success) {
-        state2.player.wet = true;
-        log(state2, "You slip and fall in the cold water. You are wet.", "warn");
-        loseRandomItem(state2);
-      }
-    } else if (roll <= 91) {
-      log(state2, "A fallen tree and a downed line block the road.");
-      if (!check(state2, "Climb over the tree", 10, [], out2).success) addInjury(state2, "sprain", { part: "ankle" });
-    } else if (roll <= 95) {
-      log(state2, "A pack of loose dogs runs at you, barking.", "danger");
-      const mods = [...animalMods];
-      if (hasLight(state2) && isNight(state2.time)) mods.push(["light", 3]);
-      if (dog) mods.push([`${state2.dog.name} stands with you`, 3]);
-      if (!check(state2, "Scare off the dog pack", 13, mods, out2).success) {
-        addInjury(state2, "bite");
-        if (dog) {
-          state2.dog.health -= 15;
-          log(state2, `${state2.dog.name} fights them off but is bitten (dog Health \u221215).`, "warn");
-        }
-      } else log(state2, "The pack runs away.");
-    } else if (roll <= 99) {
-      log(state2, "Coyotes follow you along the road.", "danger");
-      if (!check(state2, "Make the coyotes go away", 11, animalMods, out2).success) {
-        if (chance(state2, 0.5)) addInjury(state2, "bite");
-        else {
-          log(state2, "A coyote runs off with some of your food.", "warn");
-          loseRandomItem(state2, (id) => ["canned_food", "snacks", "peanut_butter", "dry_food", "dog_food"].includes(id));
-        }
-      } else log(state2, "The coyotes go away.");
-    } else {
-      const found = rollZone(state2, `road${state2.time}`, "house", 0.9, 0, 1);
-      const names = [];
-      for (const [id, q] of Object.entries(found)) {
-        addItem(state2.carried, id, q);
-        names.push(`${itemName(id)}${q > 1 ? " \xD7" + q : ""}`);
-      }
-      log(state2, `You find an abandoned backpack by the road. Inside: ${names.join(", ") || "nothing useful"}.`, "good");
-      if (!wearsPack(state2)) {
-        putOn(state2.player, "backpack");
-        log(state2, "You put the backpack on. Your pack grid is much bigger now.", "good");
-      }
-    }
-  }
-
   // src/engine/breakdown.js
   function batteryHours(state2) {
     return Math.max(3, Math.round(10 * (1 - 0.7 * decayShare(state2, "battery_drain"))));
@@ -3882,341 +4554,6 @@
     h2.batteryMax += CAR_BATTERY_KWH;
     advanceTime(state2, 30, "work");
     log(state2, `You wire the car battery into the home battery bank (+${CAR_BATTERY_KWH} kWh of storage, ${h2.carBatteries} of ${MAX_CAR_BATTERIES}).`, "good");
-  }
-
-  // src/data/wild.js
-  var SPOTS = {
-    tualatin_rood: { name: "Tualatin River at Rood Bridge Park", lat: 45.4905, lon: -122.9505, kind: "fish", fish: ["largemouth bass", "catfish", "cutthroat trout"], quality: 1 },
-    tualatin_cook: { name: "Tualatin River at Cook Park", lat: 45.3975, lon: -122.77, kind: "fish", fish: ["largemouth bass", "crappie", "catfish"], quality: 1 },
-    fanno_creek: { name: "Fanno Creek", lat: 45.43, lon: -122.774, kind: "fish", fish: ["cutthroat trout"], quality: 0.6 },
-    commonwealth_lake: { name: "Commonwealth Lake", lat: 45.5076, lon: -122.799, kind: "fish", fish: ["rainbow trout", "bluegill", "largemouth bass"], quality: 0.8 },
-    willamette_park: { name: "Willamette River at Willamette Park", lat: 45.477, lon: -122.67, kind: "fish", fish: ["smallmouth bass", "walleye"], runs: [{ months: [2, 3, 4, 8, 9], fish: "salmon", n: 4 }, { months: [11, 0, 1, 2], fish: "winter steelhead", n: 3 }], quality: 1.1 },
-    nature_park: { name: "Tualatin Hills Nature Park", lat: 45.502, lon: -122.837, kind: "hunt", game: ["rabbit", "deer", "duck"] },
-    cooper_mountain: { name: "Cooper Mountain Nature Park", lat: 45.451, lon: -122.874, kind: "hunt", game: ["rabbit", "deer"] },
-    jackson_bottom: { name: "Jackson Bottom Wetlands", lat: 45.501, lon: -122.989, kind: "hunt", game: ["duck", "goose", "deer", "rabbit"] },
-    fernhill: { name: "Fernhill Wetlands", lat: 45.5075, lon: -123.09, kind: "hunt", game: ["duck", "goose"] },
-    tualatin_refuge: { name: "Tualatin River Wildlife Refuge", lat: 45.388, lon: -122.829, kind: "hunt", game: ["duck", "goose", "deer", "rabbit"] },
-    forest_park: { name: "Forest Park", lat: 45.56, lon: -122.76, kind: "hunt", game: ["deer", "rabbit"] }
-  };
-  var GAME = {
-    rabbit: { name: "rabbit", dc: 13, meat: 2, clean: 20, w: 4, snare: true },
-    duck: { name: "duck", dc: 14, meat: 1.5, clean: 20, w: 3, months: [9, 10, 11, 0, 1, 2] },
-    goose: { name: "Canada goose", dc: 14, meat: 4, clean: 30, w: 2, months: [9, 10, 11, 0, 1, 2] },
-    deer: { name: "black-tailed deer", dc: 16, meat: 40, clean: 120, w: 1.5, dawnDusk: true }
-  };
-  var GEAR = {
-    fish: [["fishing_rod"], ["fishing_line"]],
-    bow: ["bow", "arrows"],
-    rifle: ["rifle", "rifle_rounds"],
-    snare: ["snare_wire"],
-    clean: ["knife", "multitool"]
-  };
-
-  // src/engine/wild.js
-  var FISH_MINUTES = 120;
-  var HUNT_MINUTES = 180;
-  var SNARE_SET_MINUTES = 30;
-  var SNARE_CHECK_MINUTES = 20;
-  var SCARED_HOURS = 24;
-  var FISH_DC = 12;
-  var PRESSURE_PER_TRIP = 1;
-  var PRESSURE_RECOVER_PER_DAY = 0.25;
-  var PRESSURE_CATCH = 0.15;
-  var WINTER_CATCH = 0.5;
-  var FISH_CLEAN = 5;
-  function wildOf(state2) {
-    if (!state2.wild || typeof state2.wild !== "object") state2.wild = {};
-    const w = state2.wild;
-    w.scared || (w.scared = {});
-    w.snares || (w.snares = {});
-    w.pressure || (w.pressure = {});
-    return w;
-  }
-  var bags = (state2) => [state2.carried, state2.home.storage];
-  var hasAll = (state2, ids) => ids.every((id) => has(state2, id));
-  var hasKnife = (state2) => GEAR.clean.some((id) => has(state2, id));
-  function useOne(state2, id) {
-    const bag = (state2.carried[id] || 0) > 0 ? state2.carried : state2.home.storage;
-    addItem(bag, id, -1);
-  }
-  function dawnOrDusk(t) {
-    const m = (t % 1440 + 1440) % 1440;
-    const s = sunFor(t);
-    return Math.abs(m - s.rise) <= 90 || Math.abs(m - s.set) <= 90;
-  }
-  function spotHere(state2) {
-    const loc = state2.location;
-    return loc && loc.kind === "wild" ? { id: loc.id, ...SPOTS[loc.id] } : null;
-  }
-  function waterText(state2) {
-    const w = state2.weather || {};
-    const month = new Date(Date.UTC(2026, 10, 24) + Math.floor(state2.time / 1440) * 864e5).getUTCMonth();
-    if (w.type === "rain" || w.type === "heavy_rain" || w.type === "windstorm") return "The water is high and brown with rain.";
-    if (w.type === "snow" || w.low <= 28) return "Thin ice at the edges; the water is slow and dark.";
-    if (month >= 6 && month <= 8) return "The water is low and clear. Fish hold in the shade.";
-    if (month >= 3 && month <= 5) return "The water runs fast and green with spring melt.";
-    return "The water runs cold and grey-green.";
-  }
-  function goToSpot(state2, id) {
-    const s = SPOTS[id];
-    if (!s) {
-      log(state2, "No such place.");
-      return false;
-    }
-    if (!travel(state2, s, s.name)) return false;
-    state2.location = { kind: "wild", id };
-    log(state2, `You reach ${s.name}. ${s.kind === "fish" ? waterText(state2) : "Brush, tall grass and the edge of the trees."}`, "travel");
-    return true;
-  }
-  function spotPressure(state2, id, t = state2.time) {
-    const e = state2.wild?.pressure?.[id];
-    if (!e) return 0;
-    return Math.max(0, e.p - (t - e.t) / 1440 * PRESSURE_RECOVER_PER_DAY);
-  }
-  function catchFactor(state2, id) {
-    const month = calendar(state2.time).month;
-    const season = [11, 0, 1].includes(month) ? WINTER_CATCH : 1;
-    return Math.max(0.2, 1 - PRESSURE_CATCH * spotPressure(state2, id)) * season;
-  }
-  function canFish(state2) {
-    const s = spotHere(state2);
-    if (!s || s.kind !== "fish") return "Go to a river, creek or lake first";
-    if (!GEAR.fish.some((ids) => hasAll(state2, ids))) return "You need a fishing rod, or line and hooks";
-    return null;
-  }
-  function fishSetup(state2) {
-    const s = spotHere(state2) || {};
-    const month = calendar(state2.time).month;
-    const mods = [];
-    const adv = [];
-    const dis = [];
-    const lvl = skillLevel(state2, "fishing");
-    if (lvl) mods.push(["fishing skill", lvl]);
-    if (dawnOrDusk(state2.time)) mods.push(["dawn or dusk", 2]);
-    const run2 = (s.runs || []).find((x) => x.months.includes(month)) || null;
-    if (run2) mods.push([`${run2.fish} run`, 3]);
-    if ([11, 0, 1].includes(month)) mods.push(["cold water", -2]);
-    if ((s.quality ?? 1) < 0.7) mods.push(["small creek", -2]);
-    if (!has(state2, "fishing_rod")) mods.push(["hand line", -1]);
-    const pr = Math.round(spotPressure(state2, s.id));
-    if (pr >= 2) mods.push(["fished out", -Math.min(4, pr - 1)]);
-    if ((state2.weather?.low ?? 40) <= 30) mods.push(["frozen ground, no worms", -2]);
-    return { mods, adv, dis, run: run2, spot: s };
-  }
-  function fishOdds(state2) {
-    const f = fishSetup(state2);
-    return odds(state2, FISH_DC, f.mods, { outside: true, adv: f.adv, dis: f.dis });
-  }
-  function fish(state2) {
-    const why = canFish(state2);
-    if (why) {
-      log(state2, why + ".");
-      return { ok: false, fish: 0 };
-    }
-    const f = fishSetup(state2);
-    log(state2, `You fish from the bank at ${f.spot.name} for two hours.`);
-    if (advanceTime(state2, FISH_MINUTES, "rest", { stopAtDanger: true }) || state2.dead) return { ok: false, fish: 0, stopped: !state2.dead };
-    const r = check(state2, "Fishing", FISH_DC, f.mods, { outside: true, adv: f.adv, dis: f.dis });
-    let n = 0;
-    let what = "";
-    if (r.success) {
-      const k = catchFactor(state2, f.spot.id);
-      if (f.run && chance(state2, 0.5)) {
-        n = f.run.n;
-        what = f.run.fish;
-      } else {
-        const base2 = Math.min(3, 1 + Math.max(0, Math.floor((r.total - FISH_DC) / 6)));
-        n = Math.max(1, Math.floor(base2 * k + randInt(state2, 0, 99) / 100));
-        what = f.spot.fish[randInt(state2, 0, f.spot.fish.length - 1)];
-      }
-      const clean = (hasKnife(state2) ? FISH_CLEAN : 15) * n;
-      advanceTime(state2, clean, "rest");
-      addFresh(state2, bags(state2), "fresh_fish", n, 0);
-      addItem(state2.carried, "fresh_fish", n);
-      log(state2, what === f.run?.fish ? `A ${what}! It fights for a long time. You land it and clean it on the bank (${clean} min).` : `You catch ${n} ${what}. You clean ${n > 1 ? "them" : "it"} on the bank (${clean} min${hasKnife(state2) ? "" : ", slow with no knife"}).`, "good");
-    } else log(state2, "Nothing bites. You wind in the line.");
-    const w = wildOf(state2);
-    w.pressure[f.spot.id] = { p: spotPressure(state2, f.spot.id) + PRESSURE_PER_TRIP, t: state2.time };
-    practice(state2, "fishing", r.success ? 4 : 2);
-    return { ok: r.success, fish: n, what };
-  }
-  var count = (state2, id) => (state2.carried[id] || 0) + (state2.home.storage[id] || 0);
-  function arrowsLeft(state2) {
-    return (state2.wild?.arrows || 0) + 6 * count(state2, "arrows");
-  }
-  function roundsLeft(state2) {
-    return (state2.wild?.rounds || 0) + 20 * count(state2, "rifle_rounds");
-  }
-  var canBow = (state2) => has(state2, "bow") && arrowsLeft(state2) > 0;
-  var canRifle = (state2) => has(state2, "rifle") && roundsLeft(state2) > 0;
-  function huntMethods(state2) {
-    const m = [];
-    if (canBow(state2)) m.push("bow");
-    if (canRifle(state2)) m.push("rifle");
-    return m;
-  }
-  function canHunt(state2, method) {
-    const s = spotHere(state2);
-    if (!s || s.kind !== "hunt") return "Go to a park, wetland or the edge of the woods first";
-    if (method === "bow" && !canBow(state2)) return "You need a bow and arrows";
-    if (method === "rifle" && !canRifle(state2)) return "You need a rifle and rounds";
-    if (method !== "bow" && method !== "rifle") return "Hunt with a bow or a rifle";
-    return null;
-  }
-  function gameHere(state2) {
-    const s = spotHere(state2);
-    if (!s || !s.game) return [];
-    const month = calendar(state2.time).month;
-    return s.game.filter((id) => !GAME[id].months || GAME[id].months.includes(month)).map((id) => ({ id, ...GAME[id], w: GAME[id].w * (GAME[id].dawnDusk && dawnOrDusk(state2.time) ? 2 : 1) }));
-  }
-  function isScared(state2, spotId = state2.location?.id) {
-    const until = state2.wild?.scared?.[spotId];
-    return until != null && state2.time < until;
-  }
-  function findChance(state2) {
-    let p = 0.5 + animalCover(state2.time) * 0.3;
-    if (dawnOrDusk(state2.time)) p += 0.15;
-    if (isNight(state2.time)) p *= 0.3;
-    if (isScared(state2)) p *= 0.4;
-    if (!gameHere(state2).length) p = 0;
-    return Math.min(0.95, p);
-  }
-  function shotSetup(state2, method, g) {
-    const mods = [];
-    const adv = [];
-    const dis = [];
-    const lvl = skillLevel(state2, "hunting");
-    if (lvl) mods.push(["hunting skill", lvl]);
-    if (method === "rifle") mods.push(["rifle", 3]);
-    if (animalCover(state2.time) > 0.6) mods.push(["thick brush", -1]);
-    if (g?.dawnDusk && dawnOrDusk(state2.time)) mods.push(["deer move at dawn", 1]);
-    if (isScared(state2)) dis.push("game is wary");
-    return { mods, adv, dis };
-  }
-  function huntOdds(state2, method) {
-    const list = gameHere(state2);
-    const g = list.length ? list.reduce((a, b) => b.w > a.w ? b : a) : GAME.rabbit;
-    const s = shotSetup(state2, method, g);
-    return { find: Math.round(findChance(state2) * 100), animal: g.name, shot: odds(state2, g.dc, s.mods, { outside: true, adv: s.adv, dis: s.dis }) };
-  }
-  function spendShot(state2, method) {
-    const w = wildOf(state2);
-    if (method === "rifle") {
-      if (!(w.rounds > 0)) {
-        useOne(state2, "rifle_rounds");
-        w.rounds = 20;
-      }
-      w.rounds--;
-      w.scared[state2.location.id] = state2.time + SCARED_HOURS * 60;
-    }
-  }
-  function loseArrow(state2) {
-    const w = wildOf(state2);
-    if (!(w.arrows > 0)) {
-      useOne(state2, "arrows");
-      w.arrows = 6;
-    }
-    w.arrows--;
-  }
-  function takeMeat(state2, g, spoil = 0) {
-    const knife = hasKnife(state2);
-    const lb = knife ? g.meat : Math.max(1, Math.round(g.meat * 0.4));
-    const min = g.clean * (knife ? 1 : 2);
-    advanceTime(state2, min, "work");
-    addFresh(state2, bags(state2), "raw_meat", lb, spoil);
-    addItem(state2.carried, "raw_meat", lb);
-    log(state2, `You clean the ${g.name} (${min} min${knife ? "" : ", hard work with no knife"}) and take ${lb} lb of meat.${lb >= 20 ? " It is a heavy load." : ""}`, "good");
-    return lb;
-  }
-  function hunt(state2, method) {
-    const why = canHunt(state2, method);
-    if (why) {
-      log(state2, why + ".");
-      return { ok: false };
-    }
-    const s = spotHere(state2);
-    log(state2, `You move slowly through ${s.name} with the ${method}, and wait.`);
-    const findP = findChance(state2);
-    if (advanceTime(state2, HUNT_MINUTES, "work", { stopAtDanger: true }) || state2.dead) return { ok: false, stopped: !state2.dead };
-    const list = gameHere(state2);
-    if (!list.length || !chance(state2, findP)) {
-      log(state2, isScared(state2) ? "Nothing moves. The game here is still wary after the shot." : "You see tracks and droppings, but no animal comes in range.");
-      practice(state2, "hunting", 1);
-      return { ok: false, seen: null };
-    }
-    const total = list.reduce((a, b) => a + b.w, 0);
-    let x = randInt(state2, 0, 999) / 1e3 * total;
-    const g = list.find((e) => (x -= e.w) < 0) || list[0];
-    const sh = shotSetup(state2, method, g);
-    spendShot(state2, method);
-    const r = check(state2, `Shoot the ${g.name} (${method})`, g.dc, sh.mods, { outside: true, adv: sh.adv, dis: sh.dis });
-    if (method === "rifle") log(state2, "The shot cracks across the open ground. Every animal near here will be wary for a day.", "warn");
-    practice(state2, "hunting", r.success ? 5 : 3);
-    if (!r.success) {
-      if (method === "bow" && chance(state2, 0.4)) {
-        loseArrow(state2);
-        log(state2, `You miss. The ${g.name} is gone, and so is the arrow.`);
-      } else log(state2, `You miss. The ${g.name} is gone.`);
-      return { ok: false, seen: g.id };
-    }
-    const lb = takeMeat(state2, g);
-    return { ok: true, seen: g.id, meat: lb };
-  }
-  function canSetSnare(state2) {
-    const s = spotHere(state2);
-    if (!s || s.kind !== "hunt" || !s.game.includes("rabbit")) return "Snares need a place with rabbits";
-    if (!has(state2, "snare_wire")) return "You need snare wire";
-    if (wildOf(state2).snares[s.id] != null) return "Your snares are already set here";
-    return null;
-  }
-  function setSnare(state2) {
-    const why = canSetSnare(state2);
-    if (why) {
-      log(state2, why + ".");
-      return false;
-    }
-    advanceTime(state2, SNARE_SET_MINUTES, "work");
-    wildOf(state2).snares[state2.location.id] = state2.time;
-    log(state2, "You set a line of wire snares on the rabbit runs at the edge of the brush. Come back tomorrow.");
-    practice(state2, "hunting", 1);
-    return true;
-  }
-  function checkSnare(state2) {
-    const s = spotHere(state2);
-    const w = wildOf(state2);
-    const set = s ? w.snares[s.id] : null;
-    if (set == null) {
-      log(state2, "You have no snares here.");
-      return { ok: false };
-    }
-    const hours = (state2.time - set) / 60;
-    if (hours < 12) {
-      log(state2, "Too soon. Give the snares a night.");
-      return { ok: false };
-    }
-    advanceTime(state2, SNARE_CHECK_MINUTES, "work");
-    const days = Math.min(3, Math.max(1, Math.floor(hours / 24)));
-    const p = Math.min(0.8, 0.3 + 0.08 * skillLevel(state2, "hunting") + animalCover(state2.time) * 0.2);
-    let caught = 0;
-    for (let i = 0; i < days; i++) if (chance(state2, p)) caught++;
-    w.snares[s.id] = state2.time;
-    practice(state2, "hunting", caught ? 3 : 1);
-    if (!caught) {
-      log(state2, "The snares are empty. One is pulled loose; you set it again.");
-      return { ok: false, rabbits: 0 };
-    }
-    log(state2, `${caught} rabbit${caught > 1 ? "s" : ""} in the snares.`, "good");
-    let lb = 0;
-    for (let i = 0; i < caught; i++) lb += takeMeat(state2, GAME.rabbit, Math.min(0.6, hours / 24 * 0.15));
-    return { ok: true, rabbits: caught, meat: lb };
-  }
-  function takeUpSnare(state2) {
-    const s = spotHere(state2);
-    const w = wildOf(state2);
-    if (!s || w.snares[s.id] == null) return false;
-    delete w.snares[s.id];
-    log(state2, "You take up your snares.");
-    return true;
   }
 
   // src/engine/actions.js
@@ -5992,6 +6329,39 @@
       enterStreet(state);
       gridPos.here = {};
       return out({ inside: false, text: newLines(n0) });
+    },
+    // ---------- animals (design/animals.md) ----------
+    kinds() {
+      return out(KINDS);
+    },
+    // json: {"i_j": 64 land letters} of the cells near the player.
+    animals(json) {
+      need();
+      return out(animalsNear(state, JSON.parse(json)));
+    },
+    meet(id, n) {
+      need();
+      return out(meet(state, id, Number(n) || 1));
+    },
+    bite(id) {
+      need();
+      return out(bite(state, id));
+    },
+    strike(json) {
+      need();
+      return out(strike(state, JSON.parse(json)));
+    },
+    clean(id) {
+      need();
+      return out(cleanBody(state, id));
+    },
+    pet(id) {
+      need();
+      return out(petHere(state, id ?? null));
+    },
+    petDo(what, json) {
+      need();
+      return out(petDo(state, what, JSON.parse(json || "{}")));
     },
     move(which, key, x, y, rot) {
       need();
