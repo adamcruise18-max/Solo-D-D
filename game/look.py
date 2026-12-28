@@ -1,11 +1,13 @@
-"""Render look for UPBGE (design/render-look.md): contrast, contact shadows, fog, clean edges.
+"""Render look for UPBGE (design/render-look.md): contrast, contact shadows, fog, clean edges,
+and the effects of design/graphics-effects.md: scattering, colour grade, lit air, plane reflection.
 make_blend.py calls build(scene) once; main.py calls frame(scene, view, inside, sky) each tick.
 The World and the Sun belong to game/sky.py: this module only reads its state."""
 import os, time
 import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
-       'lamps': None, 'on': set(), 'place': 0, 'gain': None}
+       'lamps': None, 'on': set(), 'place': 0, 'gain': None,
+       'air': None, 'mirror': None}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -13,10 +15,11 @@ uniform vec4 u_lens;    // half width and half height of the view at 1 m, near, 
 uniform vec4 u_fog;     // colour, density per metre
 uniform vec4 u_sun;     // direction to the sun in view space, glow strength
 uniform vec4 u_glow;    // sun colour, saturation
-uniform float u_gain;   // brightness: the eye opens in the dark
+uniform vec4 u_dark;    // colour grade: factor for dark parts, brightness (the eye opens in the dark)
+uniform vec4 u_bright;  // colour grade: factor for bright parts, part of the fog that is clear air
 uniform vec4 u_up;      // world up in view space, camera height over the fog floor
 // the part of an object's own colour that is left at depth z on this ray (1 m of ray depth = ray)
-float clear_at(float z, vec3 ray, out float len)
+vec3 clear_at(float z, vec3 ray, out float len)
 {
   float n = u_lens.z, f = u_lens.w;
   vec3 p = ray * (2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n)));
@@ -24,7 +27,11 @@ float clear_at(float z, vec3 ray, out float len)
   // more fog near the ground: mean of exp(-h / 25 m) along the ray
   float h0 = max(u_up.w, 0.0) / 25.0, dh = dot(p, u_up.xyz) / 25.0;
   float low = exp(-h0) * (abs(dh) < 0.001 ? 1.0 : (1.0 - exp(-dh)) / dh);
-  return exp(-u_fog.w * len * clamp(low, 0.0, 2.0));
+  // clear air takes blue light first (Rayleigh); water and smoke take all colours (Mie)
+  vec3 most = mix(vec3(1.0), vec3(0.62, 0.95, 1.75), u_bright.w);
+  // the far edge of the map is always hidden
+  float edge = 1.0 - smoothstep(0.75, 0.98, len / f);
+  return exp(-u_fog.w * most * len * clamp(low, 0.0, 2.0)) * edge;
 }
 void main(void)
 {
@@ -42,12 +49,12 @@ void main(void)
   if (z < 1.0 && u_fog.w > 0.0) {
     vec3 ray = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0);
     float len, other;
-    float t = clear_at(z, ray, len);
-    if (t < 0.8) {
+    vec3 t = clear_at(z, ray, len);
+    if (t.g < 0.8) {
       // The depth is one sample but the colour is a mean. In a small hole between leaves the depth is
       // far and the colour is leaf: use no more fog than the mean of the pixels round it.
       vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
-      float sum = 0.0, count = 0.0;
+      vec3 sum = vec3(0.0); float count = 0.0;
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
         float q = texture(bgl_DepthTexture, uv + vec2(x, y) * px).x;
         if (q < 1.0) { sum += clear_at(q, ray, other); count += 1.0; }
@@ -55,11 +62,17 @@ void main(void)
       if (count > 0.5) t = max(t, sum / count);
     }
     vec3 dir = normalize(ray);
-    float s = pow(max(dot(dir, u_sun.xyz), 0.0), 8.0) * u_sun.w;
-    c = mix(u_fog.rgb + u_glow.rgb * s, c, t);
+    float m = dot(dir, u_sun.xyz);
+    // haze sends the sun light forward (Henyey-Greenstein, g = 0.7); clear air to the front and the back
+    float mie = 0.51 / pow(max(1.49 - 1.4 * m, 1e-3), 1.5);
+    float ray_l = mix(1.0, 0.8 + 0.3 * m * m, u_bright.w);
+    c = c * t + (u_fog.rgb * ray_l + u_glow.rgb * mie * u_sun.w * 0.25) * (1.0 - t);
   }
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  fragColor = vec4(max(mix(vec3(l), c, u_glow.w), 0.0) * u_gain, 1.0);
+  c = max(mix(vec3(l), c, u_glow.w), 0.0) * u_dark.w;
+  l = max(l * u_dark.w, 0.0);
+  c *= mix(u_dark.rgb, u_bright.rgb, l / (l + 0.18));   // 0.18: middle grey
+  fragColor = vec4(c, 1.0);
 }
 """
 
@@ -108,26 +121,95 @@ def build(scene):
     """Settings that are saved in the .blend. `scene` is the bpy scene."""
     if OFF:
         return
-    import weathered
+    import detail, weathered
+    print('render look: noise on %d materials, soft light in %d' % detail.build(scene))
     print('render look: weather on %d materials' % weathered.build(scene))
+    _build_air(scene)
+    _build_mirror(scene)
+    _build_shadows()
     v = scene.view_settings
     v.view_transform = 'AgX'
     v.look = 'AgX - Medium High Contrast'
     apply_level(scene, model.DEFAULT)
 
 
+def stream_piece(col):
+    """The stream export calls this for each inside before it writes the file."""
+    if not OFF:
+        import detail
+        detail.stream_piece(col)
+
+
+AIR_BOX = (120.0, 120.0, 50.0)   # metres of lit air round the player
+SUN_SHAFT, BEAM = 7.0, 1.5      # how much more the sun and the flashlight light the air than the things
+SHADOW_M = 0.006                 # metres of one shadow pixel: the default 1 mm costs much and shows nothing
+
+
+def _build_air(scene):
+    """A box of thin air that catches light: sun shafts, the flashlight beam, dust in rooms."""
+    import bpy
+    if 'LL_air' in bpy.data.objects:
+        return
+    x, y, z = (v / 2 for v in AIR_BOX)
+    me = bpy.data.meshes.new('LL_air')
+    me.from_pydata([(a * x, b * y, c * z) for a, b, c in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
+                                                          (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1))], [],
+                   [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    m = bpy.data.materials.new('LL_air')
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    v = t.nodes.new('ShaderNodeVolumeScatter')
+    v.name = 'LL air'
+    v.inputs['Density'].default_value, v.inputs['Anisotropy'].default_value = model.AIR_OUT, 0.55
+    t.links.new(v.outputs[0], t.nodes.new('ShaderNodeOutputMaterial').inputs['Volume'])
+    me.materials.append(m)
+    ob = bpy.data.objects.new('LL_air', me)
+    ob.visible_shadow = False
+    scene.collection.objects.link(ob)
+    if hasattr(ob, 'game'):
+        ob.game.physics_type = 'NO_COLLISION'
+    e = scene.eevee
+    e.use_volumetric_shadows, e.volumetric_shadow_samples = True, 12
+    e.use_volume_custom_range, e.volumetric_start, e.volumetric_end = True, 0.8, 60.0
+
+
+def _build_mirror(scene):
+    """The plane that catches the reflection for puddles; frame() lays it on the wet street."""
+    import bpy
+    if 'LL_mirror' in bpy.data.objects:
+        return
+    d = bpy.data.lightprobes.new('LL_mirror', 'PLANE')
+    d.influence_distance, d.clip_start = 0.35, 0.001
+    ob = bpy.data.objects.new('LL_mirror', d)
+    ob.scale, ob.location = (18.0, 18.0, 1.0), (0, 0, -3000)
+    scene.collection.objects.link(ob)
+
+
+def _build_shadows():
+    """Soft shadows from every lamp; the sun shadow has no more pixels than the eye sees."""
+    import bpy
+    sun, flash = bpy.data.lights.get('Sun'), bpy.data.lights.get('LL_flashlight')
+    if sun:
+        sun.shadow_maximum_resolution, sun.volume_factor = SHADOW_M, SUN_SHAFT
+    if flash:
+        flash.shadow_soft_size, flash.shadow_maximum_resolution, flash.volume_factor = 0.035, 0.003, BEAM
+    if 'Player' in bpy.data.objects:    # it moves each frame, so Eevee must draw its shadow again each frame
+        bpy.data.objects['Player'].visible_shadow = False
+
+
 def apply_level(scene, level):
     """Set the Eevee options of a quality level on the bpy scene."""
     p, e = model.LEVELS[level], scene.eevee
-    e.use_raytracing = p['gi']
-    e.use_fast_gi = p['gi']
-    e.fast_gi_method = 'GLOBAL_ILLUMINATION'
+    e.use_raytracing = e.use_fast_gi = True
+    e.fast_gi_method = 'GLOBAL_ILLUMINATION' if p['gi'] == 'light' else 'AMBIENT_OCCLUSION_ONLY'
     e.fast_gi_resolution = p['gi_size']
     e.fast_gi_ray_count = p['gi_rays']
     e.fast_gi_step_count = p['gi_steps']
     e.fast_gi_distance = 6.0
     e.ray_tracing_options.trace_max_roughness = 0.2  # rough parts use the fast GI only
-    e.shadow_ray_count = p['shadow_rays']
+    e.shadow_ray_count, e.shadow_step_count = p['shadow_rays'], p['shadow_steps']
+    e.volumetric_tile_size, e.volumetric_samples = p['air_tile'], p['air_steps']
 
 
 def _add(sc, i, text):
@@ -165,10 +247,63 @@ def frame(sc, view, inside=None, sky=None):
     f.setUniform4f('u_glow', *p['sun_color'], model.saturation(sky))
     goal, g = model.eye_gain(sky, inside), _st['gain']
     _st['gain'] = g = goal if g is None else g + (goal - g) * min(1.0, dt / model.GAIN_S)
-    f.setUniform1f('u_gain', g)
+    dark, bright = model.grade(sky, inside)
+    f.setUniform4f('u_dark', *dark, g)
+    f.setUniform4f('u_bright', *bright, model.CLEAR / max(p['density'], model.CLEAR))
     f.setUniform4f('u_up', up.x, up.y, up.z, 1.65)
     _st['edge'].setUniform1f('u_smooth', 1.0 if inside else 0.0)
+    level = model.LEVELS[_st['q'].level]
+    _air(sc, cam, model.air(sky, inside) if level['air'] else 0.0)
+    _mirror(sc, cam, level['mirror'] and not inside)
     _lamps(sc, cam, sky, inside)
+
+
+def _air(sc, cam, density):
+    """Keep the lit air round the eye. It moves in steps, so a walk does not change it each frame."""
+    if 'LL_air' not in sc.objects:
+        return
+    ob, e = sc.objects['LL_air'], cam.worldPosition
+    key = (round(e.x / 10) * 10.0, round(e.y / 10) * 10.0, round(e.z / 5) * 5.0, round(density, 4))
+    if key == _st['air']:
+        return
+    old, _st['air'] = _st['air'], key
+    if old is None or bool(old[3]) != bool(key[3]):
+        ob.visible = bool(key[3])
+    ob.worldPosition = key[:3]
+    if key[3] and (old is None or old[3] != key[3]):
+        import bpy
+        bpy.data.materials['LL_air'].node_tree.nodes['LL air'].inputs['Density'].default_value = key[3]
+
+
+def _mirror(sc, cam, on):
+    """Lay the reflection plane on the street in front of the eye when it is wet."""
+    import weathered
+    if 'LL_mirror' not in sc.objects:
+        return
+    ob = sc.objects['LL_mirror']
+    g = weathered._st['ground']
+    on = bool(on and g and g.wet > 0.3 and g.snow < 0.5)
+    e = cam.worldPosition
+    front = -cam.worldOrientation.col[2]
+    k = max((front.x ** 2 + front.y ** 2) ** 0.5, 1e-6)
+    fx, fy = front.x / k, front.y / k
+    key = (round(e.x), round(e.y), round(fx * 4), round(fy * 4)) if on else None
+    if key == _st['mirror']:
+        return
+    _st['mirror'] = key
+    if not on:
+        ob.worldPosition = (0, 0, -3000)      # out of view: Eevee draws no reflection
+        return
+    pts = []
+    for a, b in ((0.5, 0), (4, 2.5), (4, -2.5), (9, 0)):    # metres to the front and to the side
+        x, y = e.x + fx * a - fy * b, e.y + fy * a + fx * b
+        hit = cam.rayCast((x, y, e.z - 8), (x, y, e.z), 0)
+        if hit[0]:
+            pts.append(tuple(hit[1]))
+    if len(pts) >= 3:
+        at, n = model.plane_through(pts)
+        ob.worldOrientation = _vec(n).to_track_quat('Z', 'Y').to_matrix()
+        ob.worldPosition = (at[0] + fx * 6, at[1] + fy * 6, at[2] - (n[0] * fx + n[1] * fy) / n[2] * 6 + 0.06)
 
 
 def refresh(sc):

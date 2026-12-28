@@ -1,19 +1,24 @@
-"""Wet and snowy streets, roofs and plants (design/render-look.md). look.py calls build(scene) once
+"""Wet, snowy and worn-by-water streets, roofs and plants (design/render-look.md, graphics-effects.md). look.py calls build(scene) once
 for the .blend and frame(view) in the game. All materials share one node group with two numbers,
 'wet' and 'snow', so a change of weather writes two numbers and compiles nothing."""
+import os
 import bpy
 import look_model as model
 
 GROUP = 'LL Weather'
-# material name -> (darker when wet, smoother when wet, puddles, snow, snow on parts that do not look up)
+EROSION = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look_data', 'erosion.png')
+TILE_M = 26.0      # the erosion map covers this many metres (tools/textures/erosion.py)
+SILT = (0.190, 0.155, 0.115)    # dry mud that water left
+# material name -> (darker when wet, smoother when wet, puddles, snow, snow on parts that do not look up,
+#                   mud lines of the erosion map, their bumps)
 KINDS = (
-    (lambda n: 'asphalt' in n, (0.45, 0.55, 1.0, 0.9, 0.0)),
-    (lambda n: any(k in n for k in ('concrete', 'pavers')), (0.40, 0.45, 0.6, 1.0, 0.0)),
-    (lambda n: any(k in n for k in ('dirt', 'mulch', 'leaves_wet')), (0.45, 0.45, 0.4, 1.0, 0.0)),
-    (lambda n: n.startswith(('yard_', 'ground_')), (0.25, 0.30, 0.0, 1.0, 0.0)),
-    (lambda n: n.endswith('_roof') or n.startswith('roofs_'), (0.35, 0.45, 0.0, 1.0, 0.0)),
-    (lambda n: n == 'grass_blades', (0.15, 0.30, 0.0, 1.0, 0.75)),
-    (lambda n: n == 'plant_leaves' or n.startswith(('props_', 'plant_bark')), (0.15, 0.30, 0.0, 0.6, 0.0)),
+    (lambda n: 'asphalt' in n, (0.45, 0.55, 1.0, 0.9, 0.0, 0.70, 0.35)),
+    (lambda n: any(k in n for k in ('concrete', 'pavers')), (0.40, 0.45, 0.6, 1.0, 0.0, 0.50, 0.25)),
+    (lambda n: any(k in n for k in ('dirt', 'mulch', 'leaves_wet')), (0.45, 0.45, 0.4, 1.0, 0.0, 0.55, 1.0)),
+    (lambda n: n.startswith(('yard_', 'ground_')), (0.25, 0.30, 0.0, 1.0, 0.0, 0.40, 0.8)),
+    (lambda n: n.endswith('_roof') or n.startswith('roofs_'), (0.35, 0.45, 0.0, 1.0, 0.0, 0.0, 0.0)),
+    (lambda n: n == 'grass_blades', (0.15, 0.30, 0.0, 1.0, 0.75, 0.0, 0.0)),
+    (lambda n: n == 'plant_leaves' or n.startswith(('props_', 'plant_bark')), (0.15, 0.30, 0.0, 0.6, 0.0, 0.0, 0.0)),
 )
 _st = {'ground': None}
 
@@ -30,11 +35,12 @@ def _group():
     g = bpy.data.node_groups.new(GROUP, 'ShaderNodeTree')
     face = g.interface.new_socket
     face('Color', in_out='INPUT', socket_type='NodeSocketColor')
-    for n in ('Roughness', 'Darker', 'Smoother', 'Puddles', 'Snow', 'Sides'):
+    for n in ('Roughness', 'Darker', 'Smoother', 'Puddles', 'Snow', 'Sides', 'Mud', 'Grooves'):
         face(n, in_out='INPUT', socket_type='NodeSocketFloat')
     face('Color', in_out='OUTPUT', socket_type='NodeSocketColor')
     face('Roughness', in_out='OUTPUT', socket_type='NodeSocketFloat')
     face('Bump', in_out='OUTPUT', socket_type='NodeSocketFloat')
+    face('Height', in_out='OUTPUT', socket_type='NodeSocketFloat')
     new, link = g.nodes.new, g.links.new
     i, o, geo = new('NodeGroupInput'), new('NodeGroupOutput'), new('ShaderNodeNewGeometry')
 
@@ -74,12 +80,24 @@ def _group():
     sep = new('ShaderNodeSeparateXYZ'); link(geo.outputs['Normal'], sep.inputs[0])
     up = sep.outputs[2]
     wet = val['wet']
-    # puddles in the low spots of a slow noise, only on flat ground
-    puddle = math('MULTIPLY', math('MULTIPLY', step(noise(0.35, 3.0), 0.56, 0.64), step(up, 0.96, 0.99)),
+    # the erosion map from above, in world metres: height, flow, pools. One lookup, not many noise steps
+    im = new('ShaderNodeTexImage'); im.image = _erosion(); im.interpolation = 'Linear'
+    at = new('ShaderNodeVectorMath'); at.operation = 'SCALE'; at.inputs['Scale'].default_value = 1.0 / TILE_M
+    link(geo.outputs['Position'], at.inputs[0]); link(at.outputs[0], im.inputs['Vector'])
+    rgb = new('ShaderNodeSeparateColor'); link(im.outputs['Color'], rgb.inputs[0])
+    high, flow, pool = rgb.outputs
+    flat = step(up, 0.96, 0.99)
+    # a slow noise makes streets with much and with little mud
+    much = step(noise(0.045, 1.0), 0.35, 0.65)
+    mud = math('MULTIPLY', math('MULTIPLY', step(flow, 0.35, 1.0), math('ADD', math('MULTIPLY', much, 0.75), 0.25)),
+               math('MULTIPLY', flat, i.outputs['Mud']))
+    # puddles where the water collects, only on flat ground
+    puddle = math('MULTIPLY', math('MULTIPLY', step(math('ADD', pool, math('MULTIPLY', much, 0.12)), 0.60, 0.72), flat),
                   math('MULTIPLY', wet, i.outputs['Puddles']))
     dark = math('MULTIPLY', math('SUBTRACT', 1.0, math('MULTIPLY', wet, i.outputs['Darker'])),
                 math('SUBTRACT', 1.0, math('MULTIPLY', puddle, 0.35)))
-    rough = math('MULTIPLY', i.outputs['Roughness'], math('SUBTRACT', 1.0, math('MULTIPLY', wet, i.outputs['Smoother'])))
+    dry = math('MAXIMUM', i.outputs['Roughness'], math('MULTIPLY', mud, 0.95))   # dry mud has no shine
+    rough = math('MULTIPLY', dry, math('SUBTRACT', 1.0, math('MULTIPLY', wet, i.outputs['Smoother'])))
     rough = math('ADD', math('MULTIPLY', rough, math('SUBTRACT', 1.0, puddle)), math('MULTIPLY', puddle, 0.04))
     # snow lies on parts that look up; with little snow only in patches
     edge = math('SUBTRACT', 1.0, val['snow'])
@@ -89,11 +107,22 @@ def _group():
     for s, v in zip(white.inputs, (0.80, 0.84, 0.90)):
         s.default_value = v
     shade = new('ShaderNodeVectorMath'); shade.operation = 'SCALE'
-    link(i.outputs['Color'], shade.inputs[0]); link(dark, shade.inputs['Scale'])
+    link(mix(i.outputs['Color'], (*SILT, 1.0), mud), shade.inputs[0]); link(dark, shade.inputs['Scale'])
     link(mix(shade.outputs[0], white.outputs[0], snow), o.inputs['Color'])
     link(math('ADD', math('MULTIPLY', rough, math('SUBTRACT', 1.0, snow)), math('MULTIPLY', snow, 0.7)), o.inputs['Roughness'])
     link(math('SUBTRACT', 1.0, math('MAXIMUM', math('MULTIPLY', puddle, 0.95), math('MULTIPLY', snow, 0.6))), o.inputs['Bump'])
+    # grooves of the water, filled by puddles and snow (metres)
+    fill = math('SUBTRACT', 1.0, math('MAXIMUM', puddle, snow))
+    link(math('MULTIPLY', math('MULTIPLY', math('SUBTRACT', 1.0, flow), fill), math('MULTIPLY', i.outputs['Grooves'], 0.008)), o.inputs['Height'])
     return g
+
+
+def _erosion():
+    im = bpy.data.images.load(EROSION, check_existing=True)
+    im.colorspace_settings.name = 'Non-Color'
+    if not im.packed_file:
+        im.pack()               # the .blend works without the folder
+    return im
 
 
 def add(mat):
@@ -112,13 +141,20 @@ def add(mat):
         else:
             dst.default_value = src.default_value
         tree.links.new(w.outputs[name.split()[-1]], src)
-    for name, v in zip(('Darker', 'Smoother', 'Puddles', 'Snow', 'Sides'), kind):
+    for name, v in zip(('Darker', 'Smoother', 'Puddles', 'Snow', 'Sides', 'Mud', 'Grooves'), kind):
         w.inputs[name].default_value = v
     nm = b.inputs['Normal'].links[0].from_node if b.inputs['Normal'].links else None
     if nm and nm.type == 'NORMAL_MAP' and not nm.inputs['Strength'].links:
         k = tree.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'
         k.inputs[1].default_value = nm.inputs['Strength'].default_value
         tree.links.new(w.outputs['Bump'], k.inputs[0]); tree.links.new(k.outputs[0], nm.inputs['Strength'])
+    if kind[6] > 0:
+        bump = tree.nodes.new('ShaderNodeBump')
+        bump.inputs['Strength'].default_value, bump.inputs['Distance'].default_value = 1.0, 1.0
+        if b.inputs['Normal'].links:
+            tree.links.new(b.inputs['Normal'].links[0].from_socket, bump.inputs['Normal'])
+        tree.links.new(w.outputs['Height'], bump.inputs['Height'])
+        tree.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     return True
 
 

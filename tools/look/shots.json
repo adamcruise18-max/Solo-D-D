@@ -11,5 +11,8 @@
   {"name": "room-night", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db", "hour": 23, "weather": "clear"},
   {"name": "street-snow", "pos": [60, -128, 4.6], "yaw": -82, "hour": 12, "weather": "snow"},
   {"name": "yard-rain", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 9.5, "weather": "heavy_rain"},
-  {"name": "yard-noon", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 12, "weather": "clear"}
+  {"name": "yard-noon", "pos": [22.9, -37.0, null], "yaw": 90, "hour": 12, "weather": "clear"},
+  {"name": "sun-ahead", "pos": [60, -128, 4.6], "yaw": -130, "hour": 15.5, "weather": "clear"},
+  {"name": "room-flash", "pos": [85.2, -57.6, -57.45], "yaw": 90, "pitch": -8, "inside": "01d9d57fc1db", "hour": 23, "weather": "clear", "flash": 1},
+  {"name": "ground-near", "pos": [60, -128, 4.6], "yaw": -100, "pitch": -35, "hour": 12, "weather": "clear"}
 ]

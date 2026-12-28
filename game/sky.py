@@ -275,7 +275,8 @@ def build(scene):
 # ---------- in the game ----------
 def _turn_lamp(scene, st, look):
     q = _lamp(st, look)
-    if 'Sun' in scene.objects:
+    if 'Sun' in scene.objects and sm.lamp_due(_s.get('lamp_dir'), st['sun_dir']):
+        _s['lamp_dir'] = tuple(st['sun_dir'])
         scene.objects['Sun'].worldOrientation = q.to_matrix()
 
 

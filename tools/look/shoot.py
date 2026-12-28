@@ -1,7 +1,7 @@
 """Pictures of the running game from fixed cameras (tools/look/README.md). This is the logic of
 the test .blend that prep.py makes: it moves the camera to each shot, waits, takes a screenshot.
 Environment: LOOK_SHOTS = shots .json, LOOK_OUT = output folder, LOOK_TAG = file name start,
-LOOK_GAME = game/ folder, LL_LOOK = off or a level. A shot has a day, an hour and a weather for the sky."""
+LOOK_GAME = game/ folder, LL_LOOK = off or a level. A shot has a day, an hour and a weather for the sky; flash = flashlight on."""
 import json, math, os, sys, time
 import bge, bpy
 from mathutils import Euler
@@ -40,6 +40,7 @@ def frame(cont):
     if st['n'] < 2:  # the sky stands still after that: a new sky light each tick is slow with no GPU
         sky.frame(sc, view, s.get('inside'))
     look.frame(sc, view, s.get('inside'), sky.STATE)
+    bpy.data.lights['LL_flashlight'].energy = 60.0 if s.get('flash') else 0.0
     st['n'] += 1
     if st['n'] == 3:
         st['t'] = time.perf_counter()
