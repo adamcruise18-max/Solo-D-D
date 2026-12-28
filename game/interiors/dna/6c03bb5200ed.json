@@ -1150,7 +1150,7 @@
  "texture": {
   "id": "6c03bb5200ed",
   "year": 2014,
-  "condition": 0.86,
+  "condition": 0.14,
   "walls": {
    "primary": "siding_lap_vinyl",
    "accent": "siding_batten"
@@ -1180,6 +1180,6 @@
   "garage": "left",
   "garage_w": 4.2,
   "door_x": 0,
-  "upkeep": 0.86
+  "upkeep": 0.14
  }
 }

@@ -117,6 +117,8 @@ def _sound_home_plan(m, sc):
 
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
+    first = [d for d in os.environ.get('LL_QA_DOORS', '').split(',') if d in ring1]  # these houses first
+    ring1 = first + [d for d in ring1 if d not in first]
     if os.environ.get('LL_AUTOPLAY') == 'speed':
         # LL_SPEED_DOORS=id,id,...: the doors to stand at and go into (default: the first ring 1 doors)
         return _speed_plan([d for d in os.environ.get('LL_SPEED_DOORS', '').split(',') if d] or ring1)

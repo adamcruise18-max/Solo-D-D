@@ -14,6 +14,7 @@ import bpy
 import numpy as np
 
 TILE_M = 128.0
+WEAR = 'll_wear'  # face attribute: the wear of each part (its object color alpha, game/wear_look.py)
 
 
 def _phys(o):
@@ -105,6 +106,13 @@ def join(objs, name, tmp=None, gone=None):
     for k, (dom, dt) in spec.items():
         at = out.attributes.get(k) or out.attributes.new(k, dt, dom)
         at.data.foreach_set(_KEY.get(dt, 'value'), np.concatenate(attrs[k]))
+    worn = np.array([1.0 - o.color[3] for o in objs], np.float32)
+    if worn.max() > 0:  # an object color is for the whole object, so each part's wear goes to its faces
+        at = out.attributes.get(WEAR) or out.attributes.new(WEAR, 'FLOAT', 'FACE')
+        each = np.repeat(worn, [len(o.data.polygons) for o in objs])
+        if WEAR in attrs:  # a part that was joined before has it on its faces now
+            each = np.maximum(each, np.concatenate(attrs[WEAR]))
+        at.data.foreach_set('value', each)
     out.update(calc_edges=True)
     out.normals_split_custom_set(np.concatenate(N))
     # a new object, not the first part with a new mesh: the game kept that part's old bounds

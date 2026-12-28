@@ -217,7 +217,8 @@ furnished insides (`build_interior.py`) at `homeblock.origins()`. Missing parts 
   inside starts inside. `LL_SAVE` sets the save file.
 - QA: `LL_AUTOPLAY=block` (3 houses with pictures, then in and out of all 44 with one search
   each, then a save inside) and `LL_AUTOPLAY=resume` (load that save). `LL_QA_OUT` = output
-  folder, `LL_QA_PICS`, `LL_QA_BULK=0`. game/autoplay.py.
+  folder, `LL_QA_PICS`, `LL_QA_BULK=0`,
+  `LL_QA_DOORS=id,id` (these houses first). game/autoplay.py.
 
 ## Render look (2026-12-22)
 `game/look.py` (plan: `design/render-look.md`) sets contrast, contact shadows, fog, clean edges and the
