@@ -206,6 +206,11 @@ class Effects(unittest.TestCase):
         self.assertGreater(m.air({'night': 1.0}, None, (9, 9), 60)[1], 0.0)
         self.assertEqual(m.air({}, None, (9, 9), 60)[1], 0.0)
 
+    def test_reflection_draws_only_big_things_outside(self):
+        self.assertTrue(m.reflects('tree', 'plant_bark_smooth plant_leaves', 12, 3))
+        for a in (('can', 'steel', 1, 3), ('road', 'yard_asphalt_road', 60, 3), ('LL_rain_far', 'rain', 90, 3), ('walls', 'paint', 9, -57)):
+            self.assertFalse(m.reflects(*a))
+
     def test_plane_of_a_sloping_street(self):
         at, n = m.plane_through([(x, y, 2 + 0.1 * x) for x, y in ((0, 0), (4, 2), (4, -2), (9, 0))])
         self.assertAlmostEqual(at[2], 2 + 0.1 * at[0])
