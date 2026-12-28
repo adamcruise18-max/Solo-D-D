@@ -163,6 +163,10 @@ class Quality(unittest.TestCase):
     def test_every_level_has_the_same_keys(self):
         self.assertEqual(len({tuple(sorted(v)) for v in m.LEVELS.values()}), 1)
 
+    def test_automatic_change_compiles_no_shader(self):
+        for k in ('shadow_rays', 'shadow_steps'):
+            self.assertEqual(len({v[k] for v in m.LEVELS.values()}), 1)
+
 
 class Levels(unittest.TestCase):
     def go(self, q, fps, inside, seconds=40):

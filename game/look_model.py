@@ -9,13 +9,14 @@ DAY = {'sun_dir': (0.5, -0.6, 0.62), 'sun_color': (1.0, 0.93, 0.82), 'sun_str': 
 
 # gi: 'light' = occlusion and bounce light, 'shade' = occlusion only. gi_size: 1 pixel of the
 # effect for this many screen pixels (2 = half resolution). air: light shafts and flashlight beam.
-# mirror: plane reflection in puddles.
+# mirror: plane reflection in puddles. A change of shadow_rays or shadow_steps compiles the shaders again
+# (a freeze of seconds): all levels have the same values there.
 LEVELS = {
-    'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 4,
+    'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 6,
             'air': False, 'mirror': False},
     'medium': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
             'air': True, 'mirror': False},
-    'high': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2, 'shadow_steps': 6,
+    'high': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
             'air': True, 'mirror': True},
 }
 ORDER = ('low', 'medium', 'high')

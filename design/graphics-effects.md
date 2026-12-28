@@ -16,7 +16,7 @@ shadows, but not at level `low`. Tone mapping is AgX. Nothing used planar reflec
 | HDR sky | exists: `game/sky.py` (linear, brighter than 1, lights the scene) | - |
 | Ambient occlusion | fast GI at medium and high; occlusion only at quarter size at low | level |
 | Soft shadows for all items | light size for the sun, the room lamps and the flashlight; every item casts a shadow | rays per level |
-| Planar reflection | Eevee plane probe on wet, flat street near the player | only high, only when wet |
+| Planar reflection | Eevee plane probe on wet, flat street near the player | only high, only when wet; draws only big things within 70 m; the plane is off when not in use |
 | Subsurface scattering | leaves, grass, snow, wax, food, skin and thin cloth | screen-space pass; none on hard things |
 | Volumetric lighting | our own: sun shafts from the depth picture (24 steps to the sun), flashlight beam (12 steps along the view ray), in the fog filter | off when the sun is not near the view, on grey days and at level `low` |
 | Colour grade | in the last screen filter: shadows, midtones, highlights by time of day and weather | no extra pass |
@@ -40,3 +40,13 @@ We tried a volume box around the player. It made the sun shadows coarse and grai
 with each setting, and it was the most expensive effect (+28% in rooms). So the light in the air is our own code.
 The engine cannot pass a second picture from one filter to the next (`addOffScreen` gives no texture in UPBGE 0.50).
 So the lower left quarter of the alpha channel holds the half-size picture. A third filter gave black dots; two do not.
+
+## After PC test 4 (2026-12-28)
+At `high` the street had 8 to 12 fps on the PC. Cloud times (llvmpipe, relative only, street, before and after):
+- Dry: 1119 to 915 ms. The reflection plane costs about 10% of a frame when it is only out of view, so it is now off.
+- Heavy rain: 1612 to about 1280 ms. The reflection no longer draws grass, ground, small things or far things.
+- GI at `high` has half size now, as at `medium` (1119 to 1036 ms, part of the dry result).
+- Freeze at a level change: a new number of shadow rays or shadow steps compiles the shaders again (6 to 8 s in the
+  cloud); the GI settings do not. All levels have the same shadow numbers now (1 ray, 6 steps).
+- `high` is now `medium` plus the plane reflection. With 2 shadow rays the full game stopped for 20 to 25 s, two or
+  three times after the start (cloud); with 1 ray it did not.
