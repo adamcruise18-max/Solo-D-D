@@ -150,6 +150,10 @@ class Exporter:
         # images loaded after begin() (inside textures) are not in textures/ yet
         for img, fp in localize_col_images(col, prefix='//../textures/').items():
             self.old.setdefault(img, fp)
+        if not hasattr(self, 'plugins'):
+            from homeblock import Plugins
+            self.plugins = Plugins()
+        self.plugins.call('stream_piece', col)  # plug-ins change the inside before it is written (detail.py)
         f = 'in_%s.blend' % safe(b['layout']['key'])
         path = os.path.join(STREAM, f)
         bpy.data.libraries.write(path, {col}, path_remap='NONE', compress=True)
