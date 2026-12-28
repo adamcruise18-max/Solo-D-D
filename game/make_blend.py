@@ -129,7 +129,8 @@ def make():
         bpy.ops.file.make_paths_relative()
     elif os.environ.get('LL_PACK'):  # one .blend with every image in it (to copy to another PC)
         bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=out)
+    # compressed (zstd) like the stream files: a smaller download; LL_COMPRESS=0 for the old way
+    bpy.ops.wm.save_as_mainfile(filepath=out, compress=os.environ.get('LL_COMPRESS', '1') != '0')
     print('saved', out)
 
 

@@ -9,6 +9,7 @@ The physics type of each part (STATIC or NO_COLLISION, set by build_homeblock) d
 group, so collisions stay as they were. Names: '<root>_solid', '<root>_soft', 'street_plants_<i>_<j>'.
 """
 import math
+import os
 
 import bpy
 import numpy as np
@@ -189,4 +190,7 @@ def join_street_plants(sc, log=print):
 
 def build(sc, log=print):
     join_houses(sc, log)
-    join_street_plants(sc, log)
+    if os.environ.get('LL_TREE_INSTANCES'):  # GPU instancing test: trees keep their shared meshes
+        log('join: street plants stay instances (LL_TREE_INSTANCES)')
+    else:
+        join_street_plants(sc, log)

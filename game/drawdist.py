@@ -1,7 +1,8 @@
 """Draw distance by kind of object (design/speed-techniques.md, "Level of detail").
 
 Small parts stop drawing first: the yard parts of a house (house_<id>_soft, game/build_join.py)
-past SMALL_M, the street tree tiles (street_plants_<i>_<j>) past TREES_M, everything past the
+past SMALL_M, the street trees (tiles street_plants_<i>_<j>, or single street_plant_<n> with
+LL_TREE_INSTANCES) past TREES_M, everything past the
 camera far distance FAR_M. The fog of game/look.py goes to the horizon colour from 75% of FAR_M,
 so the edge is not seen. Grass has its own radius (game/grass.py).
 
@@ -23,7 +24,7 @@ def limit(name):
     """Draw distance in m for an object name, or None (camera far distance only)."""
     if name.startswith('house_') and name.endswith('_soft'):
         return SMALL_M
-    if name.startswith('street_plants_'):
+    if name.startswith('street_plants_') or name.startswith('street_plant_'):  # tiles, or single trees
         return TREES_M
     return None
 

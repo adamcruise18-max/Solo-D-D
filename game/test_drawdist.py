@@ -24,6 +24,7 @@ class DrawDistance(unittest.TestCase):
     def test_limit_by_name(self):
         self.assertEqual(D.limit('house_b:abc_soft'), D.SMALL_M)
         self.assertEqual(D.limit('street_plants_3_-2'), D.TREES_M)
+        self.assertEqual(D.limit('street_plant_17'), D.TREES_M)
         self.assertIsNone(D.limit('house_b:abc_solid'), 'house walls: only the camera far distance')
         self.assertIsNone(D.limit('Player'))
 
