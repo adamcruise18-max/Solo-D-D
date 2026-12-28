@@ -1466,15 +1466,16 @@ function makeHouse(g, attempt, nbs, memory, meanArea) {
     if (nx * Math.sin(yaw) + nz * Math.cos(yaw) < -0.5) north.push(i);   // world z points south
   });
   const RENOV = { siding: 'reside', roof: 'reroof' };
+  const runDown = r2(1 - maintenance); // these blocks count the other way: 0 kept up .. 1 run down
   d.texture = {
-    id: d.id, year: L.built, condition: maintenance, walls: { primary: L.primary, accent: L.secondary ?? L.accent ?? null },
+    id: d.id, year: L.built, condition: runDown, walls: { primary: L.primary, accent: L.secondary ?? L.accent ?? null },
     roof: { material: roofing, colour: roofColour },
     renovations: L.renov.filter((r) => RENOV[r.what]).map((r) => ({ year: r.year, what: RENOV[r.what], material: r.what === 'roof' ? roofing : r.to })),
     north_faces: north, avoid_colors: [],
   };
   const gw = garageRoom ? r2(Math.min(W(garageRoom.rect), Dp(garageRoom.rect))) : 0;
   d.yard = { id: d.id, w: r2(Math.max(...xs) - Math.min(...xs)), d: r2(-Math.min(...zs)), x1: r2(Math.min(...xs)), x2: r2(Math.max(...xs)), year: L.built,
-    z_front: r2(Math.max(0, ...zs)), garage: gx == null ? null : gx < 0 ? 'left' : 'right', garage_w: gw, door_x: P.doorX, upkeep: maintenance };
+    z_front: r2(Math.max(0, ...zs)), garage: gx == null ? null : gx < 0 ? 'left' : 'right', garage_w: gw, door_x: P.doorX, upkeep: runDown };
   d.validation = { ...validate(d), repairs: P.repairs };
   return d;
 }

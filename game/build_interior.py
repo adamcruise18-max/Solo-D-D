@@ -6,6 +6,8 @@ import os
 import bpy
 from mathutils import Vector
 import interiors as I
+import wear
+import wear_look
 from look_model import lamp_power
 from blendutil import vc_material
 
@@ -85,7 +87,29 @@ def load_library(here, names, coll_name='Interior models'):
                         slot.material['_vc'] = 1
                         vc_material(slot.material)
                 out[m].append((o.data, o.matrix_world.copy()))
+        _add_wear(m, out[m])
     return out
+
+
+def _add_wear(model, entries):
+    """Rust or dirt marks on the materials of one model (design/wear-rules.md). Each placed
+    object then shows its own wear."""
+    if model not in wear.rules()['assets'] or not entries:
+        return
+    pts = [mw @ Vector(c) for me, mw in entries for c in _bbox(me)]
+    size = max(max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3))
+    for me, _mw in entries:
+        for mat in me.materials:
+            if mat:
+                wear_look.add(mat, wear.mark(model), tile=wear_look.tile_for(size))
+
+
+def _condition(here, door_id):
+    """Condition of a building from its plan file: 0 kept up .. 1 run down. 0.3 without a file."""
+    f = os.path.join(here, 'interiors', 'dna', '%s.json' % door_id)
+    if not os.path.isfile(f):
+        return 0.3
+    return float((I.load(f).get('texture') or {}).get('condition', 0.3))
 
 
 def _model(name, entries, part, coll):
@@ -132,9 +156,12 @@ def build(here, stage=None, coll_name=None, lights=True, origin=None, library=No
     coll = bpy.data.collections.new(coll_name)
     bpy.context.scene.collection.children.link(coll)
     solid = []
+    care = _condition(here, door['id'])
     for p in I.parts(lay, o, stage):
         if p['model']:
             root, meshes = _model(p['name'], library[p['model']], p, coll)
+            for ob in meshes:
+                wear_look.show(ob, wear.placed(p['model'], p['name'], p['room'], care))
             if p['solid']:
                 solid += meshes
         elif p.get('poly'):

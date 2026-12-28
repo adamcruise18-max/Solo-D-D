@@ -826,7 +826,7 @@
  "texture": {
   "id": "d7d09c3f2700",
   "year": 1974,
-  "condition": 0.37,
+  "condition": 0.63,
   "walls": {
    "primary": "siding_t111",
    "accent": "brick_veneer"
@@ -861,6 +861,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.37
+  "upkeep": 0.63
  }
 }

@@ -5,6 +5,7 @@ NEEDS = [('food', 'Food'), ('water', 'Water'), ('warmth', 'Warmth'),
          ('energy', 'Energy'), ('health', 'Health'), ('morale', 'Morale')]
 STAGE_COL = [(0.55, 0.78, 0.50, 1), (0.95, 0.82, 0.30, 1), (0.95, 0.55, 0.20, 1), (0.90, 0.25, 0.20, 1)]
 PANEL = (0.0, 0.0, 0.0, 0.45)  # dark panel behind the text, so it reads on a light sky
+DOT, DOT_EDGE = (1, 1, 1, .9), (0, 0, 0, .55)
 MIN_TEXT = 14
 PROMPT_COL = (1.0, 0.92, 0.55, 1)  # warm yellow: reads on a dark door and on the sky
 WEATHER = {'clear': 'Clear', 'cloudy': 'Cloudy', 'rain': 'Rain', 'heavy_rain': 'Heavy rain',
@@ -28,11 +29,11 @@ def fade_alpha(t):
     return 0.0
 
 
-def layout(view, width, height, fps=None, prompt=None, message=None):
+def layout(view, width, height, fps=None, prompt=None, message=None, dot=False):
     """Everything to draw: {'texts': [(x, y, text, size, colour)], 'rects': [(x, y, w, h, colour)]}.
     Rects draw in list order: the dark panels come first. fps: frame rate to show (F3), or None.
     prompt: door text (E ...); message: lines to show. Both go in 'centre': [(y, text, size, colour)],
-    centred in x by hud.py."""
+    centred in x by hud.py. dot: the aim dot in the middle (a loaded rifle or bow)."""
     u = max(10, int(height / 54))          # one unit: about 20 px at 1080 p
     fs = lambda k: max(MIN_TEXT, int(u * k))
     texts, rects = [], []
@@ -110,6 +111,9 @@ def layout(view, width, height, fps=None, prompt=None, message=None):
             y += int(size * 1.4)
         rects.append((max(0, (width - widest) // 2 - pad), top - half, min(width, widest + 2 * pad), y - top + half, PANEL))
     rects += bars
+    if dot:
+        for s, col in ((max(4, u // 3), DOT_EDGE), (max(2, u // 6), DOT)):
+            rects.append(((width - s) // 2, (height - s) // 2, s, s, col))
     return {'texts': texts, 'rects': rects, 'unit': u, 'centre': centre}
 
 

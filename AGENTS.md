@@ -25,6 +25,27 @@ real map of the Portland area. Read `README.md` (what the game does) and `ENGINE
   change is a rule change that is meant. Then say so in the PR.
 - Never put API keys or passwords in the repository.
 
+## Write less code
+
+Adapted from [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT, `.claude/PONYTAIL-LICENSE`).
+If a rule here conflicts with a different project rule, obey the other rule.
+
+- Before you write, read the code that the task touches. Find all callers, tests, data and
+  exports that the change must reach. Complete all of them.
+- Use the first option that fully works:
+  1. Do not build it, if nobody asked for it. Say in one line what you did not build.
+  2. Use code that is already in this repository, in the same way as the code near it.
+  3. Use the standard library or a platform feature.
+  4. Use an installed dependency. Do not add a dependency to save a few lines.
+  5. Write the minimum code that works and is easy to read.
+- Do not add layers, options or "for later" code that nobody asked for. Keep the layers that
+  the project has.
+- To fix a bug, find all callers first. Then fix the cause one time, in the shared code.
+- If you move or merge code, keep its error handling and validation.
+- If a shortcut has a known limit, write a comment: `shortcut: <limit>, <when to upgrade>`.
+- Never remove these to save code: tests, input validation, save-data safety, security,
+  accessibility, or a thing that Adam asked for.
+
 ## Checks before you finish
 
 1. `npm test`

@@ -1089,7 +1089,7 @@
  "texture": {
   "id": "7e9a0fa1e46a",
   "year": 1987,
-  "condition": 0.77,
+  "condition": 0.23,
   "walls": {
    "primary": "siding_t111",
    "accent": "siding_batten"
@@ -1125,6 +1125,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.77
+  "upkeep": 0.23
  }
 }

@@ -918,7 +918,7 @@
  "texture": {
   "id": "7ef703e7f218",
   "year": 1992,
-  "condition": 0.34,
+  "condition": 0.66,
   "walls": {
    "primary": "siding_shingle",
    "accent": "brick_veneer"
@@ -954,6 +954,6 @@
   "garage": "left",
   "garage_w": 6.95,
   "door_x": 0,
-  "upkeep": 0.34
+  "upkeep": 0.66
  }
 }

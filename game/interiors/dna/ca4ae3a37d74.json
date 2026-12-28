@@ -1403,7 +1403,7 @@
  "texture": {
   "id": "ca4ae3a37d74",
   "year": 1962,
-  "condition": 0.72,
+  "condition": 0.28,
   "walls": {
    "primary": "siding_shingle",
    "accent": "brick_veneer"
@@ -1440,6 +1440,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.72
+  "upkeep": 0.28
  }
 }

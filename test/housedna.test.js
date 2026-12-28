@@ -204,6 +204,21 @@ test('bedrooms get windowed rooms; extra rooms get real names', () => {
   assert.ok(short <= all.length * 0.12, `${short} of ${all.length} houses have 2 bedrooms or more fewer than their size asks`);
 });
 
+// The house has 'maintenance' (1 = kept up); textures and yards read 0 = kept up .. 1 = run down.
+test('textures and yards get the run-down value, not the maintenance value', () => {
+  const dir = new URL('../game/interiors/dna/', import.meta.url);
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter((q) => /^[0-9a-f]+\.json$/.test(q))) {
+    const d = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'));
+    if (d.schema !== 'house-dna/1') continue;
+    const down = Math.round((1 - d.arch.condition.maintenance) * 100) / 100;
+    assert.equal(d.texture.condition, down, d.id);
+    assert.equal(d.yard.upkeep, down, d.id);
+    n++;
+  }
+  assert.ok(n >= 44);
+});
+
 // dna.mjs --revise brings saved plans up to these room rules with no change outside (the shells,
 // textures and yards stay right). A second run changes nothing.
 test('reviseRooms changes room kinds and names only, and only once', () => {

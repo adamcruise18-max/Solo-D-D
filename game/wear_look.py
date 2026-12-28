@@ -147,12 +147,22 @@ def add(mat, kind, fixed=None, tile=0.5, root=None):
         inv.operation = 'SUBTRACT'
         inv.inputs[0].default_value = 1.0
         tree.links.new(info.outputs['Alpha'], inv.inputs[1])
-        tree.links.new(inv.outputs[0], g.inputs['Wear'])
+        # joined objects (build_join.py) have the wear of each part on its faces
+        face, most = tree.nodes.new('ShaderNodeAttribute'), tree.nodes.new('ShaderNodeMath')
+        face.attribute_name, most.operation = 'll_wear', 'MAXIMUM'
+        tree.links.new(inv.outputs[0], most.inputs[0])
+        tree.links.new(face.outputs['Fac'], most.inputs[1])
+        tree.links.new(most.outputs[0], g.inputs['Wear'])
         tree.links.new(info.outputs['Random'], g.inputs['Shift'])
     else:
         g.inputs['Wear'].default_value = fixed
         g.inputs['Shift'].default_value = rules.roll(mat.name) / 2 + 0.5
     return True
+
+
+def tile_for(size):
+    """Metres of one marks image for a model of this size (its longest side)."""
+    return min(2.5, max(0.25, size))  # one image over the whole model: no repeat to see
 
 
 def show(obj, w):

@@ -32,7 +32,8 @@ Then a cap: the lower one of the material cap and the use cap.
 
 ### 2. Care: the condition of the building
 
-`care = 0.6 + 1.333 x condition`. Condition is in the building data now (0 = kept up, 1 = run down).
+`care = 0.6 + 1.333 x condition`. Condition is in the building data (`texture.condition`: 0 = kept up, 1 = run down; it is
+1 - `maintenance`).
 A normal house (0.3) gives 1.0. A run-down house (0.9) gives 1.8.
 
 ### 3. Material: how fast it wears, and how it looks
@@ -40,6 +41,7 @@ A normal house (0.3) gives 1.0. A run-down house (0.9) gives 1.8.
 | Material | Wear for each month outside | Cap | Marks |
 |---|---|---|---|
 | metal (steel) | 0.045 | 1.0 | rust |
+| enamel (white goods, painted shelves) | 0.010 | 0.6 | dirt, no rust |
 | alloy (stainless steel, aluminum) | 0.010 | 0.5 | dirt, no rust |
 | wood | 0.030 | 1.0 | dirt and dark stains |
 | plastic | 0.020 | 0.7 | dirt, faded |
@@ -80,15 +82,15 @@ building (metal walls, metal roofs, roll-up doors, garage doors) uses `weatherin
 `game/wear_look.py` adds one node group to a material. A noise field made with Material Maker
 (`tools/textures/mm_wear.py`) decides where marks come first; the wear number decides how much of the
 field shows. So one pair of images makes every level, on every paint colour. The wear is in the
-object color (alpha), so many objects share one material and can have different wear.
+object color (alpha), so many objects share one material and can have different wear. `build_join.py`
+joins objects; there the wear of each part goes to its faces (attribute `ll_wear`).
 
 Pictures from the real UPBGE player: `production/qa/evidence/wear/` (made by `tools/look/wear_shot.py`).
 
 ## Limits
 
-- Metal on building outsides uses the rules now, in the next build of the block. Items, props and
-  fixtures in rooms do not yet: `build_interior.py` must call `wear_look.add` and `wear_look.show`,
-  and `build_join.py` joins objects, which drops the object color. The home block work owns those files.
+- The rooms are built once, for the start of the game (`start_months`: 3). Wear in rooms does not grow
+  while you play yet.
 - Each model has one kind of mark, so the tyres of a rusty bike also get rust color.
 - The extra image costs time on the graphics card. Measure it on Adam's PC with the next speed test.
 - A thing in the backpack has no id of its own, so its icon stays clean.
