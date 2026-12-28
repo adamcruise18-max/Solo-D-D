@@ -269,7 +269,8 @@ def _start_stream(sc):
         return
     import stream as S
     globals()['stream'] = S
-    _stream = S.Stream(sc, STREAM_INDEX, on_load=_on_load, on_free=_on_free)
+    _stream = S.Stream(sc, STREAM_INDEX, on_load=_on_load, on_free=_on_free,
+                       log=lambda *a: print(*a, flush=True))  # flushed: a crash keeps the last lines
     bge.logic.setExitKey(bge.events.PAUSEKEY)  # ESC is handled in frame()
     kinds = [p.get('kind', 'inside') for p in _stream.pieces.values()]
     print('Last Light: streaming %d insides, %d grass blocks' % (kinds.count('inside'), kinds.count('grass')), flush=True)

@@ -172,6 +172,7 @@ class Stream:
         e = self.live.pop(pid, None)
         if e is None:
             return
+        self.log('stream: free %s' % pid)
         t = time.perf_counter()
         if self.on_free:
             self.on_free(pid)
