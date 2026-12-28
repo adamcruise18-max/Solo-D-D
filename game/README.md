@@ -217,7 +217,8 @@ furnished insides (`build_interior.py`) at `homeblock.origins()`. Missing parts 
   inside starts inside. `LL_SAVE` sets the save file.
 - QA: `LL_AUTOPLAY=block` (3 houses with pictures, then in and out of all 44 with one search
   each, then a save inside) and `LL_AUTOPLAY=resume` (load that save). `LL_QA_OUT` = output
-  folder, `LL_QA_PICS`, `LL_QA_BULK=0`. game/autoplay.py.
+  folder, `LL_QA_PICS`, `LL_QA_BULK=0`,
+  `LL_QA_DOORS=id,id` (these houses first). game/autoplay.py.
 
 ## Render look (2026-12-22)
 `game/look.py` (plan: `design/render-look.md`) sets contrast, contact shadows, fog, clean edges and the
@@ -236,10 +237,20 @@ Pictures from fixed cameras: `tools/look/README.md`.
 - QA run: `LL_AUTOPLAY=home` (kitchen, living room, garage, bedroom, then the log), pictures in
   `production/qa/evidence/home/`.
 
+## Animals (Adam 2026-12-27, `design/animals.md`)
+- The rules decide which animals exist (`src/engine/animals.js`). `animalbrain.py` moves them (no bge),
+  `animals.py` shows them, `animalshape.py` has the shapes, coats and steps.
+- `build_animals.py` (make_blend calls it) makes the meshes, 24 empty places `Animal_<i>`, and `AnimalPaths`,
+  the Recast path map. Recast gets one joined mesh: 760 objects take minutes, one mesh takes seconds. Needle
+  triangles go out, because UPBGE refuses the full map for one of them ("can't find vertex in polygon").
+- Keys: left mouse button = shoot, strike or shout. `E` = clean a dead animal. `1` and `2` = the pet choices.
+- `LL_ANIMALS=off` starts the game with no animals.
+- QA run: `LL_AUTOPLAY=animals` (`animals_qa.py`), with `LL_QA_SEED` and `LL_QA_DOOR` (a house with a pet).
+
 ## Play
 
 Double-click `game/play.bat`. It finds `blenderplayer.exe` in a folder named `UPBGE` (or
 `upbge-*`) next to the game folder or up to 4 folders above it, or you give the UPBGE folder:
 `play.bat "C:\path\to\upbge-0.50-windows-x64"`. Keys: W A S D walk, Shift run, mouse look,
-E doors and search, 1-9 home actions, Tab inventory, J log, F5 save, Esc pause menu.
+E doors and search, 1-9 choices, left mouse button shoot or shout, L flashlight, Tab inventory, J log, F5 save, Esc pause menu.
 

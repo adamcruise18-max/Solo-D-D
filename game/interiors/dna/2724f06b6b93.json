@@ -1168,7 +1168,7 @@
  "texture": {
   "id": "2724f06b6b93",
   "year": 2004,
-  "condition": 0.46,
+  "condition": 0.54,
   "walls": {
    "primary": "stone_veneer",
    "accent": "siding_batten"
@@ -1200,6 +1200,6 @@
   "garage": "right",
   "garage_w": 3.65,
   "door_x": 0,
-  "upkeep": 0.46
+  "upkeep": 0.54
  }
 }

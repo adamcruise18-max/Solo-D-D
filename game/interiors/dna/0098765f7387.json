@@ -1078,7 +1078,7 @@
  "texture": {
   "id": "0098765f7387",
   "year": 1962,
-  "condition": 0.7,
+  "condition": 0.3,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": "brick_veneer"
@@ -1113,6 +1113,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.7
+  "upkeep": 0.3
  }
 }

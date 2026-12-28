@@ -474,7 +474,7 @@
  "texture": {
   "id": "15e35279e4a1",
   "year": 2018,
-  "condition": 0.61,
+  "condition": 0.39,
   "walls": {
    "primary": "brick_veneer",
    "accent": null
@@ -505,6 +505,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.61
+  "upkeep": 0.39
  }
 }

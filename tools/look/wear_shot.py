@@ -1,15 +1,17 @@
 """Picture of the wear rules in the real UPBGE player (design/wear-rules.md). Cloud: see README.md.
 
     U=/opt/upbge
-    xvfb-run -a $U/blender --factory-startup --python tools/look/wear_shot.py -- items /tmp/wear     # or: walls
+    xvfb-run -a $U/blender --factory-startup --python tools/look/wear_shot.py -- items /tmp/wear     # or: walls, rooms:cd334234ae78:garage
     xvfb-run -a -s "-screen 0 1600x1000x24" $U/blenderplayer -w 1600 1000 0 0 /tmp/wear/items.blend     # writes items.png
 
+rooms:<door id>:<room>: one room of the game, built and joined as in the real build.
 items: each column one thing, each row one story (STORIES). walls: metal walls on 4 building conditions."""
 import math
 import os
 import sys
 
 import bpy
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -82,7 +84,7 @@ def items(sc):
                 if o.type == 'MESH':
                     wear_look.show(o, w)
                     for s in o.material_slots:
-                        wear_look.add(s.material, wear.mark(name), tile=.5 * max(.3, size))
+                        wear_look.add(s.material, wear.mark(name), tile=wear_look.tile_for(size))
     return camera(sc, (len(THINGS) - 1) / 2, -(len(STORIES) - 1) / 2, len(THINGS) + .3)
 
 
@@ -112,13 +114,36 @@ def walls(sc):
     return camera(sc, 4.3, -.1, 8.9)
 
 
+def rooms(sc, door_id, room):
+    """One inside with game/build_interior.py and build_join.join_inside, seen from a corner of a room."""
+    import build_interior
+    import build_join
+    import build_stream
+    col, _solid, info = build_interior.build(os.path.join(ROOT, 'game'), door_id=door_id, origin=(0, 0, 0))
+    build_stream.flatten(col)
+    print('wear rooms: condition', build_interior._condition(os.path.join(ROOT, 'game'), door_id),
+          'objects', build_join.join_inside(col))
+    r = next(r for r in info['layout']['rooms'] if (r.get('label') or r.get('name')) == room)
+    a, y = r['area'], r.get('y', 0)
+    p = Vector(interiors.to_world((0, 0, 0), a['x1'] + .35, y + 1.75, max(a['z1'], a['z2']) - .35))
+    q = Vector(interiors.to_world((0, 0, 0), a['x2'] - .6, y + .5, min(a['z1'], a['z2']) + .6))
+    c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    c.data.lens, c.data.clip_start = 20, .05
+    c.location, c.rotation_euler = p, (q - p).to_track_quat('-Z', 'Y').to_euler()
+    sc.collection.objects.link(c)
+    sc.camera = c
+    return c
+
+
 def main(which, out):
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     os.makedirs(out, exist_ok=True)
     sc = bpy.context.scene
     light(sc)
-    cam = {'items': items, 'walls': walls}[which](sc)
+    kind, *more = which.split(':')
+    cam = {'items': items, 'walls': walls, 'rooms': rooms}[kind](sc, *more)
+    which = '_'.join([kind] + more).replace(' ', '_')
     t = bpy.data.texts.new('shot.py')
     t.write(SHOT % os.path.join(out, which + '.png'))
     win = bpy.context.window_manager.windows[0]  # logic operators need a Logic Editor (see game/make_blend.py)

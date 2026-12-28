@@ -240,16 +240,20 @@ export function huntOdds(state, method) {
   return { find: Math.round(findChance(state) * 100), animal: g.name, shot: odds(state, g.dc, s.mods, { outside: true, adv: s.adv, dis: s.dis }) };
 }
 
-function spendShot(state, method) {
+// One round from the open box, or open a new box (also src/engine/animals.js).
+export function useRound(state) {
   const w = wildOf(state);
-  if (method === 'rifle') {
-    if (!(w.rounds > 0)) { useOne(state, 'rifle_rounds'); w.rounds = 20; }
-    w.rounds--;
-    w.scared[state.location.id] = state.time + SCARED_HOURS * 60;
-  }
+  if (!(w.rounds > 0)) { useOne(state, 'rifle_rounds'); w.rounds = 20; }
+  w.rounds--;
 }
 
-function loseArrow(state) {
+function spendShot(state, method) {
+  if (method !== 'rifle') return;
+  useRound(state);
+  wildOf(state).scared[state.location.id] = state.time + SCARED_HOURS * 60;
+}
+
+export function useArrow(state) {
   const w = wildOf(state);
   if (!(w.arrows > 0)) { useOne(state, 'arrows'); w.arrows = 6; }
   w.arrows--;
@@ -257,7 +261,7 @@ function loseArrow(state) {
 
 // Clean the animal and take the meat. A knife is needed for a clean job; with no
 // knife you take much less, slowly.
-function takeMeat(state, g, spoil = 0) {
+export function takeMeat(state, g, spoil = 0) {
   const knife = hasKnife(state);
   const lb = knife ? g.meat : Math.max(1, Math.round(g.meat * 0.4));
   const min = g.clean * (knife ? 1 : 2);
@@ -291,7 +295,7 @@ export function hunt(state, method) {
   if (method === 'rifle') log(state, 'The shot cracks across the open ground. Every animal near here will be wary for a day.', 'warn');
   practice(state, 'hunting', r.success ? 5 : 3);
   if (!r.success) {
-    if (method === 'bow' && chance(state, 0.4)) { loseArrow(state); log(state, `You miss. The ${g.name} is gone, and so is the arrow.`); }
+    if (method === 'bow' && chance(state, 0.4)) { useArrow(state); log(state, `You miss. The ${g.name} is gone, and so is the arrow.`); }
     else log(state, `You miss. The ${g.name} is gone.`);
     return { ok: false, seen: g.id };
   }

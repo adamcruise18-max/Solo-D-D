@@ -12,6 +12,8 @@ import { tilesFor, layoutGrid, gridBag, packSize, packUse, fitsAt } from '../eng
 import { parseSave } from '../engine/save.js';
 import { setPlaces } from '../engine/placesdb.js';
 import { ITEMS, itemName } from '../data/items.js';
+import { KINDS } from '../data/animals.js';
+import { animalsNear, meet, bite, strike, cleanBody, petHere, petDo } from '../engine/animals.js';
 import { statStage, risks } from '../engine/status.js';
 import { sizeOf, GRID_COLS } from '../data/gridsize.js';
 
@@ -182,6 +184,16 @@ const LL = {
     gridPos.here = {};
     return out({ inside: false, text: newLines(n0) });
   },
+  // ---------- animals (design/animals.md) ----------
+  kinds() { return out(KINDS); },
+  // json: {"i_j": 64 land letters} of the cells near the player.
+  animals(json) { need(); return out(animalsNear(state, JSON.parse(json))); },
+  meet(id, n) { need(); return out(meet(state, id, Number(n) || 1)); },
+  bite(id) { need(); return out(bite(state, id)); },
+  strike(json) { need(); return out(strike(state, JSON.parse(json))); },
+  clean(id) { need(); return out(cleanBody(state, id)); },
+  pet(id) { need(); return out(petHere(state, id ?? null)); },
+  petDo(what, json) { need(); return out(petDo(state, what, JSON.parse(json || '{}'))); },
   move(which, key, x, y, rot) { need(); const ok = place(which, key, x, y, rot); return out({ ok, ...view() }); },
   // Drag from one grid to the other: drop (pack -> here) or take (here -> pack), then place it.
   transfer(from, key, x, y, rot) {

@@ -1129,7 +1129,7 @@
  "texture": {
   "id": "0b2563338536",
   "year": 2002,
-  "condition": 0.27,
+  "condition": 0.73,
   "walls": {
    "primary": "siding_shingle",
    "accent": "stone_veneer"
@@ -1163,6 +1163,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.27
+  "upkeep": 0.73
  }
 }

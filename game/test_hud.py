@@ -81,3 +81,8 @@ assert fade_alpha(FADE_S[0] + FADE_S[1] / 2) == 1.0, 'black while the hours pass
 assert 0.0 < fade_alpha(FADE_S[0] + FADE_S[1] + FADE_S[2] / 2) < 1.0
 assert fade_alpha(sum(FADE_S) + 0.01) == 0.0, 'done'
 print('fade ok')
+
+for W, H in ((640, 360), (1920, 1080)):
+    extra = layout(v, W, H, dot=True)['rects'][len(layout(v, W, H)['rects']):]
+    assert len(extra) == 2 and all(abs(x + w / 2 - W / 2) <= 1 and abs(y + h / 2 - H / 2) <= 1 for x, y, w, h, _ in extra)
+print('aim dot ok')

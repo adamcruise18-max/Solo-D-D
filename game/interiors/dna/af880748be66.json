@@ -930,7 +930,7 @@
  "texture": {
   "id": "af880748be66",
   "year": 1978,
-  "condition": 0.61,
+  "condition": 0.39,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": "siding_shingle"
@@ -967,6 +967,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.61
+  "upkeep": 0.39
  }
 }

@@ -949,7 +949,7 @@
  "texture": {
   "id": "cece36575f28",
   "year": 1957,
-  "condition": 0.41,
+  "condition": 0.59,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": null
@@ -984,6 +984,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.41
+  "upkeep": 0.59
  }
 }

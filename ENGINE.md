@@ -272,6 +272,15 @@ request that says which rule change is meant and why.
 - Odds for buttons: `fishOdds`, `huntOdds` (find % and shot odds).
 - Replay recorded again: new gear in outdoor store and house loot.
 
+## Animals (Adam, 2026-12-27)
+
+`src/engine/animals.js`, data `src/data/animals.js`, design `design/animals.md`. System `animals`, order 1012.
+It owns `state.animals`. An old save has no such field and gets an empty one on load.
+The groups of each 256 m cell come from the seed, the land letters and the date, so they need no save data.
+The field holds only changes: groups that you met, killed or scared, pets, bodies, the next attack time.
+A bite is refused when the player is inside. The 3D game only shows and moves the animals; each result
+(`meet`, `bite`, `strike`, `clean`, `petDo`) comes from the rules through the bridge.
+
 ## Year sim tuning (research, 2026-11-25)
 
 - Fishing spot pressure: each trip adds 1 (`state.wild.pressure[spot]`), recovering

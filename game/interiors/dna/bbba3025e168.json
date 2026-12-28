@@ -955,7 +955,7 @@
  "texture": {
   "id": "bbba3025e168",
   "year": 1966,
-  "condition": 0.72,
+  "condition": 0.28,
   "walls": {
    "primary": "siding_lap_wood",
    "accent": null
@@ -991,6 +991,6 @@
   "garage": null,
   "garage_w": 0,
   "door_x": 0,
-  "upkeep": 0.72
+  "upkeep": 0.28
  }
 }
