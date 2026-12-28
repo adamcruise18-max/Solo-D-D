@@ -7,6 +7,7 @@ screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in
     LL_AUTOPLAY=menu   : pause menu, quit question, death screen, new game (pictures, QA B5-B7)
     LL_AUTOPLAY=sound  : walk, run, doors and weather, to record the sound (tools/sound/qa_sound.sh)
     LL_AUTOPLAY=sound_home : home actions and the fire, to record the sound
+    LL_AUTOPLAY=animals: a doe and her fawn, cows, an attack, the door, a pet (game/animals_qa.py)
     LL_AUTOPLAY=speed  : frame times at home, on the street at 5 houses and inside 3 (PC speed test)
 """
 import json
@@ -157,6 +158,9 @@ def _plan(m, sc):
 
 
 def step(m, sc):
+    if os.environ.get('LL_AUTOPLAY') == 'animals':
+        import animals_qa
+        return animals_qa.step(m, sc)
     s = _s
     now = time.perf_counter()
     if s.get('last') is not None and s.get('measuring'):

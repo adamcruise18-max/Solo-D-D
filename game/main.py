@@ -9,6 +9,7 @@ sys.path.insert(0, HERE)
 from ll_rules import Rules
 import savefile
 import homeacts
+import animals
 from ui import inventory, hud, menu
 import player
 import rooms
@@ -115,6 +116,16 @@ def frame(cont):
         p = sc.objects['Player'].worldPosition
         grass.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
+    an = animals.frame(sc, _rules, dt, _inside, ui_open, text is None, _ground_z,
+                       next((d for d in _doors if d['id'] == _home_id), None))
+    if an:
+        text = text or (None if ui_open else an['prompt'])
+        if an['say']:
+            _say(an['say'])
+        if an['dirty']:
+            _view = _rules.view()
+        for name in an['events']:
+            _plugins.call('event', name)
     pv = _view if not WEATHER else dict(_view, weather=dict(_view.get('weather') or {}, type=WEATHER))
     _plugins.frame(sc, pv, _inside['door']['id'] if _inside else None)
     _plugins.call('tick', sc, pv, _inside, paused, only='sound')
@@ -129,7 +140,8 @@ def frame(cont):
     msg = _msg if time.perf_counter() < _msg_until else None
     if _show_log[0]:
         msg = ['Log (J to close):'] + [e['text'] for e in _view['log'][-6:]]
-    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, fade=_fade_frame())
+    hud.frame(_view, hidden=ui_open and not paused, prompt=text, message=msg, fade=_fade_frame(),
+              dot=bool(an and an['aim']))
     if bge.logic.keyboard.inputs[bge.events.F5KEY].activated and not paused:
         save()
     if AUTOPLAY:
@@ -181,6 +193,7 @@ def _restart(new):
         _rules.new_game(int(time.time()) % (2 ** 31))
         _rules.outside()
     player.set_pose(sc, *_start_pose)
+    animals.reset()
     _carry = 0.0
     _resume_inside(_rules.view())
     _view = _rules.view()

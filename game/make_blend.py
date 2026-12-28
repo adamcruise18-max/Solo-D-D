@@ -106,6 +106,9 @@ def make():
     c.mode = 'MODULE'; c.module = 'main.frame'
     s.link(c)
 
+    import build_animals  # design/animals.md: before the join, while each outside mesh is its own object
+    build_animals.build(sc)
+
     # plug-ins of other threads (game/sky.py, game/look.py): build(scene), after the world, the
     # Sun, the Sky world and the player exist (design/home-block-plan.md)
     if os.environ.get('LL_JOIN'):  # fewer objects: one or two per house, street plants by tile

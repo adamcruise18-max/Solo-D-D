@@ -10,6 +10,7 @@
 //   home                           the home system (src/engine/home.js) and project actions (base.js)
 //   garden                         the garden system (src/engine/garden.js) and garden actions
 //   dog                            the dog system (src/engine/dog.js)
+//   animals                        the animals system (src/engine/animals.js) and what you do to animals
 //   item pickups                   zoneItems, taken[pid], opened[cid] (PR #9 model)
 //   other place changes            state.world.changes (src/core/changes.js)
 //   everything else                legacy rules (src/engine/tick.js)
@@ -23,6 +24,7 @@ import { decaySystem } from './decay.js';
 import { dogSystem } from './dog.js';
 import { homeSystem } from './home.js';
 import { gardenSystem } from './garden.js';
+import { animalsSystem } from './animals.js';
 
 export const weatherSystem = {
   id: 'weather',
@@ -56,7 +58,7 @@ export const legacySystem = {
   daily: (state, day) => dailyRollover(state, day),
 };
 
-export const GAME_SYSTEMS = [weatherSystem, decaySystem, legacySystem, homeSystem, gardenSystem, dogSystem, pacerSystem];
+export const GAME_SYSTEMS = [weatherSystem, decaySystem, legacySystem, homeSystem, gardenSystem, dogSystem, animalsSystem, pacerSystem];
 
 // dev: check that no system writes a field another system owns (tests, replay).
 let devChecks = false;
