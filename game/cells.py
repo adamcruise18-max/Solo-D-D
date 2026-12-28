@@ -13,9 +13,9 @@ import math
 CELL_M = 256.0          # the game grid (src/core/cells.js, WORLD_CELL_METERS)
 NEAR_M = 30.0           # load a piece when its edge is this near
 FAR_M = 45.0            # free it when its edge is farther than this (hysteresis)
-MAX_LOADED = 6          # loaded pieces of one kind at most (the one you are in not counted)
+MAX_LOADED = 3          # loaded pieces of one kind at most (the one you are in not counted)
 GRASS_BLOCK_M = 64.0    # grass streams in blocks of 4 x 4 chunks (design/cell-streaming.md)
-GRASS_PLAN = {'near_m': 40.0, 'far_m': 55.0, 'max_loaded': 16}  # to the block edge (r = half diagonal)
+GRASS_PLAN = {'near_m': 40.0, 'far_m': 55.0, 'max_loaded': 9}  # to the block edge; 3 x 3 blocks at most (test_cells); was 16
 
 
 def cell_of(x, z, size=CELL_M):
