@@ -18,6 +18,7 @@ import interiors as I
 from homeblock import Plugins
 from doors import looks_at, door_ahead, outside_spot, prompt as door_prompt, opens, dna_rooms
 from movemath import capsule_centre, activity
+import drawdist  # draw distance by kind of object (design/speed-techniques.md)
 
 TIME_SCALE = 12  # game seconds per real second (src/core/realtime.js)
 _rules = None
@@ -72,6 +73,7 @@ def frame(cont):
         with open(os.path.join(world, 'spawn.json'), encoding='utf8') as f:
             sp = json.load(f)
         _home_id, _spawn_z = sp['door'], sp['z']
+        drawdist.start(cont.owner.scene)  # camera far distance; autoplay QA modes can set less
         if os.environ.get('LL_CUT'):
             _cut(bge.logic.getCurrentScene(), os.environ['LL_CUT'])
         _prebuilt(bge.logic.getCurrentScene())
@@ -115,6 +117,9 @@ def frame(cont):
     elif grass is not None and not _inside:
         p = sc.objects['Player'].worldPosition
         grass.frame(sc, (p.x, p.y))
+    if not _inside:
+        p = sc.objects['Player'].worldPosition
+        drawdist.frame(sc, (p.x, p.y))
     text = None if ui_open else _doors_frame(sc)
     an = animals.frame(sc, _rules, dt, _inside, ui_open, text is None, _ground_z,
                        next((d for d in _doors if d['id'] == _home_id), None))
