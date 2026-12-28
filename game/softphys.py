@@ -5,7 +5,9 @@ it moves the cloth (game/softmath.py), draws it, and passes the pushes between c
 take(eye), drop(), throw(eye) and reset() are the player's hands."""
 import json
 import math
+import os
 import time
+import zlib
 
 import bge
 import bpy
@@ -20,6 +22,7 @@ THROW = 6.0             # m/s for light things
 HOP = .15               # m/s up that a stiff thing may keep after it hits a solid (it can still tip over)
 DRAG = 1.5              # 1/s, loss of sliding speed while it touches a solid, on top of friction
 SPIN_DRAG = 5.0         # 1/s, the same for spin
+BUSY_MS = 7.0           # a step slower than this runs only once in a tick (then cloth goes slower, not the game)
 MAX_STEPS = 3           # solver steps in one tick at a low frame rate (then cloth goes slower)
 
 
@@ -140,7 +143,33 @@ class Physics:
         self.acc = 0.0
         self.tick = 0
         self.held = None        # (Stiff, None) or (Soft, softmath.Grip)
+        self.key = zlib.crc32(str(f['meta']).encode())
+        self.settled = self._load(os.path.join(os.path.dirname(path), 'devroom-settled.npz'))
+        if self.settled:
+            self.reset()
         self.ms = 0.0           # last cost of one step, for the speed line
+
+    # -- the settled room: where all things lie after the cloth has fallen --
+
+    def save_settled(self, path):
+        """Write the place of all things now. The next start uses it, so no cloth falls at the start
+        (38 soft things at the same time made the first seconds slow)."""
+        name = {s.c: i for i, s in enumerate(self.stiff)}
+        rows = [sorted(name[c] for c in s.body.touching if c in name) for s in self.soft]
+        np.savez_compressed(path, key=self.key, x=np.concatenate([s.body.x for s in self.soft]),
+                            frame=np.array([s.body.frame for s in self.soft]), touch=np.array(json.dumps(rows)),
+                            pos=np.array([s.ob.worldPosition for s in self.stiff]),
+                            rot=np.array([s.ob.worldOrientation for s in self.stiff]))
+
+    def _load(self, path):
+        """The settled room, or None when there is none for this build of the room."""
+        if not os.path.exists(path):
+            return None
+        f = np.load(path)
+        if int(f['key']) != self.key:
+            print('dev room: devroom-settled.npz is from another build, the cloth falls at the start', flush=True)
+            return None
+        return {k: f[k] for k in f.files}
 
     # -- each tick --
 
@@ -154,7 +183,7 @@ class Physics:
             busy.append(s)
             s.settle(dt, self.held and self.held[0] is s)
         self._hands(eye, dt)
-        self.acc = min(self.acc + dt, sm.STEP * MAX_STEPS)
+        self.acc = min(self.acc + dt, sm.STEP * (MAX_STEPS if self.ms < BUSY_MS else 1))
         while self.acc >= sm.STEP:
             self.acc -= sm.STEP
             t = time.perf_counter()
@@ -303,15 +332,30 @@ class Physics:
             s.body.v[:] = v
 
     def reset(self):
+        """Put all things back: where they lay after they settled, or else where they were built."""
         self.drop()
-        for s in self.stiff:
+        z = self.settled
+        for i, s in enumerate(self.stiff):
             s.freeze(False)
-            s.ob.worldPosition, s.ob.worldOrientation = s.start
+            s.ob.worldPosition, s.ob.worldOrientation = (z['pos'][i].tolist(), z['rot'][i].tolist()) if z else s.start
             s.ob.worldLinearVelocity = (0, 0, 0); s.ob.worldAngularVelocity = (0, 0, 0)
             s.c.place(s.ob.worldPosition, s.ob.worldOrientation)
             s.at = np.array(s.ob.worldPosition); s.vel = np.zeros(3)
-        for s in self.soft:
-            s.body.place(s.row['pos']); s.old = None; s.shown = False
+        at = 0
+        touch = json.loads(str(z['touch'])) if z else None
+        for i, s in enumerate(self.soft):
+            b = s.body
+            b.place(s.row['pos']); s.old = None; s.shown = False
+            if z:
+                b.x[:] = z['x'][at:at + len(b.x)]; at += len(b.x)
+                b.frame = z['frame'][i].copy()
+                b.touching = {self.stiff[k].c for k in touch[i]}
+                b.asleep = True; b.speed = 0.0
+        if z:
+            for c in self.world.colliders:      # nothing moved: do not wake the cloth
+                c.old = c.pos.copy(); c.moved = 0.0
+            for s in self.stiff:
+                s.freeze(any(s.c in b.touching for b in self.world.bodies))
 
     def draw_hitboxes(self, eye, far=3.5):
         """Green lines round the assets near the player. Lines cost much less than objects."""

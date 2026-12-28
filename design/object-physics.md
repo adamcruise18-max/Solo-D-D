@@ -87,6 +87,12 @@ physics (3 ms still and 8 ms with a held blanket, in the cloud).
 - A stiff thing that lies still is checked in each eighth tick only.
 - F4 (`game/devspeed.py`) turns parts of the picture off, one after the other, and measures each. The
   result is on the screen and in `game/devroom-speed.json`.
+- The room starts settled: `LL_AUTOPLAY=physics LL_QA_PART=settle` lets all cloth fall one time and writes
+  `game/devroom-settled.npz`. The start and the R key use it. Make it again after each build of the room (a file
+  from another build is not used). Cloud, first 2 s: 47 ms of physics a tick before, 2 ms after.
+- If one cloth step takes more than 7 ms, a tick makes one step only: the cloth moves slower, not the game.
+- F3 also shows the start: seconds below 30 fps, the longest frame and the longest physics part. A long frame
+  with short physics comes from the picture (for example, the shaders that the graphics card makes at the start).
 
 Ideas for the solver, if it is the slow part on the PC (from the Jolt Physics docs): a longest
 distance from each cloth point to the nearest held point, so that fewer substeps are enough; and rods

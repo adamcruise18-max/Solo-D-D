@@ -4,7 +4,7 @@
 # the speed (design/object-physics.md, game/softphys.py).
 # F4 runs the speed test (game/devspeed.py).
 # Keys 1 to 5 change the light: sun, overcast, sunset, night, interior (devmaterials.LIGHTS).
-import os, sys
+import os, sys, time
 import bge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +46,7 @@ def physics(scene):
     """Soft and stiff things. If this fails, the room still works as a viewer."""
     if _phys['failed']:
         return
+    t = time.perf_counter()
     try:
         if _phys['p'] is None:
             import softphys
@@ -74,10 +75,11 @@ def physics(scene):
         _phys['speedline'] = devspeed.step(scene, _phys) or ''
         if not _phys.get('pause'):
             p.frame(scene, eye, dt)
+        devspeed.log_start(now, (time.perf_counter() - t) * 1e3)     # getClockTime() stands still in a tick
         _phys['line'] = 'E drop   Left click throw' if p.held else 'E take   R put all back   F4 speed test   Test area: behind the start point'
         if _phys['speed']:
             from softcore import lib
-            _phys['line'] = '%.0f fps   cloth step %.1f ms (%s solver)   %d soft things move   ' % (1 / max(_phys['dt'], 1e-3), p.ms if p.awake() else 0, 'fast' if lib else 'slow', p.awake()) + _phys['line']
+            _phys['line'] = '%.0f fps   cloth step %.1f ms (%s solver)   %d soft things move   ' % (1 / max(_phys['dt'], 1e-3), p.ms if p.awake() else 0, 'fast' if lib else 'slow', p.awake()) + devspeed.start_line() + _phys['line']
     except Exception:
         import traceback
         traceback.print_exc()
