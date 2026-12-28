@@ -8,15 +8,15 @@ DAY = {'sun_dir': (0.5, -0.6, 0.62), 'sun_color': (1.0, 0.93, 0.82), 'sun_str': 
        'horizon': (0.42, 0.50, 0.60), 'fog': 0.0, 'night': 0.0}
 
 # gi: 'light' = occlusion and bounce light, 'shade' = occlusion only. gi_size: 1 pixel of the
-# effect for this many screen pixels (2 = half resolution). air_steps: steps to the sun for the light
-# shafts (0 = no lit air). mirror: plane reflection in puddles.
+# effect for this many screen pixels (2 = half resolution). air: light shafts and flashlight beam.
+# mirror: plane reflection in puddles.
 LEVELS = {
     'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 4,
-            'air_steps': 0, 'mirror': False},
+            'air': False, 'mirror': False},
     'medium': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
-            'air_steps': 16, 'mirror': False},
+            'air': True, 'mirror': False},
     'high': {'gi': 'light', 'gi_size': '1', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2, 'shadow_steps': 6,
-            'air_steps': 32, 'mirror': True},
+            'air': True, 'mirror': True},
 }
 ORDER = ('low', 'medium', 'high')
 DEFAULT = 'high'
@@ -35,7 +35,7 @@ def params(sky, inside):
     return s
 
 
-SHAFT, BEAM_W = 0.55, 0.0016        # light in the air: sun shafts, and the flashlight beam for each watt
+SHAFT, BEAM_W = 0.55, 0.0006        # light in the air: sun shafts, and the flashlight beam for each watt
 BEAM_COLOR = (1.0, 0.92, 0.78)
 
 

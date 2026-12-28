@@ -7,54 +7,8 @@ import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
        'lamps': None, 'on': set(), 'place': 0, 'gain': None,
-       'air': None, 'steps': None, 'mirror': None}
+       'mirror': None}
 OFF = os.environ.get('LL_LOOK') == 'off'
-
-# Lit air at half resolution (design/graphics-effects.md). The game engine gives no second picture to a
-# filter, so the left lower quarter of the alpha channel holds the half-size picture; FOG reads it.
-AIR = """
-uniform vec4 u_lens;    // half width and half height of the view at 1 m, near, far
-uniform vec4 u_beam;    // place of the sun in the picture (0..1), sun shafts (0 = off), flashlight beam (0 = off)
-float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
-void main(void)
-{
-  vec4 c = texture(bgl_RenderedTexture, bgl_TexCoord.xy);
-  vec2 uv = bgl_TexCoord.xy * 2.0;
-  float lit = 0.0;
-  if (uv.x < 1.02 && uv.y < 1.02 && u_beam.z + u_beam.w > 0.0) {
-    uv = min(uv, 1.0);
-    float start = hash(floor(gl_FragCoord.xy));
-    if (u_beam.z > 0.0) {
-      // walk to the sun: each step that sees the sky lets light through the air
-      vec2 way = u_beam.xy - uv, p = uv;
-      way *= min(1.0, 0.75 / max(length(way), 1e-4)) / float(STEPS);
-      float w = 1.0, sum = 0.0, all = 0.0;
-      p += way * start;
-      for (int i = 0; i < STEPS; i++) {
-        if (p.x > 0.0 && p.x < 1.0 && p.y > 0.0 && p.y < 1.0) sum += step(1.0, texture(bgl_DepthTexture, p).x) * w;
-        all += w; w *= 0.96; p += way;
-      }
-      vec2 off = (uv - u_beam.xy) * vec2(u_lens.x / u_lens.y, 1.0);
-      lit = u_beam.z * sum / all * exp(-dot(off, off) * 1.6);
-    }
-    if (u_beam.w > 0.0) {
-      // the spot lamp is a hand's way from the eye: add the light of the air along the view ray
-      float z = texture(bgl_DepthTexture, uv).x, n = u_lens.z, f = u_lens.w;
-      float d = min(2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n)), 9.0);
-      vec3 ray = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0);
-      float sum = 0.0;
-      for (int i = 0; i < 12; i++) {
-        float t = d * (float(i) + start) / 12.0;
-        vec3 q = ray * t - vec3(0.12, -0.12, 0.0);
-        float r = max(length(q), 0.3);
-        sum += smoothstep(0.914, 0.985, -q.z / r) / (r * r + 0.6);
-      }
-      lit += u_beam.w * sum * d / 12.0;
-    }
-  }
-  fragColor = vec4(c.rgb, lit);
-}
-"""
 
 FOG = """
 uniform vec4 u_lens;    // half width and half height of the view at 1 m, near, far
@@ -79,29 +33,53 @@ vec3 clear_at(float z, vec3 ray, out float len)
   float edge = 1.0 - smoothstep(0.75, 0.98, len / f);
   return exp(-u_fog.w * most * len * clamp(low, 0.0, 2.0)) * edge;
 }
-uniform vec4 u_air;     // colour of the lit air, 1 = on
+uniform vec4 u_beam;    // place of the sun in the picture (0..1), sun shafts (0 = off), flashlight beam (0 = off)
+float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+// the light in the air on the ray through uv: sun shafts and the flashlight beam
 float lit_air(vec2 uv)
 {
-  // the half-size picture of AIR in the alpha channel: mean of 5 places takes the grain away
-  vec2 px = 1.0 / vec2(textureSize(bgl_RenderedTexture, 0)), h = uv * 0.5, top = vec2(0.5) - px;
-  float a = 2.0 * texture(bgl_RenderedTexture, min(h, top)).a;
-  a += texture(bgl_RenderedTexture, clamp(h + px * vec2(1.5, 0.5), px, top)).a;
-  a += texture(bgl_RenderedTexture, clamp(h + px * vec2(-0.5, 1.5), px, top)).a;
-  a += texture(bgl_RenderedTexture, clamp(h + px * vec2(-1.5, -0.5), px, top)).a;
-  a += texture(bgl_RenderedTexture, clamp(h + px * vec2(0.5, -1.5), px, top)).a;
-  return a / 6.0;
+  float lit = 0.0;
+  float start = hash(floor(gl_FragCoord.xy));
+  if (u_beam.z > 0.0) {
+    // walk to the sun: each step that sees the sky lets light through the air
+    vec2 way = u_beam.xy - uv, p = uv;
+    way *= min(1.0, 0.75 / max(length(way), 1e-4)) / float(24);
+    float w = 1.0, sum = 0.0, all = 0.0;
+    p += way * start;
+    for (int i = 0; i < 24; i++) {
+      if (p.x > 0.0 && p.x < 1.0 && p.y > 0.0 && p.y < 1.0) sum += step(1.0, textureLod(bgl_DepthTexture, p, 0.0).x) * w;
+      all += w; w *= 0.96; p += way;
+    }
+    vec2 off = (uv - u_beam.xy) * vec2(u_lens.x / u_lens.y, 1.0);
+    lit = u_beam.z * sum / all * exp(-dot(off, off) * 1.6);
+  }
+  if (u_beam.w > 0.0) {
+    // the spot lamp is a hand's way from the eye: add the light of the air along the view ray
+    float z = textureLod(bgl_DepthTexture, uv, 0.0).x, n = u_lens.z, f = u_lens.w;
+    float d = min(2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n)), 9.0);
+    vec3 ray = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0);
+    float sum = 0.0;
+    for (int i = 0; i < 12; i++) {
+      float t = d * (float(i) + start) / 12.0;
+      vec3 q = ray * t - vec3(0.12, -0.12, 0.0);
+      float r = max(length(q), 0.3);
+      sum += smoothstep(0.914, 0.985, -q.z / r) / (r * r + 0.6);
+    }
+    lit += u_beam.w * sum * d / 12.0;
+  }
+  return lit;
 }
 void main(void)
 {
   vec2 uv = bgl_TexCoord.xy;
-  vec3 c = texture(bgl_RenderedTexture, uv).rgb;
-  float z = texture(bgl_DepthTexture, uv).x;
+  vec3 c = textureLod(bgl_RenderedTexture, uv, 0.0).rgb;
+  float z = textureLod(bgl_DepthTexture, uv, 0.0).x;
   if (z >= 1.0) {
     // a sky pixel on an edge holds some colour of the object next to it: fog it like the object
     vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
     for (int i = 0; i < 12; i++) {
       float a = float(i) * 2.0944 + float(i / 3) * 0.5236;  // 4 rings of 3
-      z = min(z, texture(bgl_DepthTexture, uv + vec2(cos(a), sin(a)) * px * (1.0 + float(i / 3) * 0.6)).x);
+      z = min(z, textureLod(bgl_DepthTexture, uv + vec2(cos(a), sin(a)) * px * (1.0 + float(i / 3) * 0.6), 0.0).x);
     }
   }
   if (z < 1.0 && u_fog.w > 0.0) {
@@ -114,7 +92,7 @@ void main(void)
       vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
       vec3 sum = vec3(0.0); float count = 0.0;
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-        float q = texture(bgl_DepthTexture, uv + vec2(x, y) * px).x;
+        float q = textureLod(bgl_DepthTexture, uv + vec2(x, y) * px, 0.0).x;
         if (q < 1.0) { sum += clear_at(q, ray, other); count += 1.0; }
       }
       if (count > 0.5) t = max(t, sum / count);
@@ -126,12 +104,15 @@ void main(void)
     float ray_l = mix(1.0, 0.8 + 0.3 * m * m, u_bright.w);
     c = c * t + (u_fog.rgb * ray_l + u_glow.rgb * mie * u_sun.w * 0.25) * (1.0 - t);
   }
-  if (u_air.w > 0.0) c += u_air.rgb * lit_air(uv);
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = max(mix(vec3(l), c, u_glow.w), 0.0) * u_dark.w;
   l = max(l * u_dark.w, 0.0);
   c *= mix(u_dark.rgb, u_bright.rgb, l / (l + 0.18));   // 0.18: middle grey
-  fragColor = vec4(c, 1.0);
+  // Lit air at half resolution (design/graphics-effects.md): the engine gives no second picture to a
+  // filter, so the left lower quarter of the alpha channel holds the half-size picture. EDGE reads it.
+  vec2 half_uv = uv * 2.0;
+  bool on = u_beam.z + u_beam.w > 0.0 && half_uv.x < 1.02 && half_uv.y < 1.02;
+  fragColor = vec4(c, on ? lit_air(min(half_uv, 1.0)) : 0.0);
 }
 """
 
@@ -139,7 +120,19 @@ void main(void)
 EDGE = """
 uniform float u_smooth;  // 1 inside buildings: smooth the light grain on plain walls
 float lum(vec3 c) { float l = dot(max(c, 0.0), vec3(0.299, 0.587, 0.114)); return sqrt(l / (1.0 + l)); }
-vec3 at(vec2 uv) { return texture(bgl_RenderedTexture, uv).rgb; }
+uniform vec4 u_air;     // colour of the lit air, 1 = on
+float air_at(vec2 uv)
+{
+  // the half-size picture of FOG in the alpha channel: mean of 5 places takes the grain away
+  vec2 px = 1.0 / vec2(textureSize(bgl_RenderedTexture, 0)), h = uv * 0.5, top = vec2(0.5) - px;
+  float a = 2.0 * textureLod(bgl_RenderedTexture, min(h, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(1.5, 0.5), px, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(-0.5, 1.5), px, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(-1.5, -0.5), px, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(0.5, -1.5), px, top), 0.0).a;
+  return a / 6.0;
+}
+vec3 at(vec2 uv) { return textureLod(bgl_RenderedTexture, uv, 0.0).rgb; }
 void main(void)
 {
   vec2 px = 1.0 / vec2(textureSize(bgl_RenderedTexture, 0));
@@ -171,6 +164,7 @@ void main(void)
   else {
     o = max(m + (m - 0.25 * (nw + ne + sw + se)) * 0.35, 0.0);
   }
+  if (u_air.w > 0.0) o += u_air.rgb * air_at(uv);
   fragColor = vec4(o, 1.0);
 }
 """
@@ -251,7 +245,7 @@ def frame(sc, view, inside=None, sky=None):
     now = time.perf_counter()
     if _st['q'] is None:
         _st['q'] = model.Levels(os.environ.get('LL_LOOK'))
-        _st['fog'], _st['edge'] = _add(sc, 1, FOG), _add(sc, 2, EDGE)
+        _st['fog'], _st['edge'] = _add(sc, 0, FOG), _add(sc, 1, EDGE)
     dt = now - _st['last'] if _st['last'] else 0.0
     _st['last'] = now
     if _st['q'].tick(dt, inside):
@@ -279,32 +273,22 @@ def frame(sc, view, inside=None, sky=None):
     f.setUniform4f('u_up', up.x, up.y, up.z, 1.65)
     _st['edge'].setUniform1f('u_smooth', 1.0 if inside else 0.0)
     level = model.LEVELS[_st['q'].level]
-    _air(sc, cam, sky, inside, level['air_steps'])
+    _air(sc, cam, sky, inside, level['air'], [g * x for x in bright])
     _mirror(sc, cam, level['mirror'] and not inside)
     _lamps(sc, cam, sky, inside)
 
 
-def _air(sc, cam, sky, inside, steps):
-    """Sun shafts and the flashlight beam: one filter at half resolution, only there when it is needed."""
+def _air(sc, cam, sky, inside, on, grade):
+    """Sun shafts and the flashlight beam (half resolution, no work when there is nothing to see)."""
     import bpy
-    fog, m, d = _st['fog'], cam.projection_matrix, cam.worldOrientation.transposed() @ _vec(dict(model.DAY, **(sky or {}))['sun_dir'])
+    s, m = dict(model.DAY, **(sky or {})), cam.projection_matrix
+    d = cam.worldOrientation.transposed() @ _vec(s['sun_dir'])
     lamp = bpy.data.lights.get('LL_flashlight')
     at = (0.5 - 0.5 * d.x / d.z * m[0][0], 0.5 - 0.5 * d.y / d.z * m[1][1]) if d.z < -0.05 else (9.0, 9.0)
-    shaft, beam = model.air(sky, inside, at, lamp.energy if lamp else 0.0)
-    if not steps:
-        shaft = beam = 0.0
-    if steps != _st['steps'] and steps:
-        _st['steps'] = steps
-        if _st['air']:
-            sc.filterManager.removeFilter(0)
-        _st['air'] = _add(sc, 0, AIR.replace('STEPS', str(steps)))
-    f, on = _st['air'], shaft + beam > 0
-    if f:
-        f.enabled = on
-        f.setUniform4f('u_lens', 1.0 / m[0][0], 1.0 / m[1][1], cam.near, cam.far)
-        f.setUniform4f('u_beam', *at, shaft, beam)
-    colour = model.BEAM_COLOR if beam > shaft else dict(model.DAY, **(sky or {}))['sun_color']
-    fog.setUniform4f('u_air', *colour, float(on))
+    shaft, beam = model.air(sky, inside, at, lamp.energy if lamp else 0.0) if on else (0.0, 0.0)
+    colour = model.BEAM_COLOR if beam > shaft else s['sun_color']
+    _st['fog'].setUniform4f('u_beam', *at, shaft, beam)
+    _st['edge'].setUniform4f('u_air', *[c * k for c, k in zip(colour, grade)], float(shaft + beam > 0))
 
 
 def _mirror(sc, cam, on):
