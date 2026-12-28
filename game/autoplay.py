@@ -117,6 +117,8 @@ def _sound_home_plan(m, sc):
 
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
+    if os.environ.get('LL_QA_NODRAW'):  # draw nothing: a fast run for memory and crash tests
+        sc.active_camera.far = 0.3
     first = [d for d in os.environ.get('LL_QA_DOORS', '').split(',') if d in ring1]  # these houses first
     ring1 = first + [d for d in ring1 if d not in first]
     if os.environ.get('LL_AUTOPLAY') == 'speed':

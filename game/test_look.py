@@ -120,11 +120,17 @@ class Quality(unittest.TestCase):
         return q.level
 
     def test_starts_high_and_stays_when_fast(self):
-        self.assertEqual(self.run_fps(m.Quality(), 60, 30), 'high')
+        self.assertEqual(self.run_fps(m.Quality(start='high'), 60, 30), 'high')
+
+    def test_starts_at_medium(self):
+        # PC test 4 (RX 7600S, 2026-12-28): high was 8-12 fps on the street, medium 2-4 times faster;
+        # a level change recompiles shaders (a freeze), so the game starts at the level that fits
+        self.assertEqual(m.Quality().level, 'medium')
+        self.assertEqual(m.Levels()._q[False].level, 'medium')
 
     def play(self, fps_of, seconds=120):
         """Play with a frame rate that depends on the level."""
-        q, t = m.Quality(), 0.0
+        q, t = m.Quality(start='high'), 0.0
         while t < seconds:
             dt = 1.0 / fps_of[q.level]
             q.tick(dt)
@@ -140,13 +146,13 @@ class Quality(unittest.TestCase):
         self.assertEqual(self.play({'high': 12, 'medium': 12.4, 'low': 12.8}), 'high')
 
     def test_short_stutter_does_nothing(self):
-        q = m.Quality()
+        q = m.Quality(start='high')
         self.run_fps(q, 60, m.WARMUP + 1)
         self.run_fps(q, 10, m.SLOW_S / 2)
         self.assertEqual(self.run_fps(q, 60, 5), 'high')
 
     def test_slow_start_is_not_counted(self):
-        self.assertEqual(self.run_fps(m.Quality(), 5, m.WARMUP - 1), 'high')
+        self.assertEqual(self.run_fps(m.Quality(start='high'), 5, m.WARMUP - 1), 'high')
 
     def test_fixed_level_does_not_change(self):
         self.assertEqual(self.run_fps(m.Quality('high'), 10, 60), 'high')
@@ -166,9 +172,9 @@ class Levels(unittest.TestCase):
 
     def test_a_slow_street_does_not_set_the_rooms(self):
         q = m.Levels()
-        self.assertEqual(self.go(q, 60, False), 'high')
+        self.assertEqual(self.go(q, 60, False), m.DEFAULT)
         self.assertEqual(self.go(q, 60, True), m.DEFAULT_ROOM)
-        self.assertEqual(self.go(q, 60, False), 'high')
+        self.assertEqual(self.go(q, 60, False), m.DEFAULT)
         self.go(q, 20, False)  # slow at every level: the street keeps its good look for ever
         self.assertEqual(self.go(q, 60, True), m.DEFAULT_ROOM)
 
@@ -176,7 +182,7 @@ class Levels(unittest.TestCase):
         q = m.Levels()
         self.assertTrue(q.tick(0.0, None))
         self.assertFalse(q.tick(0.02, None))
-        self.assertTrue(q.tick(0.5, 'house'))
+        self.assertEqual(q.tick(0.5, 'house'), m.DEFAULT != m.DEFAULT_ROOM)  # a door: the level of rooms
 
     def test_a_fixed_level_is_for_all_places(self):
         q = m.Levels('low')
