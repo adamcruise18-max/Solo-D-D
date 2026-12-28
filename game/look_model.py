@@ -7,15 +7,16 @@ CLEAR, THICK = 0.0011, 0.018
 DAY = {'sun_dir': (0.5, -0.6, 0.62), 'sun_color': (1.0, 0.93, 0.82), 'sun_str': 3.0,
        'horizon': (0.42, 0.50, 0.60), 'fog': 0.0, 'night': 0.0}
 
-# gi: 'light' = occlusion and bounce light, 'shade' = occlusion only. gi_size, air_tile: 1 pixel of the
-# effect for this many screen pixels (2 = half resolution). air: volume of lit air. mirror: plane reflection.
+# gi: 'light' = occlusion and bounce light, 'shade' = occlusion only. gi_size: 1 pixel of the
+# effect for this many screen pixels (2 = half resolution). air_steps: steps to the sun for the light
+# shafts (0 = no lit air). mirror: plane reflection in puddles.
 LEVELS = {
     'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 4,
-            'air': False, 'air_tile': '16', 'air_steps': 16, 'mirror': False},
+            'air_steps': 0, 'mirror': False},
     'medium': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
-               'air': True, 'air_tile': '16', 'air_steps': 24, 'mirror': False},
+            'air_steps': 16, 'mirror': False},
     'high': {'gi': 'light', 'gi_size': '1', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2, 'shadow_steps': 6,
-             'air': True, 'air_tile': '8', 'air_steps': 48, 'mirror': True},
+            'air_steps': 32, 'mirror': True},
 }
 ORDER = ('low', 'medium', 'high')
 DEFAULT = 'high'
@@ -34,17 +35,20 @@ def params(sky, inside):
     return s
 
 
-AIR_OUT, AIR_ROOM = 0.0016, 0.005   # scatter per metre: outside, and dust in rooms
+SHAFT, BEAM_W = 0.55, 0.0016        # light in the air: sun shafts, and the flashlight beam for each watt
+BEAM_COLOR = (1.0, 0.92, 0.78)
 
 
-def air(sky, inside):
-    """Scatter per metre of the lit air round the player (sun shafts, the flashlight beam). 0 outside
-    on a grey day: no shafts to see, so the effect costs nothing there."""
+def air(sky, inside, at, flash_w):
+    """(sun shafts, flashlight beam): strength of the lit air. at = the sun in the picture (0..1).
+    No shafts in a building, on a grey day, at night or far from the sun: then the effect costs nothing."""
     s = dict(DAY, **(sky or {}))
-    if inside:
-        return AIR_ROOM
-    sun = min(1.0, max(0.0, float(s['sun_str']) - 0.25))
-    return AIR_OUT * max(sun, 1.0 if s['night'] > 0.5 else 0.0)
+    dark = 1.0 if inside else min(1.0, max(0.0, float(s['night'])))
+    beam = BEAM_W * flash_w * dark
+    out = max(abs(at[0] - 0.5), abs(at[1] - 0.5)) - 0.5          # how far the sun is out of the picture
+    near = min(1.0, max(0.0, 1.0 - out / 0.6))
+    sun = 0.0 if inside else min(1.0, max(0.0, float(s['sun_str']) - 0.25)) * (1.0 - dark)
+    return SHAFT * sun * near * near, beam
 
 
 def _blend(a, b, k):

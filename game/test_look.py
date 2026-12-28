@@ -196,10 +196,15 @@ class Effects(unittest.TestCase):
         self.assertGreater(m.grade({'night': 1.0}, None)[0][2], day[0][2])
 
     def test_lit_air_only_where_there_is_light_to_see(self):
-        self.assertEqual(m.air({'sun_str': 0.1}, None), 0.0)
-        self.assertGreater(m.air({'sun_str': 3.0}, None), 0.0)
-        self.assertGreater(m.air({'sun_str': 0.0, 'night': 1.0}, None), 0.0)
-        self.assertGreater(m.air({'sun_str': 0.0}, 'house'), 0.0)
+        mid = (0.5, 0.5)
+        self.assertGreater(m.air({'sun_str': 3.0}, None, mid, 0)[0], 0.0)
+        for sky, inside, at in (({'sun_str': 0.1}, None, mid), ({}, 'house', mid), ({'night': 1.0}, None, mid), ({}, None, (9, 9))):
+            self.assertEqual(m.air(sky, inside, at, 0), (0.0, 0.0))
+
+    def test_flashlight_beam_in_rooms_and_at_night(self):
+        self.assertGreater(m.air({}, 'house', (9, 9), 60)[1], 0.0)
+        self.assertGreater(m.air({'night': 1.0}, None, (9, 9), 60)[1], 0.0)
+        self.assertEqual(m.air({}, None, (9, 9), 60)[1], 0.0)
 
     def test_plane_of_a_sloping_street(self):
         at, n = m.plane_through([(x, y, 2 + 0.1 * x) for x, y in ((0, 0), (4, 2), (4, -2), (9, 0))])
