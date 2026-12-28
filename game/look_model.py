@@ -7,10 +7,16 @@ CLEAR, THICK = 0.0011, 0.018
 DAY = {'sun_dir': (0.5, -0.6, 0.62), 'sun_color': (1.0, 0.93, 0.82), 'sun_str': 3.0,
        'horizon': (0.42, 0.50, 0.60), 'fog': 0.0, 'night': 0.0}
 
+# gi: 'light' = occlusion and bounce light, 'shade' = occlusion only. gi_size: 1 pixel of the
+# effect for this many screen pixels (2 = half resolution). air: light shafts and flashlight beam.
+# mirror: plane reflection in puddles.
 LEVELS = {
-    'low': {'gi': False, 'gi_size': '2', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1},
-    'medium': {'gi': True, 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1},
-    'high': {'gi': True, 'gi_size': '1', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2},
+    'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 4,
+            'air': False, 'mirror': False},
+    'medium': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
+            'air': True, 'mirror': False},
+    'high': {'gi': 'light', 'gi_size': '1', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2, 'shadow_steps': 6,
+            'air': True, 'mirror': True},
 }
 ORDER = ('low', 'medium', 'high')
 DEFAULT = 'high'
@@ -27,6 +33,62 @@ def params(sky, inside):
     fog = min(1.0, max(0.0, float(s['fog'])))
     s['density'] = 0.0 if inside else CLEAR + (THICK - CLEAR) * fog * fog
     return s
+
+
+SHAFT, BEAM_W = 0.55, 0.0006        # light in the air: sun shafts, and the flashlight beam for each watt
+BEAM_COLOR = (1.0, 0.92, 0.78)
+
+
+def air(sky, inside, at, flash_w):
+    """(sun shafts, flashlight beam): strength of the lit air. at = the sun in the picture (0..1).
+    No shafts in a building, on a grey day, at night or far from the sun: then the effect costs nothing."""
+    s = dict(DAY, **(sky or {}))
+    dark = 1.0 if inside else min(1.0, max(0.0, float(s['night'])))
+    beam = BEAM_W * flash_w * dark
+    out = max(abs(at[0] - 0.5), abs(at[1] - 0.5)) - 0.5          # how far the sun is out of the picture
+    near = min(1.0, max(0.0, 1.0 - out / 0.6))
+    sun = 0.0 if inside else min(1.0, max(0.0, float(s['sun_str']) - 0.25)) * (1.0 - dark)
+    return SHAFT * sun * near * near, beam
+
+
+def _blend(a, b, k):
+    return tuple(x + (y - x) * k for x, y in zip(a, b))
+
+
+# Colour grade: factors for dark and for bright parts of the picture.
+GRADE = {'day': ((0.99, 1.00, 1.01), (1.03, 1.00, 0.96)), 'low_sun': ((0.93, 0.98, 1.10), (1.09, 1.00, 0.88)),
+         'grey': ((0.97, 1.01, 1.04), (0.99, 1.00, 1.01)), 'night': ((0.88, 0.97, 1.16), (0.96, 1.00, 1.06)),
+         'room': ((0.98, 1.00, 1.02), (1.03, 1.00, 0.96))}
+
+
+def grade(sky, inside):
+    """(dark parts, bright parts): colour factors for this light. The brightness stays the same."""
+    s = dict(DAY, **(sky or {}))
+    night = min(1.0, max(0.0, float(s['night'])))
+    lo, hi = GRADE['room' if inside else 'day']
+    if not inside:
+        low = max(0.0, 1.0 - abs(float(s['sun_dir'][2])) / 0.25) * min(1.0, s['sun_str'] / 0.8)
+        grey = 1.0 - min(1.0, s['sun_str'] / 1.2)
+        for k, name in ((grey, 'grey'), (low, 'low_sun')):
+            lo, hi = _blend(lo, GRADE[name][0], k), _blend(hi, GRADE[name][1], k)
+    lo, hi = _blend(lo, GRADE['night'][0], night), _blend(hi, GRADE['night'][1], night)
+    even = lambda c: tuple(v / (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) for v in c)  # noqa: E731
+    return even(lo), even(hi)
+
+
+def plane_through(points):
+    """(centre, unit normal that points up) of the plane that fits three or more ground points best."""
+    n = len(points)
+    cx, cy, cz = (sum(p[i] for p in points) / n for i in range(3))
+    xx = sum((p[0] - cx) ** 2 for p in points); yy = sum((p[1] - cy) ** 2 for p in points)
+    xy = sum((p[0] - cx) * (p[1] - cy) for p in points)
+    xz = sum((p[0] - cx) * (p[2] - cz) for p in points); yz = sum((p[1] - cy) * (p[2] - cz) for p in points)
+    d = xx * yy - xy * xy
+    if abs(d) < 1e-9:
+        return (cx, cy, cz), (0.0, 0.0, 1.0)
+    a, b = (xz * yy - yz * xy) / d, (yz * xx - xz * xy) / d
+    k = math.sqrt(a * a + b * b + 1)
+    return (cx, cy, cz), (-a / k, -b / k, 1 / k)
 
 
 def clear_part(density, metres):

@@ -1,11 +1,13 @@
-"""Render look for UPBGE (design/render-look.md): contrast, contact shadows, fog, clean edges.
+"""Render look for UPBGE (design/render-look.md): contrast, contact shadows, fog, clean edges,
+and the effects of design/graphics-effects.md: scattering, colour grade, lit air, plane reflection.
 make_blend.py calls build(scene) once; main.py calls frame(scene, view, inside, sky) each tick.
 The World and the Sun belong to game/sky.py: this module only reads its state."""
 import os, time
 import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
-       'lamps': None, 'on': set(), 'place': 0, 'gain': None}
+       'lamps': None, 'on': set(), 'place': 0, 'gain': None,
+       'mirror': None}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -13,10 +15,11 @@ uniform vec4 u_lens;    // half width and half height of the view at 1 m, near, 
 uniform vec4 u_fog;     // colour, density per metre
 uniform vec4 u_sun;     // direction to the sun in view space, glow strength
 uniform vec4 u_glow;    // sun colour, saturation
-uniform float u_gain;   // brightness: the eye opens in the dark
+uniform vec4 u_dark;    // colour grade: factor for dark parts, brightness (the eye opens in the dark)
+uniform vec4 u_bright;  // colour grade: factor for bright parts, part of the fog that is clear air
 uniform vec4 u_up;      // world up in view space, camera height over the fog floor
 // the part of an object's own colour that is left at depth z on this ray (1 m of ray depth = ray)
-float clear_at(float z, vec3 ray, out float len)
+vec3 clear_at(float z, vec3 ray, out float len)
 {
   float n = u_lens.z, f = u_lens.w;
   vec3 p = ray * (2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n)));
@@ -24,42 +27,92 @@ float clear_at(float z, vec3 ray, out float len)
   // more fog near the ground: mean of exp(-h / 25 m) along the ray
   float h0 = max(u_up.w, 0.0) / 25.0, dh = dot(p, u_up.xyz) / 25.0;
   float low = exp(-h0) * (abs(dh) < 0.001 ? 1.0 : (1.0 - exp(-dh)) / dh);
-  return exp(-u_fog.w * len * clamp(low, 0.0, 2.0));
+  // clear air takes blue light first (Rayleigh); water and smoke take all colours (Mie)
+  vec3 most = mix(vec3(1.0), vec3(0.62, 0.95, 1.75), u_bright.w);
+  // the far edge of the map is always hidden
+  float edge = 1.0 - smoothstep(0.75, 0.98, len / f);
+  return exp(-u_fog.w * most * len * clamp(low, 0.0, 2.0)) * edge;
+}
+uniform vec4 u_beam;    // place of the sun in the picture (0..1), sun shafts (0 = off), flashlight beam (0 = off)
+float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+// the light in the air on the ray through uv: sun shafts and the flashlight beam
+float lit_air(vec2 uv)
+{
+  float lit = 0.0;
+  float start = hash(floor(gl_FragCoord.xy));
+  if (u_beam.z > 0.0) {
+    // walk to the sun: each step that sees the sky lets light through the air
+    vec2 way = u_beam.xy - uv, p = uv;
+    way *= min(1.0, 0.75 / max(length(way), 1e-4)) / float(24);
+    float w = 1.0, sum = 0.0, all = 0.0;
+    p += way * start;
+    for (int i = 0; i < 24; i++) {
+      if (p.x > 0.0 && p.x < 1.0 && p.y > 0.0 && p.y < 1.0) sum += step(1.0, textureLod(bgl_DepthTexture, p, 0.0).x) * w;
+      all += w; w *= 0.96; p += way;
+    }
+    vec2 off = (uv - u_beam.xy) * vec2(u_lens.x / u_lens.y, 1.0);
+    lit = u_beam.z * sum / all * exp(-dot(off, off) * 1.6);
+  }
+  if (u_beam.w > 0.0) {
+    // the spot lamp is a hand's way from the eye: add the light of the air along the view ray
+    float z = textureLod(bgl_DepthTexture, uv, 0.0).x, n = u_lens.z, f = u_lens.w;
+    float d = min(2.0 * n * f / (f + n - (2.0 * z - 1.0) * (f - n)), 9.0);
+    vec3 ray = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0);
+    float sum = 0.0;
+    for (int i = 0; i < 12; i++) {
+      float t = d * (float(i) + start) / 12.0;
+      vec3 q = ray * t - vec3(0.12, -0.12, 0.0);
+      float r = max(length(q), 0.3);
+      sum += smoothstep(0.914, 0.985, -q.z / r) / (r * r + 0.6);
+    }
+    lit += u_beam.w * sum * d / 12.0;
+  }
+  return lit;
 }
 void main(void)
 {
   vec2 uv = bgl_TexCoord.xy;
-  vec3 c = texture(bgl_RenderedTexture, uv).rgb;
-  float z = texture(bgl_DepthTexture, uv).x;
+  vec3 c = textureLod(bgl_RenderedTexture, uv, 0.0).rgb;
+  float z = textureLod(bgl_DepthTexture, uv, 0.0).x;
   if (z >= 1.0) {
     // a sky pixel on an edge holds some colour of the object next to it: fog it like the object
     vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
     for (int i = 0; i < 12; i++) {
       float a = float(i) * 2.0944 + float(i / 3) * 0.5236;  // 4 rings of 3
-      z = min(z, texture(bgl_DepthTexture, uv + vec2(cos(a), sin(a)) * px * (1.0 + float(i / 3) * 0.6)).x);
+      z = min(z, textureLod(bgl_DepthTexture, uv + vec2(cos(a), sin(a)) * px * (1.0 + float(i / 3) * 0.6), 0.0).x);
     }
   }
   if (z < 1.0 && u_fog.w > 0.0) {
     vec3 ray = vec3((uv * 2.0 - 1.0) * u_lens.xy, -1.0);
     float len, other;
-    float t = clear_at(z, ray, len);
-    if (t < 0.8) {
+    vec3 t = clear_at(z, ray, len);
+    if (t.g < 0.8) {
       // The depth is one sample but the colour is a mean. In a small hole between leaves the depth is
       // far and the colour is leaf: use no more fog than the mean of the pixels round it.
       vec2 px = 1.0 / vec2(textureSize(bgl_DepthTexture, 0));
-      float sum = 0.0, count = 0.0;
+      vec3 sum = vec3(0.0); float count = 0.0;
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-        float q = texture(bgl_DepthTexture, uv + vec2(x, y) * px).x;
+        float q = textureLod(bgl_DepthTexture, uv + vec2(x, y) * px, 0.0).x;
         if (q < 1.0) { sum += clear_at(q, ray, other); count += 1.0; }
       }
       if (count > 0.5) t = max(t, sum / count);
     }
     vec3 dir = normalize(ray);
-    float s = pow(max(dot(dir, u_sun.xyz), 0.0), 8.0) * u_sun.w;
-    c = mix(u_fog.rgb + u_glow.rgb * s, c, t);
+    float m = dot(dir, u_sun.xyz);
+    // haze sends the sun light forward (Henyey-Greenstein, g = 0.7); clear air to the front and the back
+    float mie = 0.51 / pow(max(1.49 - 1.4 * m, 1e-3), 1.5);
+    float ray_l = mix(1.0, 0.8 + 0.3 * m * m, u_bright.w);
+    c = c * t + (u_fog.rgb * ray_l + u_glow.rgb * mie * u_sun.w * 0.25) * (1.0 - t);
   }
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  fragColor = vec4(max(mix(vec3(l), c, u_glow.w), 0.0) * u_gain, 1.0);
+  c = max(mix(vec3(l), c, u_glow.w), 0.0) * u_dark.w;
+  l = max(l * u_dark.w, 0.0);
+  c *= mix(u_dark.rgb, u_bright.rgb, l / (l + 0.18));   // 0.18: middle grey
+  // Lit air at half resolution (design/graphics-effects.md): the engine gives no second picture to a
+  // filter, so the left lower quarter of the alpha channel holds the half-size picture. EDGE reads it.
+  vec2 half_uv = uv * 2.0;
+  bool on = u_beam.z + u_beam.w > 0.0 && half_uv.x < 1.02 && half_uv.y < 1.02;
+  fragColor = vec4(c, on ? lit_air(min(half_uv, 1.0)) : 0.0);
 }
 """
 
@@ -67,7 +120,19 @@ void main(void)
 EDGE = """
 uniform float u_smooth;  // 1 inside buildings: smooth the light grain on plain walls
 float lum(vec3 c) { float l = dot(max(c, 0.0), vec3(0.299, 0.587, 0.114)); return sqrt(l / (1.0 + l)); }
-vec3 at(vec2 uv) { return texture(bgl_RenderedTexture, uv).rgb; }
+uniform vec4 u_air;     // colour of the lit air, 1 = on
+float air_at(vec2 uv)
+{
+  // the half-size picture of FOG in the alpha channel: mean of 5 places takes the grain away
+  vec2 px = 1.0 / vec2(textureSize(bgl_RenderedTexture, 0)), h = uv * 0.5, top = vec2(0.5) - px;
+  float a = 2.0 * textureLod(bgl_RenderedTexture, min(h, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(1.5, 0.5), px, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(-0.5, 1.5), px, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(-1.5, -0.5), px, top), 0.0).a;
+  a += textureLod(bgl_RenderedTexture, clamp(h + px * vec2(0.5, -1.5), px, top), 0.0).a;
+  return a / 6.0;
+}
+vec3 at(vec2 uv) { return textureLod(bgl_RenderedTexture, uv, 0.0).rgb; }
 void main(void)
 {
   vec2 px = 1.0 / vec2(textureSize(bgl_RenderedTexture, 0));
@@ -99,6 +164,7 @@ void main(void)
   else {
     o = max(m + (m - 0.25 * (nw + ne + sw + se)) * 0.35, 0.0);
   }
+  if (u_air.w > 0.0) o += u_air.rgb * air_at(uv);
   fragColor = vec4(o, 1.0);
 }
 """
@@ -108,26 +174,62 @@ def build(scene):
     """Settings that are saved in the .blend. `scene` is the bpy scene."""
     if OFF:
         return
-    import weathered
+    import detail, weathered
+    print('render look: noise on %d materials, soft light in %d' % detail.build(scene))
     print('render look: weather on %d materials' % weathered.build(scene))
+    _build_mirror(scene)
+    _build_shadows()
     v = scene.view_settings
     v.view_transform = 'AgX'
     v.look = 'AgX - Medium High Contrast'
     apply_level(scene, model.DEFAULT)
 
 
+def stream_piece(col):
+    """The stream export calls this for each inside before it writes the file."""
+    if not OFF:
+        import detail
+        detail.stream_piece(col)
+
+
+SHADOW_M = 0.006                 # metres of one shadow pixel: the default 1 mm costs much and shows nothing
+
+
+def _build_mirror(scene):
+    """The plane that catches the reflection for puddles; frame() lays it on the wet street."""
+    import bpy
+    if 'LL_mirror' in bpy.data.objects:
+        return
+    d = bpy.data.lightprobes.new('LL_mirror', 'PLANE')
+    d.influence_distance, d.clip_start = 0.35, 0.001
+    ob = bpy.data.objects.new('LL_mirror', d)
+    ob.scale, ob.location = (18.0, 18.0, 1.0), (0, 0, -3000)
+    scene.collection.objects.link(ob)
+
+
+def _build_shadows():
+    """Soft shadows from every lamp; the sun shadow has no more pixels than the eye sees."""
+    import bpy
+    sun, flash = bpy.data.lights.get('Sun'), bpy.data.lights.get('LL_flashlight')
+    if sun:
+        sun.shadow_maximum_resolution = SHADOW_M
+    if flash:
+        flash.shadow_soft_size, flash.shadow_maximum_resolution = 0.035, 0.003
+    if 'Player' in bpy.data.objects:    # it moves each frame, so Eevee must draw its shadow again each frame
+        bpy.data.objects['Player'].visible_shadow = False
+
+
 def apply_level(scene, level):
     """Set the Eevee options of a quality level on the bpy scene."""
     p, e = model.LEVELS[level], scene.eevee
-    e.use_raytracing = p['gi']
-    e.use_fast_gi = p['gi']
-    e.fast_gi_method = 'GLOBAL_ILLUMINATION'
+    e.use_raytracing = e.use_fast_gi = True
+    e.fast_gi_method = 'GLOBAL_ILLUMINATION' if p['gi'] == 'light' else 'AMBIENT_OCCLUSION_ONLY'
     e.fast_gi_resolution = p['gi_size']
     e.fast_gi_ray_count = p['gi_rays']
     e.fast_gi_step_count = p['gi_steps']
     e.fast_gi_distance = 6.0
     e.ray_tracing_options.trace_max_roughness = 0.2  # rough parts use the fast GI only
-    e.shadow_ray_count = p['shadow_rays']
+    e.shadow_ray_count, e.shadow_step_count = p['shadow_rays'], p['shadow_steps']
 
 
 def _add(sc, i, text):
@@ -165,10 +267,59 @@ def frame(sc, view, inside=None, sky=None):
     f.setUniform4f('u_glow', *p['sun_color'], model.saturation(sky))
     goal, g = model.eye_gain(sky, inside), _st['gain']
     _st['gain'] = g = goal if g is None else g + (goal - g) * min(1.0, dt / model.GAIN_S)
-    f.setUniform1f('u_gain', g)
+    dark, bright = model.grade(sky, inside)
+    f.setUniform4f('u_dark', *dark, g)
+    f.setUniform4f('u_bright', *bright, model.CLEAR / max(p['density'], model.CLEAR))
     f.setUniform4f('u_up', up.x, up.y, up.z, 1.65)
     _st['edge'].setUniform1f('u_smooth', 1.0 if inside else 0.0)
+    level = model.LEVELS[_st['q'].level]
+    _air(sc, cam, sky, inside, level['air'], [g * x for x in bright])
+    _mirror(sc, cam, level['mirror'] and not inside)
     _lamps(sc, cam, sky, inside)
+
+
+def _air(sc, cam, sky, inside, on, grade):
+    """Sun shafts and the flashlight beam (half resolution, no work when there is nothing to see)."""
+    import bpy
+    s, m = dict(model.DAY, **(sky or {})), cam.projection_matrix
+    d = cam.worldOrientation.transposed() @ _vec(s['sun_dir'])
+    lamp = bpy.data.lights.get('LL_flashlight')
+    at = (0.5 - 0.5 * d.x / d.z * m[0][0], 0.5 - 0.5 * d.y / d.z * m[1][1]) if d.z < -0.05 else (9.0, 9.0)
+    shaft, beam = model.air(sky, inside, at, lamp.energy if lamp else 0.0) if on else (0.0, 0.0)
+    colour = model.BEAM_COLOR if beam > shaft else s['sun_color']
+    _st['fog'].setUniform4f('u_beam', *at, shaft, beam)
+    _st['edge'].setUniform4f('u_air', *[c * k for c, k in zip(colour, grade)], float(shaft + beam > 0))
+
+
+def _mirror(sc, cam, on):
+    """Lay the reflection plane on the street in front of the eye when it is wet."""
+    import weathered
+    if 'LL_mirror' not in sc.objects:
+        return
+    ob = sc.objects['LL_mirror']
+    g = weathered._st['ground']
+    on = bool(on and g and g.wet > 0.3 and g.snow < 0.5)
+    e = cam.worldPosition
+    front = -cam.worldOrientation.col[2]
+    k = max((front.x ** 2 + front.y ** 2) ** 0.5, 1e-6)
+    fx, fy = front.x / k, front.y / k
+    key = (round(e.x), round(e.y), round(fx * 4), round(fy * 4)) if on else None
+    if key == _st['mirror']:
+        return
+    _st['mirror'] = key
+    if not on:
+        ob.worldPosition = (0, 0, -3000)      # out of view: Eevee draws no reflection
+        return
+    pts = []
+    for a, b in ((0.5, 0), (4, 2.5), (4, -2.5), (9, 0)):    # metres to the front and to the side
+        x, y = e.x + fx * a - fy * b, e.y + fy * a + fx * b
+        hit = cam.rayCast((x, y, e.z - 8), (x, y, e.z), 0)
+        if hit[0]:
+            pts.append(tuple(hit[1]))
+    if len(pts) >= 3:
+        at, n = model.plane_through(pts)
+        ob.worldOrientation = _vec(n).to_track_quat('Z', 'Y').to_matrix()
+        ob.worldPosition = (at[0] + fx * 6, at[1] + fy * 6, at[2] - (n[0] * fx + n[1] * fy) / n[2] * 6 + 0.06)
 
 
 def refresh(sc):

@@ -220,6 +220,14 @@ def sky_state(t, look):
     }
 
 
+SUN_STEP = 0.3   # degrees: the lamp turns in steps, so Eevee can keep the shadows it has (shadow caching)
+
+
+def lamp_due(old, new):
+    """True when the sun or moon moved enough to draw all shadows again. old, new = unit vectors."""
+    return old is None or sum(a * b for a, b in zip(old, new)) < math.cos(math.radians(SUN_STEP))
+
+
 def step_due(old, new):
     """True when the sky changed enough to see. old, new = (game minute, cloud turn, look, height of the
     sun as a sine). Each change of the world costs a slow frame in the game (25 ms on Adam's PC)."""

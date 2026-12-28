@@ -227,6 +227,13 @@ that `sky.frame` returns. `LL_LOOK=low|medium|high` sets a fixed level; `LL_LOOK
 but the room lamps. `game/weathered.py` makes the ground wet in rain (with puddles) and white in snow.
 Pictures from fixed cameras: `tools/look/README.md`.
 
+Graphics effects (2026-12-28, plan and costs: `design/graphics-effects.md`):
+- `game/detail.py`: noise colour, roughness and bump for plain materials; soft light through leaves, wax, food and cloth.
+- `game/weathered.py` reads `game/look_data/erosion.png` (made by `tools/textures/erosion.py`): water marks, mud, puddles.
+- The fog filter in `game/look.py` also makes air scattering, sun shafts, the flashlight beam (half resolution) and
+  the colour grade. A new filter pass gave black dots: put new work in one of the two passes.
+- `LL_mirror`: plane reflection on the wet street, only at level `high`.
+
 ## Home actions and the message log (QA step 2)
 
 - At home, the prompt lists the rules actions of the room you stand in (`view()['actions']`,
