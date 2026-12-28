@@ -196,11 +196,12 @@ def speed(scene, phys):
     bge.logic.setUseExternalClock(False)
     bge.render.setVsync(0); bge.logic.setMaxLogicFrame(1)
     from softphys import Physics
-    cost = [0.0]
+    cost, first = [0.0], []
     frame = Physics.frame
 
     def timed(self, *a):
-        t = time.perf_counter(); frame(self, *a); cost[0] += time.perf_counter() - t
+        t = time.perf_counter(); frame(self, *a); t = time.perf_counter() - t
+        cost[0] += t; first.append(round(t * 1e3, 1))
     Physics.frame = timed
     out = _s['rep']['speed'] = {'objects': len(scene.objects), 'meshes': sum(1 for o in scene.objects if o.visible and len(o.meshes))}
 
@@ -214,6 +215,7 @@ def speed(scene, phys):
     look(scene, (0, 3.9), (0, 0, .8))
     yield 200
     p = phys['p']
+    out['start'] = {'physics ms, worst of the first 120 ticks': max(first[:120]), 'mean': round(sum(first[:120]) / 120, 1), 'soft things awake': p.awake()}
     yield from measure('still, test area')
     look(scene, (0, 3.9), (0, 30, 1.6))
     yield from measure('still, all assets')
@@ -231,12 +233,21 @@ def speed(scene, phys):
     yield 'rows'
     yield 5
     phys['test'] = True         # the F4 test itself
-    for _ in range(7 * 110 + 5):
+    for _ in range(7 * 110 + 125):
         bge.logic.setRender(True)
         yield -1
     out['F4'] = phys['speedline']
     yield 'speedtest'
     yield 5
+
+
+def settle(scene, phys):
+    """LL_QA_PART=settle: let all cloth fall, then write devroom-settled.npz next to the .blend."""
+    look(scene, (0, 3.9), (0, 0, .8))
+    yield 420
+    p = phys['p']
+    _s['rep']['awake'] = [s.row['name'] for s in p.soft if not s.body.asleep]
+    p.save_settled(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'devroom-settled.npz'))
 
 
 def step(scene, phys):
@@ -245,7 +256,7 @@ def step(scene, phys):
         return finish()
     if _s['gen'] is None:
         os.makedirs(OUT, exist_ok=True)
-        _s['gen'] = {'throws': throws, 'holds': holds, 'stack': stack, 'speed': speed}.get(os.environ.get('LL_QA_PART'), script)(scene, phys)
+        _s['gen'] = {'throws': throws, 'holds': holds, 'stack': stack, 'speed': speed, 'settle': settle}.get(os.environ.get('LL_QA_PART'), script)(scene, phys)
         _s['only'] = [x for x in os.environ.get('LL_QA_ONLY', '').split(',') if x]
         _s['t'] = time.time()
         bge.logic.setUseExternalClock(True)     # one tick is 1/60 s here, also when a tick is slow

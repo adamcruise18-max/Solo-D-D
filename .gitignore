@@ -28,4 +28,5 @@ game/skytest.blend
 game/stream/
 game/textures/
 game/devroom-physics.npz
+game/devroom-settled.npz
 game/devroom-speed.json
