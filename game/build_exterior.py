@@ -82,8 +82,31 @@ def _img(path, color):
     return im
 
 
-def material(s, name=None, root=None):
-    """bpy material for one Texture DNA surface (dict from texture_dna.surface)."""
+def shared_on():
+    """Material variants (design/speed-techniques.md): on unless LL_SHARED_MATS=0."""
+    return os.environ.get('LL_SHARED_MATS', '1') != '0'
+
+
+def variant_key(s):
+    """Name of the shared material for surface s: what the per-house attributes cannot change."""
+    return 'LLX_%s_%s%s' % (s['set'].replace('/', '_'), 't' if s.get('tint') else 'n',
+                            'm' if float(s.get('moss', 0)) > 0 else '')
+
+
+def look_values(s):
+    """Per-house values of surface s for the shared material: ll_tint (linear rgb, colour variation)
+    and ll_look (dirt, streaks, moss, normal strength)."""
+    rgb = lin(s['tint']) if s.get('tint') else (.5, .5, .5)
+    w = float(s.get('weathering', 0))
+    streak = w if w > .15 and s.get('exposure') in ('walls', 'roof') else 0.0
+    return ((*rgb, float(s.get('color_var', .04))),
+            (float(s.get('dirt', 0)), streak, float(s.get('moss', 0)), float(s.get('normal_strength', 1))))
+
+
+def material(s, name=None, root=None, shared=False):
+    """bpy material for one Texture DNA surface (dict from texture_dna.surface).
+    shared: one material for all houses with this set; the house values come from the face
+    attributes ll_tint and ll_look (see look_values), and ll_wear for rust."""
     root = root or tex_root()
     d = os.path.join(root, look(), s['set'])
     m = bpy.data.materials.new(name or f"{s['material']}_{s['set'].split('/')[-1]}")
@@ -92,6 +115,19 @@ def material(s, name=None, root=None):
     N, L = nt.nodes, nt.links
     b = N['Principled BSDF']
     b.inputs['Metallic'].default_value = float(s.get('metal', 0))
+    if shared:
+        at, lk = N.new('ShaderNodeAttribute'), N.new('ShaderNodeAttribute')
+        at.attribute_name, lk.attribute_name = 'll_tint', 'll_look'
+        sp = N.new('ShaderNodeSeparateColor')
+        L.new(lk.outputs['Color'], sp.inputs['Color'])
+        tint_in, cv = at.outputs['Color'], at.outputs['Alpha']
+        dirt, streak_w, moss, nstr = sp.outputs[0], sp.outputs[1], sp.outputs[2], lk.outputs['Alpha']
+    else:
+        tint_in = (*lin(s['tint']), 1) if s.get('tint') else None
+        cv = float(s.get('color_var', .04))
+        dirt, moss, nstr = float(s.get('dirt', 0)), float(s.get('moss', 0)), float(s.get('normal_strength', 1))
+        w = float(s.get('weathering', 0))
+        streak_w = w if w > .15 and s.get('exposure') in ('walls', 'roof') else 0.0
 
     tc = N.new('ShaderNodeTexCoord')
     mp = N.new('ShaderNodeMapping')
@@ -99,7 +135,7 @@ def material(s, name=None, root=None):
         k = 1.0 / s['tile_m']
         mp.inputs['Scale'].default_value = (k, k, 1)
     mp.inputs['Rotation'].default_value = (0, 0, math.radians(s.get('rotation', 0)))
-    if s.get('tile_m'):  # one-piece faces (doors) keep their 0..1 UVs
+    if s.get('tile_m') and not shared:  # one-piece faces (doors) keep their 0..1 UVs
         u, v = s.get('uv_offset', (0, 0))
         mp.inputs['Location'].default_value = (u, v, 0)
     L.new(tc.outputs['UV'], mp.inputs['Vector'])
@@ -121,9 +157,12 @@ def material(s, name=None, root=None):
 
     col = tex('_color', True)
     if col is None:
-        base = N.new('ShaderNodeRGB')
-        base.outputs[0].default_value = (*lin(s.get('tint') or (.5, .5, .5)), 1)
-        color_out = base.outputs[0]
+        if shared:
+            color_out = tint_in
+        else:
+            base = N.new('ShaderNodeRGB')
+            base.outputs[0].default_value = (*lin(s.get('tint') or (.5, .5, .5)), 1)
+            color_out = base.outputs[0]
     elif s.get('tint'):
         bw = N.new('ShaderNodeRGBToBW')
         L.new(col.outputs['Color'], bw.inputs['Color'])
@@ -133,7 +172,10 @@ def material(s, name=None, root=None):
         mix.data_type = 'RGBA'
         mix.blend_type = 'MULTIPLY'
         mix.inputs['Factor'].default_value = 1
-        mix.inputs['A'].default_value = (*lin(s['tint']), 1)
+        if shared:
+            L.new(tint_in, mix.inputs['A'])
+        else:
+            mix.inputs['A'].default_value = tint_in
         gray = N.new('ShaderNodeCombineColor')
         for i in range(3):
             L.new(det, gray.inputs[i])
@@ -145,8 +187,11 @@ def material(s, name=None, root=None):
     # Colour variation: value +- color_var from the big noise.
     hsv = N.new('ShaderNodeHueSaturation')
     L.new(color_out, hsv.inputs['Color'])
-    cv = float(s.get('color_var', .04))
-    L.new(_math(nt, 'MULTIPLY_ADD', big.outputs['Fac'], 2 * cv, 1 - cv), hsv.inputs['Value'])
+    if shared:
+        L.new(_math(nt, 'ADD', _math(nt, 'MULTIPLY', big.outputs['Fac'], _math(nt, 'MULTIPLY', cv, 2.0)),
+                    _math(nt, 'SUBTRACT', 1.0, cv)), hsv.inputs['Value'])
+    else:
+        L.new(_math(nt, 'MULTIPLY_ADD', big.outputs['Fac'], 2 * cv, 1 - cv), hsv.inputs['Value'])
     color_out = hsv.outputs['Color']
 
     rough = tex('_roughness', False)
@@ -165,17 +210,15 @@ def material(s, name=None, root=None):
     grit.inputs['Scale'].default_value = 4
     grit.inputs['Detail'].default_value = 6
     L.new(tc.outputs['Object'], grit.inputs['Vector'])
-    dirt = float(s.get('dirt', 0))
-    if dirt > 0:
-        h = .15 + .45 * dirt  # splash height from rain on the ground
+    if shared or dirt > 0:
+        h = _math(nt, 'MULTIPLY_ADD', dirt, .45, .15) if shared else .15 + .45 * dirt  # splash height
         band = _math(nt, 'SUBTRACT', 1.0, _math(nt, 'DIVIDE', sep.outputs['Z'], h))
         band = _math(nt, 'MAXIMUM', band, 0.0)
         band = _math(nt, 'MULTIPLY', band, _math(nt, 'MULTIPLY_ADD', grit.outputs['Fac'], .8, .6))
         band = _math(nt, 'MINIMUM', _math(nt, 'MULTIPLY', band, dirt), 1.0)
         color_out = _mix(nt, color_out, DIRT_RGB, band)
         r_out = _math(nt, 'ADD', r_out, _math(nt, 'MULTIPLY', band, .2))
-    w = float(s.get('weathering', 0))
-    if w > .15 and s.get('exposure') in ('walls', 'roof'):
+    if (shared and s.get('exposure') in ('walls', 'roof')) or (not shared and streak_w > 0):
         # Streaks: noise stretched along Z, so marks run down with the water.
         st = N.new('ShaderNodeTexNoise')
         st.inputs['Detail'].default_value = 3
@@ -183,10 +226,9 @@ def material(s, name=None, root=None):
         sc.inputs['Scale'].default_value = (6, 6, .4)
         L.new(tc.outputs['Object'], sc.inputs['Vector'])
         L.new(sc.outputs['Vector'], st.inputs['Vector'])
-        streak = _math(nt, 'MULTIPLY', _math(nt, 'MAXIMUM', _math(nt, 'SUBTRACT', st.outputs['Fac'], .55), 0.0), 2.5 * w)
+        streak = _math(nt, 'MULTIPLY', _math(nt, 'MAXIMUM', _math(nt, 'SUBTRACT', st.outputs['Fac'], .55), 0.0), _math(nt, 'MULTIPLY', streak_w, 2.5) if shared else 2.5 * streak_w)
         color_out = _mix(nt, color_out, (.12, .12, .11), _math(nt, 'MINIMUM', streak, .45))
-    moss = float(s.get('moss', 0))
-    if moss > 0:
+    if (shared and float(s.get('moss', 0)) > 0) or (not shared and moss > 0):
         geo = N.new('ShaderNodeNewGeometry')
         dot = N.new('ShaderNodeVectorMath')
         dot.operation = 'DOT_PRODUCT'
@@ -199,7 +241,7 @@ def material(s, name=None, root=None):
         mn.inputs['Scale'].default_value = 1.2
         mn.inputs['Detail'].default_value = 8
         L.new(tc.outputs['Object'], mn.inputs['Vector'])
-        patch = _math(nt, 'MULTIPLY', _math(nt, 'MAXIMUM', _math(nt, 'SUBTRACT', mn.outputs['Fac'], .5 - .3 * moss), 0.0), 4.0)
+        patch = _math(nt, 'MULTIPLY', _math(nt, 'MAXIMUM', _math(nt, 'SUBTRACT', mn.outputs['Fac'], _math(nt, 'MULTIPLY_ADD', moss, -.3, .5) if shared else .5 - .3 * moss), 0.0), 4.0)
         mask = _math(nt, 'MINIMUM', _math(nt, 'MULTIPLY', patch, _math(nt, 'MULTIPLY', shade, moss)), 1.0)
         color_out = _mix(nt, color_out, (.16, .22, .06), mask)
         r_out = _math(nt, 'ADD', r_out, _math(nt, 'MULTIPLY', mask, .25))
@@ -209,7 +251,10 @@ def material(s, name=None, root=None):
     nm_t = tex('_normalgl', False)
     if nm_t:
         nm = N.new('ShaderNodeNormalMap')
-        nm.inputs['Strength'].default_value = float(s.get('normal_strength', 1))
+        if shared:
+            L.new(nstr, nm.inputs['Strength'])
+        else:
+            nm.inputs['Strength'].default_value = nstr
         L.new(nm_t.outputs['Color'], nm.inputs['Color'])
         L.new(nm.outputs['Normal'], b.inputs['Normal'])
     op = tex('_opacity', False)
@@ -218,7 +263,8 @@ def material(s, name=None, root=None):
     if s.get('category') == 'painted_metal':  # rust from the wear rules (design/wear-rules.md)
         import wear
         import wear_look
-        wear_look.add(m, 'rust', fixed=wear.building(w), tile=2.5, root=root)
+        # shared: the wear of each house is in the face attribute ll_wear (apply)
+        wear_look.add(m, 'rust', fixed=None if shared else wear.building(float(s.get('weathering', 0))), tile=2.5, root=root)
     return m
 
 
@@ -336,11 +382,17 @@ def apply(objs, house, months=0, root=None, dna=None):
     dna = dna or texture_dna.texture_dna(tex, months)
     surf = dna['surfaces']
     made = {}
+    shared = shared_on()
 
     def mat(key):
         if key not in made:
-            name = f"{dna['id']}_{key}"
-            made[key] = glass_material(months, name) if key == 'glass' else material(surf[key], name, root)
+            if shared:  # material variants: one material per set, the house values on the faces
+                name = f'LLX_glass_{int(months)}' if key == 'glass' else variant_key(surf[key])
+                made[key] = bpy.data.materials.get(name) or (
+                    glass_material(months, name) if key == 'glass' else material(surf[key], name, root, shared=True))
+            else:
+                name = f"{dna['id']}_{key}"
+                made[key] = glass_material(months, name) if key == 'glass' else material(surf[key], name, root)
         return made[key]
 
     for o in objs:
@@ -360,7 +412,44 @@ def apply(objs, house, months=0, root=None, dna=None):
             box_uv(o)
             if surf[key].get('tile_m') is None:
                 fit_uv(o)
+            if shared:
+                keys = [key] + (['wall_accent'] if part == 'walls' and 'wall_accent' in surf else [])
+                _house_values(o, [surf[k] for k in keys])
     return dna
+
+
+def _house_values(o, surfs):
+    """Shared materials: write the house values of each face (by its material index) to the face
+    attributes ll_tint and ll_look, move the UVs by the surface's uv_offset, and put the rust of
+    painted metal in ll_wear."""
+    import wear
+    me = o.data
+    idx = [min(p.material_index, len(surfs) - 1) for p in me.polygons]
+    vals = [look_values(s) for s in surfs]
+    for name, j in (('ll_tint', 0), ('ll_look', 1)):
+        at = me.attributes.get(name) or me.attributes.new(name, 'FLOAT_COLOR', 'FACE')
+        flat = [c for i in idx for c in vals[i][j]]
+        at.data.foreach_set('color', flat)
+    rust = [wear.building(float(s.get('weathering', 0))) if s.get('category') == 'painted_metal' else 0.0 for s in surfs]
+    if max(rust) > 0:
+        at = me.attributes.get('ll_wear') or me.attributes.new('ll_wear', 'FLOAT', 'FACE')
+        at.data.foreach_set('value', [rust[i] for i in idx])
+    uv = me.uv_layers.active.data
+    for k, s in enumerate(surfs):
+        if not s.get('tile_m'):
+            continue
+        u, v = s.get('uv_offset', (0, 0))
+        if not (u or v):
+            continue
+        # the shared Mapping node has no offset: move the UVs (texture = R(uv / tile) + offset)
+        r = math.radians(s.get('rotation', 0))
+        du = s['tile_m'] * (math.cos(r) * u + math.sin(r) * v)
+        dv = s['tile_m'] * (-math.sin(r) * u + math.cos(r) * v)
+        for p in me.polygons:
+            if idx[p.index] == k:
+                for li in p.loop_indices:
+                    a, b = uv[li].uv
+                    uv[li].uv = (a + du, b + dv)
 
 
 def _accent(me, s, ex):

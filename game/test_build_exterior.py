@@ -68,6 +68,12 @@ def add(name, parts):
 
 @unittest.skipIf(bpy is None, 'needs the bpy module')
 class Apply(unittest.TestCase):
+    def setUp(self):  # these tests check the old materials, one per house part
+        os.environ['LL_SHARED_MATS'] = '0'
+
+    def tearDown(self):
+        os.environ.pop('LL_SHARED_MATS', None)
+
     def test_every_part_gets_its_surface(self):
         o = shell()
         X.apply(o.values(), house(None))
@@ -102,6 +108,8 @@ class Apply(unittest.TestCase):
 
 @unittest.skipIf(bpy is None, 'needs the bpy module')
 class NotHouses(unittest.TestCase):
+    setUp, tearDown = Apply.setUp, Apply.tearDown
+
     def test_doors_get_one_texture_each(self):
         o = shell()
         door = add('garage_door', [box(-3, -.05, .45, -.6, 0, 2.6), box(.6, -.05, .45, 3, 0, 2.6)])
@@ -146,14 +154,14 @@ class SharedMaterials(unittest.TestCase):
 
     def test_two_houses_share_materials_and_keep_their_colours(self):
         a = shell()
-        da = X.apply(list(a.values()), house('shingle_wood'))
+        da = X.apply(list(a.values()), house('siding_shingle'))
         b = {}
         for o in list(a.values()):
             c = o.copy()
             c.data = o.data.copy()
             bpy.context.scene.collection.objects.link(c)
             b[o.name.split('.')[0]] = c
-        h2 = house('shingle_wood', year=1925)
+        h2 = house('siding_shingle')
         h2['id'] = h2['texture']['id'] = 't2'
         db = X.apply(list(b.values()), h2)
         ta, tb = da['surfaces']['wall_primary'], db['surfaces']['wall_primary']
