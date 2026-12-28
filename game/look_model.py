@@ -9,13 +9,14 @@ DAY = {'sun_dir': (0.5, -0.6, 0.62), 'sun_color': (1.0, 0.93, 0.82), 'sun_str': 
 
 # gi: 'light' = occlusion and bounce light, 'shade' = occlusion only. gi_size: 1 pixel of the
 # effect for this many screen pixels (2 = half resolution). air: light shafts and flashlight beam.
-# mirror: plane reflection in puddles.
+# mirror: plane reflection in puddles. A change of shadow_rays or shadow_steps compiles the shaders again
+# (a freeze of seconds): all levels have the same values there.
 LEVELS = {
-    'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 4,
+    'low': {'gi': 'shade', 'gi_size': '4', 'gi_rays': 1, 'gi_steps': 4, 'shadow_rays': 1, 'shadow_steps': 6,
             'air': False, 'mirror': False},
     'medium': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
             'air': True, 'mirror': False},
-    'high': {'gi': 'light', 'gi_size': '1', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 2, 'shadow_steps': 6,
+    'high': {'gi': 'light', 'gi_size': '2', 'gi_rays': 2, 'gi_steps': 8, 'shadow_rays': 1, 'shadow_steps': 6,
             'air': True, 'mirror': True},
 }
 ORDER = ('low', 'medium', 'high')
@@ -25,6 +26,15 @@ WARMUP = 15.0    # seconds after the start that are not counted (shaders compile
 SLOW_FPS = 40.0
 SLOW_S = 5.0     # the game must be slow for this long before the level goes down
 WORTH = 0.92     # a lower level stays only if the frame time falls to this part or less
+
+
+MIRROR_M = 70.0  # the plane reflection shows things up to this far away
+FLAT = ('asphalt', 'lawn', 'concrete', 'grass', 'ground', 'mulch', 'leaves_wet')
+
+
+def reflects(name, mats, size, z):
+    """True if the plane reflection draws the object: big, not the ground, not rain, not a room (below z = -40)."""
+    return size > 4.0 and z > -40.0 and not name.startswith('LL_') and not any(f in mats.lower() for f in FLAT)
 
 
 def params(sky, inside):

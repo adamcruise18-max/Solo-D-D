@@ -2,12 +2,12 @@
 and the effects of design/graphics-effects.md: scattering, colour grade, lit air, plane reflection.
 make_blend.py calls build(scene) once; main.py calls frame(scene, view, inside, sky) each tick.
 The World and the Sun belong to game/sky.py: this module only reads its state."""
-import os, time
+import math, os, time
 import look_model as model
 
 _st = {'q': None, 'last': None, 'fog': None, 'edge': None,
        'lamps': None, 'on': set(), 'place': 0, 'gain': None,
-       'mirror': None}
+       'mirror': '', 'seen': None}
 OFF = os.environ.get('LL_LOOK') == 'off'
 
 FOG = """
@@ -190,6 +190,8 @@ def stream_piece(col):
     if not OFF:
         import detail
         detail.stream_piece(col)
+        for o in col.all_objects:
+            o.hide_probe_plane = True       # a room is never in the reflection of the street
 
 
 SHADOW_M = 0.006                 # metres of one shadow pixel: the default 1 mm costs much and shows nothing
@@ -205,6 +207,30 @@ def _build_mirror(scene):
     ob = bpy.data.objects.new('LL_mirror', d)
     ob.scale, ob.location = (18.0, 18.0, 1.0), (0, 0, -3000)
     scene.collection.objects.link(ob)
+    for o in scene.objects:     # the reflection is a second picture of the world: draw only big things in it
+        o.hide_probe_plane = not _reflects(o)
+
+
+def _reflects(o):
+    """True for a tree, a house part or a car: a thing that a puddle can show."""
+    mats = ' '.join(m.name for m in getattr(o.data, 'materials', None) or () if m)
+    return o.type == 'MESH' and model.reflects(o.name, mats, max(o.dimensions), o.matrix_world.translation.z)
+
+
+def _reflect_near(x, y):
+    """Draw only the things near the player in the reflection. Changes an object only when it must."""
+    import bpy
+    from mathutils import Vector
+    if _st['seen'] is None:     # (object, centre x, centre y, radius)
+        _st['seen'] = []
+        for o in bpy.data.objects:
+            if o.type == 'MESH' and not o.hide_probe_plane:
+                c = o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+                _st['seen'].append((o, c.x, c.y, max(o.dimensions) / 2))
+    for o, cx, cy, r in _st['seen']:
+        far = math.hypot(cx - x, cy - y) - r > model.MIRROR_M
+        if o.hide_probe_plane != far:
+            o.hide_probe_plane = far
 
 
 def _build_shadows():
@@ -308,8 +334,11 @@ def _mirror(sc, cam, on):
         return
     _st['mirror'] = key
     if not on:
-        ob.worldPosition = (0, 0, -3000)      # out of view: Eevee draws no reflection
+        ob.blenderObject.hide_viewport = True      # a plane that is only out of view still costs 10% of the frame
         return
+    if ob.blenderObject.hide_viewport:
+        ob.blenderObject.hide_viewport = False
+    _reflect_near(e.x, e.y)
     pts = []
     for a, b in ((0.5, 0), (4, 2.5), (4, -2.5), (9, 0)):    # metres to the front and to the side
         x, y = e.x + fx * a - fy * b, e.y + fy * a + fx * b
