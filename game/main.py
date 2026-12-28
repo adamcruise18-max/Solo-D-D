@@ -73,7 +73,7 @@ def frame(cont):
         with open(os.path.join(world, 'spawn.json'), encoding='utf8') as f:
             sp = json.load(f)
         _home_id, _spawn_z = sp['door'], sp['z']
-        drawdist.start(cont.owner.scene)  # camera far distance; autoplay QA modes can set less
+        drawdist.start(bge.logic.getCurrentScene())  # camera far distance; autoplay QA modes can set less
         if os.environ.get('LL_CUT'):
             _cut(bge.logic.getCurrentScene(), os.environ['LL_CUT'])
         _prebuilt(bge.logic.getCurrentScene())
