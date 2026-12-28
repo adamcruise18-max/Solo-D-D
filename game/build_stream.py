@@ -61,7 +61,7 @@ def localize_col_images(col, tex=TEXTURES, prefix=None):
         img.filepath = (prefix + name) if prefix else dst
     return changed
 KEEP = ('Interior home', 'Interior models')
-PLAN = {'near_m': 30.0, 'far_m': 45.0, 'max_loaded': 6}
+PLAN = {'near_m': 30.0, 'far_m': 45.0, 'max_loaded': 3}  # PC test 4: 6 put the game near 15 GB with the grass
 
 
 def safe(key):

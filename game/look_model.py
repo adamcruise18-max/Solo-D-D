@@ -19,7 +19,7 @@ LEVELS = {
             'air': True, 'mirror': True},
 }
 ORDER = ('low', 'medium', 'high')
-DEFAULT = 'high'
+DEFAULT = 'medium'  # PC test 4 (2026-12-28): high was 8-12 fps on the street; LL_LOOK=high to choose it
 DEFAULT_ROOM = 'medium'  # rooms look the same at 'high', but it costs a third more
 WARMUP = 15.0    # seconds after the start that are not counted (shaders compile)
 SLOW_FPS = 40.0
