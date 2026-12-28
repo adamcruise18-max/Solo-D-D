@@ -68,6 +68,12 @@ def add(name, parts):
 
 @unittest.skipIf(bpy is None, 'needs the bpy module')
 class Apply(unittest.TestCase):
+    def setUp(self):  # these tests check the old materials, one per house part
+        os.environ['LL_SHARED_MATS'] = '0'
+
+    def tearDown(self):
+        os.environ.pop('LL_SHARED_MATS', None)
+
     def test_every_part_gets_its_surface(self):
         o = shell()
         X.apply(o.values(), house(None))
@@ -102,6 +108,8 @@ class Apply(unittest.TestCase):
 
 @unittest.skipIf(bpy is None, 'needs the bpy module')
 class NotHouses(unittest.TestCase):
+    setUp, tearDown = Apply.setUp, Apply.tearDown
+
     def test_doors_get_one_texture_each(self):
         o = shell()
         door = add('garage_door', [box(-3, -.05, .45, -.6, 0, 2.6), box(.6, -.05, .45, 3, 0, 2.6)])
@@ -136,6 +144,47 @@ class NotHouses(unittest.TestCase):
         dna = X.apply(o.values(), b)
         self.assertEqual(dna['use'], 'school')
         self.assertEqual(dna['roof_shape'], 'pitched')
+
+
+
+@unittest.skipIf(bpy is None, 'needs the bpy module')
+class SharedMaterials(unittest.TestCase):
+    """Material variants (design/speed-techniques.md): houses share one material per texture set;
+    the colour and weathering of each house go in face attributes ll_tint and ll_look."""
+
+    def test_two_houses_share_materials_and_keep_their_colours(self):
+        a = shell()
+        da = X.apply(list(a.values()), house('siding_shingle'))
+        b = {}
+        for o in list(a.values()):
+            c = o.copy()
+            c.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(c)
+            b[o.name.split('.')[0]] = c
+        h2 = house('siding_shingle')
+        h2['id'] = h2['texture']['id'] = 't2'
+        db = X.apply(list(b.values()), h2)
+        ta, tb = da['surfaces']['wall_primary'], db['surfaces']['wall_primary']
+        self.assertEqual(ta['set'], tb['set'])
+        self.assertIs(a['walls'].data.materials[0], b['walls'].data.materials[0], 'one shared wall material')
+        self.assertIs(a['glass'].data.materials[0], b['glass'].data.materials[0], 'one shared glass')
+        for o, s in ((a['walls'], ta), (b['walls'], tb)):
+            at = o.data.attributes['ll_tint']
+            self.assertEqual(at.domain, 'FACE')
+            p = o.data.polygons[0]  # the front wall: wall_primary
+            self.assertEqual(p.material_index, 0)
+            got = tuple(at.data[p.index].color)[:3]
+            for g, w in zip(got, X.lin(s['tint'])):
+                self.assertAlmostEqual(g, w, places=4)
+            lk = o.data.attributes['ll_look'].data[p.index].color
+            self.assertAlmostEqual(lk[0], s.get('dirt', 0), places=4)
+            self.assertAlmostEqual(lk[3], s.get('normal_strength', 1), places=4)
+        gable = a['walls'].data.polygons[2]
+        self.assertEqual(gable.material_index, 1)
+        acc = da['surfaces']['wall_accent']
+        got = tuple(a['walls'].data.attributes['ll_tint'].data[2].color)[:3]
+        for g, w in zip(got, X.lin(acc['tint'])):
+            self.assertAlmostEqual(g, w, places=4)
 
 
 if __name__ == '__main__':
