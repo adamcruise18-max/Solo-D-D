@@ -3,6 +3,7 @@ LL_AUTOPLAY is set. It plays like E presses (main.enter, main.leave, main._searc
 screenshots and writes report.json to LL_QA_OUT, then ends the game. Not used in normal play.
 
     LL_AUTOPLAY=block  : 3 houses with pictures, then in and out of every house, then save inside
+                         (LL_WALK_N=44: ring 1 only; LL_QA_TRACE=1: print each step, report after each house)
     LL_AUTOPLAY=resume : load LL_SAVE (made inside a house) and check that the game starts inside
     LL_AUTOPLAY=menu   : pause menu, quit question, death screen, new game (pictures, QA B5-B7)
     LL_AUTOPLAY=sound  : walk, run, doors and weather, to record the sound (tools/sound/qa_sound.sh)
@@ -117,6 +118,8 @@ def _sound_home_plan(m, sc):
 
 def _plan(m, sc):
     ring1 = [b['id'] for b in H.buildings(m.HERE)[1:]]
+    if os.environ.get('LL_WALK_N'):  # only the first N doors (ring 1 is the first 44)
+        ring1 = ring1[:int(os.environ['LL_WALK_N'])]
     if os.environ.get('LL_QA_NODRAW'):  # draw nothing: a fast run for memory and crash tests
         sc.active_camera.far = 0.3
     first = [d for d in os.environ.get('LL_QA_DOORS', '').split(',') if d in ring1]  # these houses first
@@ -161,6 +164,15 @@ def _plan(m, sc):
     return P
 
 
+def _write(m, rep):
+    """Write the report now (also after each house, so a crash keeps what came before)."""
+    os.makedirs(OUT, exist_ok=True)
+    if getattr(m, '_stream', None) is not None:
+        rep['stream'] = m._stream.stats
+    with open(os.path.join(OUT, 'report-%s.json' % os.environ.get('LL_AUTOPLAY')), 'w') as f:
+        json.dump(rep, f, indent=1)
+
+
 def step(m, sc):
     if os.environ.get('LL_AUTOPLAY') == 'animals':
         import animals_qa
@@ -187,8 +199,8 @@ def step(m, sc):
     if s['i'] >= len(s['plan']):
         return
     act, arg = s['plan'][s['i']]
-    if (os.environ.get('LL_AUTOPLAY') or '').startswith('sound'):
-        print('qa', '%.2f' % now, act, arg, flush=True)
+    if (os.environ.get('LL_AUTOPLAY') or '').startswith('sound') or os.environ.get('LL_QA_TRACE'):
+        print('qa', '%.2f' % now, s['i'], act, arg, flush=True)  # the last line before a crash names the step
     s['i'] += 1
     rep = s['rep']
     try:
@@ -242,6 +254,8 @@ def step(m, sc):
                 m.leave(sc)
                 rep['houses'][-1]['leave_ms'] = round(1000 * (time.perf_counter() - t), 1)
                 rep['houses'][-1]['out_z'] = round(sc.objects['Player'].worldPosition.z, 2)
+                if os.environ.get('LL_QA_TRACE'):
+                    _write(m, rep)  # after each house: a crash keeps the report so far
         elif act == 'walk':  # metres per second, straight on; 0 stops
             s['walk'] = arg
         elif act == 'turn':
@@ -339,14 +353,9 @@ def step(m, sc):
             rep['resume'] = {'loc': m._rules.view()['location'], 'player_z': round(pz, 2),
                              'inside': (m._inside or {}).get('door', {}).get('id')}
         elif act == 'end':
-            os.makedirs(OUT, exist_ok=True)
-            with open(os.path.join(OUT, 'report-%s.json' % os.environ.get('LL_AUTOPLAY')), 'w') as f:
-                json.dump(rep, f, indent=1)
+            _write(m, rep)
             print('autoplay done:', len(rep['houses']), 'visits,', len(rep['errors']), 'errors', flush=True)
             if getattr(m, '_stream', None) is not None:
-                rep['stream'] = m._stream.stats
-                with open(os.path.join(OUT, 'report-%s.json' % os.environ.get('LL_AUTOPLAY')), 'w') as f:
-                    json.dump(rep, f, indent=1)
                 m.stream.quit_game()  # endGame crashes after streaming (game/stream.py)
             bge.logic.endGame()
     except Exception as e:  # noqa: BLE001 (QA: write it down and go on)
